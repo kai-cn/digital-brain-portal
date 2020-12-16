@@ -74,7 +74,7 @@ public interface ElectromechanicalConstantPC {
 	static final String CACHE_MAINTAIN_ROUTE = "CACHE_MAINTAIN_ROUTE";
 
 	/**机电数据统计*/
-	static final String CACHE_ELECTROMECHANICAL = "CACHE_SAFETY_SUPERVISION";
+	static final String CACHE_ELECTROMECHANICAL = "CACHE_ELECTROMECHANICAL";
 
 	/**机电详细信息*/
 	static final String CACHE_ELECTROMECHANICAL_DETAIL = "CACHE_ELECTROMECHANICAL_DETAIL";

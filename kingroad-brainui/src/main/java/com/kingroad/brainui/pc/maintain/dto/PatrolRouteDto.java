@@ -2,9 +2,13 @@ package com.kingroad.brainui.pc.maintain.dto;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 @ApiModel(description = "巡查路线")
 public class PatrolRouteDto {
 
