@@ -50,6 +50,16 @@ public class SwaggerConfig {
 				.securitySchemes(securitySchemes).apiInfo(apiInfo2()).groupName("数字大脑API").select()
 				.apis(RequestHandlerSelectors.basePackage("com.kingroad")).paths(PathSelectors.any()).build();
 	}
+	
+	@Bean
+	@ConditionalOnProperty(name = "swagger.show", havingValue = "true")
+	public Docket mechatronicsNewApi() {
+		List<SecurityContext> securityContexts = securityContexts();
+		List<? extends SecurityScheme> securitySchemes = securitySchemes();
+		return new Docket(DocumentationType.SWAGGER_2).securityContexts(securityContexts)
+				.securitySchemes(securitySchemes).apiInfo(apiInfo2()).groupName("数字大脑API(新)").select()
+				.apis(RequestHandlerSelectors.basePackage("com.kingroad.brainui.pc")).paths(PathSelectors.any()).build();
+	}
 
 	private ApiInfo apiInfo2() {
 		return new ApiInfoBuilder().title("swagger-bootstrap-ui RESTful APIs").description("swagger-bootstrap-ui")
