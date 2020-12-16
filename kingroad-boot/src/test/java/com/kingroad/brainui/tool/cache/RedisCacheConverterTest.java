@@ -5,8 +5,7 @@ import org.junit.runner.RunWith;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
 
-import com.kingroad.brainui.constant.ElectromechanicalConstant;
-import com.kingroad.brainui.tool.cache.dto.CacheTestDto;
+import com.kingroad.brainui.tool.cache.dto.TestDto;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.mgicode.MainApplication;
 
@@ -18,7 +17,7 @@ public class RedisCacheConverterTest {
     @Test
     void cacheTest() {
     	try {
-    		CacheTestDto cache = RedisCacheConvertUtils.getCache(ElectromechanicalConstant.FLOW_TYPE_TOLL_CACHE_KEY_NAME, CacheTestDto.class);
+    		TestDto cache = RedisCacheConvertUtils.getCache(TestDto.class);
     		System.out.println(cache);
 		} catch (Exception e) {
 			e.printStackTrace();
