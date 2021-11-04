@@ -1,0 +1,17 @@
+问题1：启动窗口乱码，默认都是UTF-8的，但是控制台是GBK的，要保持一致
+打开tomcat目录下的conf/目录下logging.properties
+找到
+java.util.logging.ConsoleHandler.encoding = utf-8这行
+更改为
+java.util.logging.ConsoleHandler.encoding = GBK
+
+问题2：启动时候报这样的警告:
+警告 [main] org.apache.catalina.webresources.Cache.getResource
+无法将位于[/WEB-INF/classes/templates/framework/help/helpinfo.html]的资源添加到Web应用程序[/zhfx]的缓存中，
+因为在清除过期缓存条目后可用空间仍不足 - 请考虑增加缓存的最大空间。
+解决办法：
+在 /conf/context.xml 的 </Context>前添加以下内容（大小默认是1024，单位是KB）：
+<Resources cachingAllowed="true" cacheMaxSize="100000" />
+
+https://blog.csdn.net/sinat_16754927/article/details/91801458
+

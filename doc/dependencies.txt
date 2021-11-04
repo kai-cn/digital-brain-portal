@@ -1,0 +1,17 @@
+另外还可以通过Maven命令来查询，
+
+mvn dependency:tree -Dverbose -Dincludes=com.fasterxml.jackson.core:jackson-annotations
+
+dependency:tree 表示树状显示，还可以dependency:list
+
+-Dverbose 表示可以显示所有的引用，包括因为多次引用重复而忽略的。。
+
+-Dincludes 可以制定查询条件
+
+其实Maven Projects下的Dependencies输出跟下面的命令是一致的
+
+mvn dependency:tree -Dverbose
+
+可以通过下面的命令查询某个Module直接和间接引用的所有jar包...
+
+mvn dependency:list -Dverbose

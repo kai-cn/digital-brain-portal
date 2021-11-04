@@ -1,0 +1,26 @@
+
+
+---端口操作
+防火墙开启端口
+firewall-cmd --zone=public --add-port=6379/tcp --permanent
+防火墙关闭端口
+firewall-cmd --zone=public --remove-port=6379/tcp --permanent
+防火墙查询端口的开启状态 yes表示开启 no表示关闭
+firewall-cmd --query-port=6379/tcp
+刷新防火墙 开启或关闭端口后，需刷新
+firewall-cmd --reload
+
+---nginx 安全配置
+add_header Strict-Transport-Security value;
+add_header Referrer-Policy value;
+add_header X-Permitted-Cross-Domain-Policies value;
+add_header X-Download-Options value;
+add_header X-Frame-Options "SAMEORIGIN";
+add_header X-Content-Type-Options nosniff;
+#防止跨站脚本 Cross-site scripting (XSS)
+add_header X-XSS-Protection "1; mode=block";
+#并不限制内容加载来源
+add_header Content-Security-Policy "script-src * 'unsafe-inline' 'unsafe-eval'";
+
+#并不限制内容加载来源
+如重启服务器后 redis nginx 提示无权限无法启动  可能是 selinux 的问题
