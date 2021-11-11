@@ -1,0 +1,39 @@
+package com.kingroad.brainui.web.brief.dto;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+/**
+ * @Author: jiaokunpeng
+ * @Date: 2021/10/27 11:43
+ */
+@Data
+@ApiModel(description = "简报")
+public class Bulletin {
+
+    @ApiModelProperty("出入口总流量")
+    private String totalFlow;
+
+    @ApiModelProperty("客车占比")
+    private String carFlowRatio;
+
+    @ApiModelProperty("出省")
+    private String outBoundaryFlow;
+
+    @ApiModelProperty("入省")
+    private String inBoundaryFlow;
+
+    @ApiModelProperty("前一日环比增加")
+    private String growthRate;
+
+    @ApiModelProperty("货车占比")
+    private String truckFlowRatio;
+
+    @ApiModelProperty("较上个月日均增加")
+    private String lastMonGrate;
+
+    @ApiModelProperty("净流入")
+    private String netInflow;
+
+}

@@ -1,0 +1,78 @@
+{
+  "groups": [
+    {
+      "name": "sign",
+      "type": "com.kingroad.brainui.config.sign.SignProperty",
+      "sourceType": "com.kingroad.brainui.config.sign.SignProperty"
+    },
+    {
+      "name": "toll.video",
+      "type": "com.kingroad.brainui.web.video.entity.VideoPropertiesEntity",
+      "sourceType": "com.kingroad.brainui.web.video.entity.VideoPropertiesEntity"
+    }
+  ],
+  "properties": [
+    {
+      "name": "sign.active",
+      "type": "java.lang.Boolean",
+      "sourceType": "com.kingroad.brainui.config.sign.SignProperty",
+      "defaultValue": false
+    },
+    {
+      "name": "sign.salt",
+      "type": "java.lang.String",
+      "sourceType": "com.kingroad.brainui.config.sign.SignProperty"
+    },
+    {
+      "name": "toll.video.app-key",
+      "type": "java.lang.String",
+      "sourceType": "com.kingroad.brainui.web.video.entity.VideoPropertiesEntity"
+    },
+    {
+      "name": "toll.video.default-left-id",
+      "type": "java.lang.String",
+      "sourceType": "com.kingroad.brainui.web.video.entity.VideoPropertiesEntity"
+    },
+    {
+      "name": "toll.video.default-right-id",
+      "type": "java.lang.String",
+      "sourceType": "com.kingroad.brainui.web.video.entity.VideoPropertiesEntity"
+    },
+    {
+      "name": "toll.video.host",
+      "type": "java.lang.String",
+      "sourceType": "com.kingroad.brainui.web.video.entity.VideoPropertiesEntity"
+    },
+    {
+      "name": "toll.video.scheme",
+      "type": "java.lang.String",
+      "sourceType": "com.kingroad.brainui.web.video.entity.VideoPropertiesEntity"
+    },
+    {
+      "name": "toll.video.secret",
+      "type": "java.lang.String",
+      "sourceType": "com.kingroad.brainui.web.video.entity.VideoPropertiesEntity"
+    },
+    {
+      "name": "toll.video.video-login-url",
+      "type": "java.lang.String",
+      "sourceType": "com.kingroad.brainui.web.video.entity.VideoPropertiesEntity"
+    },
+    {
+      "name": "toll.video.video-password",
+      "type": "java.lang.String",
+      "sourceType": "com.kingroad.brainui.web.video.entity.VideoPropertiesEntity"
+    },
+    {
+      "name": "toll.video.video-surveillance",
+      "type": "java.lang.String",
+      "sourceType": "com.kingroad.brainui.web.video.entity.VideoPropertiesEntity"
+    },
+    {
+      "name": "toll.video.video-user",
+      "type": "java.lang.String",
+      "sourceType": "com.kingroad.brainui.web.video.entity.VideoPropertiesEntity"
+    }
+  ],
+  "hints": []
+}
