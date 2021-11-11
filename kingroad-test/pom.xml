@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>kingroad-main</artifactId>
+        <groupId>kingroad</groupId>
+        <version>4.0.0-UUM-SNAPSHOT</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+    <packaging>jar</packaging>
+    <artifactId>kingroad-test</artifactId>
+    <version>4.0.0-UUM-SNAPSHOT</version>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring.cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-consul-dependencies</artifactId>
+                <version>${spring.cloud.consul.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring.boot.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-openfeign</artifactId>
+                <version>${spring.cloud.openfeign.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+
+        <!-- Hibernate start 这里必须加上，默认的版本过高，原来的代码不支持jpa新的标准 -->
+        <dependency>
+            <groupId>org.hibernate</groupId>
+            <artifactId>hibernate-core</artifactId>
+            <version>${hibernate.version}</version>
+        </dependency>
+
+        <!--        <dependency>-->
+        <!--            <groupId>org.springframework.boot</groupId>-->
+        <!--            <artifactId>spring-boot-starter-web</artifactId>-->
+        <!--        </dependency>-->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-tomcat</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>druid-spring-boot-starter</artifactId>
+            <version>${druid-spring-boot-starter.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-undertow</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>druid-spring-boot-starter</artifactId>
+            <version>${druid-spring-boot-starter.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-freemarker</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-frame</artifactId>
+            <version>${framework.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>net.minidev</groupId>
+                    <artifactId>json-smart</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>net.minidev</groupId>
+            <artifactId>json-smart</artifactId>
+            <version>2.3</version>
+        </dependency>
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-dict</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-code</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-fileserver</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-exprop</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-export</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-orgs</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-region</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-system</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+
+
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-msg</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-buzlog</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-versions</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-quartz</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-news</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-todeal</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-flow-web</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-auth</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+        <!--<dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>subitem</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>meterage</artifactId>
+            <version>${framework.version}</version>
+        </dependency>-->
+<!--        <dependency>-->
+<!--            <groupId>mgicode</groupId>-->
+<!--            <artifactId>mgicode-codef-data</artifactId>-->
+<!--            <version>3.0.0</version>-->
+<!--        </dependency>-->
+<!--        <dependency>-->
+<!--            <groupId>mgicode</groupId>-->
+<!--            <artifactId>mgicode-codef-widget</artifactId>-->
+<!--            <version>3.0.0</version>-->
+<!--        </dependency>-->
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-msg</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-flow-web</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-form-cell</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+
+        <!--        <dependency>-->
+        <!--            <groupId>mgicode</groupId>-->
+        <!--            <artifactId>mgicode-form-cell</artifactId>-->
+        <!--            <version>${framework.version}</version>-->
+        <!--        </dependency>-->
+
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-sso-server</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-uums</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+    </dependencies>
+
+
+</project>
