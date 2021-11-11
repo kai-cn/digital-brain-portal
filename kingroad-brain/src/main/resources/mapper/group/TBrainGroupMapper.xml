@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kingroad.group.dao.TBrainGroupDao">
+
+	<select id="get" resultType="com.kingroad.group.domain.TBrainGroupDO">
+		select `id`,`group_name`,`group_type_id`,`group_desc`,`is_default`,`create_user`,`create_time` from t_brain_group where id = #{value}
+	</select>
+
+	<select id="list" resultType="com.kingroad.group.domain.TBrainGroupDO">
+		select `id`,`group_name`,`group_type_id`,`group_desc`,`is_default`,`create_user`,`create_time` from t_brain_group
+        <where>  
+		  		  <if test="id != null and id != ''"> and id = #{id} </if>
+		  		  <if test="groupName != null and groupName != ''"> and group_name = #{groupName} </if>
+		  		  <if test="groupTypeId != null and groupTypeId != ''"> and group_type_id = #{groupTypeId} </if>
+		  		  <if test="groupDesc != null and groupDesc != ''"> and group_desc = #{groupDesc} </if>
+		  		  <if test="isDefault != null and isDefault != ''"> and is_default = #{isDefault} </if>
+		  		  <if test="createUser != null and createUser != ''"> and create_user = #{createUser} </if>
+		  		  <if test="createTime != null and createTime != ''"> and create_time = #{createTime} </if>
+		  		</where>
+        <choose>
+            <when test="sort != null and sort.trim() != ''">
+                order by ${sort} ${order}
+            </when>
+			<otherwise>
+                order by id desc
+			</otherwise>
+        </choose>
+		<if test="offset != null and limit != null">
+			limit #{offset}, #{limit}
+		</if>
+	</select>
+	
+ 	<select id="count" resultType="int">
+		select count(*) from t_brain_group
+		 <where>  
+		  		  <if test="id != null and id != ''"> and id = #{id} </if>
+		  		  <if test="groupName != null and groupName != ''"> and group_name = #{groupName} </if>
+		  		  <if test="groupTypeId != null and groupTypeId != ''"> and group_type_id = #{groupTypeId} </if>
+		  		  <if test="groupDesc != null and groupDesc != ''"> and group_desc = #{groupDesc} </if>
+		  		  <if test="isDefault != null and isDefault != ''"> and is_default = #{isDefault} </if>
+		  		  <if test="createUser != null and createUser != ''"> and create_user = #{createUser} </if>
+		  		  <if test="createTime != null and createTime != ''"> and create_time = #{createTime} </if>
+		  		</where>
+	</select>
+	 
+	<insert id="save" parameterType="com.kingroad.group.domain.TBrainGroupDO">
+		insert into t_brain_group
+		(
+			`id`, 
+			`group_name`, 
+			`group_type_id`, 
+			`group_desc`, 
+			`is_default`, 
+			`create_user`, 
+			`create_time`
+		)
+		values
+		(
+			#{id}, 
+			#{groupName}, 
+			#{groupTypeId}, 
+			#{groupDesc}, 
+			#{isDefault}, 
+			#{createUser}, 
+			#{createTime}
+		)
+	</insert>
+	 
+	<update id="update" parameterType="com.kingroad.group.domain.TBrainGroupDO">
+		update t_brain_group 
+		<set>
+			<if test="groupName != null">`group_name` = #{groupName}, </if>
+			<if test="groupTypeId != null">`group_type_id` = #{groupTypeId}, </if>
+			<if test="groupDesc != null">`group_desc` = #{groupDesc}, </if>
+			<if test="isDefault != null">`is_default` = #{isDefault}, </if>
+			<if test="createUser != null">`create_user` = #{createUser}, </if>
+			<if test="createTime != null">`create_time` = #{createTime}</if>
+		</set>
+		where id = #{id}
+	</update>
+	
+	<delete id="remove">
+		delete from t_brain_group where id = #{value}
+	</delete>
+	
+	<delete id="batchRemove">
+		delete from t_brain_group where id in 
+		<foreach item="id" collection="array" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+	</delete>
+
+</mapper>

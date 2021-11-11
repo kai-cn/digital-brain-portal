@@ -47,6 +47,13 @@
 
     <dependencies>
 
+        <!--引入子模块-->
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-brain</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+
         <!-- Hibernate start 这里必须加上，默认的版本过高，原来的代码不支持jpa新的标准 -->
         <dependency>
             <groupId>org.hibernate</groupId>
