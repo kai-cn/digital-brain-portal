@@ -1,0 +1,33 @@
+package ${package}.service.impl;
+
+import com.kuiren.common.dao.JdbcTemplateDao;
+import com.kuiren.common.mybatis.mapper.BaseMapper;
+import com.kuiren.common.mybatis.service.MyBatisBaseService;
+import ${package}.domain.${className};
+import ${package}.service.${className}Service;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+
+@Service("${classname}ServiceImpl")
+public class ${className}ServiceImpl extends MyBatisBaseService<${className},String> implements ${className}Service {
+	public ${className}ServiceImpl() {
+		super();
+		objClz = ${className}.class;
+	}
+
+	@Autowired
+	@Override
+	public void setBaseMapper(@Qualifier("${classname}Mapper") BaseMapper<${className}> mapper) {
+		super.setBaseMapper(mapper);
+		this.baseMapper = mapper;
+	}
+
+	@Autowired
+	@Override
+	public void setJdbcTemplate(JdbcTemplate jdbcTemplate) {
+		super.setJdbcTemplate(jdbcTemplate);
+		jdbcDao = new JdbcTemplateDao<>(jdbcTemplate, ${className}.class);
+	}
+}

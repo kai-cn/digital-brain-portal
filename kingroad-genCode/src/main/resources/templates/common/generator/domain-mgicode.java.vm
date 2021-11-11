@@ -1,0 +1,92 @@
+package ${package}.domain;
+
+import com.kuiren.common.mybatis.util.GenerateUUID;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import tk.mybatis.mapper.annotation.KeySql;
+
+import javax.persistence.Id;
+import javax.persistence.Table;
+import java.math.BigDecimal;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+
+#if(${hasBigDecimal})
+import java.math.BigDecimal;
+#end
+
+
+/**
+ * ${comments}
+ *
+ * @author 吴相文
+ * @date ${datetime}
+ */
+@ApiModel(value = "${className}", description = "${comments}")
+@Data
+@AllArgsConstructor
+@Table(name = "${tableName}")
+public class ${className} implements java.io.Serializable {
+
+    #foreach ($column in $columns)
+        #if($column.attrname=="id")
+        @Id
+        @KeySql(genId = GenerateUUID.class)
+        #end
+    @ApiModelProperty(value = "$column.comments")
+    private $column.attrType $column.attrname;
+    #end
+    public ${className}() {
+    }
+
+    public ${className}(String id) {
+        this.id = id;
+    }
+
+
+    public boolean equals(Object obj) {
+        if (obj instanceof ${className}) {
+            ${className} ${classname} = (${className}) obj;
+            if (id == null || ${classname}.id == null){
+                return false;
+            }
+            return (id.equals(${classname}.id));
+        }
+        return super.equals(obj);
+    }
+
+    public int hashCode() {
+        if (id == null)
+            return super.hashCode();
+        else
+            return id.hashCode();
+
+    }
+
+    public static class Fields {
+
+        public static final String tableName = "${tableName}";
+        public static String PkName = "${pk.attrname}";
+        public static String PkColName = "${pk.attrname}";
+
+        #foreach ($column in $columns)
+            public static String ${column.attrname}Name = "${column.attrname}";
+        #end
+
+        public static Map<String, String> propColsMap = new HashMap<String, String>() {
+            {
+                #foreach ($column in $columns)
+                    put(${column.attrname}Name, "${column.columnName}");
+                #end
+            }
+        };
+
+        public static String getColName(String fieldName) {
+            return propColsMap.get(fieldName);
+        }
+    }
+
+}

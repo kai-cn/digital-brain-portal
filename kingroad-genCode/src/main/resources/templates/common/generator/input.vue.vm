@@ -1,0 +1,150 @@
+<template>
+    <div class="app-container">
+        <el-row>
+            <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+                #if($columns.size()>10)
+                <el-row>
+                    #foreach ($column in $columns)
+                        #if($column.attrname!="id")
+                            <el-col :span="12">
+                                <el-form-item label="$column.comments" prop="$column.attrname">
+                                    <el-input v-model="form.$column.attrname" placeholder="请输入$column.comments"/>
+                                </el-form-item>
+                            </el-col>
+                            #if($foreach.count%2==1)
+                            </el-row>
+                            <el-row>
+                            #end
+                        #end
+                    #end
+                </el-row>
+                #else
+                    #foreach ($column in $columns)
+                        #if($column.attrname!="id")
+                            <el-row>
+                                <el-col>
+                                    <el-form-item label="$column.comments" prop="$column.attrname">
+                                        <el-input v-model="form.$column.attrname" placeholder="请输入$column.comments"/>
+                                    </el-form-item>
+                                </el-col>
+                            </el-row>
+                        #end
+                    #end
+                #end
+                <el-form-item label="xx" prop="xx">
+                    <el-select v-model="form.xx" placeholder="xx" clearable size="small">
+                        <el-option
+                                v-for="item in xxOptions"
+                                :key="item.id"
+                                :label="item.name"
+                                :value="item.id"
+                        />
+                    </el-select>
+                </el-form-item>
+                <el-row>
+                    <el-col>
+                        <el-form-item label="描述" prop="description">
+                            <el-input
+                                    v-model="form.description"
+                                    size="medium"
+                                    type="textarea"
+                                    :rows="2"
+                                    placeholder="请输入内容"
+                            />
+                        </el-form-item>
+                    </el-col>
+                </el-row>
+
+                <el-row>
+                    <el-col align="middle">
+                        <el-button type="primary" @click="submitForm">提 交</el-button>
+                        <el-button @click="cancel">取 消</el-button>
+                    </el-col>
+                </el-row>
+            </el-form>
+
+        </el-row>
+    </div>
+</template>
+
+<script>
+
+    import {getById, saveData} from '@/api/${pathName}/${classname}'
+
+    export default {
+        name: '${className}Input',
+        components: {},
+        props: {
+            id: {
+                type: String
+            }
+        },
+        data() {
+            return {
+                xxOptions: [],
+                // 表单参数
+                form: {
+            #foreach ($column in $columns)
+                $column.attrname:undefined,
+            #end
+        },
+            // 表单校验
+            rules: {
+                #foreach ($column in $columns)
+                    #if($column.attrname!="id")
+                        $column.attrname:
+                        [{required: true, message: '$column.comments 不能为空', trigger: 'blur'}],
+                    #end
+                #end
+            }
+        }
+        },
+        watch: {
+        },
+        created() {
+            this.getById()
+        },
+        methods: {
+            getById() {
+                if (this.id !== undefined) {
+                    getById(this.id).then((res) => {
+                        if (res.success) {
+                            let data = res.data
+                            #foreach ($column in $columns)
+                                this.form.$column.attrname = data.$column.attrname
+                            #end
+                        }
+                    })
+                }
+            },
+            /** 提交按钮 */
+            submitForm: function () {
+                this.$\refs['form'].validate((valid) => {
+                    if (valid) {
+                        saveData(this.form).then((response) => {
+                            if (response.rtnCode === 200) {
+                                this.msgSuccess('操作成功')
+                                this.$\emit('cancel')
+                            }
+                        })
+                    }
+                })
+            },
+            // 取消按钮
+            cancel() {
+                this.$\emit('cancel')
+            },
+            // 表单重置
+            reset() {
+                this.form = {
+                #foreach ($column in $columns)
+                    $column.attrname:undefined,
+                #end
+            }
+                this.resetForm('form')
+            }
+
+        }
+    }
+</script>
+

@@ -1,0 +1,46 @@
+<html>
+<head>
+    <\#include "/include/head.ftl" />
+    <link rel="stylesheet" type="text/css" href='${request.contextPath}/${themePath}/admin/css/main.css'/>
+    <script src='${request.contextPath}/${classname}/${classname}Input.js' charset="utf-8"></script>
+
+</head>
+<body>
+<div class="easyui-layout yContent" fit="true">
+    <form id="form" name="form" method="post">
+        <input name="id" type="hidden" id="id"/>
+        <div class="pTable">
+            <table class="editTable">
+                #foreach ($column in $columns)
+                    #if($column.attrname!="id")
+                        #if($velocityCount%2 == 0)
+                        <tr>
+                            <th> $column.comments:</th>
+                            <td class="et"><input name="$column.attrname" id="$column.attrname" class="bz_box"/></td>
+                            #if($velocityCount  == $columns.size())
+                            </tr>
+                            #end
+                        #end
+                        #if($velocityCount%2 == 1)
+                            #if($velocityCount  == $columns.size())
+                            <tr>
+                            #end
+                            <th> $column.comments:</th>
+                            <td class="et"><input name="$column.attrname" id="$column.attrname" class="bz_box"/></td>
+                        </tr>
+                        #end
+                    #end
+                #end
+            </table>
+        </div>
+        <div class="pButton">
+            <a href="#" id="btnSave" class="pSubmit">提交</a>
+            <a href="#" id="btnClose" class="pCancel">取消</a>
+        </div>
+        <div id="win" style="display:none;">
+            <iframe scrolling="auto" id='winFrame' frameborder="0" src="" style="width:100%;height:100%; "></iframe>
+        </div>
+    </form>
+</div>
+</body>
+</html>

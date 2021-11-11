@@ -1,0 +1,8 @@
+package ${package}.service;
+
+import com.kuiren.common.mybatis.service.IMyBatisBaseService;
+import ${package}.domain.${className};
+
+public interface ${className}Service extends IMyBatisBaseService<${className},String> {
+}
+

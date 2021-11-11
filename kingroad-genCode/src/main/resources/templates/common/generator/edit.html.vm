@@ -1,0 +1,33 @@
+<html>
+<head>
+    <\#include "/include/head.ftl" />
+    <link rel="stylesheet" type="text/css" href='${request.contextPath}/${themePath}/admin/css/main.css'/>
+    <script type="text/javascript" src='${request.contextPath}/${classname}/${classname}View.js'></script>
+</head>
+<body>
+<div class="easyui-layout yContent" fit="true">
+    <div class="pTable">
+        <table class="lookTable">
+            #foreach ($column in $columns)
+                #if($column.attrname!="id")
+                    #if($velocityCount%2 == 0)
+                    <tr class="lbg">
+                        <th> $column.comments:</th>
+                        <td class="lt"><span id="$column.attrname"></span></td>
+                    #end
+                    #if($velocityCount%2 == 1)
+                        <th> $column.comments:</th>
+                        <td class="lt"><span id="$column.attrname"></span></td>
+                    </tr>
+                    #end
+                #end
+            #end
+        </table>
+            <div class="pButton">
+                <input name="id" type="hidden" id="id"/>
+                <a href="#" id="btnClose" class="pCancel">关闭</a>
+            </div>
+    </div>
+</div>
+</body>
+</html>
