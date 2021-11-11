@@ -4,3 +4,7 @@
 
 *.iml
 *.idea/
+/kingroad-test/
+/kingroad-genCode/
+/kingroad-boot/
+*.log
