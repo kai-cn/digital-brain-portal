@@ -50,7 +50,7 @@
         <!--引入子模块-->
         <dependency>
             <groupId>kingroad</groupId>
-            <artifactId>kingroad-brain</artifactId>
+            <artifactId>kingroad-brain-bkmgt</artifactId>
             <version>${framework.version}</version>
         </dependency>
 

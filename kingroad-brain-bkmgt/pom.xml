@@ -9,7 +9,7 @@
     </parent>
     <modelVersion>4.0.0</modelVersion>
     <packaging>jar</packaging>
-    <artifactId>kingroad-brain</artifactId>
+    <artifactId>kingroad-brain-bkmgt</artifactId>
     <version>4.0.0-UUM-SNAPSHOT</version>
 
     <dependencyManagement>
