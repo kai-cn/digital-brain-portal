@@ -9,3 +9,4 @@
 /kingroad-boot/
 *.log
 /brain-ui/target/
+/kingroad-brainui/target/

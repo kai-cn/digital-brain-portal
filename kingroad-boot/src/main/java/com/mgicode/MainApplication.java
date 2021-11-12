@@ -15,6 +15,7 @@
  */
 package com.mgicode;
 
+import com.dtflys.forest.springboot.annotation.ForestScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
@@ -30,6 +31,7 @@ import tk.mybatis.spring.annotation.MapperScan;
 @Configuration
 @MapperScan(basePackages = {"com.mgicode.**.mapper", "com.lanyuan.*.mapper", "com.kingroad.*.mapper", "com.lanyuan.*.*.mapper", "com.kuiren.*.mapper"})
 @ImportResource(locations = {"classpath*:/spring/config-spring*.xml", "classpath*:/META-INF/spring/mgicode-base-base.xml", "classpath*:/META-INF/spring/*.xml"})
+@ForestScan("com.kingroad.brainui.**.client")
 public class MainApplication {
 
     public static void main(String[] args) {
