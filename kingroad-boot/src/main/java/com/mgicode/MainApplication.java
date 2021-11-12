@@ -15,7 +15,7 @@
  */
 package com.mgicode;
 
-import com.dtflys.forest.springboot.annotation.ForestScan;
+//import com.dtflys.forest.springboot.annotation.ForestScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
@@ -25,13 +25,15 @@ import org.springframework.context.annotation.ImportResource;
 import springfox.documentation.swagger2.annotations.EnableSwagger2;
 import tk.mybatis.spring.annotation.MapperScan;
 
+
+
 @SpringBootApplication(scanBasePackages = {"com.mgicode", "com.lanyuan", "com.kuiren","com.kingroad"}, exclude = {DataSourceAutoConfiguration.class, HibernateJpaAutoConfiguration.class})
 //@EnableWebMvc
 @EnableSwagger2
 @Configuration
 @MapperScan(basePackages = {"com.mgicode.**.mapper", "com.lanyuan.*.mapper", "com.kingroad.*.mapper", "com.lanyuan.*.*.mapper", "com.kuiren.*.mapper"})
 @ImportResource(locations = {"classpath*:/spring/config-spring*.xml", "classpath*:/META-INF/spring/mgicode-base-base.xml", "classpath*:/META-INF/spring/*.xml"})
-@ForestScan("com.kingroad.brainui.**.client")
+//@ForestScan("com.kingroad.brainui.**.client")
 public class MainApplication {
 
     public static void main(String[] args) {

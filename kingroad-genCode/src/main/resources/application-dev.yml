@@ -11,10 +11,10 @@ spring:
     type: com.alibaba.druid.pool.DruidDataSource
     driverClassName: com.mysql.cj.jdbc.Driver
 #    url: jdbc:mysql://172.30.1.57:3306/materage_dev?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC
-    url: jdbc:mysql://localhost:3306/bootdo?characterEncoding=utf8&useSSL=false&useUnicode=true&allowMultiQueries=true&serverTimezone=GMT%2B8
+    url: jdbc:mysql://diyue.x951.top:3306/brainDB?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
     username: root
 #    password: Fxkj@2021
-    password: root
+    password: x951
     initialSize: 1
     minIdle: 3
     maxActive: 20
