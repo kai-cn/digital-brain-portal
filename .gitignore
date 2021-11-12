@@ -8,3 +8,4 @@
 /kingroad-genCode/
 /kingroad-boot/
 *.log
+/brain-ui/target/
