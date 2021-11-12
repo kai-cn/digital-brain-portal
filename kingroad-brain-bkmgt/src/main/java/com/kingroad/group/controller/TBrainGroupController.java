@@ -1,5 +1,7 @@
 package com.kingroad.group.controller;
 
+import cn.hutool.core.lang.UUID;
+import com.kingroad.util.SnowFlakeConfig;
 import com.kuiren.auth.AuthContext;
 import com.kuiren.common.easyui.EuiPage;
 import com.kuiren.common.easyui.JsonRequestContext;
@@ -34,6 +36,8 @@ public class TBrainGroupController {
 	@Autowired
 	protected TBrainGroupService tBrainGroupService;
 
+	@Autowired
+	protected SnowFlakeConfig snowFlakeConfig;
 
 
 	@ApiOperation(value = "根据类型id及pageSize和pageNum进行分页查询 ")
@@ -43,7 +47,7 @@ public class TBrainGroupController {
 			@ApiImplicitParam(name = "name", value = "名称", defaultValue = "", paramType = "query", dataType = "string", required = false),
 	})
 
-	@RequestMapping(method = {RequestMethod.POST}, value = "pageDataList")
+	@RequestMapping(method = {RequestMethod.GET}, value = "pageDataList")
 	@ResponseBody
 	public EuiPage<TBrainGroup> pageDataList(Integer pageSize, Integer pageNumber, TBrainGroup tBrainGroup) {
 		EuiPage<TBrainGroup> up = new EuiPage<>();
@@ -63,7 +67,7 @@ public class TBrainGroupController {
 	}
 
 	@ApiOperation(value = "根据id获取对象")
-	@RequestMapping(method = {RequestMethod.GET,RequestMethod.POST}, value = "getTBrainGroupById")
+	@RequestMapping(method = {RequestMethod.GET}, value = "getTBrainGroupById")
 	@ResponseBody
 	public RetData getTBrainGroupById(String id) {
 		TBrainGroup tBrainGroup = tBrainGroupService.findById(id);
@@ -78,7 +82,7 @@ public class TBrainGroupController {
 		JsonRequestContext.setJsonCreator(new JsonCreator());
 		try {
 			if (StringUtil.isNullOrEmpty(tBrainGroup.getId())) {
-				tBrainGroup.setId(null);
+				tBrainGroup.setId(snowFlakeConfig.snowFlakeId());
 				tBrainGroup.setCreateTime(new Date());
 				tBrainGroup.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
 				tBrainGroupService.save(tBrainGroup);
