@@ -18,7 +18,7 @@ import java.util.List;
 @Service("tBrainBoardServiceImpl")
 public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,String> implements TBrainBoardService {
 
-	@Qualifier("TBrainBoardMapper")
+	@Qualifier("tBrainBoardMapper")
 	@Autowired
 	private TBrainBoardMapper tBrainBoardMapper;
 
@@ -29,7 +29,7 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 
 	@Autowired
 	@Override
-	public void setBaseMapper(@Qualifier("TBrainBoardMapper") BaseMapper<TBrainBoard> mapper) {
+	public void setBaseMapper(@Qualifier("tBrainBoardMapper") BaseMapper<TBrainBoard> mapper) {
 		super.setBaseMapper(mapper);
 		this.baseMapper = mapper;
 	}
@@ -41,9 +41,14 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 		jdbcDao = new JdbcTemplateDao<>(jdbcTemplate, TBrainBoard.class);
 	}
 
+//	@Override
+//	public List<TBrainBoard> selectTBrainList(TBrainBoard tBrainBoard) {
+//		return tBrainBoardMapper.selectTBrainList(tBrainBoard);
+//	}
+
 	@Override
 	public List<TBrainBoard> selectTBrainList(TBrainBoard tBrainBoard) {
-		return tBrainBoardMapper.selectTBrainList(tBrainBoard);
+		return null;
 	}
 
 	@Override

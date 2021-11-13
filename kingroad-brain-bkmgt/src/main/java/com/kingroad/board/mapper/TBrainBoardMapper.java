@@ -94,7 +94,7 @@ public interface TBrainBoardMapper extends BaseMapper<TBrainBoard> {
     @Delete({"delete from ", tableName, " where id = #{id}"})
     int deleteById(String id);
 
-    public List<TBrainBoard> selectTBrainList(TBrainBoard tBrainBoard);
+//    public List<TBrainBoard> selectTBrainList(TBrainBoard tBrainBoard);
 
 }
 
