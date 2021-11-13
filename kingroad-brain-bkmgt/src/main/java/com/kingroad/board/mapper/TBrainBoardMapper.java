@@ -17,7 +17,7 @@ import java.util.Map;
  */
 
 @Mapper
-@Component(value = "tBrainMapper")
+@Component(value = "tBrainBoardMapper")
 public interface TBrainBoardMapper extends BaseMapper<TBrainBoard> {
 
     public default Map<String, String> getPropColsMap() {

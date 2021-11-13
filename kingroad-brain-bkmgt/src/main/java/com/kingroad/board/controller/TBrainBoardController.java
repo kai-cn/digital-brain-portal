@@ -22,7 +22,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
-@Controller("tBrainController")
+@Controller("tBrainBoardController")
 @RequestMapping({"/board/tBrainBoard"})
 @Slf4j
 public class TBrainBoardController {

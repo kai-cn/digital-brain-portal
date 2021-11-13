@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-@Service("tBrainServiceImpl")
+@Service("tBrainBoardServiceImpl")
 public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,String> implements TBrainBoardService {
 
 	@Qualifier("TBrainBoardMapper")
