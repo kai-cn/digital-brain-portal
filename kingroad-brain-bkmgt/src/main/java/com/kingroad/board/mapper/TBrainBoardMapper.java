@@ -1,8 +1,8 @@
 package com.kingroad.board.mapper;
 
+import com.kingroad.board.domain.TBrainBoard;
 import com.kuiren.common.mybatis.mapper.BaseMapper;
 import com.kuiren.common.page.Page;
-import com.kingroad.board.domain.TBrain;
 import org.apache.ibatis.annotations.*;
 import org.springframework.stereotype.Component;
 
@@ -18,15 +18,15 @@ import java.util.Map;
 
 @Mapper
 @Component(value = "tBrainMapper")
-public interface TBrainMapper extends BaseMapper<TBrain> {
+public interface TBrainBoardMapper extends BaseMapper<TBrainBoard> {
 
     public default Map<String, String> getPropColsMap() {
-        return TBrain.Fields.propColsMap;
+        return TBrainBoard.Fields.propColsMap;
     }
 
-    String tableName = TBrain.Fields.tableName;
-    String PkName = TBrain.Fields.PkName;
-    String PkColName = TBrain.Fields.PkColName;
+    String tableName = TBrainBoard.Fields.tableName;
+    String PkName = TBrainBoard.Fields.PkName;
+    String PkColName = TBrainBoard.Fields.PkColName;
 
     String whereStr = "<where> 1= 1 "
                         + " <if test='page.meta.id != null and page.meta.id != \"\"'>and  a.id = #{page.meta.id}      </if>"
@@ -73,23 +73,28 @@ public interface TBrainMapper extends BaseMapper<TBrain> {
                         @Result(property = "createUser", column = "create_user"),
                         @Result(property = "createTime", column = "create_time"),
             })
-    List<TBrain> findByPage(@Param("page") Page<TBrain> page);
+    List<TBrainBoard> findByPage(@Param("page") Page<TBrainBoard> page);
 
     @Select({"<script>", countTableNames, whereStr, "</script>"})
-    int countByPage(@Param("page") Page<TBrain> page);
+    int countByPage(@Param("page") Page<TBrainBoard> page);
+
+//    @Select("select * from t_brain_board where board_parent_id is not null and id = #{id}")
+//    int select();
 
     @Insert({"<script>",
             "insert into ", tableName, " (" + allColumnName + " ) values ",
             "<foreach collection='eList' item='e' index='index' open='(' separator = '),(' close=')' > ", allFieldsNameWithEntity, "</foreach>",
             "</script>"})
-    int insertDataList(@Param("eList") List<TBrain> eList);
+    int insertDataList(@Param("eList") List<TBrainBoard> eList);
 
     @Update({"update ", tableName, "set " + setColumnFeildsPair, " where id = #{id}"
     })
-    int update(TBrain e);
+    int update(TBrainBoard e);
 
     @Delete({"delete from ", tableName, " where id = #{id}"})
     int deleteById(String id);
+
+    public List<TBrainBoard> selectTBrainList(TBrainBoard tBrainBoard);
 
 }
 

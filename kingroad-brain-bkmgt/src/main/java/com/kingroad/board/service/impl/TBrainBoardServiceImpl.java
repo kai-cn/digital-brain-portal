@@ -1,0 +1,112 @@
+package com.kingroad.board.service.impl;
+
+import com.kingroad.board.mapper.TBrainBoardMapper;
+import com.kuiren.common.dao.JdbcTemplateDao;
+import com.kuiren.common.mybatis.mapper.BaseMapper;
+import com.kuiren.common.mybatis.service.MyBatisBaseService;
+import com.kingroad.board.domain.TBrainBoard;
+import com.kingroad.board.service.TBrainBoardService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+
+@Service("tBrainServiceImpl")
+public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,String> implements TBrainBoardService {
+
+	@Qualifier("TBrainBoardMapper")
+	@Autowired
+	private TBrainBoardMapper tBrainBoardMapper;
+
+	public TBrainBoardServiceImpl() {
+		super();
+		objClz = TBrainBoard.class;
+	}
+
+	@Autowired
+	@Override
+	public void setBaseMapper(@Qualifier("TBrainBoardMapper") BaseMapper<TBrainBoard> mapper) {
+		super.setBaseMapper(mapper);
+		this.baseMapper = mapper;
+	}
+
+	@Autowired
+	@Override
+	public void setJdbcTemplate(JdbcTemplate jdbcTemplate) {
+		super.setJdbcTemplate(jdbcTemplate);
+		jdbcDao = new JdbcTemplateDao<>(jdbcTemplate, TBrainBoard.class);
+	}
+
+	@Override
+	public List<TBrainBoard> selectTBrainList(TBrainBoard tBrainBoard) {
+		return tBrainBoardMapper.selectTBrainList(tBrainBoard);
+	}
+
+	@Override
+	public List<TBrainBoard> buildTBrainTree(List<TBrainBoard> tBrainBoards) {
+		List<TBrainBoard> returnList = new ArrayList<TBrainBoard>();
+		List<String> tempList = new ArrayList<String>();
+		for (TBrainBoard brain : tBrainBoards) {
+			tempList.add(brain.getId());
+		}
+		for(Iterator<TBrainBoard> iterator = tBrainBoards.iterator(); iterator.hasNext();){
+			TBrainBoard brain = (TBrainBoard)iterator.next();
+			//如果是顶级节点,则遍历
+//			if(!tempList.contains(brain.getBoardParentId())){
+//				recursionFn(tBrainBoards, brain);
+//				returnList.add(brain);
+//			}
+			if(returnList.isEmpty()){
+				returnList = tBrainBoards;
+			}
+		}
+		return returnList;
+	}
+
+	/**
+	 * 递归列表
+	 */
+//	private void recursionFn(List<TBrainBoard> list, TBrainBoard brain){
+//		//获取子节点
+//		List<TBrainBoard> childList = getChildList(list, brain);
+//		brain.setChildren(childList);
+//		for (TBrainBoard tBrainBoard : childList) {
+//			if(hasChild(list, tBrainBoard)){
+//				recursionFn(list, tBrainBoard);
+//			}
+//		}
+//	}
+
+	/**
+	 * 获取子节点列表
+	 */
+//	 private List<TBrainBoard> getChildList(List<TBrainBoard> list, TBrainBoard tBrainBoard){
+//	 	List<TBrainBoard> tList = new ArrayList<TBrainBoard>();
+//	 	Iterator<TBrainBoard> iterator = list.iterator();
+//	 	while(iterator.hasNext()){
+//			TBrainBoard t = (TBrainBoard)iterator.next();
+//			if(StringUtils.isNotNull(t.getBoardParentId()) && t.getId().equals(t.getBoardParentId())){
+//				tList.add(t);
+//			}
+//		}
+//	 	return tList;
+//	 }
+
+	/**
+	 * 判断是否有子节点
+	 */
+//	private boolean hasChild(List<TBrainBoard> list, TBrainBoard tBrainBoard){
+//		return getChildList(list, tBrainBoard).size()>0 ? true : false;
+//	}
+}
+
+
+
+
+
+
+
