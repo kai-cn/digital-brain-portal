@@ -9,7 +9,6 @@ import tk.mybatis.mapper.annotation.KeySql;
 
 import javax.persistence.Id;
 import javax.persistence.Table;
-import java.math.BigDecimal;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -22,11 +21,11 @@ import java.util.Map;
  * @author 吴相文
  * @date 2021-11-12 17:03:56
  */
-@ApiModel(value = "TBrain", description = "页面管理表")
+@ApiModel(value = "TBrainPage", description = "页面管理表")
 @Data
 @AllArgsConstructor
 @Table(name = "t_brain_page")
-public class TBrain implements java.io.Serializable {
+public class TBrainPage implements java.io.Serializable {
 
                     @Id
         @KeySql(genId = GenerateUUID.class)
@@ -50,21 +49,21 @@ public class TBrain implements java.io.Serializable {
     private String createUser;
                 @ApiModelProperty(value = "创建时间")
     private Date createTime;
-        public TBrain() {
+        public TBrainPage() {
     }
 
-    public TBrain(String id) {
+    public TBrainPage(String id) {
         this.id = id;
     }
 
 
     public boolean equals(Object obj) {
-        if (obj instanceof TBrain) {
-            TBrain tBrain = (TBrain) obj;
-            if (id == null || tBrain.id == null){
+        if (obj instanceof TBrainPage) {
+            TBrainPage tBrainPage = (TBrainPage) obj;
+            if (id == null || tBrainPage.id == null){
                 return false;
             }
-            return (id.equals(tBrain.id));
+            return (id.equals(tBrainPage.id));
         }
         return super.equals(obj);
     }
