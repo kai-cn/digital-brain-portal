@@ -1,6 +1,10 @@
 package com.kingroad.board.controller;
 
 import com.kingroad.board.domain.TBrainBoard;
+import com.kingroad.board.mapper.TBrainBoardMapper;
+import com.kingroad.boardSetting.domain.TBrainBoardSetting;
+import com.kingroad.boardSetting.service.TBrainBoardSettingService;
+import com.kingroad.util.SnowFlakeConfig;
 import com.kuiren.auth.AuthContext;
 import com.kuiren.common.easyui.EuiPage;
 import com.kuiren.common.easyui.JsonRequestContext;
@@ -18,9 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 @Controller("tBrainBoardController")
 @RequestMapping({"/board/tBrainBoard"})
@@ -28,7 +30,10 @@ import java.util.Objects;
 public class TBrainBoardController {
 	@Autowired
 	protected TBrainBoardService tBrainBoardService;
-
+	@Autowired
+	protected SnowFlakeConfig snowFlakeConfig;
+	@Autowired
+	protected TBrainBoardSettingService tBrainBoardSettingService;
 
 
 	@ApiOperation(value = "根据类型id及pageSize和pageNum进行分页查询 ")
@@ -38,7 +43,7 @@ public class TBrainBoardController {
 			@ApiImplicitParam(name = "name", value = "名称", defaultValue = "", paramType = "query", dataType = "string", required = false),
 	})
 
-	@RequestMapping(method = {RequestMethod.POST}, value = "pageDataList")
+	@RequestMapping(method = {RequestMethod.GET}, value = "pageDataList")
 	@ResponseBody
 	public EuiPage<TBrainBoard> pageDataList(Integer pageSize, Integer pageNumber, TBrainBoard tBrainBoard) {
 		EuiPage<TBrainBoard> up = new EuiPage<>();
@@ -58,11 +63,23 @@ public class TBrainBoardController {
 	}
 
 	@ApiOperation(value = "根据id获取对象")
-	@RequestMapping(method = {RequestMethod.GET,RequestMethod.POST}, value = "getTBrainBoardById")
+	@RequestMapping(method = {RequestMethod.GET}, value = "getTBrainBoardById")
 	@ResponseBody
 	public RetData getTBrainById(String id) {
 		TBrainBoard tBrainBoard = tBrainBoardService.findById(id);
-		return RetData.succuess(tBrainBoard);
+		Map<String,String> map = new HashMap<String,String>();
+		map.put("name",tBrainBoard.getBoardName());
+		map.put("label",tBrainBoard.getBoardParentId());
+		map.put("value",tBrainBoard.getBoardDefaultPageId());
+		map.put("parent",tBrainBoard.getBoardParentId());
+		map.put("type",tBrainBoard.getBoardType().toString());
+		map.put("pagezIndex",tBrainBoard.getBoardLevel().toString());
+		map.put("action",tBrainBoard.getBoardAction().toString());
+		map.put("index",tBrainBoard.getBoardIndex().toString());
+		map.put("status",tBrainBoard.getBoardStatus().toString());
+		map.put("pageContent",tBrainBoard.getBoardDesc());
+		map.put("url",tBrainBoard.getBoardScript());
+		return RetData.succuess(map);
 	}
 
 
@@ -73,7 +90,7 @@ public class TBrainBoardController {
 		JsonRequestContext.setJsonCreator(new JsonCreator());
 		try {
 			if (StringUtil.isNullOrEmpty(tBrainBoard.getId())) {
-				tBrainBoard.setId(null);
+				tBrainBoard.setId(snowFlakeConfig.snowFlakeId());
 				tBrainBoard.setCreateTime(new Date());
 				tBrainBoard.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
 				tBrainBoardService.save(tBrainBoard);
@@ -92,8 +109,16 @@ public class TBrainBoardController {
 	@ResponseBody
 	public RetData delTBrainById(String id) {
 		try {
-			tBrainBoardService.deleteByProp( TBrainBoard.Fields.idName, id);
-			return RetData.succuess("删除成功");
+			TBrainBoardSetting tBrainBoardSetting = tBrainBoardSettingService.findByBoardId(id);
+			if(tBrainBoardSetting==null || !id.equals(tBrainBoardSetting.getBoardId())){
+				tBrainBoardService.deleteByProp( TBrainBoard.Fields.idName, id);
+				if(tBrainBoardSetting != null){
+					tBrainBoardSettingService.deleteByProp(TBrainBoardSetting.Fields.boardIdName,id);
+				}
+				return RetData.succuess("删除成功");
+			}else{
+				return RetData.error("该板块已被群组使用,不可删除");
+			}
 		} catch (Exception e) {
 			return RetData.error("未处理错误：" + e.getMessage());
 		}
@@ -104,6 +129,17 @@ public class TBrainBoardController {
 	@ResponseBody
 	public RetData delTBrainByIds(String ids){
 		try {
+			String[] id =  ids.split("\\,");
+			List<String> list = new ArrayList<String>();
+			for (int i = 0; i < id.length; i++) {
+				list.add(id[i]);
+			}
+			for (String s : list) {
+				TBrainBoardSetting tBrainBoardSetting = tBrainBoardSettingService.findByBoardId(s);
+				if(tBrainBoardSetting!=null && s.equals(tBrainBoardSetting.getBoardId())){
+					return RetData.error("选中的板块中有被群组使用的对象,不可删除");
+				}
+			}
 			tBrainBoardService.deleteByIds(ids);
 			return RetData.succuess("批量删除成功");
 		} catch (Exception e) {
@@ -112,12 +148,30 @@ public class TBrainBoardController {
 	}
 
 	@ApiOperation(value = "查询树结构")
-	@RequestMapping(method = {RequestMethod.POST}, value = "treeselect")
+	@RequestMapping(method = {RequestMethod.GET}, value = "treeselect")
 	@ResponseBody
-	public RetData treeselect(TBrainBoard tBrainBoard)
+	public RetData treeselect()
 	{
-		List<TBrainBoard> tBrainBoards = tBrainBoardService.selectTBrainList(tBrainBoard);
-		return RetData.succuess(tBrainBoardService.buildTBrainTree(tBrainBoards));
+		List<TBrainBoard> tBrainBoards = tBrainBoardService.findAll();
+		List<TBrainBoard> list = tBrainBoardService.buildTBrainBoardTree(tBrainBoards);
+		List<Map<String,String>> listMap = new ArrayList<>();
+		for (TBrainBoard tBrainBoard : list) {
+			Map<String,String> map = new HashMap<String,String>();
+			map.put("name",tBrainBoard.getBoardName());
+			map.put("label",tBrainBoard.getBoardParentId());
+			map.put("value",tBrainBoard.getBoardDefaultPageId());
+			map.put("parent",tBrainBoard.getBoardParentId());
+			map.put("type",tBrainBoard.getBoardType().toString());
+			map.put("pagezIndex",tBrainBoard.getBoardLevel().toString());
+			map.put("action",tBrainBoard.getBoardAction().toString());
+			map.put("index",tBrainBoard.getBoardIndex().toString());
+			map.put("status",tBrainBoard.getBoardStatus().toString());
+			map.put("pageContent",tBrainBoard.getBoardDesc());
+			map.put("url",tBrainBoard.getBoardScript());
+			map.put("children",tBrainBoard.getChildren().toString());
+			listMap.add(map);
+		}
+		return RetData.succuess(listMap);
 	}
 
 
