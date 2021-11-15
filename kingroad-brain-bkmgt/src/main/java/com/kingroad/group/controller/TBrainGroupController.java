@@ -68,7 +68,7 @@ public class TBrainGroupController {
 	@ApiOperation(value = "增加或修改对象")
 	@RequestMapping(method = {RequestMethod.POST}, value = "/saveOrUpdateTBrainGroup")
 	@ResponseBody
-	public RetData saveOrUpdateTBrainGroup(@RequestBody TBrainGroup tBrainGroup) {
+	public RetData saveOrUpdateTBrainGroup(TBrainGroup tBrainGroup) {
 		JsonRequestContext.setJsonCreator(new JsonCreator());
 		try {
 			if (StringUtil.isNullOrEmpty(tBrainGroup.getId())) {
@@ -92,7 +92,7 @@ public class TBrainGroupController {
 	@ResponseBody
 	public RetData delTBrainGroupById(String id) {
 		try {
-			tBrainGroupService.deleteByProp( TBrainGroup.Fields.idName, id);
+			tBrainGroupService.deleteById(id);
 			return RetData.succuess("删除成功");
 		} catch (Exception e) {
 			return RetData.error("未处理错误：" + e.getMessage());
