@@ -1,5 +1,7 @@
 package com.kingroad.group.mapper;
 
+import com.kingroad.group.domain.OrgOrg;
+import com.kingroad.group.domain.OrgUserVO;
 import com.kingroad.group.domain.XtUser;
 import com.kuiren.common.mybatis.mapper.BaseMapper;
 import com.kuiren.common.page.Page;
@@ -94,10 +96,13 @@ public interface TBrainGroupMapper extends BaseMapper<TBrainGroup> {
             + " <if test='xtUser.name != null and xtUser.name != \"\"'>and name like concat('%',#{xtUser.name},'%')    </if>"
             + " </where> ";
 
-    @Select({"<script>", "select * from xt_user " + xtUserWhereStr + "and id not in (select user_id from t_brain_user_group)", "</script>"})
-    List<XtUser> getUserNotInGroup(@Param("xtUser") XtUser xtUser);
+    @Select({"select * from org_org where org_is_delete = '0' order by org_level_code asc"})
+    List<OrgUserVO> getAllOrg();
 
-    @Select({"<script>", "select * from xt_user " + xtUserWhereStr + "and id in (select user_id from t_brain_user_group where group_id = #{id})", "</script>"})
-    List<XtUser> getUserByGroupId(@Param("id") String id, @Param("xtUser") XtUser xtUser);
+    @Select({"select id, name, org_id parent_id, is_out_user from xt_user where logic_delete = '0' and id not in (select user_id from t_brain_user_group) order by sorted_num asc"})
+    List<OrgUserVO> getUserNotInGroup();
+
+    @Select({"<script>", "select * from xt_user where logic_delete = '0' and id in (select user_id from t_brain_user_group where group_id = #{id}) order by sorted_num asc", "</script>"})
+    List<OrgUserVO> getUserByGroupId(@Param("id") String id);
 }
 

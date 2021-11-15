@@ -1,6 +1,6 @@
 package com.kingroad.group.controller;
 
-import com.kingroad.group.domain.XtUser;
+import com.kingroad.group.domain.OrgUserVO;
 import com.kingroad.util.SnowFlakeConfig;
 import com.kuiren.auth.AuthContext;
 import com.kuiren.common.easyui.EuiPage;
@@ -122,20 +122,17 @@ public class TBrainGroupController {
         }
     }
 
-	@ApiOperation(value = "查询未设置群组的人员列表")
-	@RequestMapping(method = {RequestMethod.GET}, value = "getUserNotInGroup")
+	@ApiOperation(value = "查询组织机构人员列表")
+	@RequestMapping(method = {RequestMethod.GET}, value = "getOrgUserVOList")
 	@ResponseBody
-	public RetData getUserNotInGroup(XtUser xtUser) {
-		List<XtUser> xtUsers = tBrainGroupService.getUserNotInGroup(xtUser);
-		return RetData.succuess(xtUsers);
-	}
-
-	@ApiOperation(value = "根据群组id查询人员列表")
-	@RequestMapping(method = {RequestMethod.GET}, value = "getUserByGroupId")
-	@ResponseBody
-	public RetData getUserByGroupId(String id,XtUser xtUser) {
-		List<XtUser> xtUsers = tBrainGroupService.getUserByGroupId(id, xtUser);
-		return RetData.succuess(xtUsers);
+	public RetData getUserByGroupId(String id) {
+		List<OrgUserVO> list = null;
+		if(id == null || id == ""){
+			list = tBrainGroupService.getUserNotInGroup();
+		}else {
+			list = tBrainGroupService.getUserByGroupId(id);
+		}
+		return RetData.succuess(list);
 	}
 
 }

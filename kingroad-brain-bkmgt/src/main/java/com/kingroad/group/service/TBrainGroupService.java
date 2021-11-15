@@ -1,6 +1,7 @@
 package com.kingroad.group.service;
 
-import com.kingroad.group.domain.XtUser;
+import com.kingroad.group.domain.OrgOrg;
+import com.kingroad.group.domain.OrgUserVO;
 import com.kuiren.common.mybatis.service.IMyBatisBaseService;
 import com.kingroad.group.domain.TBrainGroup;
 
@@ -15,8 +16,8 @@ public interface TBrainGroupService extends IMyBatisBaseService<TBrainGroup,Stri
      */
     public int setDefaultGroup(String id);
 
-    public List<XtUser> getUserNotInGroup(XtUser xtUser);
+    public List<OrgUserVO> getUserNotInGroup();
 
-    public List<XtUser> getUserByGroupId(String id, XtUser xtUser);
+    public List<OrgUserVO> getUserByGroupId(String id);
 }
 
