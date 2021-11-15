@@ -44,7 +44,7 @@ public class TBrainPageServiceImpl extends MyBatisBaseService<TBrainPage, String
 
 
     @Override
-    public TBrainPage findByPageName(String tableName, String pageName) {
+    public List<TBrainPage> findByPageName(String tableName, String pageName) {
         return tBrainPageMapper.findByPageName(pageName);
     }
 
@@ -56,10 +56,7 @@ public class TBrainPageServiceImpl extends MyBatisBaseService<TBrainPage, String
     @Override
     public List<Map<String,String>> findAllPage(String tableName, Integer pageSize, Integer pageNumber) {
         PageHelper.startPage(pageNumber, pageSize);
-        System.out.println("pageSize:"+pageSize);
-        System.out.println("pageNumber:"+pageNumber);
         List<TBrainPage> list = tBrainPageMapper.findAll();
-        System.out.println(list.toString());
         List<Map<String,String>> mapList  = new ArrayList<>();
         for (TBrainPage tBrainPage : list) {
 			Map<String, String> map = new HashMap<>();
@@ -87,5 +84,10 @@ public class TBrainPageServiceImpl extends MyBatisBaseService<TBrainPage, String
         }
         System.out.println(mapList.size());
         return mapList;
+    }
+
+    @Override
+    public TBrainPage findByPageNameAndBoardId(String tableName, String pageName, String boardId) {
+        return tBrainPageMapper.selectByPageNameAndBoardId(pageName,boardId);
     }
 }

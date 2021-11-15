@@ -10,10 +10,12 @@ import java.util.Map;
 public interface TBrainPageService extends IMyBatisBaseService<TBrainPage,String> {
 
 
-    TBrainPage findByPageName(String tableName, String pageName);
+    List<TBrainPage> findByPageName(String tableName, String pageName);
 
     List<TBrainPage> findPagesByBoardId(String tableName,String boardId);
 
     List<Map<String,String>> findAllPage(String tableName, Integer pageSize, Integer pageNumber);
+
+    TBrainPage findByPageNameAndBoardId(String tableName,String pageName,String boardId);
 }
 

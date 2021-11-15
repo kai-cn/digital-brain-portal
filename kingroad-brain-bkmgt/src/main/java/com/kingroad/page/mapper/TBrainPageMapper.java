@@ -86,12 +86,15 @@ public interface TBrainPageMapper extends BaseMapper<TBrainPage> {
     int deleteById(String id);
 
     @Select({"select * from ", tableName, " where page_name = #{pageName}"})
-    TBrainPage findByPageName(String pageName);
+    List<TBrainPage> findByPageName(String pageName);
 
     @Select({"select * from ", tableName, " where board_id = #{boardId}"})
     List<TBrainPage> findPagesByBoardId(String boardId);
 
     @Select({"select * from ", tableName})
     List<TBrainPage> findAll();
+
+    @Select({"select * from ", tableName, " where board_id = #{boardId} ,page_name=#{pageName}"})
+    TBrainPage selectByPageNameAndBoardId(String pageName, String boardId);
 }
 

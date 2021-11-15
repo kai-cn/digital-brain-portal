@@ -55,15 +55,13 @@ public class TBrainPageController {
 
     @RequestMapping(method = {RequestMethod.GET}, value = "pageAllList")
     @ResponseBody
-    public List<Map<String,String>> pageList(Integer pageSize, Integer pageNumber) {
-        System.out.println("pageSize:"+pageSize);
-        System.out.println("pageNumber:"+pageNumber);
+    public RetData pageList(Integer pageSize, Integer pageNumber) {
         if (pageNumber == null) {
             pageNumber = 1;
         }
-        List<Map<String,String>> allPage = tBrainPageService.findAllPage(TBrainPage.Fields.tableName, pageSize, pageNumber);
+        List<Map<String, String>> allPage = tBrainPageService.findAllPage(TBrainPage.Fields.tableName, pageSize, pageNumber);
         System.out.println(allPage.toString());
-        return allPage;
+        return RetData.succuess(allPage);
     }
 
     @RequestMapping(method = {RequestMethod.POST}, value = "pageDataList")
@@ -86,7 +84,7 @@ public class TBrainPageController {
     }
 
     @ApiOperation(value = "根据id获取对象")
-    @RequestMapping(method = {RequestMethod.GET, RequestMethod.POST}, value = "getTBrainById")
+    @RequestMapping(method = {RequestMethod.GET}, value = "getTBrainById")
     @ResponseBody
     public RetData getTBrainById(String id) {
         TBrainPage tBrainPage = tBrainPageService.findById(id);
@@ -115,7 +113,7 @@ public class TBrainPageController {
         log.debug("{}", file.getAbsolutePath());
         multipartFile.transferTo(file);
         //  拼接一个可以访问静态资源的url
-        //  http://localhost:8899/xxxx.jpg
+        //  http://localhost:8030/xxxx.jpg
         //  返回上传信息
         return resourceHost + "/" + fullName;
     }
@@ -176,43 +174,46 @@ public class TBrainPageController {
         }
     }
 
-    @ApiOperation(value = "根据名称获取对象")
-    @RequestMapping(method = {RequestMethod.GET}, value = "selTBrainsByPageName")
+    @ApiOperation(value = "根据名称或者版块获取对象")
+    @RequestMapping(method = {RequestMethod.GET}, value = "selTBrains")
     @ResponseBody
-    public Map<String, String> selTBrainsByPageName(String pageName) {
-        TBrainPage tBrainPage = tBrainPageService.findByPageName(TBrainPage.Fields.tableName, pageName);
-        if (tBrainPage == null) {
-            return null;
+    public RetData selTBrainsByPageName(String pageName, String boardId) {
+        if (pageName == null || pageName.equals("")) {
+            List<TBrainPage> list = tBrainPageService.findPagesByBoardId(TBrainPage.Fields.tableName, boardId);
+            List<Map<String, String>> pages = new ArrayList<>();
+            for (TBrainPage t : list) {
+                Map<String, String> map = new HashMap<>();
+                map.put("name", t.getPageName());
+                map.put("parent", t.getBoardId());
+                map.put("type", t.getPageType().toString());
+                map.put("action", t.getPageAction());
+                map.put("imgPath", t.getPageImage());
+                map.put("content", t.getPageDesc());
+                pages.add(map);
+            }
+            return RetData.succuess(pages);
+        } else if (boardId == null || "".equals(boardId)) {
+            List<TBrainPage> list = tBrainPageService.findByPageName(TBrainPage.Fields.tableName, pageName);
+            if (list == null) {
+                return RetData.error("无法找到该页面");
+            } else {
+                List<Map<String, String>> pages = new ArrayList<>();
+                for (TBrainPage t : list) {
+                    Map<String, String> map = new HashMap<>();
+                    map.put("name", t.getPageName());
+                    map.put("parent", t.getBoardId());
+                    map.put("type", t.getPageType().toString());
+                    map.put("action", t.getPageAction());
+                    map.put("imgPath", t.getPageImage());
+                    map.put("content", t.getPageDesc());
+                    pages.add(map);
+                }
+                return RetData.succuess(pages);
+            }
         } else {
-            Map<String, String> map = new HashMap<>();
-            map.put("name", tBrainPage.getPageName());
-            map.put("parent", tBrainPage.getBoardId());
-            map.put("type", tBrainPage.getPageType().toString());
-            map.put("action", tBrainPage.getPageAction());
-            map.put("imgPath", tBrainPage.getPageImage());
-            map.put("content", tBrainPage.getPageDesc());
-            return map;
+            TBrainPage tBrainPage = tBrainPageService.findByPageNameAndBoardId(TBrainPage.Fields.tableName, pageName, boardId);
+            return RetData.succuess(tBrainPage);
         }
     }
-
-    @ApiOperation(value = "根据所属版块获取页面列表")
-    @RequestMapping(method = {RequestMethod.GET}, value = "selTBrainsByBoardId")
-    @ResponseBody
-    public List<Map<String, String>> selTBrainsByBoardId(String boardId) {
-        List<TBrainPage> list = tBrainPageService.findPagesByBoardId(TBrainPage.Fields.tableName, boardId);
-        List<Map<String, String>> pages = new ArrayList<>();
-        for (TBrainPage t : list) {
-            Map<String, String> map = new HashMap<>();
-            map.put("name", t.getPageName());
-            map.put("parent", t.getBoardId());
-            map.put("type", t.getPageType().toString());
-            map.put("action", t.getPageAction());
-            map.put("imgPath", t.getPageImage());
-            map.put("content", t.getPageDesc());
-            pages.add(map);
-        }
-        return pages;
-    }
-
 }
 
