@@ -1,4 +1,4 @@
-package com.kingroad.page.controller;
+package com.kingroad.boardSetting.controller;
 
 import com.kuiren.auth.AuthContext;
 import com.kuiren.common.easyui.EuiPage;
@@ -8,8 +8,8 @@ import com.kuiren.common.json.JsonCreator;
 import com.kuiren.common.page.Page;
 import com.kuiren.common.util.JdbcUtil;
 import com.kuiren.common.util.StringUtil;
-import com.kingroad.page.domain.TBrain;
-import com.kingroad.page.service.TBrainService;
+import com.kingroad.boardSetting.domain.TBrainBoardSetting;
+import com.kingroad.boardSetting.service.TBrainBoardSettingService;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
@@ -27,12 +27,12 @@ import javax.validation.Valid;
 import java.util.Date;
 import java.util.Objects;
 
-@Controller("tBrainController")
-@RequestMapping({"/page/tBrain"})
+@Controller("tBrainBoardSettingController")
+@RequestMapping({"/boardSetting/tBrainBoardSetting"})
 @Slf4j
-public class TBrainController {
+public class TBrainBoardSettingController {
 	@Autowired
-	protected TBrainService tBrainService;
+	protected TBrainBoardSettingService tBrainBoardSettingService;
 
 
 
@@ -45,17 +45,17 @@ public class TBrainController {
 
 	@RequestMapping(method = {RequestMethod.POST}, value = "pageDataList")
 	@ResponseBody
-	public EuiPage<TBrain> pageDataList(Integer pageSize, Integer pageNumber, TBrain tBrain) {
-		EuiPage<TBrain> up = new EuiPage<>();
+	public EuiPage<TBrainBoardSetting> pageDataList(Integer pageSize, Integer pageNumber, TBrainBoardSetting tBrainBoardSetting) {
+		EuiPage<TBrainBoardSetting> up = new EuiPage<>();
 		try {
-			Page<TBrain> page = new Page<>(pageSize);
+			Page<TBrainBoardSetting> page = new Page<>(pageSize);
 			page.setPageNo(pageNumber);
-			page.setMeta(JdbcUtil.distill(tBrain));
-			page = tBrainService.findPageByPage(page);
+			page.setMeta(JdbcUtil.distill(tBrainBoardSetting));
+			page = tBrainBoardSettingService.findPageByPage(page);
 			up.setTotal(page.getTotalCount());
 			up.setRows(page.getResult());
 		} catch (Exception e) {
-			log.error("tBrain 中的 pageDataList ERROR", e);
+			log.error("tBrainBoardSetting 中的 pageDataList ERROR", e);
 		}
 		JsonCreator jc = new JsonCreator().setDateFormat("yyyy-MM-dd hh:mm:ss");
 		JsonRequestContext.setJsonCreator(jc);
@@ -63,29 +63,29 @@ public class TBrainController {
 	}
 
 	@ApiOperation(value = "根据id获取对象")
-	@RequestMapping(method = {RequestMethod.GET,RequestMethod.POST}, value = "getTBrainById")
+	@RequestMapping(method = {RequestMethod.GET,RequestMethod.POST}, value = "getTBrainBoardSettingById")
 	@ResponseBody
-	public RetData getTBrainById(String id) {
-		TBrain tBrain = tBrainService.findById(id);
-		return RetData.succuess(tBrain);
+	public RetData getTBrainBoardSettingById(String id) {
+		TBrainBoardSetting tBrainBoardSetting = tBrainBoardSettingService.findById(id);
+		return RetData.succuess(tBrainBoardSetting);
 	}
 
 
 	@ApiOperation(value = "增加或修改对象")
-	@RequestMapping(method = {RequestMethod.POST}, value = "/saveOrUpdateTBrain")
+	@RequestMapping(method = {RequestMethod.POST}, value = "/saveOrUpdateTBrainBoardSetting")
 	@ResponseBody
-	public RetData saveOrUpdateTBrain(@RequestBody TBrain tBrain) {
+	public RetData saveOrUpdateTBrainBoardSetting(@RequestBody TBrainBoardSetting tBrainBoardSetting) {
 		JsonRequestContext.setJsonCreator(new JsonCreator());
 		try {
-			if (StringUtil.isNullOrEmpty(tBrain.getId())) {
-				tBrain.setId(null);
-				tBrain.setCreateTime(new Date());
-				tBrain.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
-				tBrainService.save(tBrain);
-				return RetData.succuess(tBrain, "新增成功");
+			if (StringUtil.isNullOrEmpty(tBrainBoardSetting.getId())) {
+				tBrainBoardSetting.setId(null);
+				tBrainBoardSetting.setCreateTime(new Date());
+				tBrainBoardSetting.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
+				tBrainBoardSettingService.save(tBrainBoardSetting);
+				return RetData.succuess(tBrainBoardSetting, "新增成功");
 			} else {
-				tBrainService.update(tBrain);
-				return RetData.succuess(tBrain, "更新成功");
+				tBrainBoardSettingService.update(tBrainBoardSetting);
+				return RetData.succuess(tBrainBoardSetting, "更新成功");
 			}
 		} catch (Exception e) {
 			return RetData.error(402, "未知错误");
@@ -93,17 +93,17 @@ public class TBrainController {
 	}
 
 	@ApiOperation(value = "根据id删除对象")
-	@RequestMapping(method = {RequestMethod.POST}, value = "delTBrainById")
+	@RequestMapping(method = {RequestMethod.POST}, value = "delTBrainBoardSettingById")
 	@ResponseBody
-	public RetData delTBrainById(String id) {
+	public RetData delTBrainBoardSettingById(String id) {
 		try {
-			tBrainService.deleteByProp( TBrain.Fields.idName, id);
+			tBrainBoardSettingService.deleteByProp( TBrainBoardSetting.Fields.idName, id);
 			return RetData.succuess("删除成功");
 		} catch (Exception e) {
 			return RetData.error("未处理错误：" + e.getMessage());
 		}
 	}
 
-																					
+													
 }
 

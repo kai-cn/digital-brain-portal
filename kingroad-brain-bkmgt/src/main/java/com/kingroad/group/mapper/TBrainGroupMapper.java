@@ -1,5 +1,8 @@
 package com.kingroad.group.mapper;
 
+import com.kingroad.group.domain.OrgOrg;
+import com.kingroad.group.domain.OrgUserVO;
+import com.kingroad.group.domain.XtUser;
 import com.kuiren.common.mybatis.mapper.BaseMapper;
 import com.kuiren.common.page.Page;
 import com.kingroad.group.domain.TBrainGroup;
@@ -20,6 +23,7 @@ import java.util.Map;
 @Component(value = "tBrainGroupMapper")
 public interface TBrainGroupMapper extends BaseMapper<TBrainGroup> {
 
+    @Override
     public default Map<String, String> getPropColsMap() {
         return TBrainGroup.Fields.propColsMap;
     }
@@ -51,6 +55,7 @@ public interface TBrainGroupMapper extends BaseMapper<TBrainGroup> {
     // 所有列名属性名关联对
     String setColumnFeildsPair = "id = #{id},group_name = #{groupName},group_type_id = #{groupTypeId},group_desc = #{groupDesc},is_default = #{isDefault},create_user = #{createUser},create_time = #{createTime}";
 
+    @Override
     @Select({"<script> ", innerTableNames, whereStr, pageStr, "</script>"})
     @Results({
                         @Result(property = "id", column = "id"),
@@ -63,9 +68,11 @@ public interface TBrainGroupMapper extends BaseMapper<TBrainGroup> {
             })
     List<TBrainGroup> findByPage(@Param("page") Page<TBrainGroup> page);
 
+    @Override
     @Select({"<script>", countTableNames, whereStr, "</script>"})
     int countByPage(@Param("page") Page<TBrainGroup> page);
 
+    @Override
     @Insert({"<script>",
             "insert into ", tableName, " (" + allColumnName + " ) values ",
             "<foreach collection='eList' item='e' index='index' open='(' separator = '),(' close=')' > ", allFieldsNameWithEntity, "</foreach>",
@@ -79,5 +86,23 @@ public interface TBrainGroupMapper extends BaseMapper<TBrainGroup> {
     @Delete({"delete from ", tableName, " where id = #{id}"})
     int deleteById(String id);
 
+    @Update({"update ", tableName, "set is_default = '2' where is_default = '1'"})
+    int resetDefaultGroup();
+
+    @Update({"update ", tableName, "set is_default = '1' where id = #{id}"})
+    int setDefaultGroup(String id);
+
+    String xtUserWhereStr = "<where> 1= 1 "
+            + " <if test='xtUser.name != null and xtUser.name != \"\"'>and name like concat('%',#{xtUser.name},'%')    </if>"
+            + " </where> ";
+
+    @Select({"select * from org_org where org_is_delete = '0' order by org_level_code asc"})
+    List<OrgUserVO> getAllOrg();
+
+    @Select({"select id, name, org_id parent_id, is_out_user from xt_user where logic_delete = '0' and id not in (select user_id from t_brain_user_group) order by sorted_num asc"})
+    List<OrgUserVO> getUserNotInGroup();
+
+    @Select({"<script>", "select * from xt_user where logic_delete = '0' and id in (select user_id from t_brain_user_group where group_id = #{id}) order by sorted_num asc", "</script>"})
+    List<OrgUserVO> getUserByGroupId(@Param("id") String id);
 }
 

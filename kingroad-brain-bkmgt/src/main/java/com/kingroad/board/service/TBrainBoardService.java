@@ -7,16 +7,17 @@ import java.util.List;
 
 public interface TBrainBoardService extends IMyBatisBaseService<TBrainBoard,String> {
 
-    /**
-     * 查询板块管理数据
-     */
-    public List<TBrainBoard> selectTBrainList(TBrainBoard tBrainBoard);
+
 
     /**
      * 构建树结构
      * */
-    public List<TBrainBoard> buildTBrainTree(List<TBrainBoard> tBrainBoards);
+    public List<TBrainBoard> buildTBrainBoardTree(List<TBrainBoard> tBrainBoards);
 
+    /**
+     * 设置默认页面
+     * */
+    public int setDefaultPage(String id);
 }
 
 

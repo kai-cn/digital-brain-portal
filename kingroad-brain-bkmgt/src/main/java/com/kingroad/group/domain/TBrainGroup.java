@@ -19,7 +19,7 @@ import java.util.Map;
 /**
  * 群组管理
  *
- * @author 吴相文
+ * @author jiaokunpeng
  * @date 2021-11-11 14:30:41
  */
 @ApiModel(value = "TBrainGroup", description = "群组管理")

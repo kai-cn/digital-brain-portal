@@ -78,9 +78,6 @@ public interface TBrainBoardMapper extends BaseMapper<TBrainBoard> {
     @Select({"<script>", countTableNames, whereStr, "</script>"})
     int countByPage(@Param("page") Page<TBrainBoard> page);
 
-//    @Select("select * from t_brain_board where board_parent_id is not null and id = #{id}")
-//    int select();
-
     @Insert({"<script>",
             "insert into ", tableName, " (" + allColumnName + " ) values ",
             "<foreach collection='eList' item='e' index='index' open='(' separator = '),(' close=')' > ", allFieldsNameWithEntity, "</foreach>",
@@ -94,7 +91,9 @@ public interface TBrainBoardMapper extends BaseMapper<TBrainBoard> {
     @Delete({"delete from ", tableName, " where id = #{id}"})
     int deleteById(String id);
 
-//    public List<TBrainBoard> selectTBrainList(TBrainBoard tBrainBoard);
-
+    @Update({"update ",tableName, "set board_default_page_id = '0' where board_default_page_id = '1'"})
+    void removeDefaultPage();
+    @Update({"update ",tableName, "set board_default_page_id = '1' where id = #{id}"})
+    int setDefaultPage(String id);
 }
 

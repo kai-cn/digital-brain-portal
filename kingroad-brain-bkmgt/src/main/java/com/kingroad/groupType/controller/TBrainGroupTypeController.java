@@ -1,5 +1,7 @@
 package com.kingroad.groupType.controller;
 
+import com.kingroad.groupType.mapper.TBrainGroupTypeMapper;
+import com.kingroad.util.SnowFlakeConfig;
 import com.kuiren.auth.AuthContext;
 import com.kuiren.common.easyui.EuiPage;
 import com.kuiren.common.easyui.JsonRequestContext;
@@ -25,6 +27,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.validation.Valid;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 
 @Controller("tBrainGroupTypeController")
@@ -33,7 +37,10 @@ import java.util.Objects;
 public class TBrainGroupTypeController {
 	@Autowired
 	protected TBrainGroupTypeService tBrainGroupTypeService;
-
+	@Autowired
+	protected SnowFlakeConfig snowFlakeConfig;
+	@Autowired
+	protected TBrainGroupTypeMapper tBrainGroupTypeMapper;
 
 
 	@ApiOperation(value = "根据类型id及pageSize和pageNum进行分页查询 ")
@@ -43,7 +50,7 @@ public class TBrainGroupTypeController {
 			@ApiImplicitParam(name = "name", value = "名称", defaultValue = "", paramType = "query", dataType = "string", required = false),
 	})
 
-	@RequestMapping(method = {RequestMethod.POST}, value = "pageDataList")
+	@RequestMapping(method = {RequestMethod.GET}, value = "pageDataList")
 	@ResponseBody
 	public EuiPage<TBrainGroupType> pageDataList(Integer pageSize, Integer pageNumber, TBrainGroupType tBrainGroupType) {
 		EuiPage<TBrainGroupType> up = new EuiPage<>();
@@ -63,11 +70,27 @@ public class TBrainGroupTypeController {
 	}
 
 	@ApiOperation(value = "根据id获取对象")
-	@RequestMapping(method = {RequestMethod.GET,RequestMethod.POST}, value = "getTBrainGroupTypeById")
+	@RequestMapping(method = {RequestMethod.GET}, value = "getTBrainGroupTypeById")
 	@ResponseBody
 	public RetData getTBrainGroupTypeById(String id) {
 		TBrainGroupType tBrainGroupType = tBrainGroupTypeService.findById(id);
-		return RetData.succuess(tBrainGroupType);
+		Map<String,String> map = new HashMap<String,String>();
+		map.put("name",tBrainGroupType.getTypeName());
+		map.put("index",tBrainGroupType.getTypeIndex().toString());
+		map.put("pageContent",tBrainGroupType.getTypeDesc());
+		return RetData.succuess(map);
+	}
+
+	@ApiOperation(value = "根据名称获取对象")
+	@RequestMapping(method = {RequestMethod.GET}, value = "getTBrainGroupTypeByTypeName")
+	@ResponseBody
+	public RetData getTBrainGroupTypeByTypeName(String typeName) {
+		TBrainGroupType tBrainGroupType = tBrainGroupTypeService.findByProp(TBrainGroupType.Fields.typeNameName,typeName);
+		Map<String,String> map = new HashMap<String,String>();
+		map.put("name",tBrainGroupType.getTypeName());
+		map.put("index",tBrainGroupType.getTypeIndex().toString());
+		map.put("pageContent",tBrainGroupType.getTypeDesc());
+		return RetData.succuess(map);
 	}
 
 
@@ -78,7 +101,7 @@ public class TBrainGroupTypeController {
 		JsonRequestContext.setJsonCreator(new JsonCreator());
 		try {
 			if (StringUtil.isNullOrEmpty(tBrainGroupType.getId())) {
-				tBrainGroupType.setId(null);
+				tBrainGroupType.setId(snowFlakeConfig.snowFlakeId());
 				tBrainGroupType.setCreateTime(new Date());
 				Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName();
 				tBrainGroupType.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
@@ -100,6 +123,19 @@ public class TBrainGroupTypeController {
 		try {
 			tBrainGroupTypeService.deleteByProp( TBrainGroupType.Fields.idName, id);
 			return RetData.succuess("删除成功");
+		} catch (Exception e) {
+			return RetData.error("未处理错误：" + e.getMessage());
+		}
+	}
+
+
+	@ApiOperation(value = "根据id批量删除对象")
+	@RequestMapping(method = {RequestMethod.POST}, value = "delTBrainGroupTypeByIds")
+	@ResponseBody
+	public RetData delTBrainGroupTypeByIds(String ids) {
+		try {
+			tBrainGroupTypeService.deleteByProp( TBrainGroupType.Fields.idName, ids);
+			return RetData.succuess("批量删除成功");
 		} catch (Exception e) {
 			return RetData.error("未处理错误：" + e.getMessage());
 		}
