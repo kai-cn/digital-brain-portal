@@ -75,6 +75,7 @@ public class TBrainGroupController {
 				tBrainGroup.setId(snowFlakeConfig.snowFlakeId());
 				tBrainGroup.setCreateTime(new Date());
 				tBrainGroup.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
+				tBrainGroup.setIsDefault(2);
 				tBrainGroupService.save(tBrainGroup);
 				return RetData.succuess(tBrainGroup, "新增成功");
 			} else {
