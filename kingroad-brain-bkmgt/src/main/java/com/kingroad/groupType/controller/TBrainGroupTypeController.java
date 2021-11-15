@@ -26,10 +26,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.validation.Valid;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 @Controller("tBrainGroupTypeController")
 @RequestMapping({"/groupType/tBrainGroupType"})
@@ -68,6 +65,15 @@ public class TBrainGroupTypeController {
 		JsonRequestContext.setJsonCreator(jc);
 		return up;
 	}
+
+	@ApiOperation(value = "全查")
+	@RequestMapping(method = {RequestMethod.GET}, value = "findAll")
+	@ResponseBody
+	public RetData findAll() {
+		List<TBrainGroupType> list = tBrainGroupTypeService.findAll();
+		return RetData.succuess(list);
+	}
+
 
 	@ApiOperation(value = "根据id获取对象")
 	@RequestMapping(method = {RequestMethod.GET}, value = "getTBrainGroupTypeById")
