@@ -91,5 +91,9 @@ public interface TBrainBoardMapper extends BaseMapper<TBrainBoard> {
     @Delete({"delete from ", tableName, " where id = #{id}"})
     int deleteById(String id);
 
+    @Update({"update ",tableName, "set board_default_page_id = '0' where board_default_page_id = '1'"})
+    void removeDefaultPage();
+    @Update({"update ",tableName, "set board_default_page_id = '1' where id = #{id}"})
+    int setDefaultPage(String id);
 }
 

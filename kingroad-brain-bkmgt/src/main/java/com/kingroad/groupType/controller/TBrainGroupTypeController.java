@@ -86,7 +86,11 @@ public class TBrainGroupTypeController {
 	@ResponseBody
 	public RetData getTBrainGroupTypeByTypeName(String typeName) {
 		TBrainGroupType tBrainGroupType = tBrainGroupTypeService.findByProp(TBrainGroupType.Fields.typeNameName,typeName);
-		return RetData.succuess(tBrainGroupType);
+		Map<String,String> map = new HashMap<String,String>();
+		map.put("name",tBrainGroupType.getTypeName());
+		map.put("index",tBrainGroupType.getTypeIndex().toString());
+		map.put("pageContent",tBrainGroupType.getTypeDesc());
+		return RetData.succuess(map);
 	}
 
 

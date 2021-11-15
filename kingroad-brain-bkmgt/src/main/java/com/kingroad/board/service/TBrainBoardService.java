@@ -13,6 +13,11 @@ public interface TBrainBoardService extends IMyBatisBaseService<TBrainBoard,Stri
      * 构建树结构
      * */
     public List<TBrainBoard> buildTBrainBoardTree(List<TBrainBoard> tBrainBoards);
+
+    /**
+     * 设置默认页面
+     * */
+    public int setDefaultPage(String id);
 }
 
 

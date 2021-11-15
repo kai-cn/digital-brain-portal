@@ -64,6 +64,12 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 		return returnList;
 	}
 
+	@Override
+	public int setDefaultPage(String id) {
+		tBrainBoardMapper.removeDefaultPage();
+		return tBrainBoardMapper.setDefaultPage(id);
+	}
+
 
 	/**
 	 * 递归列表
