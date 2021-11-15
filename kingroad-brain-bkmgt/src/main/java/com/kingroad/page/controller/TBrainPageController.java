@@ -122,6 +122,10 @@ public class TBrainPageController {
             String[] arr = str.split(",");
             List<String> ids = new ArrayList<>(Arrays.asList(arr));
             for (String id : ids) {
+                TBrainPage tBrainPage = tBrainPageService.findById(id);
+                if (tBrainPage.getBoardId() == null){
+                    return RetData.error("已被群组使用，无法删除");
+                }
                 tBrainPageService.deleteByProp(TBrainPage.Fields.idName, id);
             }
             return RetData.succuess("删除成功");
