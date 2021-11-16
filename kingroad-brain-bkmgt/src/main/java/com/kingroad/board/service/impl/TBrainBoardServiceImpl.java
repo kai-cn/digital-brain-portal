@@ -11,12 +11,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
 @Service("tBrainBoardServiceImpl")
+@Transactional
 public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,String> implements TBrainBoardService {
 
 	@Qualifier("tBrainBoardMapper")
@@ -44,6 +46,7 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 
 
 	@Override
+	@Transactional
 	public List<TBrainBoard> buildTBrainBoardTree(List<TBrainBoard> tBrainBoards) {
 		List<TBrainBoard> returnList = new ArrayList<TBrainBoard>();
 		List<String> tempList = new ArrayList<String>();
@@ -61,13 +64,20 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 				returnList = tBrainBoards;
 			}
 		}
+
 		return returnList;
 	}
 
 	@Override
+	@Transactional
 	public int setDefaultPage(String id) {
 		tBrainBoardMapper.removeDefaultPage();
 		return tBrainBoardMapper.setDefaultPage(id);
+	}
+
+	@Override
+	public List<TBrainBoard> findByBoardType(Integer boardType) {
+		return tBrainBoardMapper.findByBoardType(boardType);
 	}
 
 
