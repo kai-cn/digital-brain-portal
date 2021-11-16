@@ -1,6 +1,6 @@
 package com.kingroad.page.controller;
 
-import com.github.pagehelper.PageInfo;
+
 import com.kingroad.util.SnowFlakeConfig;
 import com.kuiren.auth.AuthContext;
 import com.kuiren.common.easyui.EuiPage;
@@ -110,7 +110,7 @@ public class TBrainPageController {
                 return RetData.error("已被群组使用，无法删除");
             }
         } catch (Exception e) {
-            return RetData.error("未处理错误：" + e.getMessage());
+            return RetData.error(500,"未知错误");
         }
     }
 
@@ -130,7 +130,7 @@ public class TBrainPageController {
             }
             return RetData.succuess("删除成功");
         } catch (Exception e) {
-            return RetData.error("未处理错误：" + e.getMessage());
+            return RetData.error(500,"未知错误");
         }
     }
 
@@ -174,7 +174,7 @@ public class TBrainPageController {
             //  返回上传信息
             return RetData.succuess(url);
         } catch (Exception e) {
-            return RetData.error("未处理错误：" + e.getMessage());
+            return RetData.error(500,"未知错误");
         }
 
     }

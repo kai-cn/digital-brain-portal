@@ -116,7 +116,7 @@ public class TBrainBoardController {
     public RetData delTBrainById(@RequestBody String id) {
         try {
             if(id==null || id.isEmpty()){
-                return RetData.error("id错误");
+                return RetData.error(402,"id错误");
             }
             TBrainBoardSetting tBrainBoardSetting = tBrainBoardSettingService.findByBoardId(id);
             if (tBrainBoardSetting == null || !id.equals(tBrainBoardSetting.getBoardId())) {
@@ -126,10 +126,10 @@ public class TBrainBoardController {
                 }
                 return RetData.succuess("删除成功");
             } else {
-                return RetData.error("该板块已被群组使用,不可删除");
+                return RetData.error(500,"该板块已被群组使用,不可删除");
             }
         } catch (Exception e) {
-            return RetData.error("未处理错误：" + e.getMessage());
+            return RetData.error(500,"未知错误");
         }
     }
 
@@ -139,7 +139,7 @@ public class TBrainBoardController {
     public RetData delTBrainByIds(@RequestBody String ids) {
         try {
             if(ids==null || ids.isEmpty()){
-                return RetData.error("id错误");
+                return RetData.error(402,"id错误");
             }
             String[] id = ids.split("\\,");
             List<String> list = new ArrayList<String>();
@@ -149,13 +149,13 @@ public class TBrainBoardController {
             for (String s : list) {
                 TBrainBoardSetting tBrainBoardSetting = tBrainBoardSettingService.findByBoardId(s);
                 if (tBrainBoardSetting != null && s.equals(tBrainBoardSetting.getBoardId())) {
-                    return RetData.error("选中的板块中有被群组使用的对象,不可删除");
+                    return RetData.error(500,"选中的板块中有被群组使用的对象,不可删除");
                 }
             }
             tBrainBoardService.deleteByIds(ids);
             return RetData.succuess("批量删除成功");
         } catch (Exception e) {
-            return RetData.error("未处理错误：" + e.getMessage());
+            return RetData.error(500,"未知错误");
         }
     }
 
@@ -165,10 +165,9 @@ public class TBrainBoardController {
     public RetData treeselect() {
 		try {
 			List<TBrainBoard> tBrainBoards = tBrainBoardService.findAll();
-			List<TBrainBoard> list = tBrainBoardService.buildTBrainBoardTree(tBrainBoards);
-			return RetData.succuess(list);
+			return RetData.succuess(tBrainBoardService.buildTBrainBoardTree(tBrainBoards));
 		} catch (Exception e) {
-			return RetData.error("未处理错误：" + e.getMessage());
+			return RetData.error(500,"未知错误");
 		}
 	}
 
@@ -181,7 +180,7 @@ public class TBrainBoardController {
 			tBrainBoardService.setDefaultPage(id);
 			return RetData.succuess("设置默认页面成功");
 		} catch (Exception e) {
-			return RetData.error("未处理错误：" + e.getMessage());
+			return RetData.error(500,"未知错误");
 		}
 	}
 

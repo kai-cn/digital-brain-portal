@@ -92,12 +92,12 @@ public class TBrainGroupTypeController {
 	public RetData delTBrainGroupTypeById(@RequestBody String id) {
 		try {
 			if(id==null || id.isEmpty()){
-				return RetData.error("id错误");
+				return RetData.error(402,"id错误");
 			}
 			tBrainGroupTypeService.deleteById(id);
 			return RetData.succuess("删除成功");
 		} catch (Exception e) {
-			return RetData.error("未处理错误：" + e.getMessage());
+			return RetData.error(500,"未知错误");
 		}
 	}
 
@@ -108,12 +108,12 @@ public class TBrainGroupTypeController {
 	public RetData delTBrainGroupTypeByIds(@RequestBody String ids) {
 		try {
 			if(ids==null || ids.isEmpty()){
-				return RetData.error("id错误");
+				return RetData.error(402,"id错误");
 			}
 			tBrainGroupTypeService.deleteByIds(ids);
 			return RetData.succuess("批量删除成功");
 		} catch (Exception e) {
-			return RetData.error("未处理错误：" + e.getMessage());
+			return RetData.error(500,"未知错误");
 		}
 	}
 
