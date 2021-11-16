@@ -1,12 +1,14 @@
 package com.kingroad.board.service.impl;
 
+import com.kingroad.board.domain.TBrainBoard;
 import com.kingroad.board.mapper.TBrainBoardMapper;
+import com.kingroad.board.service.TBrainBoardService;
 import com.kingroad.util.StringUtils;
 import com.kuiren.common.dao.JdbcTemplateDao;
 import com.kuiren.common.mybatis.mapper.BaseMapper;
 import com.kuiren.common.mybatis.service.MyBatisBaseService;
-import com.kingroad.board.domain.TBrainBoard;
-import com.kingroad.board.service.TBrainBoardService;
+import net.sf.json.JSONArray;
+import net.sf.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -67,9 +69,34 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 				returnList = tBrainBoards;
 			}
 		}
-		System.out.println(returnList);
+		JSONArray jsonArray = JSONArray.fromObject(returnList);
+		for (int i = 0; i < jsonArray.size(); i++) {
+			net.sf.json.JSONObject json = (net.sf.json.JSONObject) jsonArray.get(i);
 
-		return returnList;
+			//移除外层空子节点
+			if("[]".equals(json.getString("children"))){
+				json.remove("createTime");
+				json.remove("createUser");
+				json.remove("children");
+				jsonArray.remove(i);
+				jsonArray.add(i,json);
+			}else if(!"[]".equals(json.getString("children"))){//移除内层空子节点
+				JSONArray children =  JSONArray.fromObject(json.get("children"));
+				children.remove("createTime");
+				children.remove("createUser");
+				for (int j = 0; j < children.size(); j++) {
+					JSONObject cJson = (JSONObject) children.get(j);
+					if("[]".equals(cJson.getString("children"))){
+						cJson.remove("createTime");
+						cJson.remove("createUser");
+						cJson.remove("children");
+						((JSONObject) jsonArray.get(j)).put("children",cJson);
+					}
+				}
+			}
+		}
+
+		return jsonArray;
 	}
 
 	@Override
