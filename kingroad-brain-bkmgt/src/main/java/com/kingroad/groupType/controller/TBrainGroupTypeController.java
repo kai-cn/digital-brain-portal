@@ -1,6 +1,8 @@
 package com.kingroad.groupType.controller;
 
+import com.kingroad.groupType.domain.TBrainGroupType;
 import com.kingroad.groupType.mapper.TBrainGroupTypeMapper;
+import com.kingroad.groupType.service.TBrainGroupTypeService;
 import com.kingroad.util.SnowFlakeConfig;
 import com.kuiren.auth.AuthContext;
 import com.kuiren.common.easyui.EuiPage;
@@ -10,23 +12,19 @@ import com.kuiren.common.json.JsonCreator;
 import com.kuiren.common.page.Page;
 import com.kuiren.common.util.JdbcUtil;
 import com.kuiren.common.util.StringUtil;
-import com.kingroad.groupType.domain.TBrainGroupType;
-import com.kingroad.groupType.service.TBrainGroupTypeService;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import javax.validation.Valid;
-import java.util.*;
+import java.util.Date;
+import java.util.Objects;
 
 @Controller("tBrainGroupTypeController")
 @RequestMapping({"/groupType/tBrainGroupType"})
@@ -46,7 +44,6 @@ public class TBrainGroupTypeController {
 			@ApiImplicitParam(name = "pageNumber", value = "页数", defaultValue = "1", paramType = "query", dataType = "int", required = false),
 			@ApiImplicitParam(name = "name", value = "名称", defaultValue = "", paramType = "query", dataType = "string", required = false),
 	})
-
 	@RequestMapping(method = {RequestMethod.GET}, value = "pageDataList")
 	@ResponseBody
 	public EuiPage<TBrainGroupType> pageDataList(Integer pageSize, Integer pageNumber, TBrainGroupType tBrainGroupType) {
@@ -94,7 +91,10 @@ public class TBrainGroupTypeController {
 	@ResponseBody
 	public RetData delTBrainGroupTypeById(String id) {
 		try {
-			tBrainGroupTypeService.deleteByProp( TBrainGroupType.Fields.idName, id);
+			if(id==null || id.isEmpty()){
+				return RetData.error("id错误");
+			}
+			tBrainGroupTypeService.deleteById(id);
 			return RetData.succuess("删除成功");
 		} catch (Exception e) {
 			return RetData.error("未处理错误：" + e.getMessage());
@@ -107,7 +107,10 @@ public class TBrainGroupTypeController {
 	@ResponseBody
 	public RetData delTBrainGroupTypeByIds(String ids) {
 		try {
-			tBrainGroupTypeService.deleteByProp( TBrainGroupType.Fields.idName, ids);
+			if(ids==null || ids.isEmpty()){
+				return RetData.error("id错误");
+			}
+			tBrainGroupTypeService.deleteByIds(ids);
 			return RetData.succuess("批量删除成功");
 		} catch (Exception e) {
 			return RetData.error("未处理错误：" + e.getMessage());

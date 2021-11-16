@@ -9,8 +9,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service("tBrainGroupTypeServiceImpl")
+@Transactional
 public class TBrainGroupTypeServiceImpl extends MyBatisBaseService<TBrainGroupType,String> implements TBrainGroupTypeService {
 	public TBrainGroupTypeServiceImpl() {
 		super();
