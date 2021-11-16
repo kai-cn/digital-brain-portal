@@ -1,11 +1,8 @@
 package com.kingroad.group.mapper;
 
-import com.kingroad.group.domain.OrgOrg;
-import com.kingroad.group.domain.OrgUserVO;
-import com.kingroad.group.domain.XtUser;
+import com.kingroad.group.domain.*;
 import com.kuiren.common.mybatis.mapper.BaseMapper;
 import com.kuiren.common.page.Page;
-import com.kingroad.group.domain.TBrainGroup;
 import org.apache.ibatis.annotations.*;
 import org.springframework.stereotype.Component;
 
@@ -99,10 +96,22 @@ public interface TBrainGroupMapper extends BaseMapper<TBrainGroup> {
     @Select({"select * from org_org where org_is_delete = '0' order by org_level_code asc"})
     List<OrgUserVO> getAllOrg();
 
-    @Select({"select id, name, org_id parent_id, is_out_user from xt_user where logic_delete = '0' and id not in (select user_id from t_brain_user_group) order by sorted_num asc"})
-    List<OrgUserVO> getUserNotInGroup();
+    @Select({"select id, name, org_id parent_id, is_out_user from xt_user where logic_delete = '0' and id not in (select user_id from t_brain_user_group where group_id = #{id}) order by sorted_num asc"})
+    List<OrgUserVO> getUserNotInGroup(@Param("id") String id);
 
     @Select({"<script>", "select * from xt_user where logic_delete = '0' and id in (select user_id from t_brain_user_group where group_id = #{id}) order by sorted_num asc", "</script>"})
     List<OrgUserVO> getUserByGroupId(@Param("id") String id);
+
+    @Select({"select a.*,b.group_name from t_brain_user_group a left join t_brain_group b on a.group_id = b.id"})
+    List<TBrainUserGroup> getAllUserGroup();
+
+    @Delete({"delete from t_brain_user_group where group_id = #{groupId}"})
+    int delBygroupId(@Param("groupId") String groupId);
+
+    @Delete({"delete from t_brain_user_group where user_id = #{userId}"})
+    int delByUserid(@Param("userId") String userId);
+
+    @Insert({"insert into t_brain_user_group values(#{dto.id},#{dto.groupId},#{dto.userId},#{dto.createUser},#{dto.createTime})"})
+    int saveUserGroup(@Param("dto") TBrainUserGroup tBrainUserGroup);
 }
 
