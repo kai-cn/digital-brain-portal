@@ -1,7 +1,7 @@
-package com.kingroad.boardSetting.service;
+package com.kingroad.board.service;
 
+import com.kingroad.board.domain.TBrainBoardSetting;
 import com.kuiren.common.mybatis.service.IMyBatisBaseService;
-import com.kingroad.boardSetting.domain.TBrainBoardSetting;
 
 public interface TBrainBoardSettingService extends IMyBatisBaseService<TBrainBoardSetting,String> {
     TBrainBoardSetting findByBoardId(String boardId);

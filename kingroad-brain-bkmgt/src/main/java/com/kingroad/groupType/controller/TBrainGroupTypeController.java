@@ -66,39 +66,6 @@ public class TBrainGroupTypeController {
 		return up;
 	}
 
-	@ApiOperation(value = "全查")
-	@RequestMapping(method = {RequestMethod.GET}, value = "findAll")
-	@ResponseBody
-	public RetData findAll() {
-		List<TBrainGroupType> list = tBrainGroupTypeService.findAll();
-		return RetData.succuess(list);
-	}
-
-
-	@ApiOperation(value = "根据id获取对象")
-	@RequestMapping(method = {RequestMethod.GET}, value = "getTBrainGroupTypeById")
-	@ResponseBody
-	public RetData getTBrainGroupTypeById(String id) {
-		TBrainGroupType tBrainGroupType = tBrainGroupTypeService.findById(id);
-		Map<String,String> map = new HashMap<String,String>();
-		map.put("name",tBrainGroupType.getTypeName());
-		map.put("index",tBrainGroupType.getTypeIndex().toString());
-		map.put("pageContent",tBrainGroupType.getTypeDesc());
-		return RetData.succuess(map);
-	}
-
-	@ApiOperation(value = "根据名称获取对象")
-	@RequestMapping(method = {RequestMethod.GET}, value = "getTBrainGroupTypeByTypeName")
-	@ResponseBody
-	public RetData getTBrainGroupTypeByTypeName(String typeName) {
-		TBrainGroupType tBrainGroupType = tBrainGroupTypeService.findByProp(TBrainGroupType.Fields.typeNameName,typeName);
-		Map<String,String> map = new HashMap<String,String>();
-		map.put("name",tBrainGroupType.getTypeName());
-		map.put("index",tBrainGroupType.getTypeIndex().toString());
-		map.put("pageContent",tBrainGroupType.getTypeDesc());
-		return RetData.succuess(map);
-	}
-
 
 	@ApiOperation(value = "增加或修改对象")
 	@RequestMapping(method = {RequestMethod.POST}, value = "/saveOrUpdateTBrainGroupType")

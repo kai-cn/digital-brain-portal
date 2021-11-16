@@ -1,8 +1,8 @@
-package com.kingroad.boardSetting.mapper;
+package com.kingroad.board.mapper;
 
+import com.kingroad.board.domain.TBrainBoardSetting;
 import com.kuiren.common.mybatis.mapper.BaseMapper;
 import com.kuiren.common.page.Page;
-import com.kingroad.boardSetting.domain.TBrainBoardSetting;
 import org.apache.ibatis.annotations.*;
 import org.springframework.stereotype.Component;
 

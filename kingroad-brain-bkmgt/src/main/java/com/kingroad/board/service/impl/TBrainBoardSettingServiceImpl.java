@@ -1,17 +1,19 @@
-package com.kingroad.boardSetting.service.impl;
+package com.kingroad.board.service.impl;
 
-import com.kingroad.boardSetting.mapper.TBrainBoardSettingMapper;
+import com.kingroad.board.domain.TBrainBoardSetting;
+import com.kingroad.board.mapper.TBrainBoardSettingMapper;
+import com.kingroad.board.service.TBrainBoardSettingService;
 import com.kuiren.common.dao.JdbcTemplateDao;
 import com.kuiren.common.mybatis.mapper.BaseMapper;
 import com.kuiren.common.mybatis.service.MyBatisBaseService;
-import com.kingroad.boardSetting.domain.TBrainBoardSetting;
-import com.kingroad.boardSetting.service.TBrainBoardSettingService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service("tBrainBoardSettingServiceImpl")
+@Transactional
 public class TBrainBoardSettingServiceImpl extends MyBatisBaseService<TBrainBoardSetting,String> implements TBrainBoardSettingService {
 	public TBrainBoardSettingServiceImpl() {
 		super();

@@ -1,4 +1,4 @@
-package com.kingroad.boardSetting.domain;
+package com.kingroad.board.domain;
 
 import com.kuiren.common.mybatis.util.GenerateUUID;
 import io.swagger.annotations.ApiModel;
@@ -9,7 +9,6 @@ import tk.mybatis.mapper.annotation.KeySql;
 
 import javax.persistence.Id;
 import javax.persistence.Table;
-import java.math.BigDecimal;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
