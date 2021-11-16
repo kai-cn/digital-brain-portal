@@ -113,7 +113,7 @@ public class TBrainBoardController {
     @ApiOperation(value = "根据id删除对象")
     @RequestMapping(method = {RequestMethod.POST}, value = "delTBrainById")
     @ResponseBody
-    public RetData delTBrainById(String id) {
+    public RetData delTBrainById(@RequestBody String id) {
         try {
             if(id==null || id.isEmpty()){
                 return RetData.error("id错误");
@@ -136,7 +136,7 @@ public class TBrainBoardController {
     @ApiOperation(value = "根据id批量删除对象")
     @RequestMapping(method = {RequestMethod.POST}, value = "delTBrainByIds")
     @ResponseBody
-    public RetData delTBrainByIds(String ids) {
+    public RetData delTBrainByIds(@RequestBody String ids) {
         try {
             if(ids==null || ids.isEmpty()){
                 return RetData.error("id错误");
@@ -176,7 +176,7 @@ public class TBrainBoardController {
 	@ApiOperation(value = "设置默认页面")
 	@RequestMapping(method = {RequestMethod.POST}, value = "setDefaultPage")
 	@ResponseBody
-	public RetData setDefaultPage(String id) {
+	public RetData setDefaultPage(@RequestBody String id) {
 		try {
 			tBrainBoardService.setDefaultPage(id);
 			return RetData.succuess("设置默认页面成功");

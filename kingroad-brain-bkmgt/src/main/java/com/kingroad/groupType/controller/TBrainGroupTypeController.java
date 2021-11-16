@@ -89,7 +89,7 @@ public class TBrainGroupTypeController {
 	@ApiOperation(value = "根据id删除对象")
 	@RequestMapping(method = {RequestMethod.POST}, value = "delTBrainGroupTypeById")
 	@ResponseBody
-	public RetData delTBrainGroupTypeById(String id) {
+	public RetData delTBrainGroupTypeById(@RequestBody String id) {
 		try {
 			if(id==null || id.isEmpty()){
 				return RetData.error("id错误");
@@ -105,7 +105,7 @@ public class TBrainGroupTypeController {
 	@ApiOperation(value = "根据id批量删除对象")
 	@RequestMapping(method = {RequestMethod.POST}, value = "delTBrainGroupTypeByIds")
 	@ResponseBody
-	public RetData delTBrainGroupTypeByIds(String ids) {
+	public RetData delTBrainGroupTypeByIds(@RequestBody String ids) {
 		try {
 			if(ids==null || ids.isEmpty()){
 				return RetData.error("id错误");
