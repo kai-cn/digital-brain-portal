@@ -48,11 +48,14 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 	@Override
 	@Transactional
 	public List<TBrainBoard> buildTBrainBoardTree(List<TBrainBoard> tBrainBoards) {
+		//构建返回数组
 		List<TBrainBoard> returnList = new ArrayList<TBrainBoard>();
+		//创建数组存放全查数据中的id
 		List<String> tempList = new ArrayList<String>();
 		for (TBrainBoard brain : tBrainBoards) {
 			tempList.add(brain.getId());
 		}
+		//遍历全查出的对象
 		for(Iterator<TBrainBoard> iterator = tBrainBoards.iterator(); iterator.hasNext();){
 			TBrainBoard brain = (TBrainBoard)iterator.next();
 			//如果是顶级节点,则遍历
@@ -64,6 +67,7 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 				returnList = tBrainBoards;
 			}
 		}
+		System.out.println(returnList);
 
 		return returnList;
 	}
@@ -98,17 +102,18 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 	/**
 	 * 获取子节点列表
 	 */
-	 private List<TBrainBoard> getChildList(List<TBrainBoard> list, TBrainBoard tBrainBoard){
-	 	List<TBrainBoard> tList = new ArrayList<TBrainBoard>();
-	 	Iterator<TBrainBoard> iterator = list.iterator();
-	 	while(iterator.hasNext()){
-			TBrainBoard t = (TBrainBoard)iterator.next();
+	private List<TBrainBoard> getChildList(List<TBrainBoard> list, TBrainBoard tBrainBoard){
+		List<TBrainBoard> tList = new ArrayList<TBrainBoard>();
+		Iterator<TBrainBoard> iterator = list.iterator();
+		while(iterator.hasNext()){
+			TBrainBoard t = iterator.next();
+//			if(StringUtils.isNotNull(t.getBoardParentId()) && tBrainBoard.getId().equals(t.getBoardParentId())){
 			if(StringUtils.isNotNull(t.getBoardParentId()) && tBrainBoard.getId().equals(t.getBoardParentId())){
 				tList.add(t);
 			}
 		}
-	 	return tList;
-	 }
+		return tList;
+	}
 
 	/**
 	 * 判断是否有子节点

@@ -53,17 +53,17 @@ public class TBrainBoard implements java.io.Serializable {
     @ApiModelProperty(value = "创建时间")
     private Date createTime;
 
-    /** 子节点 */
+//    /** 子节点 */
     private List<TBrainBoard> children = new ArrayList<TBrainBoard>();
-    public List<TBrainBoard> getChildren()
-    {
-        return children;
-    }
-
-    public void setChildren(List<TBrainBoard> children)
-    {
-        this.children = children;
-    }
+//    public List<TBrainBoard> getChildren()
+//    {
+//        return children;
+//    }
+//
+//    public void setChildren(List<TBrainBoard> children)
+//    {
+//        this.children = children;
+//    }
 
     public TBrainBoard() {
     }
