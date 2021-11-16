@@ -1,7 +1,6 @@
 package com.kingroad.page.service.impl;
 
 import com.github.pagehelper.PageHelper;
-import com.github.pagehelper.PageInfo;
 import com.kingroad.page.mapper.TBrainPageMapper;
 import com.kuiren.common.dao.JdbcTemplateDao;
 import com.kuiren.common.mybatis.mapper.BaseMapper;
@@ -12,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 @Service("tBrainPageServiceImpl")
+@Transactional
 public class TBrainPageServiceImpl extends MyBatisBaseService<TBrainPage, String> implements TBrainPageService {
     public TBrainPageServiceImpl() {
         super();

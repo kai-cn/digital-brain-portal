@@ -78,7 +78,7 @@ public class TBrainPageController {
     @ApiOperation(value = "增加或修改对象")
     @RequestMapping(method = {RequestMethod.POST}, value = "/saveOrUpdateTBrain")
     @ResponseBody
-    public RetData saveOrUpdateTBrain(@RequestBody TBrainPage tBrainPage) {
+    public RetData saveOrUpdateTBrain(TBrainPage tBrainPage) {
         JsonRequestContext.setJsonCreator(new JsonCreator());
         try {
             if (StringUtil.isNullOrEmpty(tBrainPage.getId())) {
@@ -123,7 +123,7 @@ public class TBrainPageController {
             List<String> ids = new ArrayList<>(Arrays.asList(arr));
             for (String id : ids) {
                 TBrainPage tBrainPage = tBrainPageService.findById(id);
-                if (tBrainPage.getBoardId() == null){
+                if (tBrainPage.getBoardId() != null){
                     return RetData.error("已被群组使用，无法删除");
                 }
                 tBrainPageService.deleteByProp(TBrainPage.Fields.idName, id);
