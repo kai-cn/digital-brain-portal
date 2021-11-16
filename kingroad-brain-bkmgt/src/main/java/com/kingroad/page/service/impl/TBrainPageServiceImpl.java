@@ -91,4 +91,9 @@ public class TBrainPageServiceImpl extends MyBatisBaseService<TBrainPage, String
     public TBrainPage findByPageNameAndBoardId(String tableName, String pageName, String boardId) {
         return tBrainPageMapper.selectByPageNameAndBoardId(pageName,boardId);
     }
+
+
+    public TBrainPage findById(String tableName,String id){
+        return tBrainPageMapper.findById(id);
+    }
 }

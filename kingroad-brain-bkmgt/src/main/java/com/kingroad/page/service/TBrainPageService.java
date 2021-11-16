@@ -17,5 +17,7 @@ public interface TBrainPageService extends IMyBatisBaseService<TBrainPage,String
     List<Map<String,String>> findAllPage(String tableName, Integer pageSize, Integer pageNumber);
 
     TBrainPage findByPageNameAndBoardId(String tableName,String pageName,String boardId);
+
+    TBrainPage findById(String tableName,String id);
 }
 
