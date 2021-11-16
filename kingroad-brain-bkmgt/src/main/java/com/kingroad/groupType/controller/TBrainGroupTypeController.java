@@ -94,7 +94,7 @@ public class TBrainGroupTypeController {
 	@ResponseBody
 	public RetData delTBrainGroupTypeById(String id) {
 		try {
-			tBrainGroupTypeService.deleteByProp( TBrainGroupType.Fields.idName, id);
+			tBrainGroupTypeService.deleteById(id);
 			return RetData.succuess("删除成功");
 		} catch (Exception e) {
 			return RetData.error("未处理错误：" + e.getMessage());

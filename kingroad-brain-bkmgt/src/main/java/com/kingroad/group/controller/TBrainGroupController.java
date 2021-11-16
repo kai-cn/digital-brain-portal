@@ -68,7 +68,7 @@ public class TBrainGroupController {
 	@ApiOperation(value = "增加或修改对象")
 	@RequestMapping(method = {RequestMethod.POST}, value = "/saveOrUpdateTBrainGroup")
 	@ResponseBody
-	public RetData saveOrUpdateTBrainGroup(TBrainGroup tBrainGroup) {
+	public RetData saveOrUpdateTBrainGroup(@RequestBody TBrainGroup tBrainGroup) {
 		JsonRequestContext.setJsonCreator(new JsonCreator());
 		try {
 			if (StringUtil.isNullOrEmpty(tBrainGroup.getId())) {
@@ -90,7 +90,7 @@ public class TBrainGroupController {
 	@ApiOperation(value = "根据id删除对象")
 	@RequestMapping(method = {RequestMethod.POST}, value = "delTBrainGroupById")
 	@ResponseBody
-	public RetData delTBrainGroupById(String id) {
+	public RetData delTBrainGroupById(@RequestBody String id) {
 		try {
 			tBrainGroupService.deleteById(id);
 			return RetData.succuess("删除成功");
@@ -102,7 +102,7 @@ public class TBrainGroupController {
     @ApiOperation(value = "批量删除对象")
     @RequestMapping(method = {RequestMethod.POST}, value = "delTBrainGroupByIds")
     @ResponseBody
-    public RetData delTBrainGroupByIds(String ids) {
+    public RetData delTBrainGroupByIds(@RequestBody String ids) {
         try {
             tBrainGroupService.deleteByIds(ids);
             return RetData.succuess("删除成功");
@@ -114,7 +114,7 @@ public class TBrainGroupController {
     @ApiOperation(value = "设置默认群组")
     @RequestMapping(method = {RequestMethod.POST}, value = "setDefaultGroup")
     @ResponseBody
-    public RetData setDefaultGroup(String id) {
+    public RetData setDefaultGroup(@RequestBody String id) {
         try {
 			tBrainGroupService.setDefaultGroup(id);
             return RetData.succuess("修改成功");
