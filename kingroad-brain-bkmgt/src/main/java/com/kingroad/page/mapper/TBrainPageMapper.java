@@ -96,5 +96,8 @@ public interface TBrainPageMapper extends BaseMapper<TBrainPage> {
 
     @Select({"select * from ", tableName, " where board_id = #{boardId} ,page_name=#{pageName}"})
     TBrainPage selectByPageNameAndBoardId(String pageName, String boardId);
+
+    @Select({"select * from ", tableName, " where id=#{id}"})
+    TBrainPage findById(String id);
 }
 

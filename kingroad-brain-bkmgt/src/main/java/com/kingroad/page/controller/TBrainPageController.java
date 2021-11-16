@@ -78,7 +78,7 @@ public class TBrainPageController {
     @ApiOperation(value = "增加或修改对象")
     @RequestMapping(method = {RequestMethod.POST}, value = "/saveOrUpdateTBrain")
     @ResponseBody
-    public RetData saveOrUpdateTBrain(TBrainPage tBrainPage) {
+    public RetData saveOrUpdateTBrain(@RequestBody TBrainPage tBrainPage) {
         JsonRequestContext.setJsonCreator(new JsonCreator());
         try {
             if (StringUtil.isNullOrEmpty(tBrainPage.getId())) {
@@ -99,10 +99,10 @@ public class TBrainPageController {
     @ApiOperation(value = "根据id删除对象")
     @RequestMapping(method = {RequestMethod.POST}, value = "delTBrainById")
     @ResponseBody
-    public RetData delTBrainById(String id) {
-
+    public RetData delTBrainById(@RequestBody String id) {
         try {
-            TBrainPage tBrainPage = tBrainPageService.findById(id);
+            TBrainPage tBrainPage = tBrainPageService.findById(TBrainPage.Fields.tableName, id);
+            System.out.println(tBrainPage.toString());
             if (tBrainPage.getBoardId() == null) {
                 tBrainPageService.deleteByProp(TBrainPage.Fields.idName, id);
                 return RetData.succuess("删除成功");
@@ -117,13 +117,13 @@ public class TBrainPageController {
     @ApiOperation(value = "根据id批量删除对象")
     @RequestMapping(method = {RequestMethod.POST}, value = "delTBrainsById")
     @ResponseBody
-    public RetData delTBrainsById(String str) {
+    public RetData delTBrainsById(@RequestBody String str) {
         try {
             String[] arr = str.split(",");
             List<String> ids = new ArrayList<>(Arrays.asList(arr));
             for (String id : ids) {
-                TBrainPage tBrainPage = tBrainPageService.findById(id);
-                if (tBrainPage.getBoardId() != null){
+                TBrainPage tBrainPage = tBrainPageService.findById(TBrainPage.Fields.tableName, id);
+                if (tBrainPage.getBoardId() != null) {
                     return RetData.error("已被群组使用，无法删除");
                 }
                 tBrainPageService.deleteByProp(TBrainPage.Fields.idName, id);
@@ -134,46 +134,50 @@ public class TBrainPageController {
         }
     }
 
-//    @ApiOperation(value = "根据名称或者版块获取对象")
-//    @RequestMapping(method = {RequestMethod.GET}, value = "selTBrains")
-//    @ResponseBody
-//    public RetData selTBrainsByPageName(String pageName, String boardId) {
-//        if (pageName == null || pageName.equals("")) {
-//            List<TBrainPage> list = tBrainPageService.findPagesByBoardId(TBrainPage.Fields.tableName, boardId);
-//            List<Map<String, String>> pages = new ArrayList<>();
-//            for (TBrainPage t : list) {
-//                Map<String, String> map = new HashMap<>();
-//                map.put("name", t.getPageName());
-//                map.put("parent", t.getBoardId());
-//                map.put("type", t.getPageType().toString());
-//                map.put("action", t.getPageAction());
-//                map.put("imgPath", t.getPageImage());
-//                map.put("content", t.getPageDesc());
-//                pages.add(map);
-//            }
-//            return RetData.succuess(pages);
-//        } else if (boardId == null || "".equals(boardId)) {
-//            List<TBrainPage> list = tBrainPageService.findByPageName(TBrainPage.Fields.tableName, pageName);
-//            if (list == null) {
-//                return RetData.error("无法找到该页面");
-//            } else {
-//                List<Map<String, String>> pages = new ArrayList<>();
-//                for (TBrainPage t : list) {
-//                    Map<String, String> map = new HashMap<>();
-//                    map.put("name", t.getPageName());
-//                    map.put("parent", t.getBoardId());
-//                    map.put("type", t.getPageType().toString());
-//                    map.put("action", t.getPageAction());
-//                    map.put("imgPath", t.getPageImage());
-//                    map.put("content", t.getPageDesc());
-//                    pages.add(map);
-//                }
-//                return RetData.succuess(pages);
-//            }
-//        } else {
-//            TBrainPage tBrainPage = tBrainPageService.findByPageNameAndBoardId(TBrainPage.Fields.tableName, pageName, boardId);
-//            return RetData.succuess(tBrainPage);
-//        }
-//    }
+
+    //H:/filesave
+    @Value("${kingroad.resource.path}")
+    private String resourcePath;
+
+    //http://172.30.1.62:8022
+    @Value("${kingroad.resource.host}")
+    private String resourceHost;
+
+    @ApiOperation(value = "上传图片")
+    @RequestMapping(method = {RequestMethod.POST}, value = "filesave")
+    @ResponseBody
+    public RetData uploadImage(MultipartFile multipartFile) throws IOException {
+        try {
+            //  确定要上传的路径
+            File folder = new File(resourcePath);
+            //  创建路径以确保路径存在
+            folder.mkdirs();
+            //  创建随机的文件名
+            String name = UUID.randomUUID().toString();
+            //  确定扩展名
+            String original = multipartFile.getOriginalFilename();
+            //   aj.a.de.jpg
+            //   01234567890
+            String ext = original.substring(
+                    original.lastIndexOf("."));
+            String fullName = name + ext;
+            log.debug("即将上传的文件名为:{}", fullName);
+            //  创建上传文件路径的File对象
+            File file = new File(folder, fullName);
+            //  执行保存文件到服务器硬盘
+            log.debug("{}", file.getAbsolutePath());
+            multipartFile.transferTo(file);
+            //  拼接一个可以访问静态资源的url
+            //  http://172.30.1.62:8022/H:/filesave/xxxx.xxx
+            String url = resourceHost + "/" + resourcePath + "/" + fullName;
+
+            //  返回上传信息
+            return RetData.succuess(url);
+        } catch (Exception e) {
+            return RetData.error("未处理错误：" + e.getMessage());
+        }
+
+    }
+
 }
 
