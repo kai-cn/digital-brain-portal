@@ -96,8 +96,8 @@ public interface TBrainBoardMapper extends BaseMapper<TBrainBoard> {
     @Update({"update ",tableName, "set board_default_page_id = '1' where id = #{id}"})
     int setDefaultPage(String id);
 
-    @Select({"select id,board_name,board_parent_id,board_level,board_type,board_action,board_index,board_status,board_desc,board_default_page_id,board_script from",
-            tableName, "where board_type = #{boardType}"})
-    List<TBrainBoard> findByBoardType(Integer boardType);
+    @Select({"<script>","select id,board_name,board_parent_id,board_level,board_type,board_action,board_index,board_status,board_desc,board_default_page_id,board_script from",
+            tableName, "where board_type = #{boardType}","</script>"})
+    List<TBrainBoard> findByBoardType(@Param("boardType") Integer boardType);
 }
 

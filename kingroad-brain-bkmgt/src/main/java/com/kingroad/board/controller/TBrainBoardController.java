@@ -115,6 +115,9 @@ public class TBrainBoardController {
     @ResponseBody
     public RetData delTBrainById(String id) {
         try {
+            if(id==null || id.isEmpty()){
+                return RetData.error("id错误");
+            }
             TBrainBoardSetting tBrainBoardSetting = tBrainBoardSettingService.findByBoardId(id);
             if (tBrainBoardSetting == null || !id.equals(tBrainBoardSetting.getBoardId())) {
                 tBrainBoardService.deleteByProp(TBrainBoard.Fields.idName, id);
@@ -135,6 +138,9 @@ public class TBrainBoardController {
     @ResponseBody
     public RetData delTBrainByIds(String ids) {
         try {
+            if(ids==null || ids.isEmpty()){
+                return RetData.error("id错误");
+            }
             String[] id = ids.split("\\,");
             List<String> list = new ArrayList<String>();
             for (int i = 0; i < id.length; i++) {

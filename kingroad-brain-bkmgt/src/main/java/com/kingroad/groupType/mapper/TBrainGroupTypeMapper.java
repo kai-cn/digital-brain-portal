@@ -74,8 +74,5 @@ public interface TBrainGroupTypeMapper extends BaseMapper<TBrainGroupType> {
     })
     int update(TBrainGroupType e);
 
-    @Delete({"delete from ", tableName, " where id = #{id}"})
-    int deleteById(String id);
-
 }
 
