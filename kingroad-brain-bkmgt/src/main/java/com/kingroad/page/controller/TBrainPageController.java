@@ -146,7 +146,7 @@ public class TBrainPageController {
     @ApiOperation(value = "上传图片")
     @RequestMapping(method = {RequestMethod.POST}, value = "filesave")
     @ResponseBody
-    public RetData uploadImage(MultipartFile multipartFile) throws IOException {
+    public RetData uploadImage(@RequestBody MultipartFile multipartFile) throws IOException {
         try {
             //  确定要上传的路径
             File folder = new File(resourcePath);
@@ -169,7 +169,7 @@ public class TBrainPageController {
             multipartFile.transferTo(file);
             //  拼接一个可以访问静态资源的url
             //  http://172.30.1.62:8022/H:/filesave/xxxx.xxx
-            String url = resourceHost + "/" + resourcePath + "/" + fullName;
+            String url = resourcePath + "/" + fullName;
 
             //  返回上传信息
             return RetData.succuess(url);
