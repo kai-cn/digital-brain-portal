@@ -78,7 +78,7 @@ public class TBrainPageController {
     @ApiOperation(value = "增加或修改对象")
     @RequestMapping(method = {RequestMethod.POST}, value = "/saveOrUpdateTBrain")
     @ResponseBody
-    public RetData saveOrUpdateTBrain(TBrainPage tBrainPage) {
+    public RetData saveOrUpdateTBrain(@RequestBody TBrainPage tBrainPage) {
         JsonRequestContext.setJsonCreator(new JsonCreator());
         try {
             if (StringUtil.isNullOrEmpty(tBrainPage.getId())) {
@@ -99,7 +99,7 @@ public class TBrainPageController {
     @ApiOperation(value = "根据id删除对象")
     @RequestMapping(method = {RequestMethod.POST}, value = "delTBrainById")
     @ResponseBody
-    public RetData delTBrainById(String id) {
+    public RetData delTBrainById(@RequestBody String id) {
         try {
             TBrainPage tBrainPage = tBrainPageService.findById(TBrainPage.Fields.tableName, id);
             System.out.println(tBrainPage.toString());
@@ -117,7 +117,7 @@ public class TBrainPageController {
     @ApiOperation(value = "根据id批量删除对象")
     @RequestMapping(method = {RequestMethod.POST}, value = "delTBrainsById")
     @ResponseBody
-    public RetData delTBrainsById(String str) {
+    public RetData delTBrainsById(@RequestBody String str) {
         try {
             String[] arr = str.split(",");
             List<String> ids = new ArrayList<>(Arrays.asList(arr));
