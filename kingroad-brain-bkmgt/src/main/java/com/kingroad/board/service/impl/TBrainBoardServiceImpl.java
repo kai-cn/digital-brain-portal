@@ -49,7 +49,7 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 
 	@Override
 	@Transactional
-	public List<TBrainBoard> buildTBrainBoardTree(List<TBrainBoard> tBrainBoards) {
+	public JSONArray buildTBrainBoardTree(List<TBrainBoard> tBrainBoards) {
 		//构建返回数组
 		List<TBrainBoard> returnList = new ArrayList<TBrainBoard>();
 		//创建数组存放全查数据中的id

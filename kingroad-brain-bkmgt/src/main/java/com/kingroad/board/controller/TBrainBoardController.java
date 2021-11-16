@@ -165,8 +165,7 @@ public class TBrainBoardController {
     public RetData treeselect() {
 		try {
 			List<TBrainBoard> tBrainBoards = tBrainBoardService.findAll();
-			List<TBrainBoard> list = tBrainBoardService.buildTBrainBoardTree(tBrainBoards);
-			return RetData.succuess(list);
+			return RetData.succuess(tBrainBoardService.buildTBrainBoardTree(tBrainBoards));
 		} catch (Exception e) {
 			return RetData.error(500,"未知错误");
 		}
