@@ -101,7 +101,7 @@ public class TBrainPageController {
     @ResponseBody
     public RetData delTBrainById(String id) {
         try {
-            TBrainPage tBrainPage = tBrainPageService.findById(TBrainPage.Fields.tableName,id);
+            TBrainPage tBrainPage = tBrainPageService.findById(TBrainPage.Fields.tableName, id);
             System.out.println(tBrainPage.toString());
             if (tBrainPage.getBoardId() == null) {
                 tBrainPageService.deleteByProp(TBrainPage.Fields.idName, id);
@@ -122,8 +122,8 @@ public class TBrainPageController {
             String[] arr = str.split(",");
             List<String> ids = new ArrayList<>(Arrays.asList(arr));
             for (String id : ids) {
-                TBrainPage tBrainPage = tBrainPageService.findById(TBrainPage.Fields.tableName,id);
-                if (tBrainPage.getBoardId() != null){
+                TBrainPage tBrainPage = tBrainPageService.findById(TBrainPage.Fields.tableName, id);
+                if (tBrainPage.getBoardId() != null) {
                     return RetData.error("已被群组使用，无法删除");
                 }
                 tBrainPageService.deleteByProp(TBrainPage.Fields.idName, id);
@@ -134,40 +134,50 @@ public class TBrainPageController {
         }
     }
 
-//    @ApiOperation(value = "上传图片")
-//    @RequestMapping(method = {RequestMethod.POST}, value = "uploadImg")
-//    @ResponseBody
-//    public String uploadImage(MultipartFile imageFile) throws IOException {
-//        //  确定要上传的路径
-//        // 2021/09/28
-//        String path= DateTimeFormatter.ofPattern("yyyy/MM/dd")
-//                .format(LocalDate.now());
-//        //  确定整体路径:D:/upload/2021/09/28
-//        File folder=new File(resourcePath,path);
-//        //  创建路径以确保路径存在
-//        folder.mkdirs(); //mkdirssssssssss!!!!!
-//        //  创建随机的文件名
-//        String name= UUID.randomUUID().toString();
-//        //  确定扩展名
-//        String original=imageFile.getOriginalFilename();
-//        //   aj.a.de.jpg
-//        //   01234567890
-//        String ext=original.substring(
-//                original.lastIndexOf("."));
-//        String fullName=name+ext;
-//        log.debug("即将上传的文件名为:{}",fullName);
-//        //  创建上传文件路径的File对象
-//        File file=new File(folder,fullName);
-//        //  执行保存文件到服务器硬盘
-//        log.debug("{}",file.getAbsolutePath());
-//        imageFile.transferTo(file);
-//        //  拼接一个可以访问静态资源的url
-//        //  http://localhost:8899/2021/09/28/xxxx.jpg
-//        String url=resourceHost+"/"+path+"/"+fullName;
-//
-//        //  返回上传信息
-//        return url;
-//    }
+
+    //H:/filesave
+    @Value("${kingroad.resource.path}")
+    private String resourcePath;
+
+    //http://172.30.1.62:8022
+    @Value("${kingroad.resource.host}")
+    private String resourceHost;
+
+    @ApiOperation(value = "上传图片")
+    @RequestMapping(method = {RequestMethod.POST}, value = "filesave")
+    @ResponseBody
+    public RetData uploadImage(MultipartFile multipartFile) throws IOException {
+        try {
+            //  确定要上传的路径
+            File folder = new File(resourcePath);
+            //  创建路径以确保路径存在
+            folder.mkdirs();
+            //  创建随机的文件名
+            String name = UUID.randomUUID().toString();
+            //  确定扩展名
+            String original = multipartFile.getOriginalFilename();
+            //   aj.a.de.jpg
+            //   01234567890
+            String ext = original.substring(
+                    original.lastIndexOf("."));
+            String fullName = name + ext;
+            log.debug("即将上传的文件名为:{}", fullName);
+            //  创建上传文件路径的File对象
+            File file = new File(folder, fullName);
+            //  执行保存文件到服务器硬盘
+            log.debug("{}", file.getAbsolutePath());
+            multipartFile.transferTo(file);
+            //  拼接一个可以访问静态资源的url
+            //  http://172.30.1.62:8022/H:/filesave/xxxx.xxx
+            String url = resourceHost + "/" + resourcePath + "/" + fullName;
+
+            //  返回上传信息
+            return RetData.succuess(url);
+        } catch (Exception e) {
+            return RetData.error("未处理错误：" + e.getMessage());
+        }
+
+    }
 
 }
 
