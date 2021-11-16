@@ -1,6 +1,7 @@
 package com.kingroad.group.controller;
 
 import com.kingroad.group.domain.OrgUserVO;
+import com.kingroad.group.domain.TBrainUserGroup;
 import com.kingroad.util.SnowFlakeConfig;
 import com.kuiren.auth.AuthContext;
 import com.kuiren.common.easyui.EuiPage;
@@ -123,17 +124,43 @@ public class TBrainGroupController {
         }
     }
 
-	@ApiOperation(value = "查询组织机构人员列表")
-	@RequestMapping(method = {RequestMethod.GET}, value = "getOrgUserVOList")
+	@ApiOperation(value = "查询组织机构人员列表-左")
+	@RequestMapping(method = {RequestMethod.GET}, value = "getOrgUserVOListLeft")
 	@ResponseBody
-	public RetData getUserByGroupId(String id) {
-		List<OrgUserVO> list = null;
-		if(id == null || id == ""){
-			list = tBrainGroupService.getUserNotInGroup();
-		}else {
-			list = tBrainGroupService.getUserByGroupId(id);
-		}
+	public RetData getOrgUserVOListLeft(String id) {
+		List<OrgUserVO> list = tBrainGroupService.getUserNotInGroup(id);
 		return RetData.succuess(list);
+	}
+
+	@ApiOperation(value = "查询组织机构人员列表-右")
+	@RequestMapping(method = {RequestMethod.GET}, value = "getOrgUserVOListRight")
+	@ResponseBody
+	public RetData getOrgUserVOListRight(String id) {
+		List<OrgUserVO> list = tBrainGroupService.getUserByGroupId(id);
+		return RetData.succuess(list);
+	}
+
+	@ApiOperation(value = "添加人员到群组下")
+	@RequestMapping(method = {RequestMethod.POST}, value = "saveUserToGroup")
+	@ResponseBody
+	public RetData saveUserToGroup(String groupId, String[] userIds) {
+		try {
+			tBrainGroupService.delBygroupId(groupId);
+			for (String userId : userIds) {
+				tBrainGroupService.delByUserid(userId);
+				TBrainUserGroup tBrainUserGroup = new TBrainUserGroup();
+				tBrainUserGroup.setId(snowFlakeConfig.snowFlakeId());
+				tBrainUserGroup.setGroupId(groupId);
+				tBrainUserGroup.setUserId(userId);
+				tBrainUserGroup.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
+				tBrainUserGroup.setCreateTime(new Date());
+				tBrainGroupService.saveUserGroup(tBrainUserGroup);
+			}
+
+			return RetData.succuess("修改成功");
+		} catch (Exception e) {
+			return RetData.error("未处理错误：" + e.getMessage());
+		}
 	}
 
 }

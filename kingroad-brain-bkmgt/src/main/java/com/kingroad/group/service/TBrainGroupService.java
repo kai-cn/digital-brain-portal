@@ -2,6 +2,7 @@ package com.kingroad.group.service;
 
 import com.kingroad.group.domain.OrgOrg;
 import com.kingroad.group.domain.OrgUserVO;
+import com.kingroad.group.domain.TBrainUserGroup;
 import com.kuiren.common.mybatis.service.IMyBatisBaseService;
 import com.kingroad.group.domain.TBrainGroup;
 
@@ -16,8 +17,14 @@ public interface TBrainGroupService extends IMyBatisBaseService<TBrainGroup,Stri
      */
     public int setDefaultGroup(String id);
 
-    public List<OrgUserVO> getUserNotInGroup();
+    public List<OrgUserVO> getUserNotInGroup(String id);
 
     public List<OrgUserVO> getUserByGroupId(String id);
+
+    public int delBygroupId(String groupId);
+
+    public int delByUserid(String userId);
+
+    public int saveUserGroup(TBrainUserGroup tBrainUserGroup);
 }
 

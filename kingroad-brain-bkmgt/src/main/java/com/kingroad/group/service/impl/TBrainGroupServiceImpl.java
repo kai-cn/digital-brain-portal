@@ -1,13 +1,10 @@
 package com.kingroad.group.service.impl;
 
-import com.kingroad.group.domain.OrgOrg;
-import com.kingroad.group.domain.OrgUserVO;
-import com.kingroad.group.domain.XtUser;
+import com.kingroad.group.domain.*;
 import com.kingroad.group.mapper.TBrainGroupMapper;
 import com.kuiren.common.dao.JdbcTemplateDao;
 import com.kuiren.common.mybatis.mapper.BaseMapper;
 import com.kuiren.common.mybatis.service.MyBatisBaseService;
-import com.kingroad.group.domain.TBrainGroup;
 import com.kingroad.group.service.TBrainGroupService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -48,21 +45,36 @@ public class TBrainGroupServiceImpl extends MyBatisBaseService<TBrainGroup,Strin
 	}
 
 	@Override
-	public List<OrgUserVO> getUserNotInGroup() {
-		/*获取组织机构树*/
-		List<OrgUserVO> allOrg = getAllOrg();
+	public List<OrgUserVO> getUserNotInGroup(String id) {
+		/*获取组织机构树内部*/
+		List<OrgUserVO> inOrg = getAllOrg("1");
+		/*获取组织机构树外部*/
+		List<OrgUserVO> outOrg = getAllOrg("2");
 		/*获取未分配群组的人员列表*/
-		List<OrgUserVO> allUser = tBrainGroupMapper.getUserNotInGroup();
+		List<OrgUserVO> allUser = tBrainGroupMapper.getUserNotInGroup(id);
+		List<TBrainUserGroup> allUserGroup = tBrainGroupMapper.getAllUserGroup();
+        allUser.forEach(user -> {
+            allUserGroup.forEach(tBrainUserGroup -> {
+                if (user.getId().equals(tBrainUserGroup.getUserId())){
+                    String name = user.getName();
+                    user.setName(name+"（"+tBrainUserGroup.getGroupName()+"）");
+                }
+            });
+        });
 		/*设置返回结果集*/
 		List<OrgUserVO> list = new ArrayList<>();
 
 		OrgUserVO orgIn = new OrgUserVO();
 		orgIn.setName("内部人员");
-		orgIn.setChildren(setUserToOrg(allOrg, allUser, "0"));
+		orgIn.setId("1");
+		orgIn.setParentId("0");
+		orgIn.setChildren(setUserToOrg(inOrg, allUser, "0"));
 
 		OrgUserVO orgOut = new OrgUserVO();
 		orgOut.setName("外部人员");
-		orgOut.setChildren(setUserToOrg(allOrg, allUser, "1"));
+		orgOut.setId("2");
+		orgOut.setParentId("0");
+		orgOut.setChildren(setUserToOrg(outOrg, allUser, "1"));
 
 		list.add(orgIn);
 		list.add(orgOut);
@@ -71,8 +83,10 @@ public class TBrainGroupServiceImpl extends MyBatisBaseService<TBrainGroup,Strin
 
 	@Override
 	public List<OrgUserVO> getUserByGroupId(String id) {
-		/*获取组织机构树*/
-		List<OrgUserVO> allOrg = getAllOrg();
+		/*获取组织机构树内部*/
+		List<OrgUserVO> inOrg = getAllOrg("1");
+		/*获取组织机构树外部*/
+		List<OrgUserVO> outOrg = getAllOrg("2");
 		/*根据群组ID获取人员*/
 		List<OrgUserVO> allUser = tBrainGroupMapper.getUserByGroupId(id);
 		/*设置返回结果集*/
@@ -80,45 +94,51 @@ public class TBrainGroupServiceImpl extends MyBatisBaseService<TBrainGroup,Strin
 
 		OrgUserVO orgIn = new OrgUserVO();
 		orgIn.setName("内部人员");
-		orgIn.setChildren(setUserToOrg(allOrg, allUser, "0"));
+		orgIn.setId("1");
+		orgIn.setParentId("0");
+		orgIn.setChildren(setUserToOrg(inOrg, allUser, "0"));
 
 		OrgUserVO orgOut = new OrgUserVO();
 		orgOut.setName("外部人员");
-		orgOut.setChildren(setUserToOrg(allOrg, allUser, "1"));
+		orgOut.setId("2");
+		orgOut.setParentId("0");
+		orgOut.setChildren(setUserToOrg(outOrg, allUser, "1"));
 
 		list.add(orgIn);
 		list.add(orgOut);
 		return list;
 	}
 
-	public List<OrgUserVO> setUserToOrg(List<OrgUserVO> allOrg, List<OrgUserVO> allUser, String isOutUser){
-		allOrg.forEach(org -> {
-			if (org.getChildren().size()>0){
-				setUserToOrg(org.getChildren(), allUser, isOutUser);
-			}else {
-				List<OrgUserVO> list = new ArrayList<>();
-				allUser.forEach(user -> {
-					if (org.getId().equals(user.getParentId()) && isOutUser.equals(user.getIsOutUser())){
-						list.add(user);
-					}
-				});
-				org.setChildren(list);
-			}
-		});
-		return allOrg;
-	}
 
-	private List<OrgUserVO> getAllOrg(){
+	public List<OrgUserVO> setUserToOrg(List<OrgUserVO> allOrg, List<OrgUserVO> allUser, String isOutUser){
+        allOrg.forEach(org -> {
+			List<OrgUserVO> children = org.getChildren();
+			allUser.forEach(user -> {
+				if (org.getId().equals(user.getParentId()) && isOutUser.equals(user.getIsOutUser())){
+					children.add(user);
+				}
+			});
+
+            if (org.getChildren().size()>0){
+                setUserToOrg(org.getChildren(), allUser, isOutUser);
+            }
+			org.setChildren(children);
+        });
+        return allOrg;
+    }
+
+	private List<OrgUserVO> getAllOrg(String pid){
 		List<OrgUserVO> allOrg = tBrainGroupMapper.getAllOrg();
-		List<OrgUserVO> parentOrg = getParentOrg(allOrg);
+		List<OrgUserVO> parentOrg = getParentOrg(allOrg,pid);
 		List<OrgUserVO> childrenOrg = getChildrenOrg(allOrg, parentOrg);
 		return childrenOrg;
 	}
 
-	private List<OrgUserVO> getParentOrg(List<OrgUserVO> allOrg){
+	private List<OrgUserVO> getParentOrg(List<OrgUserVO> allOrg, String pid){
 		List<OrgUserVO> parentOrg = new ArrayList<>();
 		allOrg.forEach(org -> {
 			if("".equals(org.getParentId())){
+				org.setParentId(pid);
 				parentOrg.add(org);
 			}
 		});
@@ -136,5 +156,20 @@ public class TBrainGroupServiceImpl extends MyBatisBaseService<TBrainGroup,Strin
 			parent.setChildren(getChildrenOrg(allList,childrenList));
 		});
 		return parentList;
+	}
+
+	@Override
+	public int delBygroupId(String groupId) {
+		return tBrainGroupMapper.delBygroupId(groupId);
+	}
+
+	@Override
+	public int delByUserid(String userId) {
+		return tBrainGroupMapper.delByUserid(userId);
+	}
+
+	@Override
+	public int saveUserGroup(TBrainUserGroup tBrainUserGroup) {
+		return tBrainGroupMapper.saveUserGroup(tBrainUserGroup);
 	}
 }
