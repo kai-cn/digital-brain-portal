@@ -90,7 +90,7 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 						cJson.remove("createTime");
 						cJson.remove("createUser");
 						cJson.remove("children");
-						((JSONObject) jsonArray.get(j)).put("children",cJson);
+						((JSONObject) jsonArray.get(i)).put("children",cJson);
 					}
 				}
 			}
