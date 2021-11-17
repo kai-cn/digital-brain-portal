@@ -81,8 +81,8 @@ public class TBrainBoardController {
     @ResponseBody
     public RetData getTBrainByBoardType(Integer boardType) {
         try {
-            List<TBrainBoard> TBrainBoards = tBrainBoardService.findByBoardType(boardType);
-            return RetData.succuess(TBrainBoards);
+            List<TBrainBoard> tBrainBoards = tBrainBoardService.findByBoardType(boardType);
+            return RetData.succuess(treeselect(tBrainBoards));
         } catch (Exception e) {
             return RetData.error(402, "未知错误");
         }
@@ -129,7 +129,7 @@ public class TBrainBoardController {
                 return RetData.error(500,"该板块已被群组使用,不可删除");
             }
         } catch (Exception e) {
-            return RetData.error(500,"未知错误");
+            return RetData.error(402,"未知错误");
         }
     }
 
@@ -155,17 +155,22 @@ public class TBrainBoardController {
             tBrainBoardService.deleteByIds(ids);
             return RetData.succuess("批量删除成功");
         } catch (Exception e) {
-            return RetData.error(500,"未知错误");
+            return RetData.error(402,"未知错误");
         }
     }
 
-    @ApiOperation(value = "查询板块树结构")
+    @ApiOperation(value = "查询板块层级结构")
     @RequestMapping(method = {RequestMethod.GET}, value = "treeselect")
     @ResponseBody
-    public RetData treeselect() {
+    public RetData treeselect(List<TBrainBoard> list) {
 		try {
-			List<TBrainBoard> tBrainBoards = tBrainBoardService.findAll();
-			return RetData.succuess(tBrainBoardService.buildTBrainBoardTree(tBrainBoards));
+            List<TBrainBoard> tBrainBoards;
+		    if(list.size()==0){
+                tBrainBoards = tBrainBoardService.findAll();
+            }else{
+                tBrainBoards = list;
+            }
+            return RetData.succuess(tBrainBoardService.buildTBrainBoardTree(tBrainBoards));
 		} catch (Exception e) {
 			return RetData.error(500,"未知错误");
 		}

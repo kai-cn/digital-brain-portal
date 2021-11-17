@@ -99,7 +99,7 @@ public interface TBrainGroupMapper extends BaseMapper<TBrainGroup> {
     @Select({"select id, name, org_id parent_id, is_out_user from xt_user where logic_delete = '0' and id not in (select user_id from t_brain_user_group where group_id = #{id}) order by sorted_num asc"})
     List<OrgUserVO> getUserNotInGroup(@Param("id") String id);
 
-    @Select({"<script>", "select * from xt_user where logic_delete = '0' and id in (select user_id from t_brain_user_group where group_id = #{id}) order by sorted_num asc", "</script>"})
+    @Select({"<script>", "select id, name, org_id parent_id, is_out_user from xt_user where logic_delete = '0' and id in (select user_id from t_brain_user_group where group_id = #{id}) order by sorted_num asc", "</script>"})
     List<OrgUserVO> getUserByGroupId(@Param("id") String id);
 
     @Select({"select a.*,b.group_name from t_brain_user_group a left join t_brain_group b on a.group_id = b.id"})
