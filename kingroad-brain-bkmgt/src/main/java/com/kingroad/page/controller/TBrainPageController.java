@@ -129,7 +129,7 @@ public class TBrainPageController {
             for (String pageId : ids) {
                 TBrainBoardSetting setting = tBrainPageService.findTBrainBoardSettingById(TBrainBoardSetting.Fields.tableName, pageId);
                 if ( setting != null) {
-                    return RetData.error("已被群组使用，无法删除");
+                    continue;
                 }
                 tBrainPageService.deleteByProp(TBrainPage.Fields.idName, pageId);
             }
