@@ -1,6 +1,7 @@
 package com.kingroad.page.controller;
 
 
+import com.kingroad.board.domain.TBrainBoardSetting;
 import com.kingroad.util.SnowFlakeConfig;
 import com.kuiren.auth.AuthContext;
 import com.kuiren.common.easyui.EuiPage;
@@ -71,6 +72,9 @@ public class TBrainPageController {
     @ResponseBody
     public RetData getTBrainById(String id) {
         TBrainPage tBrainPage = tBrainPageService.findById(id);
+        if(tBrainPage == null){
+            return RetData.error(500,"没有对象");
+        }
         return RetData.succuess(tBrainPage);
     }
 
@@ -101,12 +105,11 @@ public class TBrainPageController {
     @ApiOperation(value = "根据id删除对象")
     @RequestMapping(method = {RequestMethod.POST}, value = "delTBrainById")
     @ResponseBody
-    public RetData delTBrainById(@RequestBody String id) {
+    public RetData delTBrainById(@RequestBody String pageId) {
         try {
-            TBrainPage tBrainPage = tBrainPageService.findById(TBrainPage.Fields.tableName, id);
-            System.out.println(tBrainPage.toString());
-            if (tBrainPage.getBoardId() == null) {
-                tBrainPageService.deleteByProp(TBrainPage.Fields.idName, id);
+            TBrainBoardSetting setting = tBrainPageService.findTBrainBoardSettingById(TBrainBoardSetting.Fields.tableName, pageId);
+            if (setting == null) {
+                tBrainPageService.deleteByProp(TBrainPage.Fields.idName, pageId);
                 return RetData.succuess("删除成功");
             } else {
                 return RetData.error("已被群组使用，无法删除");
@@ -123,12 +126,12 @@ public class TBrainPageController {
         try {
             String[] arr = str.split(",");
             List<String> ids = new ArrayList<>(Arrays.asList(arr));
-            for (String id : ids) {
-                TBrainPage tBrainPage = tBrainPageService.findById(TBrainPage.Fields.tableName, id);
-                if (tBrainPage.getBoardId() != null) {
+            for (String pageId : ids) {
+                TBrainBoardSetting setting = tBrainPageService.findTBrainBoardSettingById(TBrainBoardSetting.Fields.tableName, pageId);
+                if ( setting != null) {
                     return RetData.error("已被群组使用，无法删除");
                 }
-                tBrainPageService.deleteByProp(TBrainPage.Fields.idName, id);
+                tBrainPageService.deleteByProp(TBrainPage.Fields.idName, pageId);
             }
             return RetData.succuess("删除成功");
         } catch (Exception e) {

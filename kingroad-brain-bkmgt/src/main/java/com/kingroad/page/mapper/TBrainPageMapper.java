@@ -1,5 +1,6 @@
 package com.kingroad.page.mapper;
 
+import com.kingroad.board.domain.TBrainBoardSetting;
 import com.kuiren.common.mybatis.mapper.BaseMapper;
 import com.kuiren.common.page.Page;
 import com.kingroad.page.domain.TBrainPage;
@@ -98,6 +99,9 @@ public interface TBrainPageMapper extends BaseMapper<TBrainPage> {
     TBrainPage selectByPageNameAndBoardId(String pageName, String boardId);
 
     @Select({"select * from ", tableName, " where id=#{id}"})
-    TBrainPage findById(String id);
+    TBrainPage findById(String pageId);
+
+    @Select({"select * from ", TBrainBoardSetting.Fields.tableName, " where page_id=#{pageId}"})
+    TBrainBoardSetting findTBrainBoardSettingById(String pageId);
 }
 

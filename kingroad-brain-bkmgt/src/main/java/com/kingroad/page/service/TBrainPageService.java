@@ -1,6 +1,7 @@
 package com.kingroad.page.service;
 
 import com.github.pagehelper.PageInfo;
+import com.kingroad.board.domain.TBrainBoardSetting;
 import com.kuiren.common.mybatis.service.IMyBatisBaseService;
 import com.kingroad.page.domain.TBrainPage;
 
@@ -19,5 +20,7 @@ public interface TBrainPageService extends IMyBatisBaseService<TBrainPage,String
     TBrainPage findByPageNameAndBoardId(String tableName,String pageName,String boardId);
 
     TBrainPage findById(String tableName,String id);
+
+    TBrainBoardSetting findTBrainBoardSettingById(String tableName, String pageId);
 }
 

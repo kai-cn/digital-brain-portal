@@ -1,6 +1,7 @@
 package com.kingroad.page.service.impl;
 
 import com.github.pagehelper.PageHelper;
+import com.kingroad.board.domain.TBrainBoardSetting;
 import com.kingroad.page.mapper.TBrainPageMapper;
 import com.kuiren.common.dao.JdbcTemplateDao;
 import com.kuiren.common.mybatis.mapper.BaseMapper;
@@ -95,5 +96,10 @@ public class TBrainPageServiceImpl extends MyBatisBaseService<TBrainPage, String
 
     public TBrainPage findById(String tableName,String id){
         return tBrainPageMapper.findById(id);
+    }
+
+    @Override
+    public TBrainBoardSetting findTBrainBoardSettingById(String tableName, String pageId) {
+        return tBrainPageMapper.findTBrainBoardSettingById(pageId);
     }
 }
