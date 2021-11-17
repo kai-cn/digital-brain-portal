@@ -87,7 +87,7 @@ public interface TBrainGroupMapper extends BaseMapper<TBrainGroup> {
     int resetDefaultGroup();
 
     @Update({"update ", tableName, "set is_default = '1' where id = #{id}"})
-    int setDefaultGroup(String id);
+    int setDefaultGroup(@Param("id") String id);
 
     String xtUserWhereStr = "<where> 1= 1 "
             + " <if test='xtUser.name != null and xtUser.name != \"\"'>and name like concat('%',#{xtUser.name},'%')    </if>"
