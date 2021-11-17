@@ -124,16 +124,23 @@ public class TBrainPageController {
     @ResponseBody
     public RetData delTBrainsById(@RequestBody String str) {
         try {
+            int index = 0;
             String[] arr = str.split(",");
             List<String> ids = new ArrayList<>(Arrays.asList(arr));
             for (String pageId : ids) {
                 TBrainBoardSetting setting = tBrainPageService.findTBrainBoardSettingById(TBrainBoardSetting.Fields.tableName, pageId);
                 if ( setting != null) {
+                    index++;
                     continue;
                 }
                 tBrainPageService.deleteByProp(TBrainPage.Fields.idName, pageId);
             }
-            return RetData.succuess("删除成功");
+            if (index > 0){
+                return RetData.error(500,"某些页面被群组使用，无法删除");
+            }else {
+                return RetData.succuess("删除成功");
+            }
+
         } catch (Exception e) {
             return RetData.error(500,"未知错误");
         }
