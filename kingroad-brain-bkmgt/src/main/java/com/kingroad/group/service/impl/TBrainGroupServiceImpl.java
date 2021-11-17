@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,6 +40,7 @@ public class TBrainGroupServiceImpl extends MyBatisBaseService<TBrainGroup,Strin
 	}
 
 	@Override
+	@Transactional
 	public int setDefaultGroup(String id) {
 		tBrainGroupMapper.resetDefaultGroup();
 		return tBrainGroupMapper.setDefaultGroup(id);
