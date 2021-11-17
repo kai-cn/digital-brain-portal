@@ -1,5 +1,6 @@
 package com.kingroad.board.domain;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.kuiren.common.mybatis.util.GenerateUUID;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -22,6 +23,7 @@ import java.util.*;
 @Data
 @AllArgsConstructor
 @Table(name = "t_brain_board")
+@JsonInclude(value = JsonInclude.Include.NON_NULL)
 public class TBrainBoard implements java.io.Serializable {
 
     @Id
