@@ -149,7 +149,7 @@ public class TBrainBoardController {
             for (String s : list) {
                 TBrainBoardSetting tBrainBoardSetting = tBrainBoardSettingService.findByBoardId(s);
                 if (tBrainBoardSetting != null && s.equals(tBrainBoardSetting.getBoardId())) {
-                    return RetData.error(500,"选中的板块中有被群组使用的对象,不可删除");
+                    return RetData.error(402,"选中的板块中有被群组使用的对象,不可删除");
                 }
             }
             tBrainBoardService.deleteByIds(ids);

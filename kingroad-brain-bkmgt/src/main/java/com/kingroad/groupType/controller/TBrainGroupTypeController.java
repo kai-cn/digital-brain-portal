@@ -1,5 +1,7 @@
 package com.kingroad.groupType.controller;
 
+import com.kingroad.group.domain.TBrainGroup;
+import com.kingroad.group.service.TBrainGroupService;
 import com.kingroad.groupType.domain.TBrainGroupType;
 import com.kingroad.groupType.mapper.TBrainGroupTypeMapper;
 import com.kingroad.groupType.service.TBrainGroupTypeService;
@@ -23,7 +25,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Objects;
 
 @Controller("tBrainGroupTypeController")
@@ -36,6 +40,8 @@ public class TBrainGroupTypeController {
 	protected SnowFlakeConfig snowFlakeConfig;
 	@Autowired
 	protected TBrainGroupTypeMapper tBrainGroupTypeMapper;
+	@Autowired
+	protected TBrainGroupService tBrainGroupService;
 
 
 	@ApiOperation(value = "根据类型id及pageSize和pageNum进行分页查询 ")
@@ -94,8 +100,13 @@ public class TBrainGroupTypeController {
 			if(id==null || id.isEmpty()){
 				return RetData.error(402,"id错误");
 			}
-			tBrainGroupTypeService.deleteById(id);
-			return RetData.succuess("删除成功");
+			TBrainGroup tBrainGroup = tBrainGroupService.findByProp(TBrainGroup.Fields.groupTypeIdName,id);
+			if(tBrainGroup==null || !id.equals(tBrainGroup.getGroupTypeId())){//可以删除(1.表中没有数据  2.表中有数据,但id不符合)
+				tBrainGroupTypeService.deleteById(id);
+				return RetData.succuess("删除成功");
+			}else {
+				return RetData.error(402,"该群组类型已被群组使用,不可删除");
+			}
 		} catch (Exception e) {
 			return RetData.error(500,"未知错误");
 		}
@@ -109,6 +120,20 @@ public class TBrainGroupTypeController {
 		try {
 			if(ids==null || ids.isEmpty()){
 				return RetData.error(402,"id错误");
+			}
+			String[] id = ids.split("\\,");
+			List<String> list = new ArrayList<String>();
+			for (int i = 0; i < id.length; i++) {
+				list.add(id[i]);
+			}
+			for (String s : list) {
+				TBrainGroup tBrainGroup = tBrainGroupService.findByProp(TBrainGroup.Fields.groupTypeIdName,s);
+				if(tBrainGroup==null){
+					continue;
+				}
+				if(tBrainGroup!=null || s.equals(tBrainGroup.getGroupTypeId())){
+					return RetData.error(402,"选中的群组类型中有被群组使用的对象,不可删除");
+				}
 			}
 			tBrainGroupTypeService.deleteByIds(ids);
 			return RetData.succuess("批量删除成功");
