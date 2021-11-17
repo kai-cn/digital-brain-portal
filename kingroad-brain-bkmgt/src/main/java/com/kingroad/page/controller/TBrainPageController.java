@@ -181,7 +181,7 @@ public class TBrainPageController {
             multipartFile.transferTo(file);
             //  拼接一个可以访问静态资源的url
             //  http://172.30.1.62:8022/H:/filesave/xxxx.xxx
-            String url = resourcePath + "/" + fullName;
+            String url = "/" + fullName;
 
             //  返回上传信息
             return RetData.succuess(url);
