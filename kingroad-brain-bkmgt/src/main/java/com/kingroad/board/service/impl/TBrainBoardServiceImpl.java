@@ -77,12 +77,6 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 	@Override
 	@Transactional
 	public int setDefaultPage(String id, String pageId) {
-//		//查询当前板块id下是否有默认页面		有:板块设置表修改	没有:板块设置表新增
-//		tBrainBoardMapper.findDefaultPageId(id);
-//		if(){
-//
-//		}
-		tBrainBoardMapper.setDefaultPage(id, pageId);
 		tBrainBoardSettingMapper.setPageId(id, pageId);
 		return tBrainBoardMapper.setDefaultPage(id, pageId);
 	}

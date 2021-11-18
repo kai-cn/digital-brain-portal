@@ -209,13 +209,13 @@ public class TBrainBoardController {
     @ApiOperation(value = "设置板块多选操作")
     @RequestMapping(method = {RequestMethod.POST}, value = "setMultiple")
     @ResponseBody
-    public RetData setMultiple(@RequestBody List<Map<String,String>> list) {
+    public RetData setMultiple(@RequestBody List<Map<String,String>> params) {
         try {
             TBrainBoardSetting tBrainBoardSetting = new TBrainBoardSetting();
             String groupId=null;
             String boardId=null;
             String pageId=null;
-            for (Map<String, String> map : list) {
+            for (Map<String, String> map : params) {
                 //解析参数: groupId,boardId,pageId
                 groupId = map.get("groupId");
                 boardId = map.get("boardId");
