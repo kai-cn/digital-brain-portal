@@ -97,5 +97,6 @@ public interface TBrainBoardMapper extends BaseMapper<TBrainBoard> {
     @Select({"<script>","select id,board_name,board_parent_id,board_level,board_type,board_action,board_index,board_status,board_desc,board_default_page_id,board_script from",
             tableName, "where board_type = #{boardType}","</script>"})
     List<TBrainBoard> findByBoardType(@Param("boardType") Integer boardType);
+
 }
 

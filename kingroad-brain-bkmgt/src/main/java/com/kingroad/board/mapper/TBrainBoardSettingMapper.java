@@ -82,7 +82,7 @@ public interface TBrainBoardSettingMapper extends BaseMapper<TBrainBoardSetting>
     TBrainBoardSetting findByBoardId(String boardId);
 
     @Update({"update ", tableName, "set page_id = #{pageId} where board_id = #{id}"})
-    void setPageId(@Param("id") String id,@Param("pageId") String pageId);
+    int setPageId(@Param("id") String id,@Param("pageId") String pageId);
 
     @Select({"select page_id from ", tableName, "where group_id = #{boardId}"})
     String findPageId(String boardId);
