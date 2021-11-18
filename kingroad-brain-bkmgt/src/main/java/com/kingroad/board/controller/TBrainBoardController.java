@@ -226,23 +226,22 @@ public class TBrainBoardController {
                 tBrainBoardSetting.setBoardId(boardId);
                 tBrainBoardSetting.setPageId(pageId);
                 tBrainBoardSetting.setCreateTime(new Date());
-                //tBrainBoardSetting.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
-                tBrainBoardSetting.setCreateUser("admin");
+                tBrainBoardSetting.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
+//                tBrainBoardSetting.setCreateUser("admin");
 
                 //判断群组下的板块是否有默认页面
                 String existId = tBrainBoardSettingService.findPageId(boardId);
                 if(existId==null || "".equals(existId)){//不存在页面直接插入
                     int i = tBrainBoardSettingService.add(tBrainBoardSetting);
-                    System.out.println(i);
                     if(i!=0){
                         return RetData.succuess("板块设置成功");
                     }
                 }else{//存在需要先清空在插入
                     int i = tBrainBoardSettingService.deleteByProp(TBrainBoardSetting.Fields.pageIdName, existId);
                     System.out.println(i);
-                    int i1 = tBrainBoardSettingService.save(tBrainBoardSetting);
-                    System.out.println(i1);
-                    if(i1!=0){
+                    int j = tBrainBoardSettingService.save(tBrainBoardSetting);
+                    System.out.println(j);
+                    if(j!=0){
                         return RetData.succuess("板块设置成功");
                     }
                 }
