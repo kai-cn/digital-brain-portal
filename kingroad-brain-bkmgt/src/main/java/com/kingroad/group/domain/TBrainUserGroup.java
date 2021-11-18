@@ -15,7 +15,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 
-
 /**
  * 人员群组关系表
  *
@@ -28,21 +27,22 @@ import java.util.Map;
 @Table(name = "t_brain_user_group")
 public class TBrainUserGroup implements java.io.Serializable {
 
-                    @Id
-        @KeySql(genId = GenerateUUID.class)
-            @ApiModelProperty(value = "唯一主键")
+    @Id
+    @KeySql(genId = GenerateUUID.class)
+    @ApiModelProperty(value = "唯一主键")
     private String id;
-                @ApiModelProperty(value = "所属群组id")
+    @ApiModelProperty(value = "所属群组id")
     private String groupId;
-                @ApiModelProperty(value = "用户id")
+    @ApiModelProperty(value = "用户id")
     private String userId;
-                @ApiModelProperty(value = "创建人（登录账号，如：admin）")
+    @ApiModelProperty(value = "创建人（登录账号，如：admin）")
     private String createUser;
-                @ApiModelProperty(value = "创建时间")
+    @ApiModelProperty(value = "创建时间")
     private Date createTime;
     @ApiModelProperty(value = "群组名称")
-                private String groupName;
-        public TBrainUserGroup() {
+    private String groupName;
+
+    public TBrainUserGroup() {
     }
 
     public TBrainUserGroup(String id) {
@@ -53,7 +53,7 @@ public class TBrainUserGroup implements java.io.Serializable {
     public boolean equals(Object obj) {
         if (obj instanceof TBrainUserGroup) {
             TBrainUserGroup tBrainUserGroup = (TBrainUserGroup) obj;
-            if (id == null || tBrainUserGroup.id == null){
+            if (id == null || tBrainUserGroup.id == null) {
                 return false;
             }
             return (id.equals(tBrainUserGroup.id));
@@ -75,20 +75,20 @@ public class TBrainUserGroup implements java.io.Serializable {
         public static String PkName = "id";
         public static String PkColName = "id";
 
-                    public static String idName = "id";
-                    public static String groupIdName = "groupId";
-                    public static String userIdName = "userId";
-                    public static String createUserName = "createUser";
-                    public static String createTimeName = "createTime";
-        
+        public static String idName = "id";
+        public static String groupIdName = "groupId";
+        public static String userIdName = "userId";
+        public static String createUserName = "createUser";
+        public static String createTimeName = "createTime";
+
         public static Map<String, String> propColsMap = new HashMap<String, String>() {
             {
-                                    put(idName, "id");
-                                    put(groupIdName, "group_id");
-                                    put(userIdName, "user_id");
-                                    put(createUserName, "create_user");
-                                    put(createTimeName, "create_time");
-                            }
+                put(idName, "id");
+                put(groupIdName, "group_id");
+                put(userIdName, "user_id");
+                put(createUserName, "create_user");
+                put(createTimeName, "create_time");
+            }
         };
 
         public static String getColName(String fieldName) {

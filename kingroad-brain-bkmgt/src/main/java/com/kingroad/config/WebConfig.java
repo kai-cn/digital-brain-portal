@@ -12,7 +12,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Value("${kingroad.resource.path}")
     private String resourcePath;
 
-//    @Value("${kingroad.resource.profile}")
+    @Value("${kingroad.resource.profile}")
     private String profile;
 
     @Override

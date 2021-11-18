@@ -1,7 +1,9 @@
 package com.kingroad.group.controller;
 
-import com.kingroad.group.domain.OrgUserVO;
+import com.kingroad.group.domain.OrgOrg;
+import com.kingroad.group.domain.TBrainGroup;
 import com.kingroad.group.domain.TBrainUserGroup;
+import com.kingroad.group.service.TBrainGroupService;
 import com.kingroad.util.SnowFlakeConfig;
 import com.kuiren.auth.AuthContext;
 import com.kuiren.common.easyui.EuiPage;
@@ -11,17 +13,18 @@ import com.kuiren.common.json.JsonCreator;
 import com.kuiren.common.page.Page;
 import com.kuiren.common.util.JdbcUtil;
 import com.kuiren.common.util.StringUtil;
-import com.kingroad.group.domain.TBrainGroup;
-import com.kingroad.group.service.TBrainGroupService;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -30,82 +33,86 @@ import java.util.Objects;
 @RequestMapping({"/group/tBrainGroup"})
 @Slf4j
 public class TBrainGroupController {
-	@Autowired
-	protected TBrainGroupService tBrainGroupService;
+    @Autowired
+    protected TBrainGroupService tBrainGroupService;
 
-	@Autowired
-	protected SnowFlakeConfig snowFlakeConfig;
-
-
-	@ApiOperation(value = "根据类型id及pageSize和pageNum进行分页查询 ")
-	@RequestMapping(method = {RequestMethod.GET}, value = "pageDataList")
-	@ResponseBody
-	public EuiPage<TBrainGroup> pageDataList(Integer pageSize, Integer pageNumber, TBrainGroup tBrainGroup) {
-		EuiPage<TBrainGroup> up = new EuiPage<>();
-		try {
-			Page<TBrainGroup> page = new Page<>(pageSize);
-			page.setPageNo(pageNumber);
-			page.setMeta(JdbcUtil.distill(tBrainGroup));
-			page = tBrainGroupService.findPageByPage(page);
-			up.setTotal(page.getTotalCount());
-			up.setRows(page.getResult());
-		} catch (Exception e) {
-			log.error("tBrainGroup 中的 pageDataList ERROR", e);
-		}
-		JsonCreator jc = new JsonCreator().setDateFormat("yyyy-MM-dd hh:mm:ss");
-		JsonRequestContext.setJsonCreator(jc);
-		return up;
-	}
-
-	@ApiOperation(value = "根据id获取对象")
-	@RequestMapping(method = {RequestMethod.GET}, value = "getTBrainGroupById")
-	@ResponseBody
-	public RetData getTBrainGroupById(String id) {
-		TBrainGroup tBrainGroup = tBrainGroupService.findById(id);
-		return RetData.succuess(tBrainGroup);
-	}
+    @Autowired
+    protected SnowFlakeConfig snowFlakeConfig;
 
 
-	@ApiOperation(value = "增加或修改对象")
-	@RequestMapping(method = {RequestMethod.POST}, value = "/saveOrUpdateTBrainGroup")
-	@ResponseBody
-	public RetData saveOrUpdateTBrainGroup(@RequestBody TBrainGroup tBrainGroup) {
-		JsonRequestContext.setJsonCreator(new JsonCreator());
-		try {
-			if (StringUtil.isNullOrEmpty(tBrainGroup.getId())) {
-				tBrainGroup.setId(snowFlakeConfig.snowFlakeId());
-				tBrainGroup.setCreateTime(new Date());
-				tBrainGroup.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
-				tBrainGroup.setIsDefault(2);
-				tBrainGroupService.save(tBrainGroup);
-				return RetData.succuess(tBrainGroup, "新增成功");
-			} else {
-				tBrainGroupService.update(tBrainGroup);
-				return RetData.succuess(tBrainGroup, "更新成功");
-			}
-		} catch (Exception e) {
-			return RetData.error(402, "未知错误");
-		}
-	}
+    @ApiOperation(value = "根据类型id及pageSize和pageNum进行分页查询 ")
+    @RequestMapping(method = {RequestMethod.GET}, value = "pageDataList")
+    @ResponseBody
+    public EuiPage<TBrainGroup> pageDataList(Integer pageSize, Integer pageNumber, TBrainGroup tBrainGroup) {
+        EuiPage<TBrainGroup> up = new EuiPage<>();
+        try {
+            Page<TBrainGroup> page = new Page<>(pageSize);
+            page.setPageNo(pageNumber);
+            page.setMeta(JdbcUtil.distill(tBrainGroup));
+            page = tBrainGroupService.findPageByPage(page);
+            up.setTotal(page.getTotalCount());
+            up.setRows(page.getResult());
+        } catch (Exception e) {
+            log.error("tBrainGroup 中的 pageDataList ERROR", e);
+        }
+        JsonCreator jc = new JsonCreator().setDateFormat("yyyy-MM-dd hh:mm:ss");
+        JsonRequestContext.setJsonCreator(jc);
+        return up;
+    }
 
-	@ApiOperation(value = "根据id删除对象")
-	@RequestMapping(method = {RequestMethod.POST}, value = "delTBrainGroupById")
-	@ResponseBody
-	public RetData delTBrainGroupById(@RequestBody String id) {
-		try {
-			tBrainGroupService.deleteById(id);
-			return RetData.succuess("删除成功");
-		} catch (Exception e) {
-			return RetData.error("未处理错误：" + e.getMessage());
-		}
-	}
+    @ApiOperation(value = "根据id获取对象")
+    @RequestMapping(method = {RequestMethod.GET}, value = "getTBrainGroupById")
+    @ResponseBody
+    public RetData getTBrainGroupById(@Validated String id) {
+        TBrainGroup tBrainGroup = tBrainGroupService.findById(id);
+        return RetData.succuess(tBrainGroup);
+    }
+
+
+    @ApiOperation(value = "增加或修改对象")
+    @RequestMapping(method = {RequestMethod.POST}, value = "/saveOrUpdateTBrainGroup")
+    @ResponseBody
+    public RetData saveOrUpdateTBrainGroup(@RequestBody @Validated TBrainGroup tBrainGroup) {
+        JsonRequestContext.setJsonCreator(new JsonCreator());
+        try {
+            if (StringUtil.isNullOrEmpty(tBrainGroup.getId())) {
+                tBrainGroup.setId(snowFlakeConfig.snowFlakeId());
+                tBrainGroup.setCreateTime(new Date());
+                tBrainGroup.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
+                tBrainGroup.setIsDefault(2);
+                tBrainGroupService.save(tBrainGroup);
+                return RetData.succuess(tBrainGroup, "新增成功");
+            } else {
+                tBrainGroupService.update(tBrainGroup);
+                return RetData.succuess(tBrainGroup, "更新成功");
+            }
+        } catch (Exception e) {
+            return RetData.error(402, "未知错误");
+        }
+    }
+
+    @ApiOperation(value = "根据id删除对象")
+    @RequestMapping(method = {RequestMethod.POST}, value = "delTBrainGroupById")
+    @ResponseBody
+    public RetData delTBrainGroupById(@RequestBody @Validated String id) {
+        try {
+            tBrainGroupService.deleteById(id);
+            return RetData.succuess("删除成功");
+        } catch (Exception e) {
+            return RetData.error("未处理错误：" + e.getMessage());
+        }
+    }
 
     @ApiOperation(value = "批量删除对象")
     @RequestMapping(method = {RequestMethod.POST}, value = "delTBrainGroupByIds")
     @ResponseBody
-    public RetData delTBrainGroupByIds(@RequestBody String ids) {
+    @Transactional
+    public RetData delTBrainGroupByIds(@RequestBody @Validated String ids) {
         try {
-            tBrainGroupService.deleteByIds(ids);
+            String[] split = ids.split(",");
+            for (String id : split) {
+                tBrainGroupService.deleteById(id);
+            }
             return RetData.succuess("删除成功");
         } catch (Exception e) {
             return RetData.error("未处理错误：" + e.getMessage());
@@ -115,53 +122,58 @@ public class TBrainGroupController {
     @ApiOperation(value = "设置默认群组")
     @RequestMapping(method = {RequestMethod.POST}, value = "setDefaultGroup")
     @ResponseBody
-    public RetData setDefaultGroup(@RequestBody String id) {
+    public RetData setDefaultGroup(@RequestBody @Validated String id) {
         try {
-			tBrainGroupService.setDefaultGroup(id);
+            tBrainGroupService.setDefaultGroup(id);
             return RetData.succuess("修改成功");
         } catch (Exception e) {
             return RetData.error("未处理错误：" + e.getMessage());
         }
     }
 
-	@ApiOperation(value = "查询组织机构人员列表-左")
-	@RequestMapping(method = {RequestMethod.GET}, value = "getOrgUserVOListLeft")
-	@ResponseBody
-	public RetData getOrgUserVOListLeft(String id) {
-		List<OrgUserVO> list = tBrainGroupService.getUserNotInGroup(id);
-		return RetData.succuess(list);
-	}
+    @ApiOperation(value = "查询组织机构树")
+    @RequestMapping(method = {RequestMethod.GET}, value = "getOrgTree")
+    @ResponseBody
+    public RetData getOrgTree() {
+        List<OrgOrg> list = tBrainGroupService.getOrgTree();
+        return RetData.succuess(list);
+    }
 
-	@ApiOperation(value = "查询组织机构人员列表-右")
-	@RequestMapping(method = {RequestMethod.GET}, value = "getOrgUserVOListRight")
-	@ResponseBody
-	public RetData getOrgUserVOListRight(String id) {
-		List<OrgUserVO> list = tBrainGroupService.getUserByGroupId(id);
-		return RetData.succuess(list);
-	}
+    @ApiOperation(value = "查询所有群组")
+    @RequestMapping(method = {RequestMethod.GET}, value = "getAllGroup")
+    @ResponseBody
+    public RetData getAllGroup() {
+        List<TBrainGroup> list = tBrainGroupService.getAllGroup();
+        return RetData.succuess(list);
+    }
 
-	@ApiOperation(value = "添加人员到群组下")
-	@RequestMapping(method = {RequestMethod.POST}, value = "saveUserToGroup")
-	@ResponseBody
-	public RetData saveUserToGroup(String groupId, String[] userIds) {
-		try {
-			tBrainGroupService.delBygroupId(groupId);
-			for (String userId : userIds) {
-				tBrainGroupService.delByUserid(userId);
-				TBrainUserGroup tBrainUserGroup = new TBrainUserGroup();
-				tBrainUserGroup.setId(snowFlakeConfig.snowFlakeId());
-				tBrainUserGroup.setGroupId(groupId);
-				tBrainUserGroup.setUserId(userId);
-				tBrainUserGroup.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
-				tBrainUserGroup.setCreateTime(new Date());
-				tBrainGroupService.saveUserGroup(tBrainUserGroup);
-			}
-
-			return RetData.succuess("修改成功");
-		} catch (Exception e) {
-			return RetData.error("未处理错误：" + e.getMessage());
-		}
-	}
+    @ApiOperation(value = "人员设置提交")
+    @RequestMapping(method = {RequestMethod.POST}, value = "setUserToGroup")
+    @ResponseBody
+    public RetData setUserToGroup(String nowGroupId, String[] saveUserIds, String[] delUserIds) {
+        try {
+            List<TBrainUserGroup> saveList = new ArrayList<>();
+            List<TBrainUserGroup> delList = new ArrayList<>();
+            for (String saveUserId : saveUserIds) {
+                TBrainUserGroup dto = new TBrainUserGroup();
+                dto.setId(snowFlakeConfig.snowFlakeId());
+                dto.setGroupId(nowGroupId);
+                dto.setUserId(saveUserId);
+                dto.setCreateTime(new Date());
+                dto.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
+                saveList.add(dto);
+            }
+            for (String delUserId : delUserIds) {
+                TBrainUserGroup dto = new TBrainUserGroup();
+                dto.setUserId(delUserId);
+                delList.add(dto);
+            }
+            tBrainGroupService.setUserToGroup(saveList, delList);
+            return RetData.succuess("修改成功");
+        } catch (Exception e) {
+            return RetData.error("未处理错误：" + e.getMessage());
+        }
+    }
 
 }
 

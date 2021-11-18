@@ -30,14 +30,14 @@ public interface TBrainGroupMapper extends BaseMapper<TBrainGroup> {
     String PkColName = TBrainGroup.Fields.PkColName;
 
     String whereStr = "<where> 1= 1 "
-                        + " <if test='page.meta.id != null and page.meta.id != \"\"'>and  a.id = #{page.meta.id}      </if>"
-                        + " <if test='page.meta.groupName != null and page.meta.groupName != \"\"'>and    a.group_name like concat('%',#{page.meta.groupName},'%')    </if>"
-                        + " <if test='page.meta.groupTypeId != null and page.meta.groupTypeId != \"\"'>and    a.group_type_id like concat('%',#{page.meta.groupTypeId},'%')    </if>"
-                        + " <if test='page.meta.groupDesc != null and page.meta.groupDesc != \"\"'>and    a.group_desc like concat('%',#{page.meta.groupDesc},'%')    </if>"
-                        + " <if test='page.meta.isDefault != null and page.meta.isDefault != \"\"'>and  a.is_default = #{page.meta.isDefault}      </if>"
-                        + " <if test='page.meta.createUser != null and page.meta.createUser != \"\"'>and    a.create_user like concat('%',#{page.meta.createUser},'%')    </if>"
-                        + " <if test='page.meta.createTime != null and page.meta.createTime != \"\"'>and     a.create_time between #{page.meta.createTime} and DATE_ADD(#{page.meta.createTime},INTERVAL 1 DAY)   </if>"
-                    + " </where> ";
+            + " <if test='page.meta.id != null and page.meta.id != \"\"'>and  a.id = #{page.meta.id}      </if>"
+            + " <if test='page.meta.groupName != null and page.meta.groupName != \"\"'>and    a.group_name like concat('%',#{page.meta.groupName},'%')    </if>"
+            + " <if test='page.meta.groupTypeId != null and page.meta.groupTypeId != \"\"'>and    a.group_type_id = #{page.meta.groupTypeId}         </if>"
+            + " <if test='page.meta.groupDesc != null and page.meta.groupDesc != \"\"'>and    a.group_desc like concat('%',#{page.meta.groupDesc},'%')    </if>"
+            + " <if test='page.meta.isDefault != null and page.meta.isDefault != \"\"'>and  a.is_default = #{page.meta.isDefault}      </if>"
+            + " <if test='page.meta.createUser != null and page.meta.createUser != \"\"'>and    a.create_user like concat('%',#{page.meta.createUser},'%')    </if>"
+            + " <if test='page.meta.createTime != null and page.meta.createTime != \"\"'>and     a.create_time between #{page.meta.createTime} and DATE_ADD(#{page.meta.createTime},INTERVAL 1 DAY)   </if>"
+            + " </where> ";
     String innerTableNames = " select  a.*  from " + tableName + "  a ";
     String countTableNames = " select count(*) from " + tableName + "  a ";
     String pageStr = " <if test='page.orderStr !=null'> order by #{page.orderStr} </if>"
@@ -55,14 +55,14 @@ public interface TBrainGroupMapper extends BaseMapper<TBrainGroup> {
     @Override
     @Select({"<script> ", innerTableNames, whereStr, pageStr, "</script>"})
     @Results({
-                        @Result(property = "id", column = "id"),
-                        @Result(property = "groupName", column = "group_name"),
-                        @Result(property = "groupTypeId", column = "group_type_id"),
-                        @Result(property = "groupDesc", column = "group_desc"),
-                        @Result(property = "isDefault", column = "is_default"),
-                        @Result(property = "createUser", column = "create_user"),
-                        @Result(property = "createTime", column = "create_time"),
-            })
+            @Result(property = "id", column = "id"),
+            @Result(property = "groupName", column = "group_name"),
+            @Result(property = "groupTypeId", column = "group_type_id"),
+            @Result(property = "groupDesc", column = "group_desc"),
+            @Result(property = "isDefault", column = "is_default"),
+            @Result(property = "createUser", column = "create_user"),
+            @Result(property = "createTime", column = "create_time"),
+    })
     List<TBrainGroup> findByPage(@Param("page") Page<TBrainGroup> page);
 
     @Override
@@ -89,29 +89,33 @@ public interface TBrainGroupMapper extends BaseMapper<TBrainGroup> {
     @Update({"update ", tableName, "set is_default = '1' where id = #{id}"})
     int setDefaultGroup(@Param("id") String id);
 
-    String xtUserWhereStr = "<where> 1= 1 "
-            + " <if test='xtUser.name != null and xtUser.name != \"\"'>and name like concat('%',#{xtUser.name},'%')    </if>"
-            + " </where> ";
-
     @Select({"select * from org_org where org_is_delete = '0' order by org_level_code asc"})
-    List<OrgUserVO> getAllOrg();
+    List<OrgOrg> getAllOrg();
 
-    @Select({"select id, name, org_id parent_id, is_out_user from xt_user where logic_delete = '0' and id not in (select user_id from t_brain_user_group where group_id = #{id}) order by sorted_num asc"})
-    List<OrgUserVO> getUserNotInGroup(@Param("id") String id);
+    @Select({"select id, case when is_default = 1 then CONCAT(group_name,'（默认群组）') else group_name end group_name, is_default from", tableName})
+    List<TBrainGroup> getAllGroup();
 
-    @Select({"<script>", "select id, name, org_id parent_id, is_out_user from xt_user where logic_delete = '0' and id in (select user_id from t_brain_user_group where group_id = #{id}) order by sorted_num asc", "</script>"})
-    List<OrgUserVO> getUserByGroupId(@Param("id") String id);
+    @Delete({"delete from ", tableName, " where id = #{id}"})
+    int deleteGroup(@Param("id") String id);
 
-    @Select({"select a.*,b.group_name from t_brain_user_group a left join t_brain_group b on a.group_id = b.id"})
-    List<TBrainUserGroup> getAllUserGroup();
+    @Delete({"delete from t_brain_user_group where group_id = #{id}"})
+    int deleteUserGroup(@Param("id") String id);
 
-    @Delete({"delete from t_brain_user_group where group_id = #{groupId}"})
-    int delBygroupId(@Param("groupId") String groupId);
+    @Delete({"delete from t_brain_board_setting where group_id = #{id}"})
+    int deleteBoardSetting(@Param("id") String id);
 
-    @Delete({"delete from t_brain_user_group where user_id = #{userId}"})
-    int delByUserid(@Param("userId") String userId);
+    @Delete({"<script>",
+            "delete from t_brain_user_group where user_id in",
+            "<foreach collection='delList' item='e' index='index' open='(' separator = ',' close=')' > #{e.userId} </foreach>",
+            "</script>"})
+    int deleteUserGroupByUserIds(@Param("delList") List<TBrainUserGroup> delList);
 
-    @Insert({"insert into t_brain_user_group values(#{dto.id},#{dto.groupId},#{dto.userId},#{dto.createUser},#{dto.createTime})"})
-    int saveUserGroup(@Param("dto") TBrainUserGroup tBrainUserGroup);
+
+    String userGroupFieldsNameWithEntity = "#{e.id},#{e.groupId},#{e.userId},#{e.createUser},#{e.createTime}";
+    @Insert({"<script>",
+            "insert into t_brain_user_group (id, group_id, user_id, create_user, create_time) values ",
+            "<foreach collection='saveList' item='e' index='index' open='(' separator = '),(' close=')' > ", userGroupFieldsNameWithEntity, "</foreach>",
+            "</script>"})
+    void insertUserGroup(@Param("saveList") List<TBrainUserGroup> saveList);
 }
 
