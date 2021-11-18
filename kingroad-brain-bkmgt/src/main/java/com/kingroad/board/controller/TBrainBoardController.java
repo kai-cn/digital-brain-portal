@@ -139,10 +139,9 @@ public class TBrainBoardController {
                 }
                 //设置页面表boardId为""
                 int i = tBrainPageService.updateBoardId(TBrainPage.Fields.tableName, id);
-                System.out.println(i);
                 return RetData.succuess("删除成功");
             } else {
-                return RetData.error(500,"该板块已被群组使用,不可删除");
+                return RetData.error(402,"该板块已被群组使用,不可删除");
             }
         } catch (Exception e) {
             return RetData.error(402,"未知错误");
@@ -193,11 +192,13 @@ public class TBrainBoardController {
 	}
 
 
-	@ApiOperation(value = "设置默认页面")
+	@ApiOperation(value = "设置默认页面,参数格式:板块id,页面id")
 	@RequestMapping(method = {RequestMethod.POST}, value = "setDefaultPage")
 	@ResponseBody
-	public RetData setDefaultPage(@RequestBody String id,@RequestBody String boardDefaultPageId) {
+	public RetData setDefaultPage(@RequestBody String params) {
 		try {
+		    String id = params.split(",")[0];
+		    String boardDefaultPageId = params.split(",")[1];
 			int i = tBrainBoardService.setDefaultPage(id, boardDefaultPageId);
 			if(i!=0){
                 return RetData.succuess("设置默认页面成功");
