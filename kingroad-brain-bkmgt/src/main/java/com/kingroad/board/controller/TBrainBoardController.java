@@ -192,7 +192,7 @@ public class TBrainBoardController {
 	}
 
 
-	@ApiOperation(value = "设置默认页面")
+	@ApiOperation(value = "设置默认页面,参数格式:板块id,页面id")
 	@RequestMapping(method = {RequestMethod.POST}, value = "setDefaultPage")
 	@ResponseBody
 	public RetData setDefaultPage(@RequestBody String params) {
