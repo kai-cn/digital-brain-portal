@@ -47,8 +47,10 @@ public class TBrainBoard implements java.io.Serializable {
     private Integer boardStatus;
     @ApiModelProperty(value = "版块说明")
     private String boardDesc;
-    @ApiModelProperty(value = "默认页面id")
+    @ApiModelProperty(value = "默认页面id/设置页面id")
     private String boardDefaultPageId;
+    @ApiModelProperty(value = "默认页面名称/设置页面名称")
+    private String boardDefaultPageName;
     @ApiModelProperty(value = "版块脚本调用（前端脚本调用方法名称或者URL地址）")
     private String boardScript;
     @ApiModelProperty(value = "创建人（登录账号，如：admin）")

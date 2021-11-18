@@ -1,6 +1,7 @@
 package com.kingroad.board.service.impl;
 
 import com.kingroad.board.domain.TBrainBoard;
+import com.kingroad.board.domain.TBrainBoardSetting;
 import com.kingroad.board.mapper.TBrainBoardMapper;
 import com.kingroad.board.mapper.TBrainBoardSettingMapper;
 import com.kingroad.board.service.TBrainBoardService;
@@ -82,8 +83,22 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 	}
 
 	@Override
-	public List<TBrainBoard> findByBoardType(Integer boardType) {
-		return tBrainBoardMapper.findByBoardType(boardType);
+	public List<TBrainBoard> findByBoardType(Integer boardType, String groupId) {
+		List<TBrainBoard> boardList = tBrainBoardMapper.findByBoardType(boardType);
+		if (groupId == "" || groupId == null){
+			return boardList;
+		}else {
+			List<TBrainBoardSetting> brainBoardSettingList = tBrainBoardMapper.selectBoardSetting(groupId);
+			boardList.forEach(board -> {
+				brainBoardSettingList.forEach(boardSetting -> {
+					if (board.getId().equals(boardSetting.getBoardId())){
+						board.setBoardDefaultPageId(boardSetting.getPageId());
+						board.setBoardDefaultPageName(boardSetting.getPageName());
+					}
+				});
+			});
+		}
+		return boardList;
 	}
 
 	private List<TBrainBoard> getAllBoard(){

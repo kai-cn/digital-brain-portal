@@ -36,6 +36,8 @@ public class TBrainBoardSetting implements java.io.Serializable {
     private String boardId;
     @ApiModelProperty(value = "页面id")
     private String pageId;
+    @ApiModelProperty(value = "页面名称")
+    private String pageName;
     @ApiModelProperty(value = "创建人")
     private String createUser;
     @ApiModelProperty(value = "创建时间")

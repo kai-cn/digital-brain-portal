@@ -21,7 +21,7 @@ public interface TBrainBoardService extends IMyBatisBaseService<TBrainBoard,Stri
     int setDefaultPage(String id, String boardDefaultPageId);
 
 
-    List<TBrainBoard> findByBoardType(Integer boardType);
+    List<TBrainBoard> findByBoardType(Integer boardType, String groupId);
 
 
 }
