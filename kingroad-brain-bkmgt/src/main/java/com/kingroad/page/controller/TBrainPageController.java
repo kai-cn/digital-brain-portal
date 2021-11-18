@@ -88,9 +88,8 @@ public class TBrainPageController {
                 tBrainPage.setId(snowFlakeConfig.snowFlakeId());
                 System.out.println(tBrainPage.getCreateUser());
                 tBrainPage.setCreateTime(new Date());
-                Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName();
-                tBrainPage.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
-                tBrainPageService.saveNew(tBrainPage);
+                tBrainPage.setCreateUser("admin");
+                tBrainPageService.save(tBrainPage);
                 return RetData.succuess(tBrainPage, "新增成功");
             } else {
                 tBrainPageService.update(tBrainPage);
