@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 
@@ -99,6 +100,24 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 			});
 		}
 		return boardList;
+	}
+
+	@Override
+	public int add(TBrainBoard tBrainBoard) {
+		String id = tBrainBoard.getId();
+		String boardName = tBrainBoard.getBoardName();
+		String boardParentId = tBrainBoard.getBoardParentId();
+		Integer boardLevel = tBrainBoard.getBoardLevel();
+		Integer boardType = tBrainBoard.getBoardType();
+		Integer boardAction = tBrainBoard.getBoardAction();
+		Integer boardIndex = tBrainBoard.getBoardIndex();
+		Integer boardStatus = tBrainBoard.getBoardStatus();
+		String boardDesc = tBrainBoard.getBoardDesc();
+		String boardDefaultPageId = tBrainBoard.getBoardDefaultPageId();
+		String boardScript = tBrainBoard.getBoardScript();
+		String createUser = tBrainBoard.getCreateUser();
+		Date createTime = tBrainBoard.getCreateTime();
+		return tBrainBoardMapper.add(id,boardName,boardParentId,boardLevel,boardType,boardAction,boardIndex,boardStatus,boardDesc,boardDefaultPageId,boardScript,createUser,createTime);
 	}
 
 	private List<TBrainBoard> getAllBoard(){

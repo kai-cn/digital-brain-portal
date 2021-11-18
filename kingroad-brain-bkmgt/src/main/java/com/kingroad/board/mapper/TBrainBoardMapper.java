@@ -7,6 +7,7 @@ import com.kuiren.common.page.Page;
 import org.apache.ibatis.annotations.*;
 import org.springframework.stereotype.Component;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -101,5 +102,9 @@ public interface TBrainBoardMapper extends BaseMapper<TBrainBoard> {
 
     @Select({"select a.id,a.group_id,a.board_id,a.page_id,b.page_name,a.create_user,a.create_time from t_brain_board_setting a left join t_brain_page b on a.page_id = b.id where group_id = #{groupId}"})
     List<TBrainBoardSetting> selectBoardSetting(String groupId);
+
+    @Insert({"insert into ",tableName, "values (#{id},#{boardName},#{boardParentId},#{boardLevel},#{boardType},#{boardAction},#{boardIndex},#{boardStatus},#{boardDesc},#{boardDefaultPageId},#{boardScript},#{createUser},#{createTime})"})
+    int add(@Param("id") String id, @Param("boardName") String boardName, @Param("boardParentId") String boardParentId, @Param("boardLevel") Integer boardLevel, @Param("boardType") Integer boardType, @Param("boardAction") Integer boardAction,
+             @Param("boardIndex") Integer boardIndex, @Param("boardStatus") Integer boardStatus, @Param("boardDesc") String boardDesc, @Param("boardDefaultPageId") String boardDefaultPageId, @Param("boardScript") String boardScript, @Param("createUser") String createUser, @Param("createTime") Date createTime);
 }
 
