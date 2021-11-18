@@ -112,4 +112,11 @@ public class TBrainPageServiceImpl extends MyBatisBaseService<TBrainPage, String
     public void deleteTBrainBoardSetting(String tableName, String pageId) {
         tBrainPageMapper.deleteTBrainBoardSetting(pageId);
     }
+
+    public int saveNew(TBrainPage tBrainPage){
+        return tBrainPageMapper.saveNew(tBrainPage.getId(),tBrainPage.getPageName(),tBrainPage.getPageType(),
+                tBrainPage.getPageAction(),tBrainPage.getPageImage(),tBrainPage.getPageDesc(),tBrainPage.getPageScript()
+        ,tBrainPage.getBoardId(),tBrainPage.getCreateUser(),tBrainPage.getCreateTime());
+    }
+
 }

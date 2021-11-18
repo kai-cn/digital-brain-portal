@@ -1,6 +1,5 @@
 package com.kingroad.page.service;
 
-import com.github.pagehelper.PageInfo;
 import com.kingroad.board.domain.TBrainBoardSetting;
 import com.kuiren.common.mybatis.service.IMyBatisBaseService;
 import com.kingroad.page.domain.TBrainPage;
@@ -26,5 +25,7 @@ public interface TBrainPageService extends IMyBatisBaseService<TBrainPage,String
     int updateBoardId (String tableName,String boardId);
 
     void deleteTBrainBoardSetting(String tableName, String pageId);
+
+    int saveNew(TBrainPage tBrainPage);
 }
 

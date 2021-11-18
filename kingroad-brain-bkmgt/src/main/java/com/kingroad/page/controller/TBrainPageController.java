@@ -90,13 +90,15 @@ public class TBrainPageController {
                 tBrainPage.setCreateTime(new Date());
                 Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName();
                 tBrainPage.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
-                tBrainPageService.save(tBrainPage);
+                tBrainPageService.saveNew(tBrainPage);
                 return RetData.succuess(tBrainPage, "新增成功");
             } else {
                 tBrainPageService.update(tBrainPage);
                 return RetData.succuess(tBrainPage, "更新成功");
             }
         } catch (Exception e) {
+            log.error(e.getMessage());
+            e.printStackTrace();
             return RetData.error(402, "未知错误");
         }
     }
