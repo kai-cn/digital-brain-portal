@@ -5,6 +5,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
 import tk.mybatis.mapper.annotation.KeySql;
 
 import javax.persistence.Id;
@@ -47,8 +48,11 @@ public class TBrainPage implements java.io.Serializable {
     private String boardId;
                 @ApiModelProperty(value = "创建人（登录账号，如：admin）")
     private String createUser;
+
+    @DateTimeFormat(pattern="yyyy-MM-dd hh:mm:ss")
                 @ApiModelProperty(value = "创建时间")
     private Date createTime;
+
         public TBrainPage() {
     }
 
