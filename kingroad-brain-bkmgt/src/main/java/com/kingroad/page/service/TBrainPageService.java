@@ -22,5 +22,8 @@ public interface TBrainPageService extends IMyBatisBaseService<TBrainPage,String
     TBrainPage findById(String tableName,String id);
 
     TBrainBoardSetting findTBrainBoardSettingById(String tableName, String pageId);
+
+    int updateBoardId (String tableName,String boardId);
+
 }
 

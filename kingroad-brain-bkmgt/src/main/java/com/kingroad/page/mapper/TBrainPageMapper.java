@@ -103,5 +103,8 @@ public interface TBrainPageMapper extends BaseMapper<TBrainPage> {
 
     @Select({"select * from ", TBrainBoardSetting.Fields.tableName, " where page_id=#{pageId}"})
     TBrainBoardSetting findTBrainBoardSettingById(String pageId);
+
+    @Update({"update  ", tableName, " set board_id = #{boardId}"})
+    int updateBoardId(String boardId);
 }
 
