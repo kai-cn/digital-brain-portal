@@ -90,7 +90,8 @@ public class TBrainBoardController {
         try {
             List<TBrainBoard> tBrainBoards = tBrainBoardService.findByBoardType(boardType);
             if(tBrainBoards.size()==0){
-                return RetData.error(402,"没有该类型的板块");
+                List list = new ArrayList();
+                return RetData.succuess(list);
             }
             return RetData.succuess(treeselect(tBrainBoards));
         } catch (Exception e) {
