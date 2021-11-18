@@ -239,7 +239,7 @@ public class TBrainBoardController {
                 }else{//存在需要先清空在插入
                     int i = tBrainBoardSettingService.deleteByProp(TBrainBoardSetting.Fields.pageIdName, existId);
                     System.out.println(i);
-                    int j = tBrainBoardSettingService.save(tBrainBoardSetting);
+                    int j = tBrainBoardSettingService.add(tBrainBoardSetting);
                     System.out.println(j);
                     if(j!=0){
                         return RetData.succuess("板块设置成功");
