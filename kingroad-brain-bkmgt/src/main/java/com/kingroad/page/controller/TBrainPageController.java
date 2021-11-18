@@ -108,8 +108,9 @@ public class TBrainPageController {
     public RetData delTBrainById(@RequestBody String pageId) {
         try {
             TBrainBoardSetting setting = tBrainPageService.findTBrainBoardSettingById(TBrainBoardSetting.Fields.tableName, pageId);
-            if (setting == null) {
+            if (setting.getGroupId() == null || setting.getGroupId().equals("")) {
                 tBrainPageService.deleteByProp(TBrainPage.Fields.idName, pageId);
+//                tBrainPageService.deleteTBrainBoardSetting(TBrainBoardSetting.Fields.tableName,pageId);
                 return RetData.succuess("删除成功");
             } else {
                 return RetData.error("已被群组使用，无法删除");
