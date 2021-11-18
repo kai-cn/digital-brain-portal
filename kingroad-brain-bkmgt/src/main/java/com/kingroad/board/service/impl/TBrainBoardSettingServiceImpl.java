@@ -12,6 +12,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Date;
+
 @Service("tBrainBoardSettingServiceImpl")
 @Transactional
 public class TBrainBoardSettingServiceImpl extends MyBatisBaseService<TBrainBoardSetting,String> implements TBrainBoardSettingService {
@@ -39,5 +41,21 @@ public class TBrainBoardSettingServiceImpl extends MyBatisBaseService<TBrainBoar
 	@Override
 	public TBrainBoardSetting findByBoardId(String boardId) {
 		return tBrainBoardSettingMapper.findByBoardId(boardId);
+	}
+
+	@Override
+	public String findPageId(String boardId) {
+		return tBrainBoardSettingMapper.findPageId(boardId);
+	}
+
+	@Override
+	public int add(TBrainBoardSetting tBrainBoardSetting) {
+		String id = tBrainBoardSetting.getId();
+		String groupId = tBrainBoardSetting.getGroupId();
+		String boardId = tBrainBoardSetting.getBoardId();
+		String pageId = tBrainBoardSetting.getPageId();
+		String createUser = tBrainBoardSetting.getCreateUser();
+		Date createTime = tBrainBoardSetting.getCreateTime();
+		return tBrainBoardSettingMapper.add(id,groupId,boardId,pageId,createUser,createTime);
 	}
 }

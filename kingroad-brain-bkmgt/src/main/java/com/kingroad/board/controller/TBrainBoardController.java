@@ -26,10 +26,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 @Controller("tBrainBoardController")
 @RequestMapping({"/board/tBrainBoard"})
@@ -208,6 +205,53 @@ public class TBrainBoardController {
 			return RetData.error(500,"未知错误");
 		}
 	}
+
+    @ApiOperation(value = "设置板块多选操作")
+    @RequestMapping(method = {RequestMethod.POST}, value = "setMultiple")
+    @ResponseBody
+    public RetData setMultiple(@RequestBody List<Map<String,String>> list) {
+        try {
+            TBrainBoardSetting tBrainBoardSetting = new TBrainBoardSetting();
+            String groupId=null;
+            String boardId=null;
+            String pageId=null;
+            for (Map<String, String> map : list) {
+                //解析参数: groupId,boardId,pageId
+                groupId = map.get("groupId");
+                boardId = map.get("boardId");
+                pageId = map.get("pageId");
+
+                tBrainBoardSetting.setId(snowFlakeConfig.snowFlakeId());
+                tBrainBoardSetting.setGroupId(groupId);
+                tBrainBoardSetting.setBoardId(boardId);
+                tBrainBoardSetting.setPageId(pageId);
+                tBrainBoardSetting.setCreateTime(new Date());
+                //tBrainBoardSetting.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
+                tBrainBoardSetting.setCreateUser("admin");
+
+                //判断群组下的板块是否有默认页面
+                String existId = tBrainBoardSettingService.findPageId(boardId);
+                if(existId==null || "".equals(existId)){//不存在页面直接插入
+                    int i = tBrainBoardSettingService.add(tBrainBoardSetting);
+                    System.out.println(i);
+                    if(i!=0){
+                        return RetData.succuess("板块设置成功");
+                    }
+                }else{//存在需要先清空在插入
+                    int i = tBrainBoardSettingService.deleteByProp(TBrainBoardSetting.Fields.pageIdName, existId);
+                    System.out.println(i);
+                    int i1 = tBrainBoardSettingService.save(tBrainBoardSetting);
+                    System.out.println(i1);
+                    if(i1!=0){
+                        return RetData.succuess("板块设置成功");
+                    }
+                }
+            }
+            return RetData.error(402,"板块设置失败");
+        } catch (Exception e) {
+            return RetData.error(500,"未知错误");
+        }
+    }
 
 
 }

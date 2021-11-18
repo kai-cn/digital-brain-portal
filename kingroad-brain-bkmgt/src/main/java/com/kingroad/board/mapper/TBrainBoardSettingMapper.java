@@ -6,6 +6,7 @@ import com.kuiren.common.page.Page;
 import org.apache.ibatis.annotations.*;
 import org.springframework.stereotype.Component;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -82,5 +83,11 @@ public interface TBrainBoardSettingMapper extends BaseMapper<TBrainBoardSetting>
 
     @Update({"update ", tableName, "set page_id = #{pageId} where board_id = #{id}"})
     void setPageId(@Param("id") String id,@Param("pageId") String pageId);
+
+    @Select({"select page_id from ", tableName, "where group_id = #{boardId}"})
+    String findPageId(String boardId);
+
+    @Insert({"insert into ", tableName, "values (#{id},#{groupId},#{boardId},#{pageId},#{createUser},#{createTime})"})
+    int add(@Param("id") String id, @Param("groupId") String groupId, @Param("boardId") String boardId, @Param("pageId") String pageId, @Param("createUser") String createUser, @Param("createTime") Date createTime);
 }
 
