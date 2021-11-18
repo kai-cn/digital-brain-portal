@@ -18,7 +18,7 @@ public interface TBrainBoardService extends IMyBatisBaseService<TBrainBoard,Stri
     /**
      * 设置默认页面
      * */
-    public int setDefaultPage(String id);
+    int setDefaultPage(String id, String boardDefaultPageId);
 
 
     List<TBrainBoard> findByBoardType(Integer boardType);

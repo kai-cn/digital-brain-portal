@@ -79,5 +79,8 @@ public interface TBrainBoardSettingMapper extends BaseMapper<TBrainBoardSetting>
 
     @Select({"select * from t_brain_board_setting where board_id = #{boardId}"})
     TBrainBoardSetting findByBoardId(String boardId);
+
+    @Update({"update ", tableName, "set page_id = #{pageId} where board_id = #{id}"})
+    void setPageId(@Param("id") String id,@Param("pageId") String pageId);
 }
 

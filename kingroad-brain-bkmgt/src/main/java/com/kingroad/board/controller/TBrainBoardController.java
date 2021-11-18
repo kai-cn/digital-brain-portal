@@ -4,6 +4,8 @@ import com.kingroad.board.domain.TBrainBoard;
 import com.kingroad.board.domain.TBrainBoardSetting;
 import com.kingroad.board.service.TBrainBoardService;
 import com.kingroad.board.service.TBrainBoardSettingService;
+import com.kingroad.page.domain.TBrainPage;
+import com.kingroad.page.service.TBrainPageService;
 import com.kingroad.util.SnowFlakeConfig;
 import com.kuiren.auth.AuthContext;
 import com.kuiren.common.easyui.EuiPage;
@@ -24,7 +26,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
 
 @Controller("tBrainBoardController")
 @RequestMapping({"/board/tBrainBoard"})
@@ -36,6 +41,8 @@ public class TBrainBoardController {
     protected SnowFlakeConfig snowFlakeConfig;
     @Autowired
     protected TBrainBoardSettingService tBrainBoardSettingService;
+    @Autowired
+    protected TBrainPageService tBrainPageService;
 
 
     @ApiOperation(value = "根据类型id及pageSize和pageNum进行分页查询 ")
@@ -82,6 +89,9 @@ public class TBrainBoardController {
     public RetData getTBrainByBoardType(Integer boardType) {
         try {
             List<TBrainBoard> tBrainBoards = tBrainBoardService.findByBoardType(boardType);
+            if(tBrainBoards.size()==0){
+                return RetData.error(402,"没有该类型的板块");
+            }
             return RetData.succuess(treeselect(tBrainBoards));
         } catch (Exception e) {
             return RetData.error(402, "未知错误");
@@ -120,10 +130,15 @@ public class TBrainBoardController {
             }
             TBrainBoardSetting tBrainBoardSetting = tBrainBoardSettingService.findByBoardId(id);
             if (tBrainBoardSetting == null || !id.equals(tBrainBoardSetting.getBoardId())) {
+                //删除板块主表
                 tBrainBoardService.deleteByProp(TBrainBoard.Fields.idName, id);
                 if (tBrainBoardSetting != null) {
+                    //删除板块设置表
                     tBrainBoardSettingService.deleteByProp(TBrainBoardSetting.Fields.boardIdName, id);
                 }
+                //设置页面表boardId为""
+                int i = tBrainPageService.updateBoardId(TBrainPage.Fields.tableName, id);
+                System.out.println(i);
                 return RetData.succuess("删除成功");
             } else {
                 return RetData.error(500,"该板块已被群组使用,不可删除");
@@ -180,10 +195,13 @@ public class TBrainBoardController {
 	@ApiOperation(value = "设置默认页面")
 	@RequestMapping(method = {RequestMethod.POST}, value = "setDefaultPage")
 	@ResponseBody
-	public RetData setDefaultPage(@RequestBody String id) {
+	public RetData setDefaultPage(@RequestBody String id,@RequestBody String boardDefaultPageId) {
 		try {
-			tBrainBoardService.setDefaultPage(id);
-			return RetData.succuess("设置默认页面成功");
+			int i = tBrainBoardService.setDefaultPage(id, boardDefaultPageId);
+			if(i!=0){
+                return RetData.succuess("设置默认页面成功");
+            }
+			return RetData.error(402,"设置默认页面失败");
 		} catch (Exception e) {
 			return RetData.error(500,"未知错误");
 		}
