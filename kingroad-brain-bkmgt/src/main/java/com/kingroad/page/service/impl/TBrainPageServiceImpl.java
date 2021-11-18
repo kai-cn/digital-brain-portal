@@ -107,4 +107,9 @@ public class TBrainPageServiceImpl extends MyBatisBaseService<TBrainPage, String
     public int updateBoardId(String tableName, String boardId) {
         return tBrainPageMapper.updateBoardId(boardId);
     }
+
+    @Override
+    public void deleteTBrainBoardSetting(String tableName, String pageId) {
+        tBrainPageMapper.deleteTBrainBoardSetting(pageId);
+    }
 }
