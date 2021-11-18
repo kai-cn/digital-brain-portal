@@ -83,9 +83,9 @@ public class TBrainBoardController {
     @ApiOperation(value = "根据板块类型获取对象")
     @RequestMapping(method = {RequestMethod.GET}, value = "getTBrainByBoardType")
     @ResponseBody
-    public RetData getTBrainByBoardType(Integer boardType) {
+    public RetData getTBrainByBoardType(Integer boardType, String groupId) {
         try {
-            List<TBrainBoard> tBrainBoards = tBrainBoardService.findByBoardType(boardType);
+            List<TBrainBoard> tBrainBoards = tBrainBoardService.findByBoardType(boardType, groupId);
             if(tBrainBoards.size()==0){
                 List list = new ArrayList();
                 return RetData.succuess(list);
