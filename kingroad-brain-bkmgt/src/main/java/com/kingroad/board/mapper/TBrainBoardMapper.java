@@ -30,20 +30,20 @@ public interface TBrainBoardMapper extends BaseMapper<TBrainBoard> {
     String PkColName = TBrainBoard.Fields.PkColName;
 
     String whereStr = "<where> 1= 1 "
-                        + " <if test='page.meta.id != null and page.meta.id != \"\"'>and  a.id = #{page.meta.id}      </if>"
-                        + " <if test='page.meta.boardName != null and page.meta.boardName != \"\"'>and    a.board_name like concat('%',#{page.meta.boardName},'%')    </if>"
-                        + " <if test='page.meta.boardParentId != null and page.meta.boardParentId != \"\"'>and    a.board_parent_id like concat('%',#{page.meta.boardParentId},'%')    </if>"
-                        + " <if test='page.meta.boardLevel != null and page.meta.boardLevel != \"\"'>and  a.board_level = #{page.meta.boardLevel}      </if>"
-                        + " <if test='page.meta.boardType != null and page.meta.boardType != \"\"'>and  a.board_type = #{page.meta.boardType}      </if>"
-                        + " <if test='page.meta.boardAction != null and page.meta.boardAction != \"\"'>and  a.board_action = #{page.meta.boardAction}      </if>"
-                        + " <if test='page.meta.boardIndex != null and page.meta.boardIndex != \"\"'>and  a.board_index = #{page.meta.boardIndex}      </if>"
-                        + " <if test='page.meta.boardStatus != null and page.meta.boardStatus != \"\"'>and  a.board_status = #{page.meta.boardStatus}      </if>"
-                        + " <if test='page.meta.boardDesc != null and page.meta.boardDesc != \"\"'>and    a.board_desc like concat('%',#{page.meta.boardDesc},'%')    </if>"
-                        + " <if test='page.meta.boardDefaultPageId != null and page.meta.boardDefaultPageId != \"\"'>and    a.board_default_page_id like concat('%',#{page.meta.boardDefaultPageId},'%')    </if>"
-                        + " <if test='page.meta.boardScript != null and page.meta.boardScript != \"\"'>and    a.board_script like concat('%',#{page.meta.boardScript},'%')    </if>"
-                        + " <if test='page.meta.createUser != null and page.meta.createUser != \"\"'>and    a.create_user like concat('%',#{page.meta.createUser},'%')    </if>"
-                        + " <if test='page.meta.createTime != null and page.meta.createTime != \"\"'>and     a.create_time between #{page.meta.createTime} and DATE_ADD(#{page.meta.createTime},INTERVAL 1 DAY)   </if>"
-                    + " </where> ";
+            + " <if test='page.meta.id != null and page.meta.id != \"\"'>and  a.id = #{page.meta.id}      </if>"
+            + " <if test='page.meta.boardName != null and page.meta.boardName != \"\"'>and    a.board_name like concat('%',#{page.meta.boardName},'%')    </if>"
+            + " <if test='page.meta.boardParentId != null and page.meta.boardParentId != \"\"'>and    a.board_parent_id like concat('%',#{page.meta.boardParentId},'%')    </if>"
+            + " <if test='page.meta.boardLevel != null and page.meta.boardLevel != \"\"'>and  a.board_level = #{page.meta.boardLevel}      </if>"
+            + " <if test='page.meta.boardType != null and page.meta.boardType != \"\"'>and  a.board_type = #{page.meta.boardType}      </if>"
+            + " <if test='page.meta.boardAction != null and page.meta.boardAction != \"\"'>and  a.board_action = #{page.meta.boardAction}      </if>"
+            + " <if test='page.meta.boardIndex != null and page.meta.boardIndex != \"\"'>and  a.board_index = #{page.meta.boardIndex}      </if>"
+            + " <if test='page.meta.boardStatus != null and page.meta.boardStatus != \"\"'>and  a.board_status = #{page.meta.boardStatus}      </if>"
+            + " <if test='page.meta.boardDesc != null and page.meta.boardDesc != \"\"'>and    a.board_desc like concat('%',#{page.meta.boardDesc},'%')    </if>"
+            + " <if test='page.meta.boardDefaultPageId != null and page.meta.boardDefaultPageId != \"\"'>and    a.board_default_page_id like concat('%',#{page.meta.boardDefaultPageId},'%')    </if>"
+            + " <if test='page.meta.boardScript != null and page.meta.boardScript != \"\"'>and    a.board_script like concat('%',#{page.meta.boardScript},'%')    </if>"
+            + " <if test='page.meta.createUser != null and page.meta.createUser != \"\"'>and    a.create_user like concat('%',#{page.meta.createUser},'%')    </if>"
+            + " <if test='page.meta.createTime != null and page.meta.createTime != \"\"'>and     a.create_time between #{page.meta.createTime} and DATE_ADD(#{page.meta.createTime},INTERVAL 1 DAY)   </if>"
+            + " </where> ";
     String innerTableNames = " select  a.*  from " + tableName + "  a ";
     String countTableNames = " select count(*) from " + tableName + "  a ";
     String pageStr = " <if test='page.orderStr !=null'> order by #{page.orderStr} </if>"
@@ -60,20 +60,20 @@ public interface TBrainBoardMapper extends BaseMapper<TBrainBoard> {
 
     @Select({"<script> ", innerTableNames, whereStr, pageStr, "</script>"})
     @Results({
-                        @Result(property = "id", column = "id"),
-                        @Result(property = "boardName", column = "board_name"),
-                        @Result(property = "boardParentId", column = "board_parent_id"),
-                        @Result(property = "boardLevel", column = "board_level"),
-                        @Result(property = "boardType", column = "board_type"),
-                        @Result(property = "boardAction", column = "board_action"),
-                        @Result(property = "boardIndex", column = "board_index"),
-                        @Result(property = "boardStatus", column = "board_status"),
-                        @Result(property = "boardDesc", column = "board_desc"),
-                        @Result(property = "boardDefaultPageId", column = "board_default_page_id"),
-                        @Result(property = "boardScript", column = "board_script"),
-                        @Result(property = "createUser", column = "create_user"),
-                        @Result(property = "createTime", column = "create_time"),
-            })
+            @Result(property = "id", column = "id"),
+            @Result(property = "boardName", column = "board_name"),
+            @Result(property = "boardParentId", column = "board_parent_id"),
+            @Result(property = "boardLevel", column = "board_level"),
+            @Result(property = "boardType", column = "board_type"),
+            @Result(property = "boardAction", column = "board_action"),
+            @Result(property = "boardIndex", column = "board_index"),
+            @Result(property = "boardStatus", column = "board_status"),
+            @Result(property = "boardDesc", column = "board_desc"),
+            @Result(property = "boardDefaultPageId", column = "board_default_page_id"),
+            @Result(property = "boardScript", column = "board_script"),
+            @Result(property = "createUser", column = "create_user"),
+            @Result(property = "createTime", column = "create_time"),
+    })
     List<TBrainBoard> findByPage(@Param("page") Page<TBrainBoard> page);
 
     @Select({"<script>", countTableNames, whereStr, "</script>"})
@@ -95,7 +95,7 @@ public interface TBrainBoardMapper extends BaseMapper<TBrainBoard> {
     @Update({"update ",tableName, "set board_default_page_id = #{pageId} where id = #{id}"})
     int setDefaultPage(@Param("id") String id, @Param("pageId") String pageId);
 
-    @Select({"<script>","select id,board_name,board_parent_id,board_level,board_type,board_action,board_index,board_status,board_desc,board_script from",
+    @Select({"<script>","select id,board_name,board_parent_id,board_level,board_type,board_action,board_index,board_status,board_desc,board_default_page_id,(select page_name from t_brain_page where id = board_default_page_id) board_default_page_name,board_script from",
             tableName, "where board_type = #{boardType}","</script>"})
     List<TBrainBoard> findByBoardType(@Param("boardType") Integer boardType);
 
