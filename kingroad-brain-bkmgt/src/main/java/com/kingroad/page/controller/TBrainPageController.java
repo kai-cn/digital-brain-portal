@@ -108,7 +108,7 @@ public class TBrainPageController {
     public RetData delTBrainById(@RequestBody String pageId) {
         try {
             TBrainBoardSetting setting = tBrainPageService.findTBrainBoardSettingById(TBrainBoardSetting.Fields.tableName, pageId);
-            if (setting.getGroupId() == null || setting.getGroupId().equals("")) {
+            if (setting == null) {
                 tBrainPageService.deleteByProp(TBrainPage.Fields.idName, pageId);
                 tBrainPageService.deleteTBrainBoardSetting(TBrainBoardSetting.Fields.tableName,pageId);
                 return RetData.succuess("删除成功");
@@ -149,7 +149,7 @@ public class TBrainPageController {
     }
 
 
-    //H:/filesave
+    //E:/filesave
     @Value("${kingroad.resource.path}")
     private String resourcePath;
 
@@ -160,7 +160,7 @@ public class TBrainPageController {
     @ApiOperation(value = "上传图片")
     @RequestMapping(method = {RequestMethod.POST}, value = "filesave")
     @ResponseBody
-    public RetData uploadImage(@RequestBody MultipartFile multipartFile) throws IOException {
+    public RetData uploadImage(@RequestBody MultipartFile multipartFile){
         try {
             //  确定要上传的路径
             File folder = new File(resourcePath);
@@ -184,7 +184,6 @@ public class TBrainPageController {
             //  拼接一个可以访问静态资源的url
             //  http://172.30.1.62:8022/H:/filesave/xxxx.xxx
             String url = "/" + fullName;
-
             //  返回上传信息
             return RetData.succuess(url);
         } catch (Exception e) {
