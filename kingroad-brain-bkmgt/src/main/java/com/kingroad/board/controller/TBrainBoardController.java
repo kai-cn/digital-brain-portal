@@ -195,8 +195,10 @@ public class TBrainBoardController {
 	@ApiOperation(value = "设置默认页面")
 	@RequestMapping(method = {RequestMethod.POST}, value = "setDefaultPage")
 	@ResponseBody
-	public RetData setDefaultPage(@RequestBody String id,@RequestBody String boardDefaultPageId) {
+	public RetData setDefaultPage(@RequestBody String params) {
 		try {
+		    String id = params.split(",")[0];
+		    String boardDefaultPageId = params.split(",")[1];
 			int i = tBrainBoardService.setDefaultPage(id, boardDefaultPageId);
 			if(i!=0){
                 return RetData.succuess("设置默认页面成功");
