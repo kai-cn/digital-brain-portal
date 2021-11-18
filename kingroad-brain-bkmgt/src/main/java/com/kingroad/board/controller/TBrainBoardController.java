@@ -107,7 +107,7 @@ public class TBrainBoardController {
                 tBrainBoard.setId(snowFlakeConfig.snowFlakeId());
                 tBrainBoard.setCreateTime(new Date());
                 tBrainBoard.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
-                tBrainBoardService.save(tBrainBoard);
+                tBrainBoardService.add(tBrainBoard);
                 return RetData.succuess(tBrainBoard, "新增成功");
             } else {
                 tBrainBoardService.update(tBrainBoard);
