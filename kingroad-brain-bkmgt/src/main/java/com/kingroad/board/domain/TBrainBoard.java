@@ -24,6 +24,7 @@ import java.util.*;
 @AllArgsConstructor
 @Table(name = "t_brain_board")
 @JsonInclude(value = JsonInclude.Include.NON_NULL)
+//@JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class TBrainBoard implements java.io.Serializable {
 
     @Id
@@ -57,15 +58,6 @@ public class TBrainBoard implements java.io.Serializable {
 
 //    /** 子节点 */
     private List<TBrainBoard> children = new ArrayList<TBrainBoard>();
-//    public List<TBrainBoard> getChildren()
-//    {
-//        return children;
-//    }
-//
-//    public void setChildren(List<TBrainBoard> children)
-//    {
-//        this.children = children;
-//    }
 
     public TBrainBoard() {
     }
