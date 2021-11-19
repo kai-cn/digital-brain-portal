@@ -247,20 +247,19 @@ public class TBrainBoardController {
                 String existPageId = tBrainBoardSettingService.findPageId(boardId);
                 if(existPageId==null || "".equals(existPageId)){//不存在页面直接插入
                     int i = tBrainBoardSettingService.add(tBrainBoardSetting);
-                    if(i!=0){
-                        return RetData.succuess("板块设置成功");
+                    if(i==0){
+                        return RetData.error(402,"板块设置失败");
                     }
                 }else{//存在需要先清空在插入
-                    int i = tBrainBoardSettingService.deleteByPageId(existPageId);
-                    System.out.println(i);
+                    tBrainBoardSettingService.deleteByPageId(existPageId);
                     int j = tBrainBoardSettingService.add(tBrainBoardSetting);
                     System.out.println(j);
-                    if(j!=0){
-                        return RetData.succuess("板块设置成功");
+                    if(j==0){
+                        return RetData.error(402,"板块设置失败");
                     }
                 }
             }
-            return RetData.error(402,"板块设置失败");
+            return RetData.succuess("板块设置成功");
         } catch (Exception e) {
             return RetData.error(500,"未知错误");
         }
