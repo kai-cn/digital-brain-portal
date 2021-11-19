@@ -111,7 +111,7 @@ public class TBrainPageController {
             TBrainBoardSetting setting = tBrainPageService.findTBrainBoardSettingById(TBrainBoardSetting.Fields.tableName, pageId);
             if (setting == null) {
                 tBrainPageService.deleteByProp(TBrainPage.Fields.idName, pageId);
-                tBrainPageService.deleteTBrainBoardSetting(TBrainBoardSetting.Fields.tableName,pageId);
+                tBrainPageService.deleteDefaultPage(TBrainBoard.Fields.tableName,pageId);
                 return RetData.succuess("删除成功");
             } else {
                 return RetData.error("已被群组使用，无法删除");
