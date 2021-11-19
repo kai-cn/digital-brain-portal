@@ -130,12 +130,12 @@ public class TBrainPageController {
             List<String> ids = new ArrayList<>(Arrays.asList(arr));
             for (String pageId : ids) {
                 TBrainBoardSetting setting = tBrainPageService.findTBrainBoardSettingById(TBrainBoardSetting.Fields.tableName, pageId);
-                if ( setting != null || !setting.equals("")) {
+                if ( setting != null) {
                     index++;
-                    continue;
+                }else {
+                    System.out.println(pageId);
+                    tBrainPageService.deletePage(TBrainPage.Fields.tableName,pageId);
                 }
-                tBrainPageService.deleteByProp(TBrainPage.Fields.idName, pageId);
-                tBrainPageService.deleteTBrainBoardSetting(TBrainBoardSetting.Fields.tableName,pageId);
             }
             if (index > 0){
                 return RetData.error(500,"某些页面被群组使用，无法删除");
@@ -144,6 +144,8 @@ public class TBrainPageController {
             }
 
         } catch (Exception e) {
+            log.error(e.getMessage());
+            e.printStackTrace();
             return RetData.error(500,"未知错误");
         }
     }

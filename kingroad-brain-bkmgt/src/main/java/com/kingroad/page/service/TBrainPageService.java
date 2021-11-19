@@ -27,5 +27,7 @@ public interface TBrainPageService extends IMyBatisBaseService<TBrainPage,String
     void deleteTBrainBoardSetting(String tableName, String pageId);
 
     int saveNew(TBrainPage tBrainPage);
+
+    void deletePage(String tableName, String pageId);
 }
 
