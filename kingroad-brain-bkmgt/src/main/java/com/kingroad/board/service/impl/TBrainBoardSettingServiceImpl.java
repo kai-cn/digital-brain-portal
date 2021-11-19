@@ -12,7 +12,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Date;
 import java.util.List;
 
 @Service("tBrainBoardSettingServiceImpl")
@@ -60,7 +59,7 @@ public class TBrainBoardSettingServiceImpl extends MyBatisBaseService<TBrainBoar
 	}
 
 	@Override
-	public int deleteItem(String boardId, String groupId) {
-		return tBrainBoardSettingMapper.deleteItem(boardId,groupId);
+	public int deleteItem(String groupId, String boardId) {
+		return tBrainBoardSettingMapper.deleteItem(groupId,boardId);
 	}
 }

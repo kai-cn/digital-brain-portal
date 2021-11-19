@@ -6,7 +6,6 @@ import com.kuiren.common.page.Page;
 import org.apache.ibatis.annotations.*;
 import org.springframework.stereotype.Component;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -89,5 +88,8 @@ public interface TBrainBoardSettingMapper extends BaseMapper<TBrainBoardSetting>
 
     @Delete({"update ", tableName, "set page_id = #{dto.pageId} where group_id = #{dto.groupId} and board_id = #{dto.boardId}"})
     int updateSetting(@Param("dto") TBrainBoardSetting tBrainBoardSetting);
+
+    @Delete({"delete from ", tableName, "where group_id = #{groupId} and board_id = #{boardId}"})
+    int deleteItem(@Param("groupId") String groupId, @Param("boardId") String boardId);
 }
 

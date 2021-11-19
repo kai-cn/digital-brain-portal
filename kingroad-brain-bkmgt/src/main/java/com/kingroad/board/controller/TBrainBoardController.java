@@ -15,8 +15,6 @@ import com.kuiren.common.json.JsonCreator;
 import com.kuiren.common.page.Page;
 import com.kuiren.common.util.JdbcUtil;
 import com.kuiren.common.util.StringUtil;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -206,6 +204,27 @@ public class TBrainBoardController {
             }
             return RetData.succuess("板块设置成功");
         } catch (Exception e) {
+            return RetData.error(500,"未知错误");
+        }
+    }
+
+
+    @ApiOperation(value = "板块多选删除操作")
+    @RequestMapping(method = {RequestMethod.POST}, value = "deleteMultiple")
+    @ResponseBody
+    public RetData deleteMultiple(@RequestBody List<Map<String,String>> params) {
+        try {
+            for (Map<String, String> map : params) {
+                String groupId = map.get("groupId");
+                String boardId = map.get("boardId");
+                int i = tBrainBoardSettingService.deleteItem(groupId, boardId);
+                if(i==0){
+                    return RetData.error(402,"设置失败");
+                }
+            }
+            return RetData.succuess("设置成功");
+        } catch (Exception e) {
+            e.printStackTrace();
             return RetData.error(500,"未知错误");
         }
     }

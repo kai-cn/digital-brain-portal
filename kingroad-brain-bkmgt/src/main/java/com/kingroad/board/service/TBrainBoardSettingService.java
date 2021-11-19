@@ -14,5 +14,7 @@ public interface TBrainBoardSettingService extends IMyBatisBaseService<TBrainBoa
     int add(TBrainBoardSetting tBrainBoardSetting);
 
     int updateSetting(TBrainBoardSetting tBrainBoardSetting);
+
+    int deleteItem(String groupId, String boardId);
 }
 
