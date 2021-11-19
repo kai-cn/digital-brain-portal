@@ -10,5 +10,7 @@ public interface TBrainBoardSettingService extends IMyBatisBaseService<TBrainBoa
     String findPageId(String boardId);
 
     int add(TBrainBoardSetting tBrainBoardSetting);
+
+    int deleteByPageId(String existPageId);
 }
 

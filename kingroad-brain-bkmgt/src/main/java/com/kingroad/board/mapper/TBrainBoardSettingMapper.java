@@ -84,10 +84,13 @@ public interface TBrainBoardSettingMapper extends BaseMapper<TBrainBoardSetting>
     @Update({"update ", tableName, "set page_id = #{pageId} where board_id = #{id}"})
     int setPageId(@Param("id") String id,@Param("pageId") String pageId);
 
-    @Select({"select page_id from ", tableName, "where group_id = #{boardId}"})
+    @Select({"select page_id from ", tableName, "where board_id = #{boardId}"})
     String findPageId(String boardId);
 
     @Insert({"insert into ", tableName, "values (#{id},#{groupId},#{boardId},#{pageId},#{createUser},#{createTime})"})
     int add(@Param("id") String id, @Param("groupId") String groupId, @Param("boardId") String boardId, @Param("pageId") String pageId, @Param("createUser") String createUser, @Param("createTime") Date createTime);
+
+    @Delete({"delete from ", tableName, "where page_id = #{existPageId}"})
+    int deleteByPageId(String existPageId);
 }
 

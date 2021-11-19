@@ -58,4 +58,9 @@ public class TBrainBoardSettingServiceImpl extends MyBatisBaseService<TBrainBoar
 		Date createTime = tBrainBoardSetting.getCreateTime();
 		return tBrainBoardSettingMapper.add(id,groupId,boardId,pageId,createUser,createTime);
 	}
+
+	@Override
+	public int deleteByPageId(String existPageId) {
+		return tBrainBoardSettingMapper.deleteByPageId(existPageId);
+	}
 }

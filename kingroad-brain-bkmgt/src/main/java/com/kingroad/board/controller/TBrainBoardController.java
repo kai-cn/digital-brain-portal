@@ -76,6 +76,8 @@ public class TBrainBoardController {
             TBrainBoard tBrainBoard = tBrainBoardService.findById(id);
             return RetData.succuess(tBrainBoard);
         } catch (Exception e) {
+            log.error("getTBrainById ERROR",e);
+            e.printStackTrace();
             return RetData.error(402, "未知错误");
         }
     }
@@ -92,6 +94,8 @@ public class TBrainBoardController {
             }
             return RetData.succuess(treeselect(tBrainBoards));
         } catch (Exception e) {
+            log.error("getTBrainByBoardType ERROR",e);
+            e.printStackTrace();
             return RetData.error(402, "未知错误");
         }
     }
@@ -114,6 +118,8 @@ public class TBrainBoardController {
                 return RetData.succuess(tBrainBoard, "更新成功");
             }
         } catch (Exception e) {
+            log.error("saveOrUpdateTBrain ERROR",e);
+            e.printStackTrace();
             return RetData.error(402, "未知错误");
         }
     }
@@ -141,6 +147,8 @@ public class TBrainBoardController {
                 return RetData.error(402,"该板块已被群组使用,不可删除");
             }
         } catch (Exception e) {
+            log.error("delTBrainById ERROR",e);
+            e.printStackTrace();
             return RetData.error(402,"未知错误");
         }
     }
@@ -167,6 +175,8 @@ public class TBrainBoardController {
             tBrainBoardService.deleteByIds(ids);
             return RetData.succuess("批量删除成功");
         } catch (Exception e) {
+            log.error("delTBrainByIds ERROR",e);
+            e.printStackTrace();
             return RetData.error(402,"未知错误");
         }
     }
@@ -184,6 +194,8 @@ public class TBrainBoardController {
             }
             return RetData.succuess(tBrainBoardService.buildTBrainBoardTree(tBrainBoards));
 		} catch (Exception e) {
+            log.error("treeselect ERROR",e);
+            e.printStackTrace();
 			return RetData.error(500,"未知错误");
 		}
 	}
@@ -202,6 +214,8 @@ public class TBrainBoardController {
             }
 			return RetData.error(402,"设置默认页面失败");
 		} catch (Exception e) {
+            log.error("setDefaultPage ERROR",e);
+            e.printStackTrace();
 			return RetData.error(500,"未知错误");
 		}
 	}
@@ -217,8 +231,8 @@ public class TBrainBoardController {
             String pageId=null;
             for (Map<String, String> map : params) {
                 //解析参数: groupId,boardId,pageId
-                groupId = map.get("groupId");
                 boardId = map.get("boardId");
+                groupId = map.get("groupId");
                 pageId = map.get("pageId");
 
                 tBrainBoardSetting.setId(snowFlakeConfig.snowFlakeId());
@@ -226,18 +240,18 @@ public class TBrainBoardController {
                 tBrainBoardSetting.setBoardId(boardId);
                 tBrainBoardSetting.setPageId(pageId);
                 tBrainBoardSetting.setCreateTime(new Date());
-                tBrainBoardSetting.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
-//                tBrainBoardSetting.setCreateUser("admin");
+//                tBrainBoardSetting.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
+                tBrainBoardSetting.setCreateUser("admin");
 
                 //判断群组下的板块是否有默认页面
-                String existId = tBrainBoardSettingService.findPageId(boardId);
-                if(existId==null || "".equals(existId)){//不存在页面直接插入
+                String existPageId = tBrainBoardSettingService.findPageId(boardId);
+                if(existPageId==null || "".equals(existPageId)){//不存在页面直接插入
                     int i = tBrainBoardSettingService.add(tBrainBoardSetting);
                     if(i!=0){
                         return RetData.succuess("板块设置成功");
                     }
                 }else{//存在需要先清空在插入
-                    int i = tBrainBoardSettingService.deleteByProp(TBrainBoardSetting.Fields.pageIdName, existId);
+                    int i = tBrainBoardSettingService.deleteByPageId(existPageId);
                     System.out.println(i);
                     int j = tBrainBoardSettingService.add(tBrainBoardSetting);
                     System.out.println(j);
