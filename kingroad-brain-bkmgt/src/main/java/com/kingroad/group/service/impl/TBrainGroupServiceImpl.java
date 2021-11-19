@@ -80,6 +80,11 @@ public class TBrainGroupServiceImpl extends MyBatisBaseService<TBrainGroup, Stri
         return 0;
     }
 
+    @Override
+    public List<TBrainUserGroup> selectUser(List<TBrainUserGroup> saveList) {
+        return tBrainGroupMapper.selectUser(saveList);
+    }
+
     private List<OrgOrg> getParentOrg(List<OrgOrg> allOrg) {
         List<OrgOrg> parentOrg = new ArrayList<>();
         allOrg.forEach(org -> {

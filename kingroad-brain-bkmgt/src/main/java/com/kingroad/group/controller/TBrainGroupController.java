@@ -168,6 +168,12 @@ public class TBrainGroupController {
                 dto.setUserId(delUserId);
                 delList.add(dto);
             }
+            if (saveList.size() > 0){
+                List<TBrainUserGroup> list = tBrainGroupService.selectUser(saveList);
+                if (list.size() > 0){
+                    return RetData.error("用户已关联群组，请刷新页面");
+                }
+            }
             tBrainGroupService.setUserToGroup(saveList, delList);
             return RetData.succuess("修改成功");
         } catch (Exception e) {

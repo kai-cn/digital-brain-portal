@@ -117,5 +117,11 @@ public interface TBrainGroupMapper extends BaseMapper<TBrainGroup> {
             "<foreach collection='saveList' item='e' index='index' open='(' separator = '),(' close=')' > ", userGroupFieldsNameWithEntity, "</foreach>",
             "</script>"})
     void insertUserGroup(@Param("saveList") List<TBrainUserGroup> saveList);
+
+    @Select({"<script>",
+            "select * from t_brain_user_group where user_id in",
+            "<foreach collection='saveList' item='e' index='index' open='(' separator = ',' close=')' > #{e.userId} </foreach>",
+            "</script>"})
+    List<TBrainUserGroup> selectUser(@Param("saveList") List<TBrainUserGroup> saveList);
 }
 

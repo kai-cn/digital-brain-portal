@@ -24,5 +24,7 @@ public interface TBrainGroupService extends IMyBatisBaseService<TBrainGroup, Str
     public int deleteById(String id);
 
     public int setUserToGroup(List<TBrainUserGroup> saveList, List<TBrainUserGroup> delList);
+
+    List<TBrainUserGroup> selectUser(List<TBrainUserGroup> saveList);
 }
 

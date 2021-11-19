@@ -93,9 +93,6 @@ public interface TBrainBoardMapper extends BaseMapper<TBrainBoard> {
     @Delete({"delete from ", tableName, " where id = #{id}"})
     int deleteById(String id);
 
-    @Update({"update ",tableName, "set board_default_page_id = #{pageId} where id = #{id}"})
-    int setDefaultPage(@Param("id") String id, @Param("pageId") String pageId);
-
     @Select({"<script>","select id,board_name,board_parent_id,board_level,board_type,board_action,board_index,board_status,board_desc,board_default_page_id,(select page_name from t_brain_page where id = board_default_page_id) board_default_page_name,board_script from",
             tableName, "where board_type = #{boardType}","</script>"})
     List<TBrainBoard> findByBoardType(@Param("boardType") Integer boardType);
@@ -103,8 +100,7 @@ public interface TBrainBoardMapper extends BaseMapper<TBrainBoard> {
     @Select({"select a.id,a.group_id,a.board_id,a.page_id,b.page_name,a.create_user,a.create_time from t_brain_board_setting a left join t_brain_page b on a.page_id = b.id where group_id = #{groupId}"})
     List<TBrainBoardSetting> selectBoardSetting(String groupId);
 
-    @Insert({"insert into ",tableName, "values (#{id},#{boardName},#{boardParentId},#{boardLevel},#{boardType},#{boardAction},#{boardIndex},#{boardStatus},#{boardDesc},#{boardDefaultPageId},#{boardScript},#{createUser},#{createTime})"})
-    int add(@Param("id") String id, @Param("boardName") String boardName, @Param("boardParentId") String boardParentId, @Param("boardLevel") Integer boardLevel, @Param("boardType") Integer boardType, @Param("boardAction") Integer boardAction,
-             @Param("boardIndex") Integer boardIndex, @Param("boardStatus") Integer boardStatus, @Param("boardDesc") String boardDesc, @Param("boardDefaultPageId") String boardDefaultPageId, @Param("boardScript") String boardScript, @Param("createUser") String createUser, @Param("createTime") Date createTime);
+    @Insert({"insert into ",tableName, "values (#{dto.id},#{dto.boardName},#{dto.boardParentId},#{dto.boardLevel},#{dto.boardType},#{dto.boardAction},#{dto.boardIndex},#{dto.boardStatus},#{dto.boardDesc},#{dto.boardDefaultPageId},#{dto.boardScript},#{dto.createUser},#{dto.createTime})"})
+    int add(@Param("dto") TBrainBoard tBrainBoard);
 }
 

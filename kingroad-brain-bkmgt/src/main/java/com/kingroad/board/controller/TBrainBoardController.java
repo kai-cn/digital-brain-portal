@@ -43,12 +43,6 @@ public class TBrainBoardController {
 
 
     @ApiOperation(value = "根据类型id及pageSize和pageNum进行分页查询 ")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "pageSize", value = "分页大小", defaultValue = "10", paramType = "query", dataType = "int", required = false),
-            @ApiImplicitParam(name = "pageNumber", value = "页数", defaultValue = "1", paramType = "query", dataType = "int", required = false),
-            @ApiImplicitParam(name = "name", value = "名称", defaultValue = "", paramType = "query", dataType = "string", required = false),
-    })
-
     @RequestMapping(method = {RequestMethod.GET}, value = "pageDataList")
     @ResponseBody
     public EuiPage<TBrainBoard> pageDataList(Integer pageSize, Integer pageNumber, TBrainBoard tBrainBoard) {
@@ -82,25 +76,6 @@ public class TBrainBoardController {
         }
     }
 
-    @ApiOperation(value = "根据板块类型获取对象")
-    @RequestMapping(method = {RequestMethod.GET}, value = "getTBrainByBoardType")
-    @ResponseBody
-    public RetData getTBrainByBoardType(Integer boardType, String groupId) {
-        try {
-            List<TBrainBoard> tBrainBoards = tBrainBoardService.findByBoardType(boardType, groupId);
-            if(tBrainBoards.size()==0){
-                List list = new ArrayList();
-                return RetData.succuess(list);
-            }
-            return RetData.succuess(treeselect(tBrainBoards));
-        } catch (Exception e) {
-            log.error("getTBrainByBoardType ERROR",e);
-            e.printStackTrace();
-            return RetData.error(402, "未知错误");
-        }
-    }
-
-
     @ApiOperation(value = "增加或修改对象")
     @RequestMapping(method = {RequestMethod.POST}, value = "/saveOrUpdateTBrainBoard")
     @ResponseBody
@@ -111,7 +86,7 @@ public class TBrainBoardController {
                 tBrainBoard.setId(snowFlakeConfig.snowFlakeId());
                 tBrainBoard.setCreateTime(new Date());
                 tBrainBoard.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
-                tBrainBoardService.add(tBrainBoard);
+                tBrainBoardService.save(tBrainBoard);
                 return RetData.succuess(tBrainBoard, "新增成功");
             } else {
                 tBrainBoardService.update(tBrainBoard);
@@ -119,6 +94,24 @@ public class TBrainBoardController {
             }
         } catch (Exception e) {
             log.error("saveOrUpdateTBrain ERROR",e);
+            e.printStackTrace();
+            return RetData.error(402, "未知错误");
+        }
+    }
+
+    @ApiOperation(value = "根据板块类型获取对象")
+    @RequestMapping(method = {RequestMethod.GET}, value = "getTBrainByBoardType")
+    @ResponseBody
+    public RetData getTBrainByBoardType(Integer boardType, String groupId) {
+        try {
+            List<TBrainBoard> tBrainBoards = tBrainBoardService.findByBoardType(boardType, groupId);
+            if(tBrainBoards.size()==0){
+                List list = new ArrayList();
+                return RetData.succuess(list);
+            }
+            return RetData.succuess(tBrainBoards);
+        } catch (Exception e) {
+            log.error("getTBrainByBoardType ERROR",e);
             e.printStackTrace();
             return RetData.error(402, "未知错误");
         }
@@ -181,80 +174,31 @@ public class TBrainBoardController {
         }
     }
 
-    @ApiOperation(value = "查询板块层级结构")
-    @RequestMapping(method = {RequestMethod.GET}, value = "treeselect")
-    @ResponseBody
-    public RetData treeselect(List<TBrainBoard> list) {
-		try {
-            List<TBrainBoard> tBrainBoards;
-		    if(list.size()==0){
-                tBrainBoards = tBrainBoardService.findAll();
-            }else{
-                tBrainBoards = list;
-            }
-            return RetData.succuess(tBrainBoardService.buildTBrainBoardTree(tBrainBoards));
-		} catch (Exception e) {
-            log.error("treeselect ERROR",e);
-            e.printStackTrace();
-			return RetData.error(500,"未知错误");
-		}
-	}
-
-
-	@ApiOperation(value = "设置默认页面,参数格式:板块id,页面id")
-	@RequestMapping(method = {RequestMethod.POST}, value = "setDefaultPage")
-	@ResponseBody
-	public RetData setDefaultPage(@RequestBody String params) {
-		try {
-		    String id = params.split(",")[0];
-		    String boardDefaultPageId = params.split(",")[1];
-			int i = tBrainBoardService.setDefaultPage(id, boardDefaultPageId);
-			if(i!=0){
-                return RetData.succuess("设置默认页面成功");
-            }
-			return RetData.error(402,"设置默认页面失败");
-		} catch (Exception e) {
-            log.error("setDefaultPage ERROR",e);
-            e.printStackTrace();
-			return RetData.error(500,"未知错误");
-		}
-	}
-
     @ApiOperation(value = "设置板块多选操作")
     @RequestMapping(method = {RequestMethod.POST}, value = "setMultiple")
     @ResponseBody
     public RetData setMultiple(@RequestBody List<Map<String,String>> params) {
         try {
-            TBrainBoardSetting tBrainBoardSetting = new TBrainBoardSetting();
-            String groupId=null;
-            String boardId=null;
-            String pageId=null;
             for (Map<String, String> map : params) {
-                //解析参数: groupId,boardId,pageId
-                boardId = map.get("boardId");
-                groupId = map.get("groupId");
-                pageId = map.get("pageId");
-
+                TBrainBoardSetting tBrainBoardSetting = new TBrainBoardSetting();
                 tBrainBoardSetting.setId(snowFlakeConfig.snowFlakeId());
-                tBrainBoardSetting.setGroupId(groupId);
-                tBrainBoardSetting.setBoardId(boardId);
-                tBrainBoardSetting.setPageId(pageId);
+                tBrainBoardSetting.setGroupId(map.get("boardId"));
+                tBrainBoardSetting.setBoardId(map.get("groupId"));
+                tBrainBoardSetting.setPageId(map.get("pageId"));
                 tBrainBoardSetting.setCreateTime(new Date());
                 tBrainBoardSetting.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
-//                tBrainBoardSetting.setCreateUser("admin");
-
-                //判断群组下的板块是否有默认页面
-
-                String existPageId = tBrainBoardSettingService.findPageId(boardId);
-                if(existPageId==null || "".equals(existPageId)){//不存在页面直接插入
+                /*tBrainBoardSetting.setCreateUser("admin");*/
+                //判断当前群组当前板块是否已经设置页面
+                List<TBrainBoardSetting> list = tBrainBoardSettingService.findByGroupIdAndBoardId(tBrainBoardSetting);
+                //不存在页面直接插入
+                if(list.size() == 0){
                     int i = tBrainBoardSettingService.add(tBrainBoardSetting);
                     if(i==0){
                         return RetData.error(402,"板块设置失败");
                     }
-                }else{//存在需要先清空在插入
-                    tBrainBoardSettingService.deleteByPageId(existPageId);
-                    int j = tBrainBoardSettingService.add(tBrainBoardSetting);
-                    System.out.println(j);
+                }else{
+                    //存在则修改
+                    int j = tBrainBoardSettingService.updateSetting(tBrainBoardSetting);
                     if(j==0){
                         return RetData.error(402,"板块设置失败");
                     }
@@ -264,32 +208,6 @@ public class TBrainBoardController {
         } catch (Exception e) {
             return RetData.error(500,"未知错误");
         }
-    }
-
-
-    @ApiOperation(value = "设置板块多选删除操作")
-    @RequestMapping(method = {RequestMethod.POST}, value = "deleteMultiple")
-    @ResponseBody
-    public RetData deleteMultiple(@RequestBody List<Map<String,String>> params) {
-        try {
-            String groupId=null;
-            String boardId=null;
-            for (Map<String, String> map : params) {
-                boardId = map.get("boardId");
-                groupId = map.get("groupId");
-
-                //删除setting表中对应的数据
-                int i = tBrainBoardSettingService.deleteItem(boardId, groupId);
-                if(i==0){
-                    return RetData.succuess(402,"设置失败");
-                }
-            }
-            return RetData.succuess("板块设置成功");
-        } catch (Exception e) {
-            e.printStackTrace();
-            return RetData.error(500,"未知错误");
-        }
-
     }
 
 
