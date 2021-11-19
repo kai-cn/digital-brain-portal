@@ -180,8 +180,8 @@ public class TBrainBoardController {
             for (Map<String, String> map : params) {
                 TBrainBoardSetting tBrainBoardSetting = new TBrainBoardSetting();
                 tBrainBoardSetting.setId(snowFlakeConfig.snowFlakeId());
-                tBrainBoardSetting.setGroupId(map.get("boardId"));
-                tBrainBoardSetting.setBoardId(map.get("groupId"));
+                tBrainBoardSetting.setGroupId(map.get("groupId"));
+                tBrainBoardSetting.setBoardId(map.get("boardId"));
                 tBrainBoardSetting.setPageId(map.get("pageId"));
                 tBrainBoardSetting.setCreateTime(new Date());
                 tBrainBoardSetting.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
@@ -212,17 +212,15 @@ public class TBrainBoardController {
     @ApiOperation(value = "板块多选删除操作")
     @RequestMapping(method = {RequestMethod.POST}, value = "deleteMultiple")
     @ResponseBody
-    public RetData deleteMultiple(@RequestBody List<Map<String,String>> params) {
+    public RetData deleteMultiple(String[] params) {
         try {
-            for (Map<String, String> map : params) {
-                String groupId = map.get("groupId");
-                String boardId = map.get("boardId");
+                String groupId = params[0];
+                String boardId = params[1];
                 int i = tBrainBoardSettingService.deleteItem(groupId, boardId);
                 if(i==0){
-                    return RetData.error(402,"设置失败");
+                    return RetData.error(402,"删除失败");
                 }
-            }
-            return RetData.succuess("设置成功");
+            return RetData.succuess("删除成功");
         } catch (Exception e) {
             e.printStackTrace();
             return RetData.error(500,"未知错误");

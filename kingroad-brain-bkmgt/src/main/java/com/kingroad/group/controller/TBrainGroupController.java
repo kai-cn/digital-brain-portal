@@ -169,7 +169,7 @@ public class TBrainGroupController {
                 delList.add(dto);
             }
             if (saveList.size() > 0){
-                List<TBrainUserGroup> list = tBrainGroupService.selectUser(saveList);
+                List<TBrainUserGroup> list = tBrainGroupService.selectUser(saveList, nowGroupId);
                 if (list.size() > 0){
                     return RetData.error("用户已关联群组，请刷新页面");
                 }

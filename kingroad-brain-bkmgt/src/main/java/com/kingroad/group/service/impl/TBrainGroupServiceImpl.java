@@ -75,14 +75,15 @@ public class TBrainGroupServiceImpl extends MyBatisBaseService<TBrainGroup, Stri
             tBrainGroupMapper.deleteUserGroupByUserIds(delList);
         }
         if (saveList.size()>0){
+            tBrainGroupMapper.deleteUserGroupByUserIds(saveList);
             tBrainGroupMapper.insertUserGroup(saveList);
         }
         return 0;
     }
 
     @Override
-    public List<TBrainUserGroup> selectUser(List<TBrainUserGroup> saveList) {
-        return tBrainGroupMapper.selectUser(saveList);
+    public List<TBrainUserGroup> selectUser(List<TBrainUserGroup> saveList, String nowGroupId) {
+        return tBrainGroupMapper.selectUser(saveList,nowGroupId);
     }
 
     private List<OrgOrg> getParentOrg(List<OrgOrg> allOrg) {
