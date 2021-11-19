@@ -10,6 +10,7 @@ import tk.mybatis.mapper.annotation.KeySql;
 
 import javax.persistence.Id;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 import java.util.*;
 
 
@@ -49,6 +50,7 @@ public class TBrainBoard implements java.io.Serializable {
     private String boardDesc;
     @ApiModelProperty(value = "默认页面id/设置页面id")
     private String boardDefaultPageId;
+    @Transient
     @ApiModelProperty(value = "默认页面名称/设置页面名称")
     private String boardDefaultPageName;
     @ApiModelProperty(value = "版块脚本调用（前端脚本调用方法名称或者URL地址）")

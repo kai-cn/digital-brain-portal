@@ -9,6 +9,7 @@ import tk.mybatis.mapper.annotation.KeySql;
 
 import javax.persistence.Id;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -36,6 +37,7 @@ public class TBrainBoardSetting implements java.io.Serializable {
     private String boardId;
     @ApiModelProperty(value = "页面id")
     private String pageId;
+    @Transient
     @ApiModelProperty(value = "页面名称")
     private String pageName;
     @ApiModelProperty(value = "创建人")
