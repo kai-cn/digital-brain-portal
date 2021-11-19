@@ -1,6 +1,7 @@
 package com.kingroad.page.controller;
 
 
+import com.kingroad.board.domain.TBrainBoard;
 import com.kingroad.board.domain.TBrainBoardSetting;
 import com.kingroad.util.SnowFlakeConfig;
 import com.kuiren.auth.AuthContext;
@@ -133,7 +134,7 @@ public class TBrainPageController {
                 if ( setting != null) {
                     index++;
                 }else {
-                    System.out.println(pageId);
+                    tBrainPageService.deleteDefaultPage(TBrainBoard.Fields.tableName,pageId);
                     tBrainPageService.deletePage(TBrainPage.Fields.tableName,pageId);
                 }
             }

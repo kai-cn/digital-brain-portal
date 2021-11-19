@@ -120,5 +120,8 @@ public interface TBrainPageMapper extends BaseMapper<TBrainPage> {
 
     @Delete({"delete from ",tableName," where id=#{pageId}"})
     void deletePage(String pageId);
+
+    @Update({"update ", TBrainBoardSetting.Fields.tableName, " set board_default_page_id = null where board_default_page_id = #{pageId}"})
+    void deleteDefualtePage(String pageId);
 }
 
