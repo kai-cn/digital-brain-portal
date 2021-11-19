@@ -63,4 +63,9 @@ public class TBrainBoardSettingServiceImpl extends MyBatisBaseService<TBrainBoar
 	public int deleteByPageId(String existPageId) {
 		return tBrainBoardSettingMapper.deleteByPageId(existPageId);
 	}
+
+	@Override
+	public int deleteItem(String boardId, String groupId) {
+		return tBrainBoardSettingMapper.deleteItem(boardId,groupId);
+	}
 }

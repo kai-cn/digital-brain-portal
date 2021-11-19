@@ -92,5 +92,8 @@ public interface TBrainBoardSettingMapper extends BaseMapper<TBrainBoardSetting>
 
     @Delete({"delete from ", tableName, "where page_id = #{existPageId}"})
     int deleteByPageId(String existPageId);
+
+    @Delete({"delete from ", tableName, "where board_id = #{boardId} and group_id = #{groupId}"})
+    int deleteItem(@Param("boardId") String boardId, @Param("groupId") String groupId);
 }
 

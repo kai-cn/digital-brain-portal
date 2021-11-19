@@ -244,6 +244,7 @@ public class TBrainBoardController {
 //                tBrainBoardSetting.setCreateUser("admin");
 
                 //判断群组下的板块是否有默认页面
+
                 String existPageId = tBrainBoardSettingService.findPageId(boardId);
                 if(existPageId==null || "".equals(existPageId)){//不存在页面直接插入
                     int i = tBrainBoardSettingService.add(tBrainBoardSetting);
@@ -263,6 +264,32 @@ public class TBrainBoardController {
         } catch (Exception e) {
             return RetData.error(500,"未知错误");
         }
+    }
+
+
+    @ApiOperation(value = "设置板块多选删除操作")
+    @RequestMapping(method = {RequestMethod.POST}, value = "deleteMultiple")
+    @ResponseBody
+    public RetData deleteMultiple(@RequestBody List<Map<String,String>> params) {
+        try {
+            String groupId=null;
+            String boardId=null;
+            for (Map<String, String> map : params) {
+                boardId = map.get("boardId");
+                groupId = map.get("groupId");
+
+                //删除setting表中对应的数据
+                int i = tBrainBoardSettingService.deleteItem(boardId, groupId);
+                if(i==0){
+                    return RetData.succuess(402,"设置失败");
+                }
+            }
+            return RetData.succuess("板块设置成功");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return RetData.error(500,"未知错误");
+        }
+
     }
 
 
