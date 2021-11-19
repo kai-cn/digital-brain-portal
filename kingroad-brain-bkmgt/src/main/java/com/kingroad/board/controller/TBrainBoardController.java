@@ -240,8 +240,8 @@ public class TBrainBoardController {
                 tBrainBoardSetting.setBoardId(boardId);
                 tBrainBoardSetting.setPageId(pageId);
                 tBrainBoardSetting.setCreateTime(new Date());
-//                tBrainBoardSetting.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
-                tBrainBoardSetting.setCreateUser("admin");
+                tBrainBoardSetting.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
+//                tBrainBoardSetting.setCreateUser("admin");
 
                 //判断群组下的板块是否有默认页面
                 String existPageId = tBrainBoardSettingService.findPageId(boardId);
