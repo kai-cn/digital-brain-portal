@@ -38,7 +38,7 @@ public interface TBrainPageMapper extends BaseMapper<TBrainPage> {
             + " <if test='page.meta.pageImage != null and page.meta.pageImage != \"\"'>and    a.page_image like concat('%',#{page.meta.pageImage},'%')    </if>"
             + " <if test='page.meta.pageDesc != null and page.meta.pageDesc != \"\"'>and    a.page_desc like concat('%',#{page.meta.pageDesc},'%')    </if>"
             + " <if test='page.meta.pageScript != null and page.meta.pageScript != \"\"'>and    a.page_script like concat('%',#{page.meta.pageScript},'%')    </if>"
-            + " <if test='page.meta.boardId != null and page.meta.boardId != \"\"'>and    a.board_id like concat('%',#{page.meta.boardId},'%')    </if>"
+            + " <if test='page.meta.boardId != null and page.meta.boardId != \"\"'>and    a.board_id = #{page.meta.boardId}   </if>"
             + " <if test='page.meta.boardName != null and page.meta.boardName != \"\"'>and  b.boardName = #{page.meta.boardName}      </if>"
             + " <if test='page.meta.createUser != null and page.meta.createUser != \"\"'>and    a.create_user like concat('%',#{page.meta.createUser},'%')    </if>"
             + " <if test='page.meta.createTime != null and page.meta.createTime != \"\"'>and     a.create_time between #{page.meta.createTime} and DATE_ADD(#{page.meta.createTime},INTERVAL 1 DAY)   </if>"
