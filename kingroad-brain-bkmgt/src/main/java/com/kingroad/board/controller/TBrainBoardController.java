@@ -177,28 +177,31 @@ public class TBrainBoardController {
     @ResponseBody
     public RetData setMultiple(@RequestBody List<Map<String,String>> params) {
         try {
+
             for (Map<String, String> map : params) {
-                TBrainBoardSetting tBrainBoardSetting = new TBrainBoardSetting();
-                tBrainBoardSetting.setId(snowFlakeConfig.snowFlakeId());
-                tBrainBoardSetting.setGroupId(map.get("groupId"));
-                tBrainBoardSetting.setBoardId(map.get("boardId"));
-                tBrainBoardSetting.setPageId(map.get("pageId"));
-                tBrainBoardSetting.setCreateTime(new Date());
-                tBrainBoardSetting.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
-                /*tBrainBoardSetting.setCreateUser("admin");*/
-                //判断当前群组当前板块是否已经设置页面
-                List<TBrainBoardSetting> list = tBrainBoardSettingService.findByGroupIdAndBoardId(tBrainBoardSetting);
-                //不存在页面直接插入
-                if(list.size() == 0){
-                    int i = tBrainBoardSettingService.add(tBrainBoardSetting);
-                    if(i==0){
-                        return RetData.error(402,"板块设置失败");
-                    }
-                }else{
-                    //存在则修改
-                    int j = tBrainBoardSettingService.updateSetting(tBrainBoardSetting);
-                    if(j==0){
-                        return RetData.error(402,"板块设置失败");
+                if (map.get("pageId") != "" && map.get("pageId") != null){
+                    TBrainBoardSetting tBrainBoardSetting = new TBrainBoardSetting();
+                    tBrainBoardSetting.setId(snowFlakeConfig.snowFlakeId());
+                    tBrainBoardSetting.setGroupId(map.get("groupId"));
+                    tBrainBoardSetting.setBoardId(map.get("boardId"));
+                    tBrainBoardSetting.setPageId(map.get("pageId"));
+                    tBrainBoardSetting.setCreateTime(new Date());
+                    tBrainBoardSetting.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
+                    /*tBrainBoardSetting.setCreateUser("admin");*/
+                    //判断当前群组当前板块是否已经设置页面
+                    List<TBrainBoardSetting> list = tBrainBoardSettingService.findByGroupIdAndBoardId(tBrainBoardSetting);
+                    //不存在页面直接插入
+                    if(list.size() == 0){
+                        int i = tBrainBoardSettingService.add(tBrainBoardSetting);
+                        if(i==0){
+                            return RetData.error(402,"板块设置失败");
+                        }
+                    }else{
+                        //存在则修改
+                        int j = tBrainBoardSettingService.updateSetting(tBrainBoardSetting);
+                        if(j==0){
+                            return RetData.error(402,"板块设置失败");
+                        }
                     }
                 }
             }
