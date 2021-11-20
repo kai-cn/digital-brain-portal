@@ -72,8 +72,8 @@ public class TBrainPageController {
     @ResponseBody
     public RetData getTBrainById(String id) {
         TBrainPage tBrainPage = tBrainPageService.findById(id);
-        if(tBrainPage == null){
-            return RetData.error(500,"没有对象");
+        if (tBrainPage == null) {
+            return RetData.error(500, "没有对象");
         }
         return RetData.succuess(tBrainPage);
     }
@@ -93,16 +93,18 @@ public class TBrainPageController {
                 tBrainPageService.save(tBrainPage);
                 return RetData.succuess(tBrainPage, "新增成功");
             } else {
-                TBrainPage tBrainPageOld = tBrainPageService.findById(TBrainPage.Fields.tableName,tBrainPage.getId());
-
-                String boarIdOld = tBrainPageOld.getBoardId();
-                TBrainBoard tBrainBoard = tBrainPageService.findBoardById(boarIdOld);
-                if (tBrainPage.getId().equals(tBrainBoard.getBoardDefaultPageId())){
-                    tBrainPageService.deleteDefaultPage(TBrainBoard.Fields.tableName,tBrainPage.getId());
+                TBrainPage tBrainPageOld = tBrainPageService.findById(TBrainPage.Fields.tableName, tBrainPage.getId());
+                if (!tBrainPageOld.getBoardId().equals(tBrainPage.getBoardId())) {
+                    String boarIdOld = tBrainPageOld.getBoardId();
+                    TBrainBoard tBrainBoard = tBrainPageService.findBoardById(boarIdOld);
+                    if (tBrainPage.getId().equals(tBrainBoard.getBoardDefaultPageId())) {
+                        tBrainPageService.deleteDefaultPage(TBrainBoard.Fields.tableName, tBrainPage.getId());
+                    }
                 }
                 tBrainPageService.update(tBrainPage);
                 return RetData.succuess(tBrainPage, "更新成功");
             }
+
         } catch (Exception e) {
             log.error(e.getMessage());
             e.printStackTrace();
@@ -118,13 +120,13 @@ public class TBrainPageController {
             List<TBrainBoardSetting> setting = tBrainPageService.findTBrainBoardSettingById(TBrainBoardSetting.Fields.tableName, pageId);
             if (setting.size() == 0) {
                 tBrainPageService.deleteByProp(TBrainPage.Fields.idName, pageId);
-                tBrainPageService.deleteDefaultPage(TBrainBoard.Fields.tableName,pageId);
+                tBrainPageService.deleteDefaultPage(TBrainBoard.Fields.tableName, pageId);
                 return RetData.succuess("删除成功");
             } else {
                 return RetData.error("已被群组使用，无法删除");
             }
         } catch (Exception e) {
-            return RetData.error(500,"未知错误");
+            return RetData.error(500, "未知错误");
         }
     }
 
@@ -138,23 +140,23 @@ public class TBrainPageController {
             List<String> ids = new ArrayList<>(Arrays.asList(arr));
             for (String pageId : ids) {
                 List<TBrainBoardSetting> setting = tBrainPageService.findTBrainBoardSettingById(TBrainBoardSetting.Fields.tableName, pageId);
-                if ( setting.size() != 0) {
+                if (setting.size() != 0) {
                     index++;
-                }else {
-                    tBrainPageService.deleteDefaultPage(TBrainBoard.Fields.tableName,pageId);
-                    tBrainPageService.deletePage(TBrainPage.Fields.tableName,pageId);
+                } else {
+                    tBrainPageService.deleteDefaultPage(TBrainBoard.Fields.tableName, pageId);
+                    tBrainPageService.deletePage(TBrainPage.Fields.tableName, pageId);
                 }
             }
-            if (index > 0){
-                return RetData.error(500,"某些页面被群组使用，无法删除");
-            }else {
+            if (index > 0) {
+                return RetData.error(500, "某些页面被群组使用，无法删除");
+            } else {
                 return RetData.succuess("删除成功");
             }
 
         } catch (Exception e) {
             log.error(e.getMessage());
             e.printStackTrace();
-            return RetData.error(500,"未知错误");
+            return RetData.error(500, "未知错误");
         }
     }
 
@@ -170,7 +172,7 @@ public class TBrainPageController {
     @ApiOperation(value = "上传图片")
     @RequestMapping(method = {RequestMethod.POST}, value = "filesave")
     @ResponseBody
-    public RetData uploadImage(@RequestBody MultipartFile multipartFile){
+    public RetData uploadImage(@RequestBody MultipartFile multipartFile) {
         try {
             //  确定要上传的路径
             File folder = new File(resourcePath);
@@ -197,7 +199,7 @@ public class TBrainPageController {
             //  返回上传信息
             return RetData.succuess(url);
         } catch (Exception e) {
-            return RetData.error(500,"未知错误");
+            return RetData.error(500, "未知错误");
         }
 
     }
