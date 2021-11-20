@@ -97,8 +97,10 @@ public class TBrainPageController {
                 if (!tBrainPageOld.getBoardId().equals(tBrainPage.getBoardId())) {
                     String boarIdOld = tBrainPageOld.getBoardId();
                     TBrainBoard tBrainBoard = tBrainPageService.findBoardById(boarIdOld);
-                    if (tBrainPage.getId().equals(tBrainBoard.getBoardDefaultPageId())) {
-                        tBrainPageService.deleteDefaultPage(TBrainBoard.Fields.tableName, tBrainPage.getId());
+                    if (tBrainBoard != null){
+                        if (tBrainPage.getId().equals(tBrainBoard.getBoardDefaultPageId())) {
+                            tBrainPageService.deleteDefaultPage(TBrainBoard.Fields.tableName, tBrainPage.getId());
+                        }
                     }
                 }
                 tBrainPageService.update(tBrainPage);
