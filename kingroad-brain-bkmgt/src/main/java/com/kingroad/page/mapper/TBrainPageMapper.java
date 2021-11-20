@@ -45,7 +45,7 @@ public interface TBrainPageMapper extends BaseMapper<TBrainPage> {
             + " <if test='page.meta.createTime != null and page.meta.createTime != \"\"'>and     a.create_time between #{page.meta.createTime} and DATE_ADD(#{page.meta.createTime},INTERVAL 1 DAY)   </if>"
             + " </where> ";
    // String innerTableNames = " select  a.*  ,  b.board_name  from " + tableName + " a join t_brain_board b on a.board_id = b.id ";
-    String innerTableNames = " select  a.*  ,  b.board_name  from " + tableName + " a left join t_brain_board b  ";
+    String innerTableNames = " select  a.*  ,  b.board_name  from " + tableName + " a left join t_brain_board b  on a.board_id = b.id";
     String countTableNames = " select count(*) from " + tableName + "  a ";
     String pageStr = " <if test='page.orderStr !=null'> order by #{page.orderStr} </if>"
             + " <if test='page.needPage ==true '>  limit #{page.startRow}, #{page.pageSize}  </if> ";
