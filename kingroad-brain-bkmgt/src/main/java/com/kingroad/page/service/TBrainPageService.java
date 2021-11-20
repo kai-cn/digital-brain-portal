@@ -1,5 +1,6 @@
 package com.kingroad.page.service;
 
+import com.kingroad.board.domain.TBrainBoard;
 import com.kingroad.board.domain.TBrainBoardSetting;
 import com.kuiren.common.mybatis.service.IMyBatisBaseService;
 import com.kingroad.page.domain.TBrainPage;
@@ -31,5 +32,7 @@ public interface TBrainPageService extends IMyBatisBaseService<TBrainPage,String
     void deletePage(String tableName, String pageId);
 
     void deleteDefaultPage(String tableName, String pageId);
+
+    TBrainBoard findBoardById(String boarIdOld);
 }
 

@@ -44,7 +44,7 @@ public interface TBrainPageMapper extends BaseMapper<TBrainPage> {
             + " <if test='page.meta.createUser != null and page.meta.createUser != \"\"'>and    a.create_user like concat('%',#{page.meta.createUser},'%')    </if>"
             + " <if test='page.meta.createTime != null and page.meta.createTime != \"\"'>and     a.create_time between #{page.meta.createTime} and DATE_ADD(#{page.meta.createTime},INTERVAL 1 DAY)   </if>"
             + " </where> ";
-   // String innerTableNames = " select  a.*  ,  b.board_name  from " + tableName + " a join t_brain_board b on a.board_id = b.id ";
+    // String innerTableNames = " select  a.*  ,  b.board_name  from " + tableName + " a join t_brain_board b on a.board_id = b.id ";
     String innerTableNames = " select  a.*  ,  b.board_name  from " + tableName + " a left join t_brain_board b  on a.board_id = b.id";
     String countTableNames = " select count(*) from " + tableName + "  a ";
     String pageStr = " <if test='page.orderStr !=null'> order by #{page.orderStr} </if>"
@@ -112,18 +112,21 @@ public interface TBrainPageMapper extends BaseMapper<TBrainPage> {
     @Update({"update ", tableName, " set board_id = '' where board_id = #{boardId}"})
     int updateBoardId(String boardId);
 
-    @Delete({"delete from ",TBrainBoardSetting.Fields.tableName," where page_id=#{pageId}"})
+    @Delete({"delete from ", TBrainBoardSetting.Fields.tableName, " where page_id=#{pageId}"})
     void deleteTBrainBoardSetting(String pageId);
 
 
-    @Insert({"insert into ",tableName," (id,page_name,page_type,page_action,page_image,page_desc,page_script,board_id,create_user,create_time) " +
+    @Insert({"insert into ", tableName, " (id,page_name,page_type,page_action,page_image,page_desc,page_script,board_id,create_user,create_time) " +
             "values (#{id},#{pageName},#{pageType},#{pageAction},#{pageImage},#{pageDesc},#{pageScript},#{boardId},#{createUser},#{createTime})"})
     int saveNew(String id, String pageName, Integer pageType, String pageAction, String pageImage, String pageDesc, String pageScript, String boardId, String createUser, Date createTime);
 
-    @Delete({"delete from ",tableName," where id=#{pageId}"})
+    @Delete({"delete from ", tableName, " where id=#{pageId}"})
     void deletePage(String pageId);
 
     @Update({"update ", TBrainBoard.Fields.tableName, " set board_default_page_id = null where board_default_page_id = #{pageId}"})
     void deleteDefualtePage(String pageId);
+
+    @Select({"select * from ", TBrainBoard.Fields.tableName, " where id=#{boarIdOld}"})
+    TBrainBoard selectBoard(String boarIdOld);
 }
 
