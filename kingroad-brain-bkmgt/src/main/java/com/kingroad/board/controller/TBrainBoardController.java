@@ -115,6 +115,22 @@ public class TBrainBoardController {
         }
     }
 
+
+    @ApiOperation(value = "所属上级板块")
+    @RequestMapping(method = {RequestMethod.GET}, value = "getParentBoard")
+    @ResponseBody
+    public RetData getParentBoard(Integer boardType, String boardId) {
+        try {
+            List<TBrainBoard> tBrainBoards = tBrainBoardService.findParentBoard(boardType, boardId);
+            return RetData.succuess(tBrainBoards);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return RetData.succuess(402,"未知错误");
+        }
+    }
+
+
+
     @ApiOperation(value = "根据id删除对象")
     @RequestMapping(method = {RequestMethod.POST}, value = "delTBrainById")
     @ResponseBody
