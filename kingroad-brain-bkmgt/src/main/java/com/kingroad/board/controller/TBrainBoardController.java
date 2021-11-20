@@ -115,6 +115,22 @@ public class TBrainBoardController {
         }
     }
 
+
+    @ApiOperation(value = "所属上级板块")
+    @RequestMapping(method = {RequestMethod.GET}, value = "getParentBoard")
+    @ResponseBody
+    public RetData getParentBoard(Integer boardType, String boardId) {
+        try {
+            List<TBrainBoard> tBrainBoards = tBrainBoardService.findParentBoard(boardType, boardId);
+            return RetData.succuess(tBrainBoards);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return RetData.succuess(402,"未知错误");
+        }
+    }
+
+
+
     @ApiOperation(value = "根据id删除对象")
     @RequestMapping(method = {RequestMethod.POST}, value = "delTBrainById")
     @ResponseBody
@@ -123,13 +139,14 @@ public class TBrainBoardController {
             if(id==null || id.isEmpty()){
                 return RetData.error(402,"id错误");
             }
-            TBrainBoardSetting tBrainBoardSetting = tBrainBoardSettingService.findByBoardId(id);
-            if (tBrainBoardSetting == null || !id.equals(tBrainBoardSetting.getBoardId())) {
+            List<TBrainBoardSetting> list = tBrainBoardSettingService.findByBoardId(id);
+            if (list.size()==0) {
                 //删除板块主表
                 tBrainBoardService.deleteByProp(TBrainBoard.Fields.idName, id);
-                if (tBrainBoardSetting != null) {
-                    //删除板块设置表
-                    tBrainBoardSettingService.deleteByProp(TBrainBoardSetting.Fields.boardIdName, id);
+                for (TBrainBoardSetting t : list) {
+                    if(id.equals(t.getBoardId())){
+                        tBrainBoardSettingService.deleteByProp(TBrainBoardSetting.Fields.boardIdName, id);
+                    }
                 }
                 //设置页面表boardId为""
                 int i = tBrainPageService.updateBoardId(TBrainPage.Fields.tableName, id);
@@ -158,8 +175,8 @@ public class TBrainBoardController {
                 list.add(id[i]);
             }
             for (String s : list) {
-                TBrainBoardSetting tBrainBoardSetting = tBrainBoardSettingService.findByBoardId(s);
-                if (tBrainBoardSetting != null && s.equals(tBrainBoardSetting.getBoardId())) {
+                List<TBrainBoardSetting> settingList = tBrainBoardSettingService.findByBoardId(s);
+                if (settingList.size()==0) {
                     return RetData.error(402,"选中的板块中有被群组使用的对象,不可删除");
                 }
             }
@@ -177,28 +194,31 @@ public class TBrainBoardController {
     @ResponseBody
     public RetData setMultiple(@RequestBody List<Map<String,String>> params) {
         try {
+
             for (Map<String, String> map : params) {
-                TBrainBoardSetting tBrainBoardSetting = new TBrainBoardSetting();
-                tBrainBoardSetting.setId(snowFlakeConfig.snowFlakeId());
-                tBrainBoardSetting.setGroupId(map.get("groupId"));
-                tBrainBoardSetting.setBoardId(map.get("boardId"));
-                tBrainBoardSetting.setPageId(map.get("pageId"));
-                tBrainBoardSetting.setCreateTime(new Date());
-                tBrainBoardSetting.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
-                /*tBrainBoardSetting.setCreateUser("admin");*/
-                //判断当前群组当前板块是否已经设置页面
-                List<TBrainBoardSetting> list = tBrainBoardSettingService.findByGroupIdAndBoardId(tBrainBoardSetting);
-                //不存在页面直接插入
-                if(list.size() == 0){
-                    int i = tBrainBoardSettingService.add(tBrainBoardSetting);
-                    if(i==0){
-                        return RetData.error(402,"板块设置失败");
-                    }
-                }else{
-                    //存在则修改
-                    int j = tBrainBoardSettingService.updateSetting(tBrainBoardSetting);
-                    if(j==0){
-                        return RetData.error(402,"板块设置失败");
+                if (map.get("pageId") != "" && map.get("pageId") != null){
+                    TBrainBoardSetting tBrainBoardSetting = new TBrainBoardSetting();
+                    tBrainBoardSetting.setId(snowFlakeConfig.snowFlakeId());
+                    tBrainBoardSetting.setGroupId(map.get("groupId"));
+                    tBrainBoardSetting.setBoardId(map.get("boardId"));
+                    tBrainBoardSetting.setPageId(map.get("pageId"));
+                    tBrainBoardSetting.setCreateTime(new Date());
+                    tBrainBoardSetting.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
+                    /*tBrainBoardSetting.setCreateUser("admin");*/
+                    //判断当前群组当前板块是否已经设置页面
+                    List<TBrainBoardSetting> list = tBrainBoardSettingService.findByGroupIdAndBoardId(tBrainBoardSetting);
+                    //不存在页面直接插入
+                    if(list.size() == 0){
+                        int i = tBrainBoardSettingService.add(tBrainBoardSetting);
+                        if(i==0){
+                            return RetData.error(402,"板块设置失败");
+                        }
+                    }else{
+                        //存在则修改
+                        int j = tBrainBoardSettingService.updateSetting(tBrainBoardSetting);
+                        if(j==0){
+                            return RetData.error(402,"板块设置失败");
+                        }
                     }
                 }
             }

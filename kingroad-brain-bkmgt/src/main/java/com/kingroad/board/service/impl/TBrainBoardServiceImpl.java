@@ -3,7 +3,6 @@ package com.kingroad.board.service.impl;
 import com.kingroad.board.domain.TBrainBoard;
 import com.kingroad.board.domain.TBrainBoardSetting;
 import com.kingroad.board.mapper.TBrainBoardMapper;
-import com.kingroad.board.mapper.TBrainBoardSettingMapper;
 import com.kingroad.board.service.TBrainBoardService;
 import com.kingroad.util.StringUtils;
 import com.kuiren.common.dao.JdbcTemplateDao;
@@ -15,10 +14,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.Iterator;
-import java.util.List;
+import java.util.*;
 
 /**
  * @author xiongleibiao
@@ -27,6 +23,7 @@ import java.util.List;
 @Transactional
 public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,String> implements TBrainBoardService {
 
+	static Set<String> id;
 	@Qualifier("tBrainBoardMapper")
 	@Autowired
 	private TBrainBoardMapper tBrainBoardMapper;
@@ -77,6 +74,61 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 	public int add(TBrainBoard tBrainBoard) {
 		return tBrainBoardMapper.add(tBrainBoard);
 	}
+
+	@Override
+	public List<TBrainBoard> findParentBoard(Integer boardType, String boardId) {
+		List<TBrainBoard> boardList = tBrainBoardMapper.findByBoardType(boardType);
+		List<TBrainBoard> parentList = new ArrayList<>();
+		boardList.forEach(board -> {
+			if (board.getId().equals(boardId)){
+				parentList.add(board);
+			}
+		});
+		id = new HashSet<>();
+		List<TBrainBoard> childrenList = setChildrenBoard(boardList, parentList);
+		List<TBrainBoard> boardList2 = new ArrayList<>(boardList);
+		for (TBrainBoard t : boardList) {
+			for (String s : id) {
+				if(s.equals(t.getId())){
+					boardList2.remove(t);
+				}
+			}
+		}
+		return buildTBrainBoardTree(boardList2);
+	}
+
+	private List<TBrainBoard> getParentBoard(List<TBrainBoard> boardList,String boardId) {
+		//构建以boardId为父节点的板块树
+		List<TBrainBoard> parentList = new ArrayList<>();
+		boardList.forEach(all -> {
+			if(boardId.equals(all.getBoardParentId())){
+				parentList.add(all);
+			}
+		});
+		return parentList;
+	}
+
+	private List<TBrainBoard> setChildrenBoard(List<TBrainBoard> boardList, List<TBrainBoard> parentList) {
+		for (TBrainBoard t : parentList) {
+			id.add(t.getId());
+		}
+		parentList.forEach(parent -> {
+			List<TBrainBoard> childrenList = new ArrayList<>();
+			boardList.forEach(all -> {
+				if(parent.getId().equals(all.getBoardParentId())){
+					id.add(all.getId());
+					childrenList.add(all);
+				}
+			});
+			parent.setChildren(setChildrenBoard(boardList,childrenList));
+		});
+		return parentList;
+	}
+
+	private Set<String> setIds(Set<String> ids) {
+		return this.id =ids;
+	}
+
 
 	/**
 	 * 递归列表

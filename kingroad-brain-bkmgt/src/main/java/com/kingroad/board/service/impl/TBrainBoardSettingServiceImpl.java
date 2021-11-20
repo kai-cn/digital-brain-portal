@@ -39,7 +39,7 @@ public class TBrainBoardSettingServiceImpl extends MyBatisBaseService<TBrainBoar
 	}
 
 	@Override
-	public TBrainBoardSetting findByBoardId(String boardId) {
+	public List<TBrainBoardSetting> findByBoardId(String boardId) {
 		return tBrainBoardSettingMapper.findByBoardId(boardId);
 	}
 
