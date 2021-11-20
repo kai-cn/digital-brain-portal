@@ -78,7 +78,7 @@ public interface TBrainBoardSettingMapper extends BaseMapper<TBrainBoardSetting>
     int deleteById(String id);
 
     @Select({"select * from t_brain_board_setting where board_id = #{boardId}"})
-    TBrainBoardSetting findByBoardId(String boardId);
+    List<TBrainBoardSetting> findByBoardId(String boardId);
 
     @Select({"select * from ", tableName, "where group_id = #{dto.groupId} and board_id = #{dto.boardId}"})
     List<TBrainBoardSetting> findByGroupIdAndBoardId(@Param("dto") TBrainBoardSetting tBrainBoardSetting);

@@ -139,14 +139,11 @@ public class TBrainBoardController {
             if(id==null || id.isEmpty()){
                 return RetData.error(402,"id错误");
             }
-            TBrainBoardSetting tBrainBoardSetting = tBrainBoardSettingService.findByBoardId(id);
-            if (tBrainBoardSetting == null || !id.equals(tBrainBoardSetting.getBoardId())) {
+            List<TBrainBoardSetting> list = tBrainBoardSettingService.findByBoardId(id);
+            if (list.size()==0) {
                 //删除板块主表
                 tBrainBoardService.deleteByProp(TBrainBoard.Fields.idName, id);
-                if (tBrainBoardSetting != null) {
-                    //删除板块设置表
-                    tBrainBoardSettingService.deleteByProp(TBrainBoardSetting.Fields.boardIdName, id);
-                }
+                tBrainBoardSettingService.deleteByProp(TBrainBoardSetting.Fields.boardIdName, id);
                 //设置页面表boardId为""
                 int i = tBrainPageService.updateBoardId(TBrainPage.Fields.tableName, id);
                 return RetData.succuess("删除成功");
@@ -174,8 +171,8 @@ public class TBrainBoardController {
                 list.add(id[i]);
             }
             for (String s : list) {
-                TBrainBoardSetting tBrainBoardSetting = tBrainBoardSettingService.findByBoardId(s);
-                if (tBrainBoardSetting != null && s.equals(tBrainBoardSetting.getBoardId())) {
+                List<TBrainBoardSetting> settingList = tBrainBoardSettingService.findByBoardId(s);
+                if (settingList.size()==0) {
                     return RetData.error(402,"选中的板块中有被群组使用的对象,不可删除");
                 }
             }
