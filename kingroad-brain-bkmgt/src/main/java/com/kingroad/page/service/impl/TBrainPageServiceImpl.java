@@ -99,7 +99,7 @@ public class TBrainPageServiceImpl extends MyBatisBaseService<TBrainPage, String
     }
 
     @Override
-    public TBrainBoardSetting findTBrainBoardSettingById(String tableName, String pageId) {
+    public List<TBrainBoardSetting> findTBrainBoardSettingById(String tableName, String pageId) {
         return tBrainPageMapper.findTBrainBoardSettingById(pageId);
     }
 

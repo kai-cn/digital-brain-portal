@@ -108,8 +108,8 @@ public class TBrainPageController {
     @ResponseBody
     public RetData delTBrainById(@RequestBody String pageId) {
         try {
-            TBrainBoardSetting setting = tBrainPageService.findTBrainBoardSettingById(TBrainBoardSetting.Fields.tableName, pageId);
-            if (setting == null) {
+            List<TBrainBoardSetting> setting = tBrainPageService.findTBrainBoardSettingById(TBrainBoardSetting.Fields.tableName, pageId);
+            if (setting.size() == 0) {
                 tBrainPageService.deleteByProp(TBrainPage.Fields.idName, pageId);
                 tBrainPageService.deleteDefaultPage(TBrainBoard.Fields.tableName,pageId);
                 return RetData.succuess("删除成功");
@@ -130,8 +130,8 @@ public class TBrainPageController {
             String[] arr = str.split(",");
             List<String> ids = new ArrayList<>(Arrays.asList(arr));
             for (String pageId : ids) {
-                TBrainBoardSetting setting = tBrainPageService.findTBrainBoardSettingById(TBrainBoardSetting.Fields.tableName, pageId);
-                if ( setting != null) {
+                List<TBrainBoardSetting> setting = tBrainPageService.findTBrainBoardSettingById(TBrainBoardSetting.Fields.tableName, pageId);
+                if ( setting.size() != 0) {
                     index++;
                 }else {
                     tBrainPageService.deleteDefaultPage(TBrainBoard.Fields.tableName,pageId);
