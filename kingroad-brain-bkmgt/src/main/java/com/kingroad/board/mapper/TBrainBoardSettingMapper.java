@@ -6,7 +6,6 @@ import com.kuiren.common.page.Page;
 import org.apache.ibatis.annotations.*;
 import org.springframework.stereotype.Component;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -81,16 +80,16 @@ public interface TBrainBoardSettingMapper extends BaseMapper<TBrainBoardSetting>
     @Select({"select * from t_brain_board_setting where board_id = #{boardId}"})
     TBrainBoardSetting findByBoardId(String boardId);
 
-    @Update({"update ", tableName, "set page_id = #{pageId} where board_id = #{id}"})
-    int setPageId(@Param("id") String id,@Param("pageId") String pageId);
+    @Select({"select * from ", tableName, "where group_id = #{dto.groupId} and board_id = #{dto.boardId}"})
+    List<TBrainBoardSetting> findByGroupIdAndBoardId(@Param("dto") TBrainBoardSetting tBrainBoardSetting);
 
-    @Select({"select page_id from ", tableName, "where board_id = #{boardId}"})
-    String findPageId(String boardId);
+    @Insert({"insert into ", tableName, "values (#{dto.id},#{dto.groupId},#{dto.boardId},#{dto.pageId},#{dto.createUser},#{dto.createTime})"})
+    int add(@Param("dto") TBrainBoardSetting tBrainBoardSetting);
 
-    @Insert({"insert into ", tableName, "values (#{id},#{groupId},#{boardId},#{pageId},#{createUser},#{createTime})"})
-    int add(@Param("id") String id, @Param("groupId") String groupId, @Param("boardId") String boardId, @Param("pageId") String pageId, @Param("createUser") String createUser, @Param("createTime") Date createTime);
+    @Delete({"update ", tableName, "set page_id = #{dto.pageId} where group_id = #{dto.groupId} and board_id = #{dto.boardId}"})
+    int updateSetting(@Param("dto") TBrainBoardSetting tBrainBoardSetting);
 
-    @Delete({"delete from ", tableName, "where page_id = #{existPageId}"})
-    int deleteByPageId(String existPageId);
+    @Delete({"delete from ", tableName, "where group_id = #{groupId} and board_id = #{boardId}"})
+    int deleteItem(@Param("groupId") String groupId, @Param("boardId") String boardId);
 }
 

@@ -3,14 +3,18 @@ package com.kingroad.board.service;
 import com.kingroad.board.domain.TBrainBoardSetting;
 import com.kuiren.common.mybatis.service.IMyBatisBaseService;
 
+import java.util.List;
+
 public interface TBrainBoardSettingService extends IMyBatisBaseService<TBrainBoardSetting,String> {
 
     TBrainBoardSetting findByBoardId(String boardId);
 
-    String findPageId(String boardId);
+    List<TBrainBoardSetting> findByGroupIdAndBoardId(TBrainBoardSetting tBrainBoardSetting);
 
     int add(TBrainBoardSetting tBrainBoardSetting);
 
-    int deleteByPageId(String existPageId);
+    int updateSetting(TBrainBoardSetting tBrainBoardSetting);
+
+    int deleteItem(String groupId, String boardId);
 }
 

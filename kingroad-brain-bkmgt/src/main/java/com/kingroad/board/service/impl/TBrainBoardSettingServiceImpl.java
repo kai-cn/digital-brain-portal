@@ -12,7 +12,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Date;
+import java.util.List;
 
 @Service("tBrainBoardSettingServiceImpl")
 @Transactional
@@ -44,23 +44,22 @@ public class TBrainBoardSettingServiceImpl extends MyBatisBaseService<TBrainBoar
 	}
 
 	@Override
-	public String findPageId(String boardId) {
-		return tBrainBoardSettingMapper.findPageId(boardId);
+	public List<TBrainBoardSetting> findByGroupIdAndBoardId(TBrainBoardSetting tBrainBoardSetting) {
+		return tBrainBoardSettingMapper.findByGroupIdAndBoardId(tBrainBoardSetting);
 	}
 
 	@Override
 	public int add(TBrainBoardSetting tBrainBoardSetting) {
-		String id = tBrainBoardSetting.getId();
-		String groupId = tBrainBoardSetting.getGroupId();
-		String boardId = tBrainBoardSetting.getBoardId();
-		String pageId = tBrainBoardSetting.getPageId();
-		String createUser = tBrainBoardSetting.getCreateUser();
-		Date createTime = tBrainBoardSetting.getCreateTime();
-		return tBrainBoardSettingMapper.add(id,groupId,boardId,pageId,createUser,createTime);
+		return tBrainBoardSettingMapper.add(tBrainBoardSetting);
 	}
 
 	@Override
-	public int deleteByPageId(String existPageId) {
-		return tBrainBoardSettingMapper.deleteByPageId(existPageId);
+	public int updateSetting(TBrainBoardSetting tBrainBoardSetting) {
+		return tBrainBoardSettingMapper.updateSetting(tBrainBoardSetting);
+	}
+
+	@Override
+	public int deleteItem(String groupId, String boardId) {
+		return tBrainBoardSettingMapper.deleteItem(groupId,boardId);
 	}
 }

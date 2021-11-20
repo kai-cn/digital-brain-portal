@@ -1,5 +1,6 @@
 package com.kingroad.page.mapper;
 
+import com.kingroad.board.domain.TBrainBoard;
 import com.kingroad.board.domain.TBrainBoardSetting;
 import com.kuiren.common.mybatis.mapper.BaseMapper;
 import com.kuiren.common.page.Page;
@@ -122,7 +123,7 @@ public interface TBrainPageMapper extends BaseMapper<TBrainPage> {
     @Delete({"delete from ",tableName," where id=#{pageId}"})
     void deletePage(String pageId);
 
-    @Update({"update ", TBrainBoardSetting.Fields.tableName, " set board_default_page_id = null where board_default_page_id = #{pageId}"})
+    @Update({"update ", TBrainBoard.Fields.tableName, " set board_default_page_id = null where board_default_page_id = #{pageId}"})
     void deleteDefualtePage(String pageId);
 }
 
