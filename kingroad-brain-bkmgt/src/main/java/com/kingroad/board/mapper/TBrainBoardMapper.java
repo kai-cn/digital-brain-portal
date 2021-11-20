@@ -7,7 +7,6 @@ import com.kuiren.common.page.Page;
 import org.apache.ibatis.annotations.*;
 import org.springframework.stereotype.Component;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -102,5 +101,15 @@ public interface TBrainBoardMapper extends BaseMapper<TBrainBoard> {
 
     @Insert({"insert into ",tableName, "values (#{dto.id},#{dto.boardName},#{dto.boardParentId},#{dto.boardLevel},#{dto.boardType},#{dto.boardAction},#{dto.boardIndex},#{dto.boardStatus},#{dto.boardDesc},#{dto.boardDefaultPageId},#{dto.boardScript},#{dto.createUser},#{dto.createTime})"})
     int add(@Param("dto") TBrainBoard tBrainBoard);
+
+    @Select({"select * from ", tableName})
+    List<TBrainBoard> findAll();
+
+
+    @Delete({"<script>",
+            "delete from ", tableName, " where id in ",
+            "<foreach collection='ids' item='e' index='index' open='(' separator = ',' close=')' > #{e} </foreach>",
+            "</script>"})
+    int deleteBoardByIds(@Param("ids") List<String> ids);
 }
 

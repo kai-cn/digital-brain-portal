@@ -12,6 +12,8 @@ public interface TBrainBoardService extends IMyBatisBaseService<TBrainBoard,Stri
     int add(TBrainBoard tBrainBoard);
 
     List<TBrainBoard> findParentBoard(Integer boardType, String boardId);
+
+    int deleteByBoardIds(String[] ids);
 }
 
 

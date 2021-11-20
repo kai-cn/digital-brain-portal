@@ -77,14 +77,15 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 
 	@Override
 	public List<TBrainBoard> findParentBoard(Integer boardType, String boardId) {
+		id = new HashSet<>();
 		List<TBrainBoard> boardList = tBrainBoardMapper.findByBoardType(boardType);
 		List<TBrainBoard> parentList = new ArrayList<>();
 		boardList.forEach(board -> {
 			if (board.getId().equals(boardId)){
 				parentList.add(board);
+				id.add(board.getId());
 			}
 		});
-		id = new HashSet<>();
 		List<TBrainBoard> childrenList = setChildrenBoard(boardList, parentList);
 		List<TBrainBoard> boardList2 = new ArrayList<>(boardList);
 		for (TBrainBoard t : boardList) {
@@ -95,6 +96,23 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 			}
 		}
 		return buildTBrainBoardTree(boardList2);
+	}
+
+	@Override
+	public int deleteByBoardIds(String[] ids) {
+		id = new HashSet<>();
+		List<TBrainBoard> allBoard = tBrainBoardMapper.findAll();
+		List<TBrainBoard> parentBoard = new ArrayList<>();
+		allBoard.forEach(all -> {
+			for (String s : ids) {
+				if(all.getId().equals(s)){
+					parentBoard.add(all);
+					id.add(all.getId());
+				}
+			}
+		});
+		setChildrenBoard(allBoard,parentBoard);
+		return tBrainBoardMapper.deleteBoardByIds(new ArrayList<>(id));
 	}
 
 	private List<TBrainBoard> getParentBoard(List<TBrainBoard> boardList,String boardId) {
@@ -109,9 +127,6 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 	}
 
 	private List<TBrainBoard> setChildrenBoard(List<TBrainBoard> boardList, List<TBrainBoard> parentList) {
-		for (TBrainBoard t : parentList) {
-			id.add(t.getId());
-		}
 		parentList.forEach(parent -> {
 			List<TBrainBoard> childrenList = new ArrayList<>();
 			boardList.forEach(all -> {
@@ -124,11 +139,6 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 		});
 		return parentList;
 	}
-
-	private Set<String> setIds(Set<String> ids) {
-		return this.id =ids;
-	}
-
 
 	/**
 	 * 递归列表
