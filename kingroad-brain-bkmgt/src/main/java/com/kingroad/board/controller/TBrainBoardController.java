@@ -143,7 +143,11 @@ public class TBrainBoardController {
             if (list.size()==0) {
                 //删除板块主表
                 tBrainBoardService.deleteByProp(TBrainBoard.Fields.idName, id);
-                tBrainBoardSettingService.deleteByProp(TBrainBoardSetting.Fields.boardIdName, id);
+                for (TBrainBoardSetting t : list) {
+                    if(id.equals(t.getBoardId())){
+                        tBrainBoardSettingService.deleteByProp(TBrainBoardSetting.Fields.boardIdName, id);
+                    }
+                }
                 //设置页面表boardId为""
                 int i = tBrainPageService.updateBoardId(TBrainPage.Fields.tableName, id);
                 return RetData.succuess("删除成功");
