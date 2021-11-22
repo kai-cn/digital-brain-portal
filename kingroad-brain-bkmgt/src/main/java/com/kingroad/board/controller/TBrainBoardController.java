@@ -53,7 +53,7 @@ public class TBrainBoardController {
             up.setTotal(page.getTotalCount());
             up.setRows(page.getResult());
         } catch (Exception e) {
-            log.error("tBrainBoard 中的 pageDataList ERROR", e);
+            log.error("tBrainBoard 中的 pageDataList ERROR", e.getMessage());
         }
         JsonCreator jc = new JsonCreator().setDateFormat("yyyy-MM-dd hh:mm:ss");
         JsonRequestContext.setJsonCreator(jc);
@@ -68,9 +68,8 @@ public class TBrainBoardController {
             TBrainBoard tBrainBoard = tBrainBoardService.findById(id);
             return RetData.succuess(tBrainBoard);
         } catch (Exception e) {
-            log.error("getTBrainById ERROR",e);
-            e.printStackTrace();
-            return RetData.error(402, "未知错误");
+            log.error("getTBrainById ERROR ",e.getMessage());
+            return RetData.error(500, "未知错误");
         }
     }
 
@@ -91,9 +90,8 @@ public class TBrainBoardController {
                 return RetData.succuess(tBrainBoard, "更新成功");
             }
         } catch (Exception e) {
-            log.error("saveOrUpdateTBrain ERROR",e);
-            e.printStackTrace();
-            return RetData.error(402, "未知错误");
+            log.error("saveOrUpdateTBrain ERROR ",e.getMessage());
+            return RetData.error(500, "未知错误");
         }
     }
 
@@ -109,9 +107,8 @@ public class TBrainBoardController {
             }
             return RetData.succuess(tBrainBoards);
         } catch (Exception e) {
-            log.error("getTBrainByBoardType ERROR",e);
-            e.printStackTrace();
-            return RetData.error(402, "未知错误");
+            log.error("getTBrainByBoardType ERROR ",e.getMessage());
+            return RetData.error(500, "未知错误");
         }
     }
 
@@ -124,8 +121,8 @@ public class TBrainBoardController {
             List<TBrainBoard> tBrainBoards = tBrainBoardService.findParentBoard(boardType, boardId);
             return RetData.succuess(tBrainBoards);
         } catch (Exception e) {
-            e.printStackTrace();
-            return RetData.succuess(402,"未知错误");
+            log.error("getParentBoard ERROR ",e.getMessage());
+            return RetData.succuess(500,"未知错误");
         }
     }
 
@@ -153,9 +150,8 @@ public class TBrainBoardController {
                 return RetData.error(402,"该板块已被群组使用,不可删除");
             }
         } catch (Exception e) {
-            log.error("delTBrainById ERROR",e);
-            e.printStackTrace();
-            return RetData.error(402,"未知错误");
+            log.error("delTBrainById ERROR",e.getMessage());
+            return RetData.error(500,"未知错误");
         }
     }
 
@@ -167,7 +163,7 @@ public class TBrainBoardController {
             if(ids==null || ids.isEmpty()){
                 return RetData.error(402,"id错误");
             }
-            String[] id = ids.split("\\,");
+            String[] id = ids.split(",");
             List<String> list = new ArrayList<String>();
             for (int i = 0; i < id.length; i++) {
                 list.add(id[i]);
@@ -185,9 +181,8 @@ public class TBrainBoardController {
 
             return RetData.succuess("批量删除成功");
         } catch (Exception e) {
-            log.error("delTBrainByIds ERROR",e);
-            e.printStackTrace();
-            return RetData.error(402,"未知错误");
+            log.error("delTBrainByIds ERROR",e.getMessage());
+            return RetData.error(500,"未知错误");
         }
     }
 
@@ -226,6 +221,7 @@ public class TBrainBoardController {
             }
             return RetData.succuess("板块设置成功");
         } catch (Exception e) {
+            log.error("setMultiple ERROR ",e.getMessage());
             return RetData.error(500,"未知错误");
         }
     }
@@ -244,7 +240,7 @@ public class TBrainBoardController {
                 }
             return RetData.succuess("删除成功");
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("deleteMultiple ERROR ",e.getMessage());
             return RetData.error(500,"未知错误");
         }
     }
