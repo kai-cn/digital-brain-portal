@@ -44,12 +44,6 @@ public class TBrainPageController {
 
     private static HashSet<Integer> hashSet = new HashSet<>();
 
-    static {
-        hashSet.add(1);
-        hashSet.add(2);
-        hashSet.add(3);
-    }
-
     @ApiOperation(value = "根据类型id及pageSize和pageNum进行分页查询 ")
     @ApiImplicitParams({
             @ApiImplicitParam(name = "pageSize", value = "分页大小", defaultValue = "10", paramType = "query", dataType = "int", required = false),
@@ -61,9 +55,6 @@ public class TBrainPageController {
     public EuiPage<TBrainPage> pageDataList(Integer pageSize, Integer pageNumber, TBrainPage tBrainPage) {
         EuiPage<TBrainPage> up = new EuiPage<>();
         try {
-            if (!hashSet.contains(tBrainPage.getPageType())) {
-                return up;
-            }
             Page<TBrainPage> page = new Page<>(pageSize);
             page.setPageNo(pageNumber);
             page.setMeta(JdbcUtil.distill(tBrainPage));
