@@ -4,18 +4,12 @@ import com.kingroad.brainui.domain.JurisdictionVO;
 import com.kingroad.brainui.mapper.BrainUIMapper;
 import com.kingroad.brainui.service.BrainUIService;
 import com.kingroad.page.domain.TBrainPage;
-import com.kuiren.common.dao.JdbcTemplateDao;
-import com.kuiren.common.mybatis.mapper.BaseMapper;
-import com.kuiren.common.mybatis.service.MyBatisBaseService;
+import com.kingroad.util.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Service("brainUIServiceImpl")
 public class BrainUIServiceImpl implements BrainUIService {
@@ -25,13 +19,12 @@ public class BrainUIServiceImpl implements BrainUIService {
 	@Override
 	public List<JurisdictionVO> getUserByGroupId(String userId, int boardType) {
 		List<JurisdictionVO> jurisdictionVOS = new ArrayList<>();
-		String groupId;
-		groupId = brainUIMapper.selectGroup(userId);
-		if (groupId == null){
+		String groupId = brainUIMapper.selectGroup(userId);
+		if (StringUtils.isEmpty(groupId)){
 			groupId = brainUIMapper.selectDefaultGroup();
 		}
 		final String string = groupId;
-		if (groupId == null){
+		if (StringUtils.isEmpty(groupId)){
 			return jurisdictionVOS;
 		}else {
 			jurisdictionVOS = brainUIMapper.selectBoardByGroupId(groupId,boardType);
@@ -42,34 +35,58 @@ public class BrainUIServiceImpl implements BrainUIService {
 				}
 				dto.setPage(page);
 			});
-			jurisdictionVOS = getParent(jurisdictionVOS);
+			Set<JurisdictionVO> voSet = getAllParent(new HashSet<>(jurisdictionVOS));
+			ArrayList<JurisdictionVO> list = new ArrayList<>(voSet);
+			List<JurisdictionVO> parent = getParent(list);
+			jurisdictionVOS = setChildren(list, parent);
 		}
 		return jurisdictionVOS;
 	}
 
 
-	public List<JurisdictionVO> getParent(List<JurisdictionVO> jurisdictionVOS){
-		Set<JurisdictionVO> vos = new HashSet<>();
+	public Set<JurisdictionVO> getAllParent(Set<JurisdictionVO> jurisdictionVOS){
+		List<String> ids = new ArrayList<>();
 		jurisdictionVOS.forEach(dto -> {
-			JurisdictionVO jurisdictionVO = brainUIMapper.selectBoardByParentId(dto.getBoardParentId());
+			ids.add(dto.getId());
+		});
+		AtomicInteger flag = new AtomicInteger(jurisdictionVOS.size());
+		Set<JurisdictionVO> newSet = new HashSet<>();
+		jurisdictionVOS.forEach(dto -> {
+			JurisdictionVO jurisdictionVO = brainUIMapper.selectBoardByParentId(dto.getBoardParentId(),ids);
 			if (jurisdictionVO!=null){
-				vos.add(jurisdictionVO);
+				flag.getAndIncrement();
+				newSet.add(jurisdictionVO);
 			}
 		});
-		if (vos.size()>0){
-			vos.forEach(vo -> {
-				List<JurisdictionVO> list = new ArrayList<>();
-				jurisdictionVOS.forEach(dto -> {
-					if (vo.getId().equals(dto.getBoardParentId())){
-						list.add(dto);
-					}
-				});
-				vo.setChildren(list);
-			});
-			return getParent(new ArrayList<>(vos));
+		jurisdictionVOS.addAll(newSet);
+		if (flag.get()>jurisdictionVOS.size()){
+			return getAllParent(jurisdictionVOS);
 		}else {
 			return jurisdictionVOS;
 		}
+	}
+
+	private List<JurisdictionVO> getParent(List<JurisdictionVO> allOrg) {
+		List<JurisdictionVO> parentOrg = new ArrayList<>();
+		allOrg.forEach(org -> {
+			if (StringUtils.isEmpty(org.getBoardParentId())) {
+				parentOrg.add(org);
+			}
+		});
+		return parentOrg;
+	}
+
+	private List<JurisdictionVO> setChildren(List<JurisdictionVO> allList, List<JurisdictionVO> parentList) {
+		parentList.forEach(parent -> {
+			List<JurisdictionVO> childrenList = new ArrayList<>();
+			allList.forEach(all -> {
+				if (parent.getId().equals(all.getBoardParentId())) {
+					childrenList.add(all);
+				}
+			});
+			parent.setChildren(setChildren(allList, childrenList));
+		});
+		return parentList;
 	}
 
 }

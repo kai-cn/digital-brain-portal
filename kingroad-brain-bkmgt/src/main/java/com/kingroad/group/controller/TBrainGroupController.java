@@ -69,6 +69,7 @@ public class TBrainGroupController {
 
         } catch (Exception e) {
             log.error("tBrainGroup 中的 getTBrainGroupById ERROR",e);
+            return RetData.error(500,"未处理错误：" + e.getMessage());
         }
         return RetData.succuess(tBrainGroup);
     }
@@ -91,7 +92,7 @@ public class TBrainGroupController {
             }
         } catch (Exception e) {
             log.error("tBrainGroup 中的 saveOrUpdateTBrainGroup ERROR",e);
-            return RetData.error(402, "未知错误");
+            return RetData.error(500,"未处理错误：" + e.getMessage());
         }
     }
 
@@ -103,7 +104,7 @@ public class TBrainGroupController {
             return RetData.succuess("删除成功");
         } catch (Exception e) {
             log.error("tBrainGroup 中的 delTBrainGroupById ERROR",e);
-            return RetData.error("未处理错误：" + e.getMessage());
+            return RetData.error(500,"未处理错误：" + e.getMessage());
         }
     }
 
@@ -118,7 +119,7 @@ public class TBrainGroupController {
             return RetData.succuess("删除成功");
         } catch (Exception e) {
             log.error("tBrainGroup 中的 delTBrainGroupByIds ERROR",e);
-            return RetData.error("未处理错误：" + e.getMessage());
+            return RetData.error(500,"未处理错误：" + e.getMessage());
         }
     }
 
@@ -130,7 +131,7 @@ public class TBrainGroupController {
             return RetData.succuess("修改成功");
         } catch (Exception e) {
             log.error("tBrainGroup 中的 setDefaultGroup ERROR",e);
-            return RetData.error("未处理错误：" + e.getMessage());
+            return RetData.error(500,"未处理错误：" + e.getMessage());
         }
     }
 
@@ -142,6 +143,7 @@ public class TBrainGroupController {
             list = tBrainGroupService.getOrgTree();
         } catch (Exception e) {
             log.error("tBrainGroup 中的 getOrgTree ERROR",e);
+            return RetData.error(500,"未处理错误：" + e.getMessage());
         }
         return RetData.succuess(list);
     }
@@ -154,6 +156,7 @@ public class TBrainGroupController {
             list = tBrainGroupService.getAllGroup();
         } catch (Exception e) {
             log.error("tBrainGroup 中的 getAllGroup ERROR",e);
+            return RetData.error(500,"未处理错误：" + e.getMessage());
         }
         return RetData.succuess(list);
     }
@@ -188,7 +191,7 @@ public class TBrainGroupController {
             return RetData.succuess("修改成功");
         } catch (Exception e) {
             log.error("tBrainGroup 中的 setUserToGroup ERROR",e);
-            return RetData.error("未处理错误：" + e.getMessage());
+            return RetData.error(500,"未处理错误：" + e.getMessage());
         }
     }
 }

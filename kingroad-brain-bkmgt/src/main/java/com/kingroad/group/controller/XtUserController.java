@@ -68,11 +68,12 @@ public class XtUserController {
     @RequestMapping(method = {RequestMethod.GET, RequestMethod.POST}, value = "getXtUserById")
     @ResponseBody
     public RetData getXtUserById(String id) {
-        XtUser xtUser = null;
+        XtUser xtUser;
         try {
             xtUser = xtUserService.findById(id);
         } catch (Exception e) {
             log.error("xtUser 中的 getXtUserById ERROR", e);
+            return RetData.error(500,"未处理错误：" + e.getMessage());
         }
         return RetData.succuess(xtUser);
     }

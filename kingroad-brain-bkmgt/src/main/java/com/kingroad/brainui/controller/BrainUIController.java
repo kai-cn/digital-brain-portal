@@ -26,8 +26,14 @@ public class BrainUIController {
 	@RequestMapping(method = {RequestMethod.GET}, value = "getJurisdiction")
 	@ResponseBody
 	public RetData getOrgUserVOListRight(int boardType) {
-		String userId = Objects.requireNonNull(AuthContext.getCurrentUser()).getUserId();
-		List<JurisdictionVO> jurisdictionVO = brainUIService.getUserByGroupId(userId,boardType);
+		List<JurisdictionVO> jurisdictionVO;
+		try {
+			String userId = Objects.requireNonNull(AuthContext.getCurrentUser()).getUserId();
+			jurisdictionVO = brainUIService.getUserByGroupId(userId,boardType);
+		} catch (Exception e){
+			log.error("brainUI 中的 getJurisdiction ERROR",e);
+			return RetData.error(500,"未处理错误：" + e.getMessage());
+		}
 		return RetData.succuess(jurisdictionVO);
 	}
 }
