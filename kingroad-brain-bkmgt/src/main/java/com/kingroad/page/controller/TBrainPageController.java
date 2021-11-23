@@ -85,6 +85,7 @@ public class TBrainPageController {
     public RetData saveOrUpdateTBrain(@RequestBody TBrainPage tBrainPage) {
         JsonRequestContext.setJsonCreator(new JsonCreator());
         try {
+            //参数对象为空则执行新增
             if (StringUtil.isNullOrEmpty(tBrainPage.getId())) {
                 tBrainPage.setId(snowFlakeConfig.snowFlakeId());
                 System.out.println(tBrainPage.getCreateUser());
@@ -93,24 +94,21 @@ public class TBrainPageController {
                 tBrainPageService.save(tBrainPage);
                 return RetData.succuess(tBrainPage, "新增成功");
             } else {
+                //参数对象不为空则执行修改，先用参数的boardId查询出原先的page对象
                 TBrainPage tBrainPageOld = tBrainPageService.findById(TBrainPage.Fields.tableName, tBrainPage.getId());
+                //如果新旧page对象的boardId不一样则需要把board表的默认页面清空，不一样直接修改
                 if (!tBrainPageOld.getBoardId().equals(tBrainPage.getBoardId())) {
                     String boarIdOld = tBrainPageOld.getBoardId();
                     TBrainBoard tBrainBoard = tBrainPageService.findBoardById(boarIdOld);
-                    if (tBrainBoard != null){
-                        if (tBrainPage.getId().equals(tBrainBoard.getBoardDefaultPageId())) {
-                            tBrainPageService.deleteDefaultPage(TBrainBoard.Fields.tableName, tBrainPage.getId());
-                        }
+                    if (tBrainBoard != null && tBrainPage.getId().equals(tBrainBoard.getBoardDefaultPageId())) {
+                        tBrainPageService.deleteDefaultPage(TBrainBoard.Fields.tableName, tBrainPage.getId());
                     }
                 }
                 tBrainPageService.update(tBrainPage);
                 return RetData.succuess(tBrainPage, "更新成功");
             }
-
         } catch (Exception e) {
-            log.error(e.getMessage());
-            e.printStackTrace();
-            return RetData.error(402, "未知错误");
+            return RetData.error(500, "未知错误");
         }
     }
 
@@ -121,6 +119,7 @@ public class TBrainPageController {
         try {
             List<TBrainBoardSetting> setting = tBrainPageService.findTBrainBoardSettingById(TBrainBoardSetting.Fields.tableName, pageId);
             if (setting.size() == 0) {
+                //删除页面表中页面对象和配置（setting）中的关联对象
                 tBrainPageService.deleteByProp(TBrainPage.Fields.idName, pageId);
                 tBrainPageService.deleteDefaultPage(TBrainBoard.Fields.tableName, pageId);
                 return RetData.succuess("删除成功");
@@ -138,11 +137,13 @@ public class TBrainPageController {
     public RetData delTBrainsById(@RequestBody String str) {
         try {
             int index = 0;
+            //前端传过来的id参数用逗号拼接成了一个字符串，所以需要分解拿到所有被删除的id
             String[] arr = str.split(",");
             List<String> ids = new ArrayList<>(Arrays.asList(arr));
             for (String pageId : ids) {
                 List<TBrainBoardSetting> setting = tBrainPageService.findTBrainBoardSettingById(TBrainBoardSetting.Fields.tableName, pageId);
                 if (setting.size() != 0) {
+                    //setting.size() != 0表示配置表中页面被群组使用不能被删除
                     index++;
                 } else {
                     tBrainPageService.deleteDefaultPage(TBrainBoard.Fields.tableName, pageId);
@@ -157,7 +158,6 @@ public class TBrainPageController {
 
         } catch (Exception e) {
             log.error(e.getMessage());
-            e.printStackTrace();
             return RetData.error(500, "未知错误");
         }
     }
@@ -203,7 +203,6 @@ public class TBrainPageController {
         } catch (Exception e) {
             return RetData.error(500, "未知错误");
         }
-
     }
 
 }
