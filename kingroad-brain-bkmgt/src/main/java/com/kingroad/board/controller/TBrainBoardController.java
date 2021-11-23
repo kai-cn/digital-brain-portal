@@ -143,8 +143,7 @@ public class TBrainBoardController {
                 //删除板块主表
                 tBrainBoardService.deleteByBoardIds(ids);
                 //设置页面表boardId为""
-                int i = tBrainPageService.updateBoardId(TBrainPage.Fields.tableName, id);
-
+                tBrainPageService.updateBoardId(TBrainPage.Fields.tableName, id);
                 return RetData.succuess("删除成功");
             } else {
                 return RetData.error(402,"该板块已被群组使用,不可删除");
@@ -193,7 +192,7 @@ public class TBrainBoardController {
         try {
 
             for (Map<String, String> map : params) {
-                if (map.get("pageId") != "" && map.get("pageId") != null){
+                if (map.get("pageId")!=null && !"".equals(map.get("pageId"))){
                     TBrainBoardSetting tBrainBoardSetting = new TBrainBoardSetting();
                     tBrainBoardSetting.setId(snowFlakeConfig.snowFlakeId());
                     tBrainBoardSetting.setGroupId(map.get("groupId"));
