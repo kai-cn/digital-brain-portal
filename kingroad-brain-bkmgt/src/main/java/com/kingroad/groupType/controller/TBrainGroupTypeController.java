@@ -133,7 +133,7 @@ public class TBrainGroupTypeController {
 				if(tBrainGroup==null){
 					continue;
 				}
-				if(tBrainGroup!=null || s.equals(tBrainGroup.getGroupTypeId())){
+				if(s.equals(tBrainGroup.getGroupTypeId())){
 					return RetData.error(402,"选中的群组类型中有被群组使用的对象,不可删除");
 				}
 			}
