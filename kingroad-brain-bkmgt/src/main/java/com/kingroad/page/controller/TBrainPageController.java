@@ -151,6 +151,7 @@ public class TBrainPageController {
                     tBrainPageService.deletePage(TBrainPage.Fields.tableName, pageId);
                 }
             }
+
             if (index > 0) {
                 return RetData.error(500, "某些页面被群组使用，无法删除");
             } else {
