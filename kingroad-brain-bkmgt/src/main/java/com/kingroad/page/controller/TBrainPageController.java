@@ -4,6 +4,7 @@ package com.kingroad.page.controller;
 import com.kingroad.board.domain.TBrainBoard;
 import com.kingroad.board.domain.TBrainBoardSetting;
 import com.kingroad.util.SnowFlakeConfig;
+import com.kingroad.util.StringUtils;
 import com.kuiren.auth.AuthContext;
 import com.kuiren.common.easyui.EuiPage;
 import com.kuiren.common.easyui.JsonRequestContext;
@@ -72,7 +73,7 @@ public class TBrainPageController {
     @ResponseBody
     public RetData getTBrainById(String id) {
         TBrainPage tBrainPage = tBrainPageService.findById(id);
-        if (tBrainPage == null) {
+        if (StringUtils.isNull(tBrainPage)) {
             return RetData.error(500, "没有对象");
         }
         return RetData.succuess(tBrainPage);
@@ -100,7 +101,7 @@ public class TBrainPageController {
                 if (!tBrainPageOld.getBoardId().equals(tBrainPage.getBoardId())) {
                     String boarIdOld = tBrainPageOld.getBoardId();
                     TBrainBoard tBrainBoard = tBrainPageService.findBoardById(boarIdOld);
-                    if (tBrainBoard != null && tBrainPage.getId().equals(tBrainBoard.getBoardDefaultPageId())) {
+                    if (StringUtils.isNotNull(tBrainBoard) && tBrainPage.getId().equals(tBrainBoard.getBoardDefaultPageId())) {
                         tBrainPageService.deleteDefaultPage(TBrainBoard.Fields.tableName, tBrainPage.getId());
                     }
                 }
