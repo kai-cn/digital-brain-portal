@@ -3,6 +3,7 @@ package com.kingroad.group.service.impl;
 import com.kingroad.group.domain.OrgOrg;
 import com.kingroad.group.mapper.TBrainGroupMapper;
 import com.kingroad.group.mapper.XtUserMapper;
+import com.kingroad.util.StringUtils;
 import com.kuiren.common.dao.JdbcTemplateDao;
 import com.kuiren.common.mybatis.mapper.BaseMapper;
 import com.kuiren.common.mybatis.service.MyBatisBaseService;
@@ -53,7 +54,7 @@ public class XtUserServiceImpl extends MyBatisBaseService<XtUser, String> implem
 			page = new Page();
 		}
 		String orgId = (String) page.getMeta().get("orgId");
-		if (orgId != "" && orgId != null){
+		if (StringUtils.isNotEmpty(orgId)){
 			getOrgList(orgId);
 		}
 		List<XtUser> list = xtUserMapper.findPageLeft(page, nowGroupId, orgList);
@@ -70,7 +71,7 @@ public class XtUserServiceImpl extends MyBatisBaseService<XtUser, String> implem
 			page = new Page();
 		}
 		String orgId = (String) page.getMeta().get("orgId");
-		if (orgId != "" && orgId != null){
+		if (StringUtils.isNotEmpty(orgId)){
 			getOrgList(orgId);
 		}
 		List<XtUser> list = xtUserMapper.findPageRight(page, nowGroupId, orgList);

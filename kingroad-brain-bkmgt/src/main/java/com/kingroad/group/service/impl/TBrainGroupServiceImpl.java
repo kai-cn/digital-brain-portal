@@ -2,6 +2,7 @@ package com.kingroad.group.service.impl;
 
 import com.kingroad.group.domain.*;
 import com.kingroad.group.mapper.TBrainGroupMapper;
+import com.kingroad.util.StringUtils;
 import com.kuiren.common.dao.JdbcTemplateDao;
 import com.kuiren.common.mybatis.mapper.BaseMapper;
 import com.kuiren.common.mybatis.service.MyBatisBaseService;
@@ -89,7 +90,7 @@ public class TBrainGroupServiceImpl extends MyBatisBaseService<TBrainGroup, Stri
     private List<OrgOrg> getParentOrg(List<OrgOrg> allOrg) {
         List<OrgOrg> parentOrg = new ArrayList<>();
         allOrg.forEach(org -> {
-            if ("".equals(org.getParentId())) {
+            if (StringUtils.isEmpty(org.getParentId())) {
                 parentOrg.add(org);
             }
         });

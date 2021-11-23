@@ -173,23 +173,34 @@ public class TBrainPageController {
     @Value("${kingroad.resource.host}")
     private String resourceHost;
 
+    @Value("${kingroad.resource.img.size}")
+    private long imgMaxSiz;
+
+    @Value("${kingroad.resource.img.type}")
+    private String imgType;
+
     @ApiOperation(value = "上传图片")
     @RequestMapping(method = {RequestMethod.POST}, value = "filesave")
     @ResponseBody
     public RetData uploadImage(@RequestBody MultipartFile multipartFile) {
         try {
+            long size = multipartFile.getSize();
+            if (size > imgMaxSiz * 1024 * 1024) {
+                return RetData.error(500, "图片大小限制20MB以下");
+            }
+            //  确定扩展名
+            String original = multipartFile.getOriginalFilename();
+            String ext = original.substring(original.lastIndexOf("."));
+            if (!imgType.contains(ext.replace(".",""))) {
+                return RetData.error(500, "图片格式限制：jpg,jpeg,gif,png,bmp");
+            }
             //  确定要上传的路径
             File folder = new File(resourcePath);
             //  创建路径以确保路径存在
             folder.mkdirs();
             //  创建随机的文件名
             String name = UUID.randomUUID().toString();
-            //  确定扩展名
-            String original = multipartFile.getOriginalFilename();
-            //   aj.a.de.jpg
-            //   01234567890
-            String ext = original.substring(
-                    original.lastIndexOf("."));
+
             String fullName = name + ext;
             log.debug("即将上传的文件名为:{}", fullName);
             //  创建上传文件路径的File对象
