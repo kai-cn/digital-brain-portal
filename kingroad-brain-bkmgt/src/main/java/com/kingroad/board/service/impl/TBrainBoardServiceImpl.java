@@ -51,7 +51,7 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 	public List<TBrainBoard> findByBoardType(Integer boardType, String groupId) {
 		/*查询所有*/
 		List<TBrainBoard> boardList = tBrainBoardMapper.findByBoardType(boardType);
-		if (groupId == "" || groupId == null){
+		if (groupId==null || "".equals(groupId)){
 			return buildTBrainBoardTree(boardList);
 		}else {
 			List<TBrainBoardSetting> brainBoardSettingList = tBrainBoardMapper.selectBoardSetting(groupId);
