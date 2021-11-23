@@ -42,6 +42,13 @@ public class TBrainPageController {
     @Autowired
     protected SnowFlakeConfig snowFlakeConfig;
 
+    private static HashSet<Integer> hashSet = new HashSet<>();
+
+    static {
+        hashSet.add(1);
+        hashSet.add(2);
+        hashSet.add(3);
+    }
 
     @ApiOperation(value = "根据类型id及pageSize和pageNum进行分页查询 ")
     @ApiImplicitParams({
@@ -54,6 +61,9 @@ public class TBrainPageController {
     public EuiPage<TBrainPage> pageDataList(Integer pageSize, Integer pageNumber, TBrainPage tBrainPage) {
         EuiPage<TBrainPage> up = new EuiPage<>();
         try {
+            if (!hashSet.contains(tBrainPage.getPageType())) {
+                return up;
+            }
             Page<TBrainPage> page = new Page<>(pageSize);
             page.setPageNo(pageNumber);
             page.setMeta(JdbcUtil.distill(tBrainPage));
@@ -191,7 +201,7 @@ public class TBrainPageController {
             //  确定扩展名
             String original = multipartFile.getOriginalFilename();
             String ext = original.substring(original.lastIndexOf("."));
-            if (!imgType.contains(ext.replace(".",""))) {
+            if (!imgType.contains(ext.replace(".", ""))) {
                 return RetData.error(500, "图片格式限制：jpg,jpeg,gif,png,bmp");
             }
             //  确定要上传的路径
