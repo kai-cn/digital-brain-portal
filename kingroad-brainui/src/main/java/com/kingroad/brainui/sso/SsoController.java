@@ -149,12 +149,12 @@ public class SsoController {
 		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
 		return format.parse(dateStr);
 	}
-	
-	public static void main(String[] args) throws NoSuchAlgorithmException {
+
+/*	public static void main(String[] args) throws NoSuchAlgorithmException {
 		String time = String.valueOf(System.currentTimeMillis());
 		String sign = MD5Util.encryptHex(time + "1x401lc91h5==cl+");
 		System.out.println("?t="+time+"&sign="+sign);
-	}
+	}*/
 
 	@GetMapping("getAppVersion/{appType}")
 	@ResponseBody

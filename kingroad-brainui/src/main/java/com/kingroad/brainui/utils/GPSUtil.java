@@ -150,7 +150,8 @@ public class GPSUtil {
 		String result = String.format("%.6f", num);
 		return Double.valueOf(result);
 	}
- 
+
+/*
 	public static void main(String[] args) {
 		String str = "113.2362898,21.9053547;113.2353993,21.9076491;113.2352312,21.9079071;113.2345464,21.9086146;113.2342782,21.9089879;113.2341989,21.9093424;113.2342173,21.9101219;113.2345064,21.9118989";
 		String[] arr = str.split(";");
@@ -159,13 +160,14 @@ public class GPSUtil {
 			String[] lntlat = s.split(",");
 			Double lnt = Double.parseDouble(lntlat[0]);
 			Double lat = Double.parseDouble(lntlat[1]);
-			
+
 			double[] bd09 = gps84_To_bd09(lnt, lat);
 			res += bd09[0] + "," + bd09[1] + ";";
 		}
 		res = res.substring(0, res.lastIndexOf(";"));
 		System.out.println(res);
-		
+
 	}
+*/
 
 }
