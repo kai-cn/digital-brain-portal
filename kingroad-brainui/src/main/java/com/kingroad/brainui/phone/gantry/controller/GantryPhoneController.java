@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import com.kingroad.brainui.utils.JsonObjectDecorator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -205,17 +206,20 @@ public class GantryPhoneController {
 	}
 
 	private GantryTakeWeekFaultLineDto initWeekFaultLine(JSONObject jsonObject) {
-		if(jsonObject != null) {
-			SimpleDateFormat beforeFormat = new SimpleDateFormat(ElectromechanicalConstant.BEFORE_FORMAT_PHONE_CAR_FLOW_DAY);
-			SimpleDateFormat afterFormat = new SimpleDateFormat(ElectromechanicalConstant.FORMAT_PHONE_CAR_FLOW_DAY);
-			GantryTakeWeekFaultLineDto result = new GantryTakeWeekFaultLineDto();
-			List<String> date = jsonObject.keySet().stream().map(key -> key).sorted((e1, e2) -> e1.compareTo(e2)).collect(Collectors.toList());
-			result.setFaultNum(date.stream().map(key -> jsonObject.getJSONArray(key).getBigDecimal(0)).collect(Collectors.toList()));
-			result.setFaultTime(date.stream().map(key -> jsonObject.getJSONArray(key).getBigDecimal(1)).collect(Collectors.toList()));
-			result.setDate(date.stream().map(key -> flowDate(key, beforeFormat, afterFormat)).collect(Collectors.toList()));
-			return result;
+		if(jsonObject == null || jsonObject.isEmpty()){
+			return null;
 		}
-		return null;
+
+		JsonObjectDecorator jsonObjectDecorator = new JsonObjectDecorator(jsonObject);
+
+		SimpleDateFormat beforeFormat = new SimpleDateFormat(ElectromechanicalConstant.BEFORE_FORMAT_PHONE_CAR_FLOW_DAY);
+		SimpleDateFormat afterFormat = new SimpleDateFormat(ElectromechanicalConstant.FORMAT_PHONE_CAR_FLOW_DAY);
+		GantryTakeWeekFaultLineDto result = new GantryTakeWeekFaultLineDto();
+		List<String> date = jsonObject.keySet().stream().map(key -> key).sorted((e1, e2) -> e1.compareTo(e2)).collect(Collectors.toList());
+		result.setFaultNum(date.stream().map(key -> jsonObjectDecorator.getJSONArrayDecorator(key).getBigDecimal(0)).collect(Collectors.toList()));
+		result.setFaultTime(date.stream().map(key -> jsonObjectDecorator.getJSONArrayDecorator(key).getBigDecimal(1)).collect(Collectors.toList()));
+		result.setDate(date.stream().map(key -> flowDate(key, beforeFormat, afterFormat)).collect(Collectors.toList()));
+		return result;
 	}
 
 	private List<GantryOrgFaultDto> initOrgFault(JSONObject jsonObject) {

@@ -170,10 +170,6 @@ public class TBrainPageController {
     @Value("${kingroad.resource.path}")
     private String resourcePath;
 
-    //http://172.30.1.62:8022
-    @Value("${kingroad.resource.host}")
-    private String resourceHost;
-
     @Value("${kingroad.resource.img.size}")
     private long imgMaxSiz;
 
