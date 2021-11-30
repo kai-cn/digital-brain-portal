@@ -90,7 +90,8 @@ public class BrainFlowRankController {
 				result = getTollCache(dto);
 				break;
 			case SERVICE:
-				result = getServiceCache(dto);
+				/*result = getServiceCache(dto);*/
+				result = new ArrayList<>();
 				break;
 			default:
 				return JsonResult.error("参数错误");
@@ -292,7 +293,8 @@ public class BrainFlowRankController {
 				result = sendPostGetList(param, "getTollList", "收费站流量_列表",false,true);
 				break;
 			case SERVICE:
-				result = sendPostGetList(param, "getServiceList", "服务区流量_列表",false,true);
+				/*result = sendPostGetList(param, "getServiceList", "服务区流量_列表",false,true);*/
+				result = JsonResult.ok(new ArrayList<>());
 				break;
 			default:
 				return JsonResult.error("参数错误");
@@ -339,9 +341,10 @@ public class BrainFlowRankController {
 				result = sendPostGetList(param, "getTollList", "收费站流量_列表",dto.getOrder().equals(ASC)?true:dto.getOrder().equals(DESC)?false:true,false);
 				break;
 			case SERVICE:
-				param.put("idCard", dto.getIdCard());
+				/*param.put("idCard", dto.getIdCard());
 				param.put("serviceCode", dto.getServiceCode());
-				result = sendPostGetList(param, "getServiceList", "服务区流量_列表",dto.getOrder().equals(ASC)?true:dto.getOrder().equals(DESC)?false:true,false);
+				result = sendPostGetList(param, "getServiceList", "服务区流量_列表",dto.getOrder().equals(ASC)?true:dto.getOrder().equals(DESC)?false:true,false);*/
+				result = JsonResult.ok(new ArrayList<>());
 				break;
 			default:
 				return JsonResult.error("参数错误");
@@ -381,9 +384,10 @@ public class BrainFlowRankController {
 				result = sendPostGetRatio(param, "getTollRatio", "收费站流量_占比");
 				break;
 			case SERVICE:
-				param.put("idCard", dto.getIdCard());
+				/*param.put("idCard", dto.getIdCard());
 				param.put("serviceCode", dto.getServiceCode());
-				result = sendPostGetRatio(param, "getServiceRatio", "服务区流量_占比");
+				result = sendPostGetRatio(param, "getServiceRatio", "服务区流量_占比");*/
+				result = JsonResult.ok(new ResultRatioDto());
 				break;
 			default:
 				return JsonResult.error("参数错误");
@@ -423,9 +427,10 @@ public class BrainFlowRankController {
 				result = sendPostGetChange(param, "getTollChange", "收费站流量_变化趋势");
 				break;
 			case SERVICE:
-				param.put("idCard", dto.getIdCard());
+				/*param.put("idCard", dto.getIdCard());
 				param.put("serviceCode", dto.getServiceCode());
-				result = sendPostGetChange(param, "getServiceChange", "服务区流量_变化趋势");
+				result = sendPostGetChange(param, "getServiceChange", "服务区流量_变化趋势");*/
+				result = JsonResult.ok(new ResultChangeDto());
 				break;
 			default:
 				return JsonResult.error("参数错误");
@@ -558,7 +563,7 @@ public class BrainFlowRankController {
 			if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) {
 				return JsonResult.error(resource.getString("msg"));
 			}
-            return JsonResult.ok(resource.getJSONObject("obj").toJavaObject(ResultChangeDto.class));
+			return JsonResult.ok(resource.getJSONObject("obj").toJavaObject(ResultChangeDto.class));
 		} catch (Exception e) {
 			log.error(msg+"请求失败！", e);
 			return JsonResult.ok(getDefultResultChangeDto((String) param.get("timeType")));

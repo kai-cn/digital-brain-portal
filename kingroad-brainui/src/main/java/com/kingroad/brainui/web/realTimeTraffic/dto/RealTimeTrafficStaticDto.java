@@ -2,6 +2,7 @@ package com.kingroad.brainui.web.realTimeTraffic.dto;
 
 import java.util.List;
 
+import com.kingroad.brainui.web.locationPlatform.dto.EquipmentDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -12,6 +13,11 @@ import com.kingroad.brainui.web.alarm.dto.CongestionInfoDto;
 @Data
 @ApiModel(description = "实时路况数量及列表信息")
 public class RealTimeTrafficStaticDto {
+	@ApiModelProperty("定位车辆数量")
+	private int positionCarNum;
+
+	@ApiModelProperty("定位车辆列表")
+	private List<EquipmentDto> positionCarList;
 
 	@ApiModelProperty("交通管制数量")
 	private int trafficControlNum;

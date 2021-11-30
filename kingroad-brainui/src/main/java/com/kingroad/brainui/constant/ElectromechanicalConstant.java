@@ -390,4 +390,7 @@ public interface ElectromechanicalConstant {
 	static final String GANTRY_CACHE = "GANTRY_CACHE";
 	/** 昨日简报-车流量 */
 	static final String CACHE_FLOW_BULLETIN = "CACHE_FLOW_BULLETIN";
+
+	/** 定位车辆*/
+	static final String LOCATION_PLATFORM_EQUIPMENT = "LOCATION_PLATFORM_EQUIPMENT";
 }
