@@ -70,6 +70,10 @@ public class LocationPlatformController {
                 return JsonResult.error("设备ID或车牌号缺失");
             }
             param.put("protocol","ws");
+            /*0-主码流，1-子码流，默认为主码流*/
+            param.put("streamType","1");
+            /*0-UDP，1-TCP，默认为UDP*/
+            param.put("transmode","1");
             JSONObject deviceLiveAddr = locationPlatformClient.getDeviceLiveAddr(header, param);
             Integer rtnCode = deviceLiveAddr.getInteger("rtnCode");
             if (SUCCESSCODE == rtnCode){
