@@ -22,6 +22,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -42,7 +43,6 @@ public class TBrainPageController {
     @Autowired
     protected SnowFlakeConfig snowFlakeConfig;
 
-    private static HashSet<Integer> hashSet = new HashSet<>();
 
     @ApiOperation(value = "根据类型id及pageSize和pageNum进行分页查询 ")
     @ApiImplicitParams({
@@ -188,7 +188,7 @@ public class TBrainPageController {
             //  确定扩展名
             String original = multipartFile.getOriginalFilename();
             String ext = original.substring(original.lastIndexOf("."));
-            if (!imgType.contains(ext.replace(".", ""))) {
+            if (!imgType.contains(ext.replace(".", "").toLowerCase())) {
                 return RetData.error(500, "图片格式限制：jpg,jpeg,gif,png,bmp");
             }
             //  确定要上传的路径
@@ -211,6 +211,7 @@ public class TBrainPageController {
             //  返回上传信息
             return RetData.succuess(url);
         } catch (Exception e) {
+            log.error("图片上传错误",e);
             return RetData.error(500, "未知错误");
         }
     }

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 @Service("brainUIServiceImpl")
 public class BrainUIServiceImpl implements BrainUIService {
@@ -17,7 +18,7 @@ public class BrainUIServiceImpl implements BrainUIService {
 	BrainUIMapper brainUIMapper;
 
 	@Override
-	public List<JurisdictionVO> getUserByGroupId(String userId, int boardType) {
+	public List<JurisdictionVO> getUserByGroupId(String userId, String boardType) {
 		List<JurisdictionVO> jurisdictionVOS = new ArrayList<>();
 		String groupId = brainUIMapper.selectGroup(userId);
 		if (StringUtils.isEmpty(groupId)){
@@ -40,9 +41,19 @@ public class BrainUIServiceImpl implements BrainUIService {
 			List<JurisdictionVO> parent = getParent(list);
 			jurisdictionVOS = setChildren(list, parent);
 		}
-		return jurisdictionVOS;
+		return orderVO(jurisdictionVOS);
 	}
 
+	public List<JurisdictionVO> orderVO(List<JurisdictionVO> jurisdictionVOS){
+		List<JurisdictionVO> collect = jurisdictionVOS.stream().sorted(Comparator.comparing(JurisdictionVO::getBoardIndex)).collect(Collectors.toList());
+		for (JurisdictionVO dto:collect) {
+			List<JurisdictionVO> children = dto.getChildren();
+			if (children != null){
+				dto.setChildren(orderVO(children));
+			}
+		}
+		return collect;
+	}
 
 	public Set<JurisdictionVO> getAllParent(Set<JurisdictionVO> jurisdictionVOS){
 		List<String> ids = new ArrayList<>();

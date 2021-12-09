@@ -98,7 +98,7 @@ public class TBrainBoardController {
     @ApiOperation(value = "根据板块类型获取对象")
     @RequestMapping(method = {RequestMethod.GET}, value = "getTBrainByBoardType")
     @ResponseBody
-    public RetData getTBrainByBoardType(Integer boardType, String groupId) {
+    public RetData getTBrainByBoardType(String boardType, String groupId) {
         try {
             List<TBrainBoard> tBrainBoards = tBrainBoardService.findByBoardType(boardType, groupId);
             if(tBrainBoards.size()==0){
@@ -116,7 +116,7 @@ public class TBrainBoardController {
     @ApiOperation(value = "所属上级板块")
     @RequestMapping(method = {RequestMethod.GET}, value = "getParentBoard")
     @ResponseBody
-    public RetData getParentBoard(Integer boardType, String boardId) {
+    public RetData getParentBoard(String boardType, String boardId) {
         try {
             List<TBrainBoard> tBrainBoards = tBrainBoardService.findParentBoard(boardType, boardId);
             return RetData.succuess(tBrainBoards);

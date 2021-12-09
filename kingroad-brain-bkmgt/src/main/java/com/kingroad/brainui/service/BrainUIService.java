@@ -7,6 +7,6 @@ import java.util.List;
 
 public interface BrainUIService {
 
-    public List<JurisdictionVO> getUserByGroupId(String userId, int boardType);
+    public List<JurisdictionVO> getUserByGroupId(String userId, String boardType);
 }
 

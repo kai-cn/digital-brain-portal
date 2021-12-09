@@ -4,7 +4,6 @@ import com.kingroad.board.domain.TBrainBoard;
 import com.kingroad.board.domain.TBrainBoardSetting;
 import com.kingroad.board.mapper.TBrainBoardMapper;
 import com.kingroad.board.service.TBrainBoardService;
-import com.kingroad.util.StringUtils;
 import com.kuiren.common.dao.JdbcTemplateDao;
 import com.kuiren.common.mybatis.mapper.BaseMapper;
 import com.kuiren.common.mybatis.service.MyBatisBaseService;
@@ -15,6 +14,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * @author xiongleibiao
@@ -48,7 +49,7 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 	}
 
 	@Override
-	public List<TBrainBoard> findByBoardType(Integer boardType, String groupId) {
+	public List<TBrainBoard> findByBoardType(String boardType, String groupId) {
 		/*查询所有*/
 		List<TBrainBoard> boardList = tBrainBoardMapper.findByBoardType(boardType);
 		if (groupId==null || "".equals(groupId)){
@@ -76,7 +77,7 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 	}
 
 	@Override
-	public List<TBrainBoard> findParentBoard(Integer boardType, String boardId) {
+	public List<TBrainBoard> findParentBoard(String boardType, String boardId) {
 		id = new HashSet<>();
 		List<TBrainBoard> boardList = tBrainBoardMapper.findByBoardType(boardType);
 		List<TBrainBoard> parentList = new ArrayList<>();
@@ -86,15 +87,24 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 				id.add(board.getId());
 			}
 		});
-		List<TBrainBoard> childrenList = setChildrenBoard(boardList, parentList);
+		//添加id
+		setChildrenBoard(boardList, parentList);
 		List<TBrainBoard> boardList2 = new ArrayList<>(boardList);
-		for (TBrainBoard t : boardList) {
-			for (String s : id) {
-				if(s.equals(t.getId())){
-					boardList2.remove(t);
-				}
+		Map<String, TBrainBoard> map = boardList.stream()
+				.collect(Collectors.toMap(TBrainBoard::getId, Function.identity()));
+		for (String s : id) {
+			TBrainBoard tBrainBoard = map.get(s);
+			if(tBrainBoard.getId().equals(s)){
+				boardList2.remove(tBrainBoard);
 			}
 		}
+//		for (TBrainBoard t : boardList) {
+//			for (String s : id) {
+//				if(s.equals(t.getId())){
+//					boardList2.remove(t);
+//				}
+//			}
+//		}
 		return buildTBrainBoardTree(boardList2);
 	}
 
@@ -162,7 +172,7 @@ public class TBrainBoardServiceImpl extends MyBatisBaseService<TBrainBoard,Strin
 		Iterator<TBrainBoard> iterator = list.iterator();
 		while(iterator.hasNext()){
 			TBrainBoard t = iterator.next();
-			if(StringUtils.isNotNull(t.getBoardParentId()) && tBrainBoard.getId().equals(t.getBoardParentId())){
+			if((t.getBoardParentId()!=null) && tBrainBoard.getId().equals(t.getBoardParentId())){
 				tList.add(t);
 			}
 		}

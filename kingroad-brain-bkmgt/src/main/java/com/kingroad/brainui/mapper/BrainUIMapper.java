@@ -29,7 +29,7 @@ public interface BrainUIMapper {
     String selectDefaultGroup();
 
     @Select({"select * from t_brain_board where board_status = 1 and board_type = #{boardType} and id in(select board_id from t_brain_board_setting where group_id = #{groupId})"})
-    List<JurisdictionVO> selectBoardByGroupId(@Param("groupId") String groupId, @Param("boardType") int boardType);
+    List<JurisdictionVO> selectBoardByGroupId(@Param("groupId") String groupId, @Param("boardType") String boardType);
 
     @Select({"select * from t_brain_page where id = (select page_id from t_brain_board_setting where group_id = #{groupId} and board_id = #{boardId})"})
     TBrainPage selectPageByGroupIdAndBoardId(@Param("groupId") String groupId, @Param("boardId") String boardId);

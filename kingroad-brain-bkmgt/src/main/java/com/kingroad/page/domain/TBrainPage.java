@@ -35,7 +35,7 @@ public class TBrainPage implements java.io.Serializable {
     @ApiModelProperty(value = "页面名称")
     private String pageName;
     @ApiModelProperty(value = "版块类型（1：PC端、2：移动端、3：大屏端）")
-    private Integer pageType;
+    private String pageType;
     @ApiModelProperty(value = "(url跳转、调用脚本方法）")
     private String pageAction;
     @ApiModelProperty(value = "页面图片")

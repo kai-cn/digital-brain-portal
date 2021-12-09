@@ -13,17 +13,17 @@ public interface TBrainPageService extends IMyBatisBaseService<TBrainPage,String
 
     List<TBrainPage> findByPageName(String tableName, String pageName);
 
-    List<TBrainPage> findPagesByBoardId(String tableName,String boardId);
+    List<TBrainPage> findPagesByBoardId(String tableName, String boardId);
 
     List<Map<String,String>> findAllPage(String tableName, Integer pageSize, Integer pageNumber);
 
-    TBrainPage findByPageNameAndBoardId(String tableName,String pageName,String boardId);
+    TBrainPage findByPageNameAndBoardId(String tableName, String pageName, String boardId);
 
-    TBrainPage findById(String tableName,String id);
+    TBrainPage findById(String tableName, String id);
 
     List<TBrainBoardSetting> findTBrainBoardSettingById(String tableName, String pageId);
 
-    int updateBoardId (String tableName,String boardId);
+    int updateBoardId(String tableName, String boardId);
 
     void deleteTBrainBoardSetting(String tableName, String pageId);
 

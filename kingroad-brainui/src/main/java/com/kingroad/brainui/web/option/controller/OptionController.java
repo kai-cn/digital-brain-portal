@@ -52,7 +52,7 @@ public class OptionController {
 	private CacheUtil cache;
 	@Autowired
 	private ICameraQueryService cameraQueryService;
-	
+
 	@GetMapping("optionInfo")
 	@ApiOperation("详情_选项栏统计数据信息")
 	public JsonResult<OptionStaticResultDto> getOptionInfo(){
@@ -81,7 +81,7 @@ public class OptionController {
 		/** 获取排障作业数量缓存信息 */
 		int hitchCount = cache.getCountForHashCache(ElectromechanicalConstant.CACHE_OTHERS_HITCH);
 		/** 获取收费站拥堵缓存信息 */
-		int rampCount = cache.getCountForHashCache(ElectromechanicalConstant.CACHE_TOLL_RAMP_CON_RANK);
+		int rampCount = cache.getCountForHashCache(ElectromechanicalConstant.CACHE_TOLL_YD_BD);
 		OptionStaticResultDto result = new OptionStaticResultDto();
 		result.setCloseLaneCount(closeLaneCount);
 		result.setCloseTollCount(closeTollCount);
@@ -99,7 +99,7 @@ public class OptionController {
 		}
 		return JsonResult.ok(result);
 	}
-	
+
 	/**
 	 * 动环告警数量
 	 * @return
@@ -124,7 +124,7 @@ public class OptionController {
 		}
 		return num;
 	}
-	
+
 	/**
 	 * 两客一危数量
 	 * @return
@@ -149,7 +149,7 @@ public class OptionController {
 		}
 		return i;
 	}
-	
+
 	/**
 	 * 服务区总数量
 	 * @return
@@ -163,18 +163,18 @@ public class OptionController {
 				String longitude = json.getString(ElectromechanicalConstant.LON_KEY);
 				String latitude = json.getString(ElectromechanicalConstant.LAT_KEY);
 				String direction = json.getString("direction");
-				return "1".equals(direction) && StringUtils.isNotBlank(name) && StringUtils.isNotBlank(longitude) 
+				return "1".equals(direction) && StringUtils.isNotBlank(name) && StringUtils.isNotBlank(longitude)
 						&& StringUtils.isNotBlank(latitude);
 			}).count();
 			return (int)count;
 		}
 		return 0;
 	}
-	
+
 	private boolean isColse(Integer openNum) {
 		return openNum == null || 0 == openNum;
 	}
-	
+
 	@SuppressWarnings("unchecked")
 	@GetMapping("helpOption")
 	@ApiOperation("列表_选项栏业务数据集")
@@ -182,14 +182,14 @@ public class OptionController {
 		JSONObject json;
 		String optionType = dto.getOptionType();
 		switch (optionType) {
-		case ElectromechanicalConstant.OPTION_TYPE_CONS:
-			json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_OTHERS_CONS);
-			break;
-		case ElectromechanicalConstant.OPTION_TYPE_HITCH:
-			json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_OTHERS_HITCH);
-			break;
-		default:
-			json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_OTHERS_HELP);
+			case ElectromechanicalConstant.OPTION_TYPE_CONS:
+				json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_OTHERS_CONS);
+				break;
+			case ElectromechanicalConstant.OPTION_TYPE_HITCH:
+				json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_OTHERS_HITCH);
+				break;
+			default:
+				json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_OTHERS_HELP);
 		}
 		if(json == null || json.isEmpty()) {
 			return JsonResult.ok(Collections.EMPTY_LIST);
@@ -197,38 +197,38 @@ public class OptionController {
 		Set<Entry<String, Object>> entrySet = json.entrySet();
 		List<OptionDataDto> result = new ArrayList<>(entrySet.size());
 		JSONObject lstJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_OTHERS_HITCH_LST);
-		
+
 		for(Entry<String, Object> entry : entrySet) {
 			JSONObject jo = json.getJSONObject(entry.getKey());
 			OptionDataDto optionDataDto = new OptionDataDto();
 			switch (optionType) {
-			case ElectromechanicalConstant.OPTION_TYPE_CONS:
-				optionDataDto.setCode(jo.getString("code"));
-				optionDataDto.setLatitude(jo.getString("lat"));
-				optionDataDto.setLongitude(jo.getString("lon"));
-				optionDataDto.setOptionType(optionType);
-				break;
-			case ElectromechanicalConstant.OPTION_TYPE_HITCH:
-			default:
-				String no = jo.getString("rescueno");
-				String detailId;
-				try {
-					detailId = lstJson.keySet().stream().filter(key -> Objects.equals(lstJson.getJSONObject(key).getString("rescueno"), no)).findFirst().get();
-				}catch(Exception e) {
-					detailId = no;
-				}
-				optionDataDto.setCode(no);
-				optionDataDto.setLatitude(jo.getString("latitude"));
-				optionDataDto.setLongitude(jo.getString("longitude"));
-				optionDataDto.setOptionType(optionType);
-				optionDataDto.setDetailId(detailId);
+				case ElectromechanicalConstant.OPTION_TYPE_CONS:
+					optionDataDto.setCode(jo.getString("code"));
+					optionDataDto.setLatitude(jo.getString("lat"));
+					optionDataDto.setLongitude(jo.getString("lon"));
+					optionDataDto.setOptionType(optionType);
+					break;
+				case ElectromechanicalConstant.OPTION_TYPE_HITCH:
+				default:
+					String no = jo.getString("rescueno");
+					String detailId;
+					try {
+						detailId = lstJson.keySet().stream().filter(key -> Objects.equals(lstJson.getJSONObject(key).getString("rescueno"), no)).findFirst().get();
+					}catch(Exception e) {
+						detailId = no;
+					}
+					optionDataDto.setCode(no);
+					optionDataDto.setLatitude(jo.getString("latitude"));
+					optionDataDto.setLongitude(jo.getString("longitude"));
+					optionDataDto.setOptionType(optionType);
+					optionDataDto.setDetailId(detailId);
 			}
 			result.add(optionDataDto);
 		}
 		return JsonResult.ok(result);
 	}
-	
-	
+
+
 	@SuppressWarnings("unchecked")
 	@GetMapping("helpOptionCamera")
 	@ApiOperation("列表_选项栏业务摄像头数据集")
@@ -236,36 +236,36 @@ public class OptionController {
 		JSONObject json;
 		String optionType = dto.getOptionType();
 		switch (optionType) {
-		case ElectromechanicalConstant.OPTION_TYPE_CONS:
-			json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_OTHERS_CONS);
-			break;
-		case ElectromechanicalConstant.OPTION_TYPE_HITCH:
-			json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_OTHERS_HITCH);
-			break;
-		default:
-			json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_OTHERS_HELP);
+			case ElectromechanicalConstant.OPTION_TYPE_CONS:
+				json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_OTHERS_CONS);
+				break;
+			case ElectromechanicalConstant.OPTION_TYPE_HITCH:
+				json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_OTHERS_HITCH);
+				break;
+			default:
+				json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_OTHERS_HELP);
 		}
 		if(json == null || json.isEmpty()) {
 			return JsonResult.ok(Collections.EMPTY_LIST);
 		}
-		
+
 		Set<Entry<String, Object>> entrySet = json.entrySet();
 		List<LngLatDto> points = new ArrayList<LngLatDto>(entrySet.size());
 		for(Entry<String, Object> entry : entrySet) {
 			JSONObject jo = json.getJSONObject(entry.getKey());
-			
+
 			switch (optionType) {
-			case ElectromechanicalConstant.OPTION_TYPE_CONS:
-				points.add(new LngLatDto(jo.getString("lon"), jo.getString("lat")));
-				break;
-			case ElectromechanicalConstant.OPTION_TYPE_HITCH:
-			default:
-				points.add(new LngLatDto(jo.getString("longitude"), jo.getString("latitude")));
+				case ElectromechanicalConstant.OPTION_TYPE_CONS:
+					points.add(new LngLatDto(jo.getString("lon"), jo.getString("lat")));
+					break;
+				case ElectromechanicalConstant.OPTION_TYPE_HITCH:
+				default:
+					points.add(new LngLatDto(jo.getString("longitude"), jo.getString("latitude")));
 			}
 		}
 		return JsonResult.ok(cameraQueryService.batch(points));
 	}
-	
+
 	@GetMapping("optionDetail")
 	@ApiOperation("详情_救援 / 排障详情信息")
 	public JsonResult<OptionDetailDto> getOrderDetail(@Validated OrderQueryDto dto){
@@ -293,9 +293,9 @@ public class OptionController {
 		}
 		return JsonResult.ok(result);
 	}
-	
-	
-	
+
+
+
 	@GetMapping("hitchTeamInfo")
 	@ApiOperation("详情_排障队伍工作状态")
 	public JsonResult<HitchTeamInfoDto> getHitchTeamDataInfo(){
@@ -309,7 +309,7 @@ public class OptionController {
 		}
 		return JsonResult.ok(info);
 	}
-	
+
 	@GetMapping("optionInfoNew")
 	@ApiOperation("(新)详情_选项栏统计数据信息")
 	public JsonResult<List<OptionDetailInfoDto>> getOptionInfo(@Validated OptionQueryDto dto, HttpServletRequest req){
@@ -329,88 +329,88 @@ public class OptionController {
 		OptionDetailInfoDto result = ReflectBeanUtil.copy(option, OptionDetailInfoDto.class);
 		long total, num;
 		switch(option.getType()) {
-		case "1"://收费站封闭
-			/** 获取收费站总数量 */
-			total = cache.getCountForHashCache(ElectromechanicalConstant.TOLL_HASH_CACHE_KEY);
-			
-			/** 获取关闭收费站数量缓存信息 */
-			JSONObject closeTollJson = cache.getJsonByHash(ElectromechanicalConstant.TOLL_CLOSE_STATIC_HASH_CACHE_KEY);
-			num = closeTollJson == null ? 0 : closeTollJson.size();
-			
-			/** 获取收费站详情信息 */
-			JSONObject tollInfoJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLLAGE_INFO);
-			JSONObject laneJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLLAGE_LANE_STATUS);
-			num += tollInfoJson.keySet().stream().filter(key -> {
-				JSONArray laneArr = laneJson.getJSONArray(key);
-				boolean hasLane = laneArr != null && !laneArr.isEmpty();
-				if(!hasLane) {
-					return false;
+			case "1"://收费站封闭
+				/** 获取收费站总数量 */
+				total = cache.getCountForHashCache(ElectromechanicalConstant.TOLL_HASH_CACHE_KEY);
+
+				/** 获取关闭收费站数量缓存信息 */
+				JSONObject closeTollJson = cache.getJsonByHash(ElectromechanicalConstant.TOLL_CLOSE_STATIC_HASH_CACHE_KEY);
+				num = closeTollJson == null ? 0 : closeTollJson.size();
+
+				/** 获取收费站详情信息 */
+				JSONObject tollInfoJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLLAGE_INFO);
+				JSONObject laneJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLLAGE_LANE_STATUS);
+				num += tollInfoJson.keySet().stream().filter(key -> {
+					JSONArray laneArr = laneJson.getJSONArray(key);
+					boolean hasLane = laneArr != null && !laneArr.isEmpty();
+					if(!hasLane) {
+						return false;
+					}
+					boolean flag = key != null && !key.trim().equals("null")
+							&& (closeTollJson == null || closeTollJson.getJSONObject(key) == null);
+					if(flag) {
+						JSONObject jsonObject = tollInfoJson.getJSONObject(key);
+						flag = isColse(jsonObject.getInteger("IN_LANE_OPEN_NUMBER")) || isColse(jsonObject.getInteger("OUT_LANE_OPEN_NUMBER"));
+					}
+					return flag;
+				}).count();
+
+				break;
+			case "2"://收费站预警
+				/** 获取收费站总数量 */
+				total = cache.getCountForHashCache(ElectromechanicalConstant.TOLL_HASH_CACHE_KEY);
+
+				/** 获取收费站拥堵缓存信息 */
+				int rampCount = cache.getCountForHashCache(ElectromechanicalConstant.CACHE_TOLL_YD_BD);
+				num = rampCount;
+				break;
+			case "3"://车道管控
+				JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLLAGE_LANE_STATUS);
+				total = 1824;
+				if(json != null) {
+					total = json.keySet().stream().flatMap(key -> json.getJSONArray(key).stream()).count();
 				}
-				boolean flag = key != null && !key.trim().equals("null") 
-						&& (closeTollJson == null || closeTollJson.getJSONObject(key) == null);
-				if(flag) {
-					JSONObject jsonObject = tollInfoJson.getJSONObject(key);
-					flag = isColse(jsonObject.getInteger("IN_LANE_OPEN_NUMBER")) || isColse(jsonObject.getInteger("OUT_LANE_OPEN_NUMBER"));
+				/** 获取车道封闭数量缓存信息 */
+				num = cache.getCountForHashCache(ElectromechanicalConstant.LANE_CLOSE_STATIC_HASH_CACHE_KEY);
+				break;
+			case "4"://求助救援
+				/** 获取事故救援数量缓存信息*/
+				int helpCount = cache.getCountForHashCache(ElectromechanicalConstant.CACHE_OTHERS_HELP);
+
+				/** 获取排障作业数量缓存信息 */
+				int hitchCount = cache.getCountForHashCache(ElectromechanicalConstant.CACHE_OTHERS_HITCH);
+
+				total = helpCount + hitchCount;
+				num = 0;
+				break;
+			case "5"://两客一危
+				total = serverCount();
+				if(total > 0) {
+					num = lyCount();
+				}else {
+					num = 0;
 				}
-				return flag;
-			}).count();
-			
-			break;
-		case "2"://收费站预警
-			/** 获取收费站总数量 */
-			total = cache.getCountForHashCache(ElectromechanicalConstant.TOLL_HASH_CACHE_KEY);
-			
-			/** 获取收费站拥堵缓存信息 */
-			JSONObject rampJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_RAMP_CON_RANK);
-			num = rampJson == null ? 0l : rampJson.size();
-			break;
-		case "3"://车道管控
-			JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLLAGE_LANE_STATUS);
-			total = 1824;
-			if(json != null) {
-				total = json.keySet().stream().flatMap(key -> json.getJSONArray(key).stream()).count();
-			}
-			/** 获取车道封闭数量缓存信息 */
-			num = cache.getCountForHashCache(ElectromechanicalConstant.LANE_CLOSE_STATIC_HASH_CACHE_KEY);
-			break;
-		case "4"://求助救援
-			/** 获取事故救援数量缓存信息*/
-			int helpCount = cache.getCountForHashCache(ElectromechanicalConstant.CACHE_OTHERS_HELP);
-			
-			/** 获取排障作业数量缓存信息 */
-			int hitchCount = cache.getCountForHashCache(ElectromechanicalConstant.CACHE_OTHERS_HITCH);
-			
-			total = helpCount + hitchCount;
-			num = 0;
-			break;
-		case "5"://两客一危
-			total = serverCount();
-			if(total > 0) {
-				num = lyCount();
-			}else {
-				num = 0;
-			}
-			break;
-		case "7"://动环预警
-			/** 获取收费站总数量 */
-			total = cache.getCountForHashCache(ElectromechanicalConstant.TOLL_HASH_CACHE_KEY);
-			if(total > 0) {
-				num = dhAlarmCount();
-			}else {
-				num = 0;
-			}
-			break;
-		case "8"://隧道预警
-			/** 获取隧道总数量 */
-			total = cache.getCountForHashCache(ElectromechanicalConstant.CACHE_TUNNEL);
-			JSONObject poolJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_FIREPOOL_INFO);
-			num = (int)cache.getJsonByHash(ElectromechanicalConstant.CACHE_TUNNEL).keySet().stream().filter(key -> {
-				JSONObject jsonObject = poolJson.getJSONObject(key);
-				if(jsonObject == null) return false;
-				Boolean flag = jsonObject.getBoolean("isAlarm");
-				return flag == null ? false : flag;
-			}).count();
-			break;
+				break;
+			case "7"://动环预警
+				/** 获取收费站总数量 */
+				total = cache.getCountForHashCache(ElectromechanicalConstant.TOLL_HASH_CACHE_KEY);
+				if(total > 0) {
+					num = dhAlarmCount();
+				}else {
+					num = 0;
+				}
+				break;
+			case "8"://隧道预警
+				/** 获取隧道总数量 */
+				total = cache.getCountForHashCache(ElectromechanicalConstant.CACHE_TUNNEL);
+				JSONObject poolJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_FIREPOOL_INFO);
+				num = (int)cache.getJsonByHash(ElectromechanicalConstant.CACHE_TUNNEL).keySet().stream().filter(key -> {
+					JSONObject jsonObject = poolJson.getJSONObject(key);
+					if(jsonObject == null) return false;
+					Boolean flag = jsonObject.getBoolean("isAlarm");
+					return flag == null ? false : flag;
+				}).count();
+				break;
 			default:
 				throw new BusinessException("暂不支持的类型");
 		}

@@ -45,7 +45,6 @@
 
     <modules>
         <module>kingroad-boot</module>
-        <module>kingroad-genCode</module>
         <module>kingroad-brain-bkmgt</module>
         <module>kingroad-brainui</module>
     </modules>

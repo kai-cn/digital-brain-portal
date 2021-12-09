@@ -25,7 +25,7 @@ public class BrainUIController {
 	@ApiOperation(value = "获取当前登录用户的板块页面权限")
 	@RequestMapping(method = {RequestMethod.GET}, value = "getJurisdiction")
 	@ResponseBody
-	public RetData getOrgUserVOListRight(int boardType) {
+	public RetData getOrgUserVOListRight(String boardType) {
 		List<JurisdictionVO> jurisdictionVO;
 		try {
 			String userId = Objects.requireNonNull(AuthContext.getCurrentUser()).getUserId();

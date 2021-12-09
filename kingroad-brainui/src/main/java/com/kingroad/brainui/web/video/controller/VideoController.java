@@ -8,6 +8,7 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import com.kingroad.brainui.utils.GPSUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -52,7 +53,7 @@ public class VideoController {
 	private VideoPropertiesEntity entity;
 	@Autowired
 	private ICameraQueryService cameraQueryService;
-	
+
 	@Autowired
 	private IRescueService rescueService;
 
@@ -262,7 +263,7 @@ public class VideoController {
 
 	/**
 	 * 返回收费站流量排名前五的 收费站 外场和内场 摄像头数据
-	 * 
+	 *
 	 * @param tollInfoJson
 	 * @return
 	 */
@@ -331,16 +332,19 @@ public class VideoController {
 		String type = dto.getCategory();
 		List<CameraResultDto> result;
 		switch (type) {
-		case ElectromechanicalConstant.ALARM_TYPE_GD_YD:// 高德拥堵
-			result = getGdYdCameras(code);
-			break;
-		case ElectromechanicalConstant.ALARM_TYPE_TRAFFIC:// 交通
-			long start = System.currentTimeMillis();
-			result = getTrafficCameras(code);
-			System.out.println(System.currentTimeMillis() - start);
-			break;
-		default:// 救援
-			result = getAlarmHelpCameras(type, code);
+			case ElectromechanicalConstant.ALARM_TYPE_BD_YD:// 百度拥堵
+				result = getBdYdCameras(code);
+				break;
+			case ElectromechanicalConstant.ALARM_TYPE_GD_YD:// 高德拥堵
+				result = getGdYdCameras(code);
+				break;
+			case ElectromechanicalConstant.ALARM_TYPE_TRAFFIC:// 交通
+				long start = System.currentTimeMillis();
+				result = getTrafficCameras(code);
+				System.out.println(System.currentTimeMillis() - start);
+				break;
+			default:// 救援
+				result = getAlarmHelpCameras(type, code);
 		}
 
 		return JsonResult.ok(result);
@@ -348,7 +352,7 @@ public class VideoController {
 
 	/**
 	 * 交通管制摄像头
-	 * 
+	 *
 	 * @param code
 	 * @return
 	 */
@@ -374,7 +378,7 @@ public class VideoController {
 
 	/**
 	 * 高德拥堵摄像头
-	 * 
+	 *
 	 * @param code
 	 * @return
 	 */
@@ -402,8 +406,42 @@ public class VideoController {
 	}
 
 	/**
+	 * 百度拥堵摄像头
+	 *
+	 * @param code
+	 * @return
+	 */
+	private List<CameraResultDto> getBdYdCameras(String code) {
+		JSONObject gdYdJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_BD_YD, code);
+		if (gdYdJson == null) {
+			throw new ResultDataNotFoundException();
+		}
+		JSONObject linkStatesArr = gdYdJson.getJSONObject("linkStates");
+		List<LngLatDto> collect = new ArrayList<>();
+		if (linkStatesArr != null && !linkStatesArr.isEmpty()) {
+			for (int i = 1; i <= 4; i++) {
+				String string = linkStatesArr.getString(String.valueOf(i));
+				if (StringUtils.isNotEmpty(string)){
+					String[] split = string.split(";");
+					for (int j = 0; j < split.length; j++) {
+						String[] split1 = split[j].split(",");
+						for (int k = 0; k < split1.length; k+=2) {
+							LngLatDto lngLatDto = new LngLatDto();
+							double[] doubles = GPSUtil.bd09_To_gps84(Double.valueOf(split1[k + 1]), Double.valueOf(split1[k]));
+							lngLatDto.setLatitude(String.valueOf(doubles[0]));
+							lngLatDto.setLongitude(String.valueOf(doubles[1]));
+							collect.add(lngLatDto);
+						}
+					}
+				}
+			}
+		}
+		return cameraQueryService.batch(collect);
+	}
+
+	/**
 	 * 救援 / 排障摄像头
-	 * 
+	 *
 	 * @param type
 	 * @param code
 	 * @return
@@ -412,36 +450,36 @@ public class VideoController {
 		List<LngLatDto> collect = new ArrayList<>(1);
 		JSONObject json;
 		switch (type) {
-		case "201":// 救援
-			json = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_OTHERS_HELP, code);
-			if (json == null) {
-				return Collections.emptyList();
-			}
-			collect.add(new LngLatDto(json.getString("longitude"), json.getString("latitude")));
-			break;
-		case "202":// 排障
-			json = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_OTHERS_HITCH, code);
-			if (json == null) {
-				return Collections.emptyList();
-			}
-			collect.add(new LngLatDto(json.getString("longitude"), json.getString("latitude")));
-			break;
-		case "203"://清障救援
-			JSONObject helpJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_HELP_INFO);
-			TreeMap<String, Object> param = new TreeMap<>();
-	        param.put("time", System.currentTimeMillis());
-	        JSONObject hitchJson = RescueSignUtil.parseResponseToJsonObject(rescueService.getAllRescueList(RescueSignUtil.sign(param)));
-	        JSONArray jsonArray = hitchJson.getJSONArray("data");
-	        LngLatDto orElseThrow = IntStream.range(0, jsonArray.size()).filter(i -> {
-	        	return code.equals(jsonArray.getJSONObject(i).getString("rescueno"));
-	        }).mapToObj(i -> {
-	        	JSONObject jsonObject = helpJson.getJSONObject(code);
-	        	return new LngLatDto(jsonObject.getString("longitude"), jsonObject.getString("latitude"));
-	        }).findFirst().orElseThrow(() -> new BusinessException("救援订单信息错误"));
-	        collect.add(orElseThrow);
-			break;
-		default:
-			throw new BusinessException("暂不支持查询类型");
+			case "201":// 救援
+				json = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_OTHERS_HELP, code);
+				if (json == null) {
+					return Collections.emptyList();
+				}
+				collect.add(new LngLatDto(json.getString("longitude"), json.getString("latitude")));
+				break;
+			case "202":// 排障
+				json = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_OTHERS_HITCH, code);
+				if (json == null) {
+					return Collections.emptyList();
+				}
+				collect.add(new LngLatDto(json.getString("longitude"), json.getString("latitude")));
+				break;
+			case "203"://清障救援
+				JSONObject helpJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_HELP_INFO);
+				TreeMap<String, Object> param = new TreeMap<>();
+				param.put("time", System.currentTimeMillis());
+				JSONObject hitchJson = RescueSignUtil.parseResponseToJsonObject(rescueService.getAllRescueList(RescueSignUtil.sign(param)));
+				JSONArray jsonArray = hitchJson.getJSONArray("data");
+				LngLatDto orElseThrow = IntStream.range(0, jsonArray.size()).filter(i -> {
+					return code.equals(jsonArray.getJSONObject(i).getString("rescueno"));
+				}).mapToObj(i -> {
+					JSONObject jsonObject = helpJson.getJSONObject(code);
+					return new LngLatDto(jsonObject.getString("longitude"), jsonObject.getString("latitude"));
+				}).findFirst().orElseThrow(() -> new BusinessException("救援订单信息错误"));
+				collect.add(orElseThrow);
+				break;
+			default:
+				throw new BusinessException("暂不支持查询类型");
 		}
 		return cameraQueryService.batch(collect);
 	}

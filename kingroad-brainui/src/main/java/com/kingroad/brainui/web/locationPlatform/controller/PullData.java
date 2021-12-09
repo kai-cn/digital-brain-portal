@@ -36,7 +36,7 @@ public class PullData {
     final int SUCCESSCODE = 200;
     final int ERRORCODE = 505;
 
-    /*@Scheduled(cron=" 0/5 * * * * ?")*/
+    @Scheduled(cron=" 0/5 * * * * ?")
     public void getEquipment() {
         TreeMap<String, Object> param = new TreeMap<>();
         TreeMap<String, String> header = getHeader();
@@ -71,7 +71,7 @@ public class PullData {
                     Map<String, Object> innerMap = jsonObject.getInnerMap();
                     row.setOtherParamMap(innerMap);
                     /*车牌号是否为空，测试数据问题*/
-                    if (StringUtils.isNotEmpty(row.getCarNo())){
+                    if (StringUtils.isNotEmpty(row.getCarNo()) && row.getLat() != 0 && row.getLng() != 0){
                         addMap.put(row.getCarNo(),row);
                     }
                 });

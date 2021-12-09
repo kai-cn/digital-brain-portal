@@ -118,7 +118,7 @@ public interface TBrainPageMapper extends BaseMapper<TBrainPage> {
 
     @Insert({"insert into ", tableName, " (id,page_name,page_type,page_action,page_image,page_desc,page_script,board_id,create_user,create_time) " +
             "values (#{id},#{pageName},#{pageType},#{pageAction},#{pageImage},#{pageDesc},#{pageScript},#{boardId},#{createUser},#{createTime})"})
-    int saveNew(String id, String pageName, Integer pageType, String pageAction, String pageImage, String pageDesc, String pageScript, String boardId, String createUser, Date createTime);
+    int saveNew(String id, String pageName, String pageType, String pageAction, String pageImage, String pageDesc, String pageScript, String boardId, String createUser, Date createTime);
 
     @Delete({"delete from ", tableName, " where id=#{pageId}"})
     void deletePage(String pageId);

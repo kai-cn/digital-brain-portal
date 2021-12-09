@@ -45,10 +45,10 @@ import com.kingroad.brainui.web.tollcache.dto.TollRampInfoDto;
 @RestController
 @RequestMapping("toll")
 public class TollCacheController {
-	
+
 	@Autowired
 	private CacheUtil cache;
-	
+
 	/**
 	 * 获取收费站车道关闭数据统计信息
 	 * @return 收费站车道关闭数据统计信息
@@ -63,10 +63,9 @@ public class TollCacheController {
 		tcdid.setLaneCloseNum(laneCloseJson.size());
 		return JsonResult.ok(tcdid);
 	}
-	
+
 	/**
 	 * 获取收费站详情信息
-	 * @param code 收费站编码
 	 * @return 收费站详情信息
 	 */
 	@GetMapping("tollInfo")
@@ -81,13 +80,13 @@ public class TollCacheController {
 			String tollKey = tollCacheJson.getString(ElectromechanicalConstant.TOLL_CACHE_KEY_NAME);
 			/** 根据主键信息获取收费站信息 */
 			JSONObject tollInfoJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TOLLAGE_INFO, tollKey);
-			
+
 			/** 获取车道信息 */
 			JSONArray laneArr = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_TOLLAGE_LANE_STATUS, tollKey);
-			
+
 			/** 根据收费站主键查询当日收费站金额 */
 			String tollFeeInfo = cache.getStringByHashCache(ElectromechanicalConstant.CACHE_TOLLAGE_FEE, code);
-			
+
 			BigDecimal start = new BigDecimal(0);
 			String tollageName = tollInfoJson.getString(toUpString("tollgate_name"));
 			if(!StringUtils.isEmpty(tollageName)) {
@@ -109,9 +108,9 @@ public class TollCacheController {
 			//出口车道关闭数量
 			BigDecimal outLaneCloseNumber = tollInfoJson.getBigDecimal(toUpString("out_lane_close_number"));
 			tollInfoDto.setOutLaneCloseNumber(outLaneCloseNumber == null ? null : outLaneCloseNumber);
-			
+
 			tollInfoDto.setTollTotalFeeFormat(StringUtils.isBlank(tollFeeInfo) ? "0.00" : formatFee(tollFeeInfo));
-			
+
 			String inCarFlow = cache.getStringByHashCache(ElectromechanicalConstant.CACHE_TOLLAGE_CAR_FLOW, code + "in_car_flow");
 			if(StringUtils.isNotBlank(inCarFlow)) {
 				tollInfoDto.setInCarFlow(new BigDecimal(inCarFlow));
@@ -138,7 +137,7 @@ public class TollCacheController {
 		}
 		return JsonResult.ok(tollInfoDto);
 	}
-	
+
 	private void initLaneTypeCount(TollInfoDto tollInfoDto, JSONArray laneArr) {
 		if(laneArr == null || laneArr.isEmpty()) {
 			return;
@@ -159,7 +158,7 @@ public class TollCacheController {
 	private String toUpString(String str) {
 		return str.toUpperCase();
 	}
-	
+
 	/**
 	 * 格式化金额
 	 * @param value
@@ -169,7 +168,7 @@ public class TollCacheController {
 		DecimalFormat decimalFormat = new DecimalFormat("###.00");
 		return decimalFormat.format(new BigDecimal(value.toString()).divide(new BigDecimal(100)));
 	}
-	
+
 	/**
 	 * 获取车型统计数据
 	 * @param dto 查询车型数据
@@ -204,14 +203,14 @@ public class TollCacheController {
 		}
 		return JsonResult.ok(carData);
 	}
-	
+
 	/**
 	 * 根据json结果集创建收费站车型统计数据
 	 * @param carData 车型统计数据
 	 * @param size 展示数据长度
 	 * @param defaultVal 默认数据值
 	 * @param keyList 车型对应的键
-	 * @param json 
+	 * @param json
 	 */
 	private void createCarDataVal(CarDataDto carData, int size, BigDecimal defaultVal, JSONObject json, List<String> keyList) {
 		List<BigDecimal> outSeries = new ArrayList<>(size);
@@ -242,7 +241,7 @@ public class TollCacheController {
 		carData.setOutSeries(defaultList);
 		return carData;
 	}
-	
+
 	/**
 	 * 获取车型列表
 	 * @return
@@ -258,7 +257,7 @@ public class TollCacheController {
 		}
 		return JsonResult.ok(result);
 	}
-	
+
 	@GetMapping("tollRamp")
 	@ApiOperation("详情_收费站拥堵详情")
 	public JsonResult<TollRampInfoDto> getTollRampInfo(@Validated TollInfoQueryDto dto){
@@ -266,17 +265,27 @@ public class TollCacheController {
 		String code = dto.getCode();
 		JSONObject tollCacheJson = cache.getJsonByHashCache(ElectromechanicalConstant.TOLL_HASH_CACHE_KEY, code);
 		String tollKey = tollCacheJson.getString(ElectromechanicalConstant.TOLL_CACHE_KEY_NAME);
-		JSONObject ramp = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TOLL_RAMP_CON_RANK, tollKey);
+		String tollName = tollCacheJson.getString("tollName");
+		JSONObject ramp = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_YD_BD);
 		/** 根据主键信息获取收费站信息 */
 		JSONObject tollInfoJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TOLLAGE_INFO, tollKey);
 		result.setCode(code);
-		if(ramp == null) {
+		if(ramp.size() == 0) {
 			result.setStatus(BlockLevel.V_0.getValue());
 		}else {
-			result.setCongestDurationMin(ramp.getBigDecimal("congestDurationMin"));
-			result.setCongestLength(ramp.getBigDecimal("congestLength"));
-			result.setInOutType(ramp.getString("inOutType"));
-			result.setStatus(BlockLevel.getByLength(result.getCongestLength().intValue()).getValue());
+			for (String key:ramp.keySet()) {
+				JSONObject jsonObject = ramp.getJSONObject(key);
+				String stationName = jsonObject.getString("stationName");
+				if (tollName.equals(stationName)){
+					result.setCongestDurationMin(jsonObject.getBigDecimal("duration"));
+					result.setCongestLength(jsonObject.getBigDecimal("congestLength").multiply(new BigDecimal("1000")));
+					result.setInOutType(jsonObject.getInteger("inOut")==1?"2":"1");
+					result.setStatus(BlockLevel.getByLength(result.getCongestLength().intValue()).getValue());
+				}else {
+					result.setStatus("0");
+				}
+			}
+
 		}
 		result.setOrgName(tollInfoJson.getString(toUpString("section_name")));
 		return JsonResult.ok(result);
