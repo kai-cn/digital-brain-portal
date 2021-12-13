@@ -53,7 +53,7 @@ public class TBrainBoardController {
             up.setTotal(page.getTotalCount());
             up.setRows(page.getResult());
         } catch (Exception e) {
-            log.error("tBrainBoard 中的 pageDataList ERROR", e);
+            log.error("tBrainBoard 中的 pageDataList ERROR", e.getMessage());
         }
         JsonCreator jc = new JsonCreator().setDateFormat("yyyy-MM-dd hh:mm:ss");
         JsonRequestContext.setJsonCreator(jc);
@@ -68,9 +68,8 @@ public class TBrainBoardController {
             TBrainBoard tBrainBoard = tBrainBoardService.findById(id);
             return RetData.succuess(tBrainBoard);
         } catch (Exception e) {
-            log.error("getTBrainById ERROR",e);
-            e.printStackTrace();
-            return RetData.error(402, "未知错误");
+            log.error("getTBrainById ERROR ",e.getMessage());
+            return RetData.error(500, "未知错误");
         }
     }
 
@@ -91,16 +90,15 @@ public class TBrainBoardController {
                 return RetData.succuess(tBrainBoard, "更新成功");
             }
         } catch (Exception e) {
-            log.error("saveOrUpdateTBrain ERROR",e);
-            e.printStackTrace();
-            return RetData.error(402, "未知错误");
+            log.error("saveOrUpdateTBrain ERROR ",e.getMessage());
+            return RetData.error(500, "未知错误");
         }
     }
 
     @ApiOperation(value = "根据板块类型获取对象")
     @RequestMapping(method = {RequestMethod.GET}, value = "getTBrainByBoardType")
     @ResponseBody
-    public RetData getTBrainByBoardType(Integer boardType, String groupId) {
+    public RetData getTBrainByBoardType(String boardType, String groupId) {
         try {
             List<TBrainBoard> tBrainBoards = tBrainBoardService.findByBoardType(boardType, groupId);
             if(tBrainBoards.size()==0){
@@ -109,11 +107,26 @@ public class TBrainBoardController {
             }
             return RetData.succuess(tBrainBoards);
         } catch (Exception e) {
-            log.error("getTBrainByBoardType ERROR",e);
-            e.printStackTrace();
-            return RetData.error(402, "未知错误");
+            log.error("getTBrainByBoardType ERROR ",e.getMessage());
+            return RetData.error(500, "未知错误");
         }
     }
+
+
+    @ApiOperation(value = "所属上级板块")
+    @RequestMapping(method = {RequestMethod.GET}, value = "getParentBoard")
+    @ResponseBody
+    public RetData getParentBoard(String boardType, String boardId) {
+        try {
+            List<TBrainBoard> tBrainBoards = tBrainBoardService.findParentBoard(boardType, boardId);
+            return RetData.succuess(tBrainBoards);
+        } catch (Exception e) {
+            log.error("getParentBoard ERROR ",e.getMessage());
+            return RetData.succuess(500,"未知错误");
+        }
+    }
+
+
 
     @ApiOperation(value = "根据id删除对象")
     @RequestMapping(method = {RequestMethod.POST}, value = "delTBrainById")
@@ -123,24 +136,21 @@ public class TBrainBoardController {
             if(id==null || id.isEmpty()){
                 return RetData.error(402,"id错误");
             }
-            TBrainBoardSetting tBrainBoardSetting = tBrainBoardSettingService.findByBoardId(id);
-            if (tBrainBoardSetting == null || !id.equals(tBrainBoardSetting.getBoardId())) {
+
+            List<TBrainBoardSetting> list = tBrainBoardSettingService.findByBoardId(id);
+            if (list.size()==0) {
+                String[] ids = {id};
                 //删除板块主表
-                tBrainBoardService.deleteByProp(TBrainBoard.Fields.idName, id);
-                if (tBrainBoardSetting != null) {
-                    //删除板块设置表
-                    tBrainBoardSettingService.deleteByProp(TBrainBoardSetting.Fields.boardIdName, id);
-                }
+                tBrainBoardService.deleteByBoardIds(ids);
                 //设置页面表boardId为""
-                int i = tBrainPageService.updateBoardId(TBrainPage.Fields.tableName, id);
+                tBrainPageService.updateBoardId(TBrainPage.Fields.tableName, id);
                 return RetData.succuess("删除成功");
             } else {
                 return RetData.error(402,"该板块已被群组使用,不可删除");
             }
         } catch (Exception e) {
-            log.error("delTBrainById ERROR",e);
-            e.printStackTrace();
-            return RetData.error(402,"未知错误");
+            log.error("delTBrainById ERROR",e.getMessage());
+            return RetData.error(500,"未知错误");
         }
     }
 
@@ -152,23 +162,26 @@ public class TBrainBoardController {
             if(ids==null || ids.isEmpty()){
                 return RetData.error(402,"id错误");
             }
-            String[] id = ids.split("\\,");
+            String[] id = ids.split(",");
             List<String> list = new ArrayList<String>();
             for (int i = 0; i < id.length; i++) {
                 list.add(id[i]);
             }
             for (String s : list) {
-                TBrainBoardSetting tBrainBoardSetting = tBrainBoardSettingService.findByBoardId(s);
-                if (tBrainBoardSetting != null && s.equals(tBrainBoardSetting.getBoardId())) {
+                List<TBrainBoardSetting> settingList = tBrainBoardSettingService.findByBoardId(s);
+                if (settingList.size()!=0) {
                     return RetData.error(402,"选中的板块中有被群组使用的对象,不可删除");
                 }
             }
-            tBrainBoardService.deleteByIds(ids);
+            tBrainBoardService.deleteByBoardIds(id);
+            for (int i = 0; i < id.length; i++) {
+                tBrainPageService.updateBoardId(TBrainPage.Fields.tableName, id[i]);
+            }
+
             return RetData.succuess("批量删除成功");
         } catch (Exception e) {
-            log.error("delTBrainByIds ERROR",e);
-            e.printStackTrace();
-            return RetData.error(402,"未知错误");
+            log.error("delTBrainByIds ERROR",e.getMessage());
+            return RetData.error(500,"未知错误");
         }
     }
 
@@ -177,33 +190,37 @@ public class TBrainBoardController {
     @ResponseBody
     public RetData setMultiple(@RequestBody List<Map<String,String>> params) {
         try {
+
             for (Map<String, String> map : params) {
-                TBrainBoardSetting tBrainBoardSetting = new TBrainBoardSetting();
-                tBrainBoardSetting.setId(snowFlakeConfig.snowFlakeId());
-                tBrainBoardSetting.setGroupId(map.get("boardId"));
-                tBrainBoardSetting.setBoardId(map.get("groupId"));
-                tBrainBoardSetting.setPageId(map.get("pageId"));
-                tBrainBoardSetting.setCreateTime(new Date());
-                tBrainBoardSetting.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
-                /*tBrainBoardSetting.setCreateUser("admin");*/
-                //判断当前群组当前板块是否已经设置页面
-                List<TBrainBoardSetting> list = tBrainBoardSettingService.findByGroupIdAndBoardId(tBrainBoardSetting);
-                //不存在页面直接插入
-                if(list.size() == 0){
-                    int i = tBrainBoardSettingService.add(tBrainBoardSetting);
-                    if(i==0){
-                        return RetData.error(402,"板块设置失败");
-                    }
-                }else{
-                    //存在则修改
-                    int j = tBrainBoardSettingService.updateSetting(tBrainBoardSetting);
-                    if(j==0){
-                        return RetData.error(402,"板块设置失败");
+                if (map.get("pageId")!=null && !"".equals(map.get("pageId"))){
+                    TBrainBoardSetting tBrainBoardSetting = new TBrainBoardSetting();
+                    tBrainBoardSetting.setId(snowFlakeConfig.snowFlakeId());
+                    tBrainBoardSetting.setGroupId(map.get("groupId"));
+                    tBrainBoardSetting.setBoardId(map.get("boardId"));
+                    tBrainBoardSetting.setPageId(map.get("pageId"));
+                    tBrainBoardSetting.setCreateTime(new Date());
+                    tBrainBoardSetting.setCreateUser(Objects.requireNonNull(AuthContext.getCurrentUser()).getUserName());
+                    /*tBrainBoardSetting.setCreateUser("admin");*/
+                    //判断当前群组当前板块是否已经设置页面
+                    List<TBrainBoardSetting> list = tBrainBoardSettingService.findByGroupIdAndBoardId(tBrainBoardSetting);
+                    //不存在页面直接插入
+                    if(list.size() == 0){
+                        int i = tBrainBoardSettingService.add(tBrainBoardSetting);
+                        if(i==0){
+                            return RetData.error(402,"板块设置失败");
+                        }
+                    }else{
+                        //存在则修改
+                        int j = tBrainBoardSettingService.updateSetting(tBrainBoardSetting);
+                        if(j==0){
+                            return RetData.error(402,"板块设置失败");
+                        }
                     }
                 }
             }
             return RetData.succuess("板块设置成功");
         } catch (Exception e) {
+            log.error("setMultiple ERROR ",e.getMessage());
             return RetData.error(500,"未知错误");
         }
     }
@@ -212,19 +229,17 @@ public class TBrainBoardController {
     @ApiOperation(value = "板块多选删除操作")
     @RequestMapping(method = {RequestMethod.POST}, value = "deleteMultiple")
     @ResponseBody
-    public RetData deleteMultiple(@RequestBody List<Map<String,String>> params) {
+    public RetData deleteMultiple(String[] params) {
         try {
-            for (Map<String, String> map : params) {
-                String groupId = map.get("groupId");
-                String boardId = map.get("boardId");
+                String groupId = params[0];
+                String boardId = params[1];
                 int i = tBrainBoardSettingService.deleteItem(groupId, boardId);
                 if(i==0){
-                    return RetData.error(402,"设置失败");
+                    return RetData.error(402,"删除失败");
                 }
-            }
-            return RetData.succuess("设置成功");
+            return RetData.succuess("删除成功");
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("deleteMultiple ERROR ",e.getMessage());
             return RetData.error(500,"未知错误");
         }
     }

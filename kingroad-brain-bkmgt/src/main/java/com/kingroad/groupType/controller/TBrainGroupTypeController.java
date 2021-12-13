@@ -88,7 +88,8 @@ public class TBrainGroupTypeController {
 				return RetData.succuess(tBrainGroupType, "更新成功");
 			}
 		} catch (Exception e) {
-			return RetData.error(402, "未知错误");
+			log.error("saveOrUpdateTBrainGroupType ERROR ",e.getMessage());
+			return RetData.error(500, "未知错误");
 		}
 	}
 
@@ -108,6 +109,7 @@ public class TBrainGroupTypeController {
 				return RetData.error(402,"该群组类型已被群组使用,不可删除");
 			}
 		} catch (Exception e) {
+			log.error("delTBrainGroupTypeById ERROR ",e.getMessage());
 			return RetData.error(500,"未知错误");
 		}
 	}
@@ -121,7 +123,7 @@ public class TBrainGroupTypeController {
 			if(ids==null || ids.isEmpty()){
 				return RetData.error(402,"id错误");
 			}
-			String[] id = ids.split("\\,");
+			String[] id = ids.split(",");
 			List<String> list = new ArrayList<String>();
 			for (int i = 0; i < id.length; i++) {
 				list.add(id[i]);
@@ -131,13 +133,14 @@ public class TBrainGroupTypeController {
 				if(tBrainGroup==null){
 					continue;
 				}
-				if(tBrainGroup!=null || s.equals(tBrainGroup.getGroupTypeId())){
+				if(s.equals(tBrainGroup.getGroupTypeId())){
 					return RetData.error(402,"选中的群组类型中有被群组使用的对象,不可删除");
 				}
 			}
 			tBrainGroupTypeService.deleteByIds(ids);
 			return RetData.succuess("批量删除成功");
 		} catch (Exception e) {
+			log.error("delTBrainGroupTypeByIds ERROR ",e.getMessage());
 			return RetData.error(500,"未知错误");
 		}
 	}

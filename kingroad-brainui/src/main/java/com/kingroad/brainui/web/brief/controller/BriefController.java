@@ -14,6 +14,8 @@ import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.web.brief.dto.*;
 
+import java.util.ArrayList;
+
 /**
  * @Author: jiaokunpeng
  * @Date: 2021/10/27 11:27
@@ -53,10 +55,11 @@ public class BriefController {
         if (tollFlowList != null && !tollFlowList.isEmpty()){
             result.setTollFlowList(tollFlowList.toJavaList(FlowListToll.class));
         }
-        JSONArray serviceFlowList = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_FLOW_BULLETIN,SERVICEFLOWLIST);
+        /*JSONArray serviceFlowList = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_FLOW_BULLETIN,SERVICEFLOWLIST);
         if (serviceFlowList != null && !serviceFlowList.isEmpty()){
             result.setServiceFlowList(serviceFlowList.toJavaList(FlowListService.class));
-        }
+        }*/
+        result.setServiceFlowList(new ArrayList<>());
         return JsonResult.ok(result);
     }
 }

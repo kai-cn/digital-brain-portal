@@ -7,7 +7,6 @@ import com.kuiren.common.page.Page;
 import org.apache.ibatis.annotations.*;
 import org.springframework.stereotype.Component;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -95,12 +94,22 @@ public interface TBrainBoardMapper extends BaseMapper<TBrainBoard> {
 
     @Select({"<script>","select id,board_name,board_parent_id,board_level,board_type,board_action,board_index,board_status,board_desc,board_default_page_id,(select page_name from t_brain_page where id = board_default_page_id) board_default_page_name,board_script from",
             tableName, "where board_type = #{boardType}","</script>"})
-    List<TBrainBoard> findByBoardType(@Param("boardType") Integer boardType);
+    List<TBrainBoard> findByBoardType(@Param("boardType") String boardType);
 
     @Select({"select a.id,a.group_id,a.board_id,a.page_id,b.page_name,a.create_user,a.create_time from t_brain_board_setting a left join t_brain_page b on a.page_id = b.id where group_id = #{groupId}"})
     List<TBrainBoardSetting> selectBoardSetting(String groupId);
 
     @Insert({"insert into ",tableName, "values (#{dto.id},#{dto.boardName},#{dto.boardParentId},#{dto.boardLevel},#{dto.boardType},#{dto.boardAction},#{dto.boardIndex},#{dto.boardStatus},#{dto.boardDesc},#{dto.boardDefaultPageId},#{dto.boardScript},#{dto.createUser},#{dto.createTime})"})
     int add(@Param("dto") TBrainBoard tBrainBoard);
+
+    @Select({"select * from ", tableName})
+    List<TBrainBoard> findAll();
+
+
+    @Delete({"<script>",
+            "delete from ", tableName, " where id in ",
+            "<foreach collection='ids' item='e' index='index' open='(' separator = ',' close=')' > #{e} </foreach>",
+            "</script>"})
+    int deleteBoardByIds(@Param("ids") List<String> ids);
 }
 

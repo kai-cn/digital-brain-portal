@@ -36,4 +36,7 @@ public class Bulletin {
     @ApiModelProperty("净流入")
     private String netInflow;
 
+    @ApiModelProperty("前两高峰出现时间(如：10:00、18:00)")
+    private String topTwo;
+
 }

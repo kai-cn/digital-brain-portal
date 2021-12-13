@@ -1,5 +1,6 @@
 package com.kingroad.group.mapper;
 
+import com.kingroad.group.domain.OrgOrg;
 import com.kuiren.common.mybatis.mapper.BaseMapper;
 import com.kuiren.common.page.Page;
 import com.kingroad.group.domain.XtUser;
@@ -31,13 +32,13 @@ public interface XtUserMapper extends BaseMapper<XtUser> {
 
     String whereStrLeft = " <where> a.logic_delete = '0' and (b.group_id is null or b.group_id != #{nowGroupId}) "
             + " <if test='page.meta.groupId != null and page.meta.groupId != \"\"'>and  b.group_id = #{page.meta.groupId} </if>"
-            + " <if test='page.meta.orgId != null and page.meta.orgId != \"\"'>and    a.org_id = #{page.meta.orgId} </if>"
+            + " <if test='page.meta.orgId != null and page.meta.orgId != \"\"'>and    a.org_id in <foreach collection='orgList' item='e' index='index' open='(' separator = ',' close=')' > #{e.id} </foreach> </if>"
             + " <if test='page.meta.name != null and page.meta.name != \"\"'>and    a.name like concat('%',#{page.meta.name},'%') </if>"
             + " <if test='page.meta.isOutUser != null and page.meta.isOutUser != \"\"'>and    a.is_out_user = #{page.meta.isOutUser} </if>"
             + " </where> ";
     String whereStrRight = "<where> a.logic_delete = '0' and b.group_id = #{nowGroupId} "
             + " <if test='page.meta.groupId != null and page.meta.groupId != \"\"'>and  b.group_id = #{page.meta.groupId} </if>"
-            + " <if test='page.meta.orgId != null and page.meta.orgId != \"\"'>and    a.org_id = #{page.meta.orgId} </if>"
+            + " <if test='page.meta.orgId != null and page.meta.orgId != \"\"'>and    a.org_id in <foreach collection='orgList' item='e' index='index' open='(' separator = ',' close=')' > #{e.id} </foreach> </if>"
             + " <if test='page.meta.name != null and page.meta.name != \"\"'>and    a.name like concat('%',#{page.meta.name},'%') </if>"
             + " <if test='page.meta.isOutUser != null and page.meta.isOutUser != \"\"'>and    a.is_out_user = #{page.meta.isOutUser} </if>"
             + " </where> ";
@@ -56,15 +57,15 @@ public interface XtUserMapper extends BaseMapper<XtUser> {
 
 
     @Select({"<script> ", innerTableNames, whereStrLeft, pageStr, "</script>"})
-    List<XtUser> findPageLeft(@Param("page") Page<XtUser> page, @Param("nowGroupId") String nowGroupId);
+    List<XtUser> findPageLeft(@Param("page") Page<XtUser> page, @Param("nowGroupId") String nowGroupId, @Param("orgList") List<OrgOrg> orgList);
 
     @Select({"<script> ", innerTableNames, whereStrRight, pageStr, "</script>"})
-    List<XtUser> findPageRight(@Param("page") Page<XtUser> page, @Param("nowGroupId") String nowGroupId);
+    List<XtUser> findPageRight(@Param("page") Page<XtUser> page, @Param("nowGroupId") String nowGroupId, @Param("orgList") List<OrgOrg> orgList);
 
     @Select({"<script>", countTableNames, whereStrLeft, "</script>"})
-    int countByPageLeft(@Param("page") Page<XtUser> page, @Param("nowGroupId") String nowGroupId);
+    int countByPageLeft(@Param("page") Page<XtUser> page, @Param("nowGroupId") String nowGroupId, @Param("orgList") List<OrgOrg> orgList);
 
     @Select({"<script>", countTableNames, whereStrRight, "</script>"})
-    int countByPageRight(@Param("page") Page<XtUser> page, @Param("nowGroupId") String nowGroupId);
+    int countByPageRight(@Param("page") Page<XtUser> page, @Param("nowGroupId") String nowGroupId, @Param("orgList") List<OrgOrg> orgList);
 }
 

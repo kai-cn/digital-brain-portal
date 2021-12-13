@@ -54,6 +54,12 @@
             <version>${framework.version}</version>
         </dependency>
 
+        <dependency>
+            <groupId>kingroad</groupId>
+            <artifactId>kingroad-brainui</artifactId>
+            <version>${framework.version}</version>
+        </dependency>
+
         <!-- Hibernate start 这里必须加上，默认的版本过高，原来的代码不支持jpa新的标准 -->
         <dependency>
             <groupId>org.hibernate</groupId>
@@ -266,10 +272,6 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <version>${spring.boot.version}</version>
-                <!--                <configuration>-->
-                <!--                    <fork>true</fork>-->
-                <!--                </configuration>-->
-                <!--                 <version>${spring.boot.version}</version> -->
                 <executions>
                     <execution>
                         <goals>

@@ -292,6 +292,8 @@ public interface ElectromechanicalConstant {
 	static final String ALARM_TYPE_TRAFFIC = "5";
 	/** 收费站拥堵类型 */
 	static final String ALARM_TYPE_TOLL = "6";
+	/** 百度拥堵类型 */
+	static final String ALARM_TYPE_BD_YD = "7";
 	
 	
 	/**
@@ -390,4 +392,13 @@ public interface ElectromechanicalConstant {
 	static final String GANTRY_CACHE = "GANTRY_CACHE";
 	/** 昨日简报-车流量 */
 	static final String CACHE_FLOW_BULLETIN = "CACHE_FLOW_BULLETIN";
+
+	/** 定位车辆*/
+	static final String LOCATION_PLATFORM_EQUIPMENT = "LOCATION_PLATFORM_EQUIPMENT_FX";
+
+	/** 百度拥堵路段*/
+	static final String CACHE_BD_YD = "CACHE_BD_YD";
+
+	/** 百度拥堵收费站*/
+	static final String CACHE_TOLL_YD_BD = "CACHE_TOLL_YD_BD";
 }

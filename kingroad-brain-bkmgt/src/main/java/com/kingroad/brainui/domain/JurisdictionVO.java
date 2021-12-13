@@ -32,9 +32,9 @@ public class JurisdictionVO {
     @ApiModelProperty(value = "版块层级")
     private Integer boardLevel;
     @ApiModelProperty(value = "版块类型（1：PC端、2：移动端、3：大屏端）")
-    private Integer boardType;
+    private String boardType;
     @ApiModelProperty(value = "版块动作（1：URL跳转、2：调用脚本、3：无动作）")
-    private Integer boardAction;
+    private String boardAction;
     @ApiModelProperty(value = "版块序号")
     private Integer boardIndex;
     @ApiModelProperty(value = "版块状态（1：启用、2：停用）")

@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface TBrainBoardSettingService extends IMyBatisBaseService<TBrainBoardSetting,String> {
 
-    TBrainBoardSetting findByBoardId(String boardId);
+    List<TBrainBoardSetting> findByBoardId(String boardId);
 
     List<TBrainBoardSetting> findByGroupIdAndBoardId(TBrainBoardSetting tBrainBoardSetting);
 

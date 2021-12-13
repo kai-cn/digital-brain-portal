@@ -120,17 +120,17 @@ public class CrossCacheController {
 		JSONObject json;
 		String type = dto.getType();
 		switch (type) {
-		/** 门架类型 */
-		case ElectromechanicalConstant.CROSS_FLAG_GANTRY:
-			json = cache.getJsonByHash(ElectromechanicalConstant.GANTRY_HASH_CACHE_KEY);
-			break;
-		/** 服务区类型 */
-		case ElectromechanicalConstant.CROSS_FLAG_SERVER_AREA:
-			json = cache.getJsonByHash(ElectromechanicalConstant.SERVER_AREA_HASH_CACHE_KEY);
-			break;
-		/** 收费站类型 */
-		default:
-			json = cache.getJsonByHash(ElectromechanicalConstant.TOLL_HASH_CACHE_KEY);
+			/** 门架类型 */
+			case ElectromechanicalConstant.CROSS_FLAG_GANTRY:
+				json = cache.getJsonByHash(ElectromechanicalConstant.GANTRY_HASH_CACHE_KEY);
+				break;
+			/** 服务区类型 */
+			case ElectromechanicalConstant.CROSS_FLAG_SERVER_AREA:
+				json = cache.getJsonByHash(ElectromechanicalConstant.SERVER_AREA_HASH_CACHE_KEY);
+				break;
+			/** 收费站类型 */
+			default:
+				json = cache.getJsonByHash(ElectromechanicalConstant.TOLL_HASH_CACHE_KEY);
 		}
 
 		if (json == null || json.isEmpty()) {
@@ -157,20 +157,20 @@ public class CrossCacheController {
 			String key = entry.getKey();
 			JSONObject jo = json.getJSONObject(key);
 			switch (type) {
-			case ElectromechanicalConstant.CROSS_FLAG_GANTRY:
-				if (!"0".equals(jo.getString("isVirtual"))) {
-					continue;
-				}
-				name = jo.getString(ElectromechanicalConstant.GANTRY_CACHE_NAME_KEY);
-				break;
-			case ElectromechanicalConstant.CROSS_FLAG_TOLL:
-				name = jo.getString(ElectromechanicalConstant.TOLL_CACHE_NAME_KEY);
-				break;
-			default:
-				if (!serverIsUp(json.getString("direction"))) {
-					continue;
-				}
-				name = jo.getString(ElectromechanicalConstant.SERVER_AREA_CACHE_NAME_KEY);
+				case ElectromechanicalConstant.CROSS_FLAG_GANTRY:
+					if (!"0".equals(jo.getString("isVirtual"))) {
+						continue;
+					}
+					name = jo.getString(ElectromechanicalConstant.GANTRY_CACHE_NAME_KEY);
+					break;
+				case ElectromechanicalConstant.CROSS_FLAG_TOLL:
+					name = jo.getString(ElectromechanicalConstant.TOLL_CACHE_NAME_KEY);
+					break;
+				default:
+					if (!serverIsUp(json.getString("direction"))) {
+						continue;
+					}
+					name = jo.getString(ElectromechanicalConstant.SERVER_AREA_CACHE_NAME_KEY);
 			}
 			if (name == null) {
 				continue;
@@ -192,30 +192,30 @@ public class CrossCacheController {
 	public JsonResult<List<CrossDataResultDto>> getCrossDataList(@Validated CrossDataQueryDto dto) {
 		List<CrossDataResultDto> result;
 		switch (dto.getType()) {
-		/** 门架类型 */
-		case ElectromechanicalConstant.CROSS_FLAG_GANTRY:
-			result = getCrossDataByGantryHashCache(dto.getCode());
-			// 添加门架状态信息
-			addCrossStatus(result);
-			break;
-		/** 服务区类型 */
-		case ElectromechanicalConstant.CROSS_FLAG_SERVER_AREA:
-			result = getCrossDataByServerAreaHashCache(dto.getCode());
-			break;
-		/** 隧道类型 */
-		case ElectromechanicalConstant.CROSS_FLAG_TUNNEL:
-			result = getCrossDataByTunnelHashCache(dto.getCode());
-			break;
-		/** 收费站类型 */
-		default:
-			result = getCrossDataByTollHashCache(dto.getCode(), dto.getStatus());
+			/** 门架类型 */
+			case ElectromechanicalConstant.CROSS_FLAG_GANTRY:
+				result = getCrossDataByGantryHashCache(dto.getCode());
+				// 添加门架状态信息
+				addCrossStatus(result);
+				break;
+			/** 服务区类型 */
+			case ElectromechanicalConstant.CROSS_FLAG_SERVER_AREA:
+				result = getCrossDataByServerAreaHashCache(dto.getCode());
+				break;
+			/** 隧道类型 */
+			case ElectromechanicalConstant.CROSS_FLAG_TUNNEL:
+				result = getCrossDataByTunnelHashCache(dto.getCode());
+				break;
+			/** 收费站类型 */
+			default:
+				result = getCrossDataByTollHashCache(dto.getCode(), dto.getStatus());
 		}
 		return JsonResult.ok(result);
 	}
 
 	/**
 	 * 添加门架状态
-	 * 
+	 *
 	 * @param result
 	 * @return
 	 */
@@ -428,7 +428,7 @@ public class CrossCacheController {
 	}
 
 	private void formatLineInfoDto(String startCode, String endCode, String speeding, List<LineInfoDto> result,
-			BigDecimal aveSpeed, BigDecimal distance) {
+								   BigDecimal aveSpeed, BigDecimal distance) {
 
 		String hashKey = startCode + "_" + endCode;
 		JSONObject json = cache.getJsonByHashCache(ElectromechanicalConstant.GANTRY_RELATION_PATH_CACHE, hashKey);
@@ -620,7 +620,7 @@ public class CrossCacheController {
 
 	/**
 	 * 根据隧道编码获取隧道预警状态
-	 * 
+	 *
 	 * @param code               隧道编码
 	 * @param tunnelFirepoolJson 隧道水池缓存
 	 * @return
@@ -629,7 +629,7 @@ public class CrossCacheController {
 		JSONObject tunnelJson = tunnelFirepoolJson.getJSONObject(code);
 		return extracted(tunnelJson);
 	}
-	
+
 	/**
 	 * 翻译隧道预警
 	 * @param tunnelJson
@@ -656,7 +656,7 @@ public class CrossCacheController {
 	 * @return 卡口对象信息
 	 */
 	private CrossDataResultDto formatCrossData(String name, String longitude, String latitude, String code,
-			String CloseStatus, String type) {
+											   String CloseStatus, String type) {
 		if (StringUtils.isBlank(name) || StringUtils.isBlank(longitude) || StringUtils.isBlank(latitude)) {
 			return null;
 		}
@@ -691,17 +691,17 @@ public class CrossCacheController {
 		JSONObject closeTollJson = cache.getJsonByHash(ElectromechanicalConstant.TOLL_CLOSE_STATIC_HASH_CACHE_KEY);
 		List<CrossDataResultDto> result;
 		switch (status) {
-		case ElectromechanicalConstant.TOLL_STATUS_LANE_CLOSE:// 车道封闭
-			result = getTollStatusLaneCloseResult(tollJson, tollInfoJson, closeTollJson, code);
-			break;
-		case ElectromechanicalConstant.TOLL_STATUS_RAMP:// 收费站预警
-			result = getTollStatusRampResult(tollJson, tollInfoJson, closeTollJson, code);
-			break;
-		case ElectromechanicalConstant.TOLL_DH_ALARM:// 收费站动环预警
-			result = getTollDhAlarmResult(tollJson, tollInfoJson, closeTollJson, code);
-			break;
-		default:// 收费站封闭
-			result = getTollStatusCloseResult(tollJson, tollInfoJson, closeTollJson, code);
+			case ElectromechanicalConstant.TOLL_STATUS_LANE_CLOSE:// 车道封闭
+				result = getTollStatusLaneCloseResult(tollJson, tollInfoJson, closeTollJson, code);
+				break;
+			case ElectromechanicalConstant.TOLL_STATUS_RAMP:// 收费站预警
+				result = getTollStatusRampResult(tollJson, tollInfoJson, closeTollJson, code);
+				break;
+			case ElectromechanicalConstant.TOLL_DH_ALARM:// 收费站动环预警
+				result = getTollDhAlarmResult(tollJson, tollInfoJson, closeTollJson, code);
+				break;
+			default:// 收费站封闭
+				result = getTollStatusCloseResult(tollJson, tollInfoJson, closeTollJson, code);
 		}
 		return result;
 	}
@@ -716,7 +716,7 @@ public class CrossCacheController {
 	 * @return
 	 */
 	private List<CrossDataResultDto> getTollStatusCloseResult(JSONObject tollJson, JSONObject tollInfoJson,
-			JSONObject closeTollJson, String code) {
+															  JSONObject closeTollJson, String code) {
 		boolean codeNotBlank = StringUtils.isNotBlank(code);
 		List<CrossDataResultDto> result = codeNotBlank ? new ArrayList<>(1) : new ArrayList<>(tollJson.size());
 		for (Entry<String, Object> entry : tollJson.entrySet()) {
@@ -736,16 +736,16 @@ public class CrossCacheController {
 
 			JSONArray laneArr = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_TOLLAGE_LANE_STATUS, stateCode);
 			boolean hasLane = laneArr != null && !laneArr.isEmpty();
-			
+
 			CrossDataResultDto cdrd = formatCrossData(json.getString(ElectromechanicalConstant.TOLL_CACHE_NAME_KEY),
 					json.getString(ElectromechanicalConstant.LON_KEY),
 					json.getString(ElectromechanicalConstant.LAT_KEY), key,
 					closeTollJson.get(stateCode) != null ? TollCloseEnum.TOLL_CLOSE.getCode()
 							: isColse(jsonObject.getInteger("IN_LANE_OPEN_NUMBER")) && hasLane
-									? TollCloseEnum.TOLL_IN_CLOSE.getCode()
-									: isColse(jsonObject.getInteger("OUT_LANE_OPEN_NUMBER")) && hasLane
-											? TollCloseEnum.TOLL_OUT_CLOSE.getCode()
-											: TollCloseEnum.TOLL_OPEN.getCode(),
+							? TollCloseEnum.TOLL_IN_CLOSE.getCode()
+							: isColse(jsonObject.getInteger("OUT_LANE_OPEN_NUMBER")) && hasLane
+							? TollCloseEnum.TOLL_OUT_CLOSE.getCode()
+							: TollCloseEnum.TOLL_OPEN.getCode(),
 					ElectromechanicalConstant.CROSS_FLAG_TOLL);
 
 			if (cdrd == null) {
@@ -774,7 +774,7 @@ public class CrossCacheController {
 	 * @return
 	 */
 	private List<CrossDataResultDto> getTollDhAlarmResult(JSONObject tollJson, JSONObject tollInfoJson,
-			JSONObject closeTollJson, String code) {
+														  JSONObject closeTollJson, String code) {
 		boolean codeNotBlank = StringUtils.isNotBlank(code);
 //		JSONObject dhJson = cache.getJsonByHash(ElectromechanicalConstant.TOLL_DYNAMIC_HASH_CACHE_KEY);
 		JSONObject dynamicJson = cache.getJsonByHash(ElectromechanicalConstant.TOLL_DYNAMIC_HASH_CACHE_KEY);
@@ -836,10 +836,10 @@ public class CrossCacheController {
 	 * @return
 	 */
 	private List<CrossDataResultDto> getTollStatusRampResult(JSONObject tollJson, JSONObject tollInfoJson,
-			JSONObject closeTollJson, String code) {
+															 JSONObject closeTollJson, String code) {
 		boolean codeNotBlank = StringUtils.isNotBlank(code);
 		List<CrossDataResultDto> result = codeNotBlank ? new ArrayList<>(1) : new ArrayList<>(tollJson.size());
-		JSONObject rampJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_RAMP_CON_RANK);
+		JSONObject rampJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_YD_BD);
 		for (Entry<String, Object> entry : tollJson.entrySet()) {
 			String key = entry.getKey();
 			if (codeNotBlank && !key.equals(code)) {
@@ -847,6 +847,7 @@ public class CrossCacheController {
 			}
 			JSONObject json = tollJson.getJSONObject(key);
 			String stateCode = json.getString(ElectromechanicalConstant.TOLL_CACHE_KEY_NAME);
+			String tollName = json.getString("tollName");
 			if (StringUtils.isBlank(stateCode)) {
 				continue;
 			}
@@ -866,12 +867,15 @@ public class CrossCacheController {
 			initCrossDataOrgAndRamp(cdrd, stateCode, tollInfoJson);
 			String rampCross = "0";
 			if (rampJson != null) {
-				JSONObject rampOne = rampJson.getJSONObject(stateCode);
-				if (rampOne != null) {
-					Integer congestLength = rampOne.getInteger("congestLength");
-					if (congestLength != null) {
-						BlockLevel bl = BlockLevel.getByLength(congestLength);
-						rampCross = bl.getValue();
+				for (String rampJsonKey:rampJson.keySet()) {
+					JSONObject rampOne = rampJson.getJSONObject(rampJsonKey);
+					String stationName = rampOne.getString("stationName");
+					if (tollName.equals(stationName)){
+						Double congestLength = rampOne.getDouble("congestLength") * 1000;
+						if (congestLength != null) {
+							BlockLevel bl = BlockLevel.getByLength(congestLength.intValue());
+							rampCross = bl.getValue();
+						}
 					}
 				}
 			}
@@ -894,10 +898,10 @@ public class CrossCacheController {
 	 * @return
 	 */
 	private List<CrossDataResultDto> getTollStatusLaneCloseResult(JSONObject tollJson, JSONObject tollInfoJson,
-			JSONObject closeTollJson, String code) {
+																  JSONObject closeTollJson, String code) {
 		boolean codeNotBlank = StringUtils.isNotBlank(code);
 		List<CrossDataResultDto> result = codeNotBlank ? new ArrayList<>(1) : new ArrayList<>(tollJson.size());
-		JSONObject laneJson = cache.getJsonByHash(ElectromechanicalConstant.LANE_CLOSE_STATIC_HASH_CACHE_KEY);
+		/*JSONObject laneJson = cache.getJsonByHash(ElectromechanicalConstant.LANE_CLOSE_STATIC_HASH_CACHE_KEY);*/
 		for (Entry<String, Object> entry : tollJson.entrySet()) {
 			String key = entry.getKey();
 			if (codeNotBlank && !key.equals(code)) {
@@ -922,11 +926,9 @@ public class CrossCacheController {
 			if (cdrd == null) {
 				continue;
 			}
-			
+
 			initCrossDataOrgAndRamp(cdrd, stateCode, tollInfoJson);
-			cdrd.setCloseLaneCross(
-					stateCodeIsNotInLaneCloseCache(stateCode, laneJson) ? ElectromechanicalConstant.CLOSE_CROSS_OPEN
-							: ElectromechanicalConstant.CLOSE_CROSS_CLOSE);
+			cdrd.setCloseLaneCross(stateCodeIsNotInLaneCloseCache(stateCode, tollInfoJson));
 			result.add(cdrd);
 			if (codeNotBlank) {
 				break;
@@ -936,25 +938,62 @@ public class CrossCacheController {
 	}
 
 	private void initCrossDataOrgAndRamp(CrossDataResultDto cdrd, String stateCode, JSONObject tollInfoJson) {
-		JSONObject ramp = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TOLL_RAMP_CON_RANK, stateCode);
+		//JSONObject ramp = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_YD_BD);
+		//JSONObject tollJson = cache.getJsonByHash(ElectromechanicalConstant.TOLL_HASH_CACHE_KEY);
+		//BigDecimal ydLong = null;
+		/*for (String key:tollJson.keySet()) {
+			JSONObject jsonObject = tollJson.getJSONObject(key);
+			String string = jsonObject.getString(ElectromechanicalConstant.TOLL_CACHE_KEY_NAME);
+			if (string.equals(stateCode)){
+				for (String rampKey:ramp.keySet()) {
+					JSONObject jsonObject1 = ramp.getJSONObject(rampKey);
+					String stationName = jsonObject1.getString("stationName");
+					String tollName = jsonObject.getString("tollName");
+					if (stationName.equals(tollName)){
+						ydLong = jsonObject1.getBigDecimal("congestLength").multiply(new BigDecimal("1000"));
+					}
+				}
+			}
+		}*/
 		/** 根据主键信息获取收费站信息 */
 		JSONObject stateTollJson = tollInfoJson.getJSONObject(stateCode);
 		cdrd.setOrgName(stateTollJson.getString("section_name".toUpperCase()));
-		if(ramp == null) {
+		cdrd.setRampStatus(BlockLevel.V_0.getValue());
+		/*if(ydLong == null) {
 			cdrd.setRampStatus(BlockLevel.V_0.getValue());
 		}else {
-			cdrd.setRampStatus(BlockLevel.getByLength(ramp.getBigDecimal("congestDurationMin").intValue()).getValue());
-		}
+			cdrd.setRampStatus(BlockLevel.getByLength(ydLong.intValue()).getValue());
+		}*/
 	}
 
-	private boolean stateCodeIsNotInLaneCloseCache(String stateCode, JSONObject laneJson) {
-		Set<String> keySet = laneJson.keySet();
-		for (String key : keySet) {
-			if (key.startsWith(stateCode)) {
-				return false;
-			}
+	private String stateCodeIsNotInLaneCloseCache(String stateCode, JSONObject tollInfoJson) {
+		JSONObject json = tollInfoJson.getJSONObject(stateCode);
+		//入口开放车道数量
+		BigDecimal inLaneOpenNumber = json.getBigDecimal("IN_LANE_OPEN_NUMBER");
+		//入口关闭车道数量
+		BigDecimal inLaneCloseNumber = json.getBigDecimal("IN_LANE_CLOSE_NUMBER");
+		//出口开放车道数量
+		BigDecimal outLaneOpenNumber = json.getBigDecimal("OUT_LANE_OPEN_NUMBER");
+		//出口关闭车道数量
+		BigDecimal outLaneCloseNumber = json.getBigDecimal("OUT_LANE_CLOSE_NUMBER");
+
+		BigDecimal closeNumber = inLaneCloseNumber.add(outLaneCloseNumber);
+		BigDecimal openNumber = inLaneOpenNumber.add(outLaneOpenNumber);
+		BigDecimal countNumber = closeNumber.add(openNumber);
+		if (countNumber.compareTo(new BigDecimal("0")) == 0){
+			System.out.println(json.getString("TOLLGATE_NAME"));
+			return "0";
 		}
-		return true;
+		BigDecimal divide = closeNumber.divide(countNumber, 2, BigDecimal.ROUND_HALF_UP);
+		if (divide.compareTo(new BigDecimal("0")) == 0){
+			return "0";
+		}else if (divide.compareTo(new BigDecimal("0.30")) == -1 || divide.compareTo(new BigDecimal("0.30")) == 0){
+			return "1";
+		}else if (divide.compareTo(new BigDecimal("0.60")) == -1 || divide.compareTo(new BigDecimal("0.60")) == 0){
+			return "2";
+		}else {
+			return "3";
+		}
 	}
 
 	/**
@@ -1014,11 +1053,11 @@ public class CrossCacheController {
 		String type = dto.getType();
 		CrossInfoDto result = new CrossInfoDto();
 		switch (type) {
-		case ElectromechanicalConstant.CROSS_FLAG_SERVER_AREA:
-			json = cache.getJsonByHashCache(ElectromechanicalConstant.SERVER_AREA_HASH_CACHE_KEY, dto.getCode());
-			break;
-		default:
-			json = cache.getJsonByHashCache(ElectromechanicalConstant.GANTRY_HASH_CACHE_KEY, dto.getCode());
+			case ElectromechanicalConstant.CROSS_FLAG_SERVER_AREA:
+				json = cache.getJsonByHashCache(ElectromechanicalConstant.SERVER_AREA_HASH_CACHE_KEY, dto.getCode());
+				break;
+			default:
+				json = cache.getJsonByHashCache(ElectromechanicalConstant.GANTRY_HASH_CACHE_KEY, dto.getCode());
 		}
 		if (json == null || json.isEmpty()) {
 			throw new BusinessException(
@@ -1026,22 +1065,22 @@ public class CrossCacheController {
 		}
 		result.setPileNo(json.getString("pileNo"));
 		switch (type) {
-		case ElectromechanicalConstant.CROSS_FLAG_SERVER_AREA:
-			result.setOrgName(json.getString("orgName"));
-			result.setSectionName(json.getString("sectionName"));
-			result.setName(json.getString("serviceName"));
-			break;
+			case ElectromechanicalConstant.CROSS_FLAG_SERVER_AREA:
+				result.setOrgName(json.getString("orgName"));
+				result.setSectionName(json.getString("sectionName"));
+				result.setName(json.getString("serviceName"));
+				break;
 
-		default:
-			result.setDirection(json.getString("direction"));
-			result.setGantryType(json.getString("gantryType"));
-			result.setName(json.getString("gantryName"));
-			String sectionCode = json.getString("sectionCode");
-			if (StringUtils.isNotBlank(sectionCode)) {
-				JSONObject sectionJson = cache.getJsonByHashCache(ElectromechanicalConstant.SECTION_CACHE, sectionCode);
-				result.setOrgName(sectionJson.getString("orgName"));
-				result.setSectionName(sectionJson.getString("sectionName"));
-			}
+			default:
+				result.setDirection(json.getString("direction"));
+				result.setGantryType(json.getString("gantryType"));
+				result.setName(json.getString("gantryName"));
+				String sectionCode = json.getString("sectionCode");
+				if (StringUtils.isNotBlank(sectionCode)) {
+					JSONObject sectionJson = cache.getJsonByHashCache(ElectromechanicalConstant.SECTION_CACHE, sectionCode);
+					result.setOrgName(sectionJson.getString("orgName"));
+					result.setSectionName(sectionJson.getString("sectionName"));
+				}
 		}
 
 		// 添加 门架监测设备ip信息 -- shz
@@ -1061,14 +1100,14 @@ public class CrossCacheController {
 		String code = dto.getCode();
 		CrossDetailInfoDto result;
 		switch (type) {
-		case ElectromechanicalConstant.CROSS_FLAG_SERVER_AREA:// 服务区详细信息
-			result = getServerDetail(code);
-			break;
-		case ElectromechanicalConstant.CROSS_FLAG_TUNNEL:// 隧道详细信息
-			result = getTunnelDetail(code);
-			break;
-		default:
-			throw new BusinessException("暂不支持的类型");
+			case ElectromechanicalConstant.CROSS_FLAG_SERVER_AREA:// 服务区详细信息
+				result = getServerDetail(code);
+				break;
+			case ElectromechanicalConstant.CROSS_FLAG_TUNNEL:// 隧道详细信息
+				result = getTunnelDetail(code);
+				break;
+			default:
+				throw new BusinessException("暂不支持的类型");
 		}
 		return JsonResult.ok(result);
 	}
@@ -1100,7 +1139,7 @@ public class CrossCacheController {
 
 	/**
 	 * 实例化隧道基础信息
-	 * 
+	 *
 	 * @param tunnelInfo
 	 * @param tunnelJson
 	 * @param code
@@ -1149,7 +1188,7 @@ public class CrossCacheController {
 
 	/**
 	 * 解析隧道等级
-	 * 
+	 *
 	 * @param level
 	 * @return
 	 */
@@ -1157,25 +1196,25 @@ public class CrossCacheController {
 		if (StringUtils.isBlank(level))
 			return "无等级";
 		switch (level) {
-		case "1":
-			return "评定等级一类";
-		case "2":
-			return "评定等级二类";
-		case "3":
-			return "评定等级三类";
-		case "4":
-			return "评定等级四类";
-		case "5":
-			return "评定等级五类";
-		default:
-			break;
+			case "1":
+				return "评定等级一类";
+			case "2":
+				return "评定等级二类";
+			case "3":
+				return "评定等级三类";
+			case "4":
+				return "评定等级四类";
+			case "5":
+				return "评定等级五类";
+			default:
+				break;
 		}
 		return "无等级";
 	}
 
 	/**
 	 * 初始化隧道摄像头资源
-	 * 
+	 *
 	 * @param monitorAreas
 	 * @param monitorResource
 	 * @param index
@@ -1208,28 +1247,28 @@ public class CrossCacheController {
 
 	/**
 	 * 解析隧道长度类型
-	 * 
+	 *
 	 * @param lenType
 	 * @return
 	 */
 	private String getTunnelLenType(int lenType) {
 		switch (lenType) {
-		case 4:
-			return "短隧道";
-		case 3:
-			return "中隧道";
-		case 2:
-			return "长隧道";
-		case 1:
-			return "特长隧道";
-		default:
-			return "未知";
+			case 4:
+				return "短隧道";
+			case 3:
+				return "中隧道";
+			case 2:
+				return "长隧道";
+			case 1:
+				return "特长隧道";
+			default:
+				return "未知";
 		}
 	}
 
 	/**
 	 * 获取隧道卡口信息
-	 * 
+	 *
 	 * @param code 隧道code
 	 * @return
 	 */
@@ -1278,11 +1317,11 @@ public class CrossCacheController {
 				JSONObject jsonObject = serverJson.getJSONObject(serviceAreaInfoDto.getCode());
 				String camarStrs = jsonObject.getString(source.name());
 				switch (serviceAreaInfoDto.getType()) {
-				case "1":
-					monitorAreaInfoDto.setUpCameras(initServiceCamars(camarStrs));
-					break;
-				default:
-					monitorAreaInfoDto.setDownCameras(initServiceCamars(camarStrs));
+					case "1":
+						monitorAreaInfoDto.setUpCameras(initServiceCamars(camarStrs));
+						break;
+					default:
+						monitorAreaInfoDto.setDownCameras(initServiceCamars(camarStrs));
 				}
 			}
 		}
@@ -1383,7 +1422,7 @@ public class CrossCacheController {
 	 * @return
 	 */
 	protected BigDecimal matchLyCarNum(BigDecimal lyCarNum, JSONObject jsonByHashCache, ServerInOutEnum serverInOut,
-			String hashKey) {
+									   String hashKey) {
 		BigDecimal bd;
 		if (!serverInOut.equals(ServerInOutEnum.in) || jsonByHashCache == null
 				|| (bd = jsonByHashCache.getBigDecimal(hashKey)) == null) {
@@ -1393,10 +1432,10 @@ public class CrossCacheController {
 			lyCarNum = new BigDecimal(0);
 		}
 		switch (serverInOut.getMethod()) {
-		case "add":
-			return lyCarNum.add(bd);
-		case "div":
-			return lyCarNum.subtract(bd);
+			case "add":
+				return lyCarNum.add(bd);
+			case "div":
+				return lyCarNum.subtract(bd);
 		}
 		return lyCarNum;
 	}
@@ -1446,7 +1485,7 @@ public class CrossCacheController {
 	 * @return
 	 */
 	protected ServiceAreaInfoDto initServiceAreaFlowInfo(JSONObject serverFlowJson, ServerDirectionEnum type,
-			String nameStr) {
+														 String nameStr) {
 		if (type == null)
 			throw new BusinessException("暂不支持的服务区类型");
 		JSONArray jsonArray = serverFlowJson.getJSONArray(type.name());
@@ -1477,7 +1516,7 @@ public class CrossCacheController {
 		result.setName(type.getName());
 		return result;
 	}
-	
+
 	private String initAlarmStr(JSONObject dynamicJson, String gcode) {
 		//[1:正常, 2:温度告警, 3:湿度告警, 4:水浸告警, 5:烟雾告警, 6:门禁告警, 7:动力告警]
 		if(dynamicJson == null) return "1";
@@ -1487,89 +1526,89 @@ public class CrossCacheController {
 		for(int i = 0 ; i < arr.size() ; i++) {
 			JSONObject json = arr.getJSONObject(i);
 			String deviceName = json.getString("deviceName");
-            if (ObjectUtils.isEmpty(deviceName)) {
-                continue;
-            }
-          //温度设备
-            if (deviceName.contains(TollDeviceEnum.TOLL_DEVICE_TEMPERATURE.getDeviceType())) {
-            	if(!ObjectUtils.isEmpty(json.getJSONObject("alarm"))) {
-            		list.add("2");
-            	}
-                continue;
-            }
-            //湿度设备
-            if (deviceName.contains(TollDeviceEnum.TOLL_DEVICE_HUMIDITY.getDeviceType())) {
-            	if(!ObjectUtils.isEmpty(json.getJSONObject("alarm"))) {
-            		list.add("3");
-            	}
-                continue;
-            }
-            //水浸设备
-            if (deviceName.contains(TollDeviceEnum.TOLL_DEVICE_WATER.getDeviceType())) {
-            	if(!ObjectUtils.isEmpty(json.getJSONObject("alarm"))) {
-            		list.add("4");
-            	}
-                continue;
-            }
-            //烟雾设备
-            if (deviceName.contains(TollDeviceEnum.TOLL_DEVICE_SMOKE.getDeviceType())) {
-            	if(!ObjectUtils.isEmpty(json.getJSONObject("alarm"))) {
-            		list.add("5");
-            	}
-                continue;
-            }
-            //门禁设备
-            if (deviceName.contains(TollDeviceEnum.TOLL_DEVICE_ACCESS_CONTROL.getDeviceType())) {
-            	if(!ObjectUtils.isEmpty(json.getJSONObject("alarm"))) {
-            		list.add("6");
-            	}
-                continue;
-            }
-            //动环监控设备
-            if (deviceName.contains(TollDeviceEnum.TOLL_DEVICE_DEVICE_MONITOR.getDeviceType())) {
-            	if(!ObjectUtils.isEmpty(json.getJSONObject("alarm"))) {
-            		if(!list.contains("7")) {
-            			list.add("7");
-            		}
-            	}
-                continue;
-            }
-            //雅达电表
-            if (deviceName.contains(TollDeviceEnum.TOLL_DEVICE_ELECTRICITY.getDeviceType())) {
-            	if(!ObjectUtils.isEmpty(json.getJSONObject("alarm"))) {
-            		if(!list.contains("7")) {
-            			list.add("7");
-            		}
-            	}
-                continue;
-            }
-            //蓄电池
-            if (deviceName.contains(TollDeviceEnum.TOLL_DEVICE_BATTERY.getDeviceType())) {
-            	if(!ObjectUtils.isEmpty(json.getJSONObject("alarm"))) {
-            		if(!list.contains("7")) {
-            			list.add("7");
-            		}
-            	}
-                continue;
-            }
-            //空调
-            if (deviceName.contains(TollDeviceEnum.TOLL_DEVICE_SAIR_CONDITIONER.getDeviceType())) {
-            	if(!ObjectUtils.isEmpty(json.getJSONObject("alarm"))) {
-            		if(!list.contains("7")) {
-            			list.add("7");
-            		}
-            	}
-                continue;
-            }
-            //开关电源
-            if (deviceName.contains(TollDeviceEnum.TOLL_DEVICE_SWITCH_POWER.getDeviceType())) {
-            	if(!ObjectUtils.isEmpty(json.getJSONObject("alarm"))) {
-            		if(!list.contains("7")) {
-            			list.add("7");
-            		}
-            	}
-                continue;
-            }
+			if (ObjectUtils.isEmpty(deviceName)) {
+				continue;
+			}
+			//温度设备
+			if (deviceName.contains(TollDeviceEnum.TOLL_DEVICE_TEMPERATURE.getDeviceType())) {
+				if(!ObjectUtils.isEmpty(json.getJSONObject("alarm"))) {
+					list.add("2");
+				}
+				continue;
+			}
+			//湿度设备
+			if (deviceName.contains(TollDeviceEnum.TOLL_DEVICE_HUMIDITY.getDeviceType())) {
+				if(!ObjectUtils.isEmpty(json.getJSONObject("alarm"))) {
+					list.add("3");
+				}
+				continue;
+			}
+			//水浸设备
+			if (deviceName.contains(TollDeviceEnum.TOLL_DEVICE_WATER.getDeviceType())) {
+				if(!ObjectUtils.isEmpty(json.getJSONObject("alarm"))) {
+					list.add("4");
+				}
+				continue;
+			}
+			//烟雾设备
+			if (deviceName.contains(TollDeviceEnum.TOLL_DEVICE_SMOKE.getDeviceType())) {
+				if(!ObjectUtils.isEmpty(json.getJSONObject("alarm"))) {
+					list.add("5");
+				}
+				continue;
+			}
+			//门禁设备
+			if (deviceName.contains(TollDeviceEnum.TOLL_DEVICE_ACCESS_CONTROL.getDeviceType())) {
+				if(!ObjectUtils.isEmpty(json.getJSONObject("alarm"))) {
+					list.add("6");
+				}
+				continue;
+			}
+			//动环监控设备
+			if (deviceName.contains(TollDeviceEnum.TOLL_DEVICE_DEVICE_MONITOR.getDeviceType())) {
+				if(!ObjectUtils.isEmpty(json.getJSONObject("alarm"))) {
+					if(!list.contains("7")) {
+						list.add("7");
+					}
+				}
+				continue;
+			}
+			//雅达电表
+			if (deviceName.contains(TollDeviceEnum.TOLL_DEVICE_ELECTRICITY.getDeviceType())) {
+				if(!ObjectUtils.isEmpty(json.getJSONObject("alarm"))) {
+					if(!list.contains("7")) {
+						list.add("7");
+					}
+				}
+				continue;
+			}
+			//蓄电池
+			if (deviceName.contains(TollDeviceEnum.TOLL_DEVICE_BATTERY.getDeviceType())) {
+				if(!ObjectUtils.isEmpty(json.getJSONObject("alarm"))) {
+					if(!list.contains("7")) {
+						list.add("7");
+					}
+				}
+				continue;
+			}
+			//空调
+			if (deviceName.contains(TollDeviceEnum.TOLL_DEVICE_SAIR_CONDITIONER.getDeviceType())) {
+				if(!ObjectUtils.isEmpty(json.getJSONObject("alarm"))) {
+					if(!list.contains("7")) {
+						list.add("7");
+					}
+				}
+				continue;
+			}
+			//开关电源
+			if (deviceName.contains(TollDeviceEnum.TOLL_DEVICE_SWITCH_POWER.getDeviceType())) {
+				if(!ObjectUtils.isEmpty(json.getJSONObject("alarm"))) {
+					if(!list.contains("7")) {
+						list.add("7");
+					}
+				}
+				continue;
+			}
 		}
 		list.sort((o1, o2) -> o1.compareTo(o2));
 		return list.isEmpty() ? "1" : Joiner.on(",").join(list);

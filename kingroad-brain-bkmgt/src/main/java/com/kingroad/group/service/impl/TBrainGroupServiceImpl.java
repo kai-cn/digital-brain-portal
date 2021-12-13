@@ -2,6 +2,7 @@ package com.kingroad.group.service.impl;
 
 import com.kingroad.group.domain.*;
 import com.kingroad.group.mapper.TBrainGroupMapper;
+import com.kingroad.util.StringUtils;
 import com.kuiren.common.dao.JdbcTemplateDao;
 import com.kuiren.common.mybatis.mapper.BaseMapper;
 import com.kuiren.common.mybatis.service.MyBatisBaseService;
@@ -75,20 +76,21 @@ public class TBrainGroupServiceImpl extends MyBatisBaseService<TBrainGroup, Stri
             tBrainGroupMapper.deleteUserGroupByUserIds(delList);
         }
         if (saveList.size()>0){
+            tBrainGroupMapper.deleteUserGroupByUserIds(saveList);
             tBrainGroupMapper.insertUserGroup(saveList);
         }
         return 0;
     }
 
     @Override
-    public List<TBrainUserGroup> selectUser(List<TBrainUserGroup> saveList) {
-        return tBrainGroupMapper.selectUser(saveList);
+    public List<TBrainUserGroup> selectUser(List<TBrainUserGroup> saveList, String nowGroupId) {
+        return tBrainGroupMapper.selectUser(saveList,nowGroupId);
     }
 
     private List<OrgOrg> getParentOrg(List<OrgOrg> allOrg) {
         List<OrgOrg> parentOrg = new ArrayList<>();
         allOrg.forEach(org -> {
-            if ("".equals(org.getParentId())) {
+            if (StringUtils.isEmpty(org.getParentId())) {
                 parentOrg.add(org);
             }
         });

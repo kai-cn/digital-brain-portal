@@ -28,7 +28,7 @@ public class AES_Base64Util {
 		SecretKeySpec key = new SecretKeySpec(enCodeFormat, "AES");
 
 		Cipher cipher = Cipher.getInstance("AES/ECB/PKCS5Padding");
-		cipher.init(Cipher.DECRYPT_MODE, key);
+		cipher.init(Cipher.ENCRYPT_MODE, key);
 		byte[] byteContent = str.getBytes();
 		result = cipher.doFinal(byteContent);
 		return new String(Base64.getEncoder().encodeToString(result));

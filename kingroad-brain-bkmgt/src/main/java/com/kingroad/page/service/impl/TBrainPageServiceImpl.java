@@ -1,6 +1,7 @@
 package com.kingroad.page.service.impl;
 
 import com.github.pagehelper.PageHelper;
+import com.kingroad.board.domain.TBrainBoard;
 import com.kingroad.board.domain.TBrainBoardSetting;
 import com.kingroad.page.mapper.TBrainPageMapper;
 import com.kuiren.common.dao.JdbcTemplateDao;
@@ -99,7 +100,7 @@ public class TBrainPageServiceImpl extends MyBatisBaseService<TBrainPage, String
     }
 
     @Override
-    public TBrainBoardSetting findTBrainBoardSettingById(String tableName, String pageId) {
+    public List<TBrainBoardSetting> findTBrainBoardSettingById(String tableName, String pageId) {
         return tBrainPageMapper.findTBrainBoardSettingById(pageId);
     }
 
@@ -127,6 +128,11 @@ public class TBrainPageServiceImpl extends MyBatisBaseService<TBrainPage, String
     @Override
     public void deleteDefaultPage(String tableName, String pageId) {
         tBrainPageMapper.deleteDefualtePage(pageId);
+    }
+
+    @Override
+    public TBrainBoard findBoardById(String boarIdOld) {
+        return tBrainPageMapper.selectBoard(boarIdOld);
     }
 
 }

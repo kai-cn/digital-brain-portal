@@ -45,8 +45,8 @@
 
     <modules>
         <module>kingroad-boot</module>
-        <module>kingroad-genCode</module>
         <module>kingroad-brain-bkmgt</module>
+        <module>kingroad-brainui</module>
     </modules>
 
     <dependencyManagement>
@@ -225,19 +225,19 @@
                     <target>1.8</target>
                 </configuration>
             </plugin>
-			                        <plugin>
-             <groupId>org.apache.maven.plugins</groupId>
-              <artifactId>maven-source-plugin</artifactId>
-               <version>2.4</version> 
-               <executions>
-                <execution>
-                 <phase>verify</phase>
-                  <goals>
-                   <goal>jar-no-fork</goal>
-                    </goals>
-                     </execution>
-                      </executions>
-                       </plugin> 
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <version>2.4</version>
+                <executions>
+                    <execution>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>jar-no-fork</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
 </project>

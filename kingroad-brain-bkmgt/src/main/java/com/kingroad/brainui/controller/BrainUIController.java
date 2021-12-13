@@ -25,9 +25,15 @@ public class BrainUIController {
 	@ApiOperation(value = "获取当前登录用户的板块页面权限")
 	@RequestMapping(method = {RequestMethod.GET}, value = "getJurisdiction")
 	@ResponseBody
-	public RetData getOrgUserVOListRight(int boardType) {
-		String userId = Objects.requireNonNull(AuthContext.getCurrentUser()).getUserId();
-		List<JurisdictionVO> jurisdictionVO = brainUIService.getUserByGroupId(userId,boardType);
+	public RetData getOrgUserVOListRight(String boardType) {
+		List<JurisdictionVO> jurisdictionVO;
+		try {
+			String userId = Objects.requireNonNull(AuthContext.getCurrentUser()).getUserId();
+			jurisdictionVO = brainUIService.getUserByGroupId(userId,boardType);
+		} catch (Exception e){
+			log.error("brainUI 中的 getJurisdiction ERROR",e);
+			return RetData.error(500,"未处理错误：" + e.getMessage());
+		}
 		return RetData.succuess(jurisdictionVO);
 	}
 }
