@@ -1,0 +1,45 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<artifactId>kingroad-digital-brain</artifactId>
+		<groupId>kingroad</groupId>
+		<version>1.0.0</version>
+	</parent>
+	<artifactId>kingroad-x951-generator</artifactId>
+
+	<dependencies>
+		<!-- 依赖模块 -->
+		<dependency>
+			<groupId>com.diyue</groupId>
+			<artifactId>Mechatronics-Common</artifactId>
+			<version>2.0.0</version>
+		</dependency>
+		
+		<!-- knife4j-spring-boot-starter SwaggerApi文档 -->
+		<dependency>
+			<groupId>com.github.xiaoymin</groupId>
+			<artifactId>knife4j-spring-boot-starter</artifactId>
+			<scope>provided</scope>
+		</dependency>
+
+		<!-- 锦路框架 -->
+		<dependency>
+			<groupId>kingroad</groupId>
+			<artifactId>kingroad-uums</artifactId>
+			<scope>provided</scope>
+		</dependency>
+		<dependency>
+			<groupId>kingroad</groupId>
+			<artifactId>kingroad-exception</artifactId>
+			<scope>provided</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-undertow</artifactId>
+			<scope>provided</scope>
+		</dependency>
+	</dependencies>
+
+</project>

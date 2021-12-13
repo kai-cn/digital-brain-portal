@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>X951代码生成器</title>
+<!-- 引入样式 -->
+<link rel="stylesheet" href="/gen/layout/element/css/index.css">
+<!-- 引入组件库 -->
+<script src="/gen/layout/vue/index.js"></script>
+<script src="/gen/layout/element/js/index.js"></script>
+<script src="/gen/layout/jquery/jquery-3.5.1.min.js"></script>
+<style type="text/css">
+html,body{
+	margin:0;
+	padding: 0;
+	overflow: hidden;
+}
+#background {
+	position: absolute;
+	height: 100%;
+	width: 100%;
+	z-index: -1;
+}
+#generate-info {
+	position: absolute;
+	height: 400px;
+	width: 480px;
+	top: 50%;
+	left: 50%;
+	margin-left: -240px;
+	margin-top: -200px;
+	border: solid 1px #ccc;
+	border-radius: 10px;
+	background-color: white;
+	padding: 20px;
+	text-align: center;
+}
+input::-webkit-input-safebox-button{
+	display: none;
+}
+.el-checkbox{
+	margin-top: 5px;
+	margin-right: 3px;
+}
+</style>
+</head>
+<body>
+	<div id="background">
+		<img src="images/login_bg.jpg" width="100%" height="100%" />
+	</div>
+	<div id="app">
+		<!-- 代码生成页面 -->
+		<div id="generate-info">
+			<h2 style="font-family: 华文彩云; color: goldenrod">X951代码生成器</h2>
+			<el-form ref="form" :model="generateInfo" label-width="60px">
+				<el-form-item label="数据表">
+					<el-select style="width:100%" v-model="generateInfo.tableNames" multiple filterable placeholder="请选择" >
+						<el-option
+							v-for="item in tableList"
+							:key="item"
+							:label="item"
+							:value="item">
+					    </el-option>
+					</el-select>
+				</el-form-item>
+				<el-form-item label="包路径">
+					<el-input placeholder="包路径" v-model="generateInfo.packageName"></el-input>
+				</el-form-item>
+				<el-form-item label="模板" align="left">
+					<el-checkbox-group v-model="generateInfo.moulds" size="mini">
+						<el-checkbox v-for="item in mouldList" :key="item.type" :label="item.type" border checked>{{item.typeName}}</el-checkbox>
+					</el-checkbox-group>
+				</el-form-item>
+			</el-form>
+			<el-button @click="generate" type="primary">生成代码</el-button>
+		</div>
+	</div>
+</body>
+<script type="text/javascript">
+	var vue = new Vue({
+		el: "#app",
+		data:{
+			generateInfo: {
+				packageName: '',
+				tableNames: [],
+				moulds: []
+			},
+			tableList:[],
+			mouldList:[]
+		},
+		created(){
+			this.getMouldList();
+			this.getTableList();
+		},
+		methods:{
+			generate(){
+				var param = this.parseUrlParam(this.generateInfo).substring(1);
+				window.open("/gen/generate?"+param);
+			},
+			getMouldList(){
+				$.ajax({
+					url: "/gen/getMouldList",
+					dataType: "json",
+					success: function(result){
+						if(result.code == 200){
+							vue.mouldList = result.data;
+						} else {
+							alert(result.msg)
+						}
+					}
+				});
+			},
+			getTableList(){
+				$.ajax({
+					url: "/gen/getTableList",
+					dataType: "json",
+					success: function(result){
+						if(result.code == 200){
+							vue.tableList = result.data;
+						} else {
+							alert(result.msg)
+						}
+					}
+				});
+			},
+			parseUrlParam(param, key, encode) {
+				if(param == null){
+					return '';
+				}
+				var paramStr = '';
+				var t = typeof(param);
+				if (t == 'string' || t == 'number' || t == 'boolean') {
+				    paramStr += '&' + key + '=' + ((encode==null||encode) ? encodeURIComponent(param) : param);
+				} else if (param instanceof Array){
+				console.log(t,key)
+					var str = '';
+					//去掉最后一个逗号(如果不需要去掉，就不用写)
+					for (var i in param) {
+						if(str.length > 0){
+							str +=","
+						}
+						str += (encode==null||encode) ? encodeURIComponent(param[i]) : param[i];
+					}
+					paramStr += '&' + key + '=' + str;
+				} else {
+					for (var i in param) {
+						paramStr += this.parseUrlParam(param[i], i, encode);
+					}
+				}
+				return paramStr;
+			}
+		}
+	})
+</script>
+</html>

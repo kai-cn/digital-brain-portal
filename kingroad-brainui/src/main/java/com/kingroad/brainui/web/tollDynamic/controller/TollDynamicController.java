@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.ObjectUtils;
 import org.springframework.validation.annotation.Validated;
@@ -13,12 +14,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.alibaba.druid.util.StringUtils;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.enums.TollDeviceEnum;
@@ -35,6 +32,9 @@ import com.kingroad.brainui.web.tollDynamic.dto.SwitchPowerDataDto;
 import com.kingroad.brainui.web.tollDynamic.dto.TollDynamicResultDto;
 import com.kingroad.brainui.web.tollcache.dto.TollInfoQueryDto;
 import com.kingroad.brainui.web.video.dto.VideoCloudDetailDto;
+
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 
 /**
  * Created with IntelliJ IDEA.

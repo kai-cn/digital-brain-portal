@@ -15,7 +15,6 @@
  */
 package com.mgicode;
 
-import com.dtflys.forest.springboot.annotation.ForestScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
@@ -23,24 +22,26 @@ import org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfigurat
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.ImportResource;
 import org.springframework.scheduling.annotation.EnableScheduling;
-import springfox.documentation.swagger2.annotations.EnableSwagger2;
+
+import com.dtflys.forest.springboot.annotation.ForestScan;
+
 import tk.mybatis.spring.annotation.MapperScan;
 
-
-@SpringBootApplication(scanBasePackages = {"com.mgicode", "com.lanyuan", "com.kuiren", "com.kingroad"}, exclude = {DataSourceAutoConfiguration.class, HibernateJpaAutoConfiguration.class})
+@SpringBootApplication(scanBasePackages = { "com.mgicode", "com.lanyuan", "com.kuiren", "com.kingroad",
+		"top.x951" }, exclude = { DataSourceAutoConfiguration.class, HibernateJpaAutoConfiguration.class })
 //@EnableWebMvc
-@EnableSwagger2
 @Configuration
-@MapperScan(basePackages = {"com.mgicode.**.mapper", "com.lanyuan.*.mapper", "com.kingroad.*.mapper", "com.lanyuan.*.*.mapper", "com.kuiren.*.mapper"})
-@ImportResource(locations = {"classpath*:/spring/config-spring*.xml", "classpath*:/META-INF/spring/mgicode-base-base.xml", "classpath*:/META-INF/spring/*.xml"})
+@MapperScan(basePackages = { "com.mgicode.**.mapper", "com.lanyuan.*.mapper", "com.kingroad.*.mapper",
+		"com.lanyuan.*.*.mapper", "com.kuiren.*.mapper" })
+@ImportResource(locations = { "classpath*:/spring/config-spring*.xml",
+		"classpath*:/META-INF/spring/mgicode-base-base.xml", "classpath*:/META-INF/spring/*.xml" })
 @ForestScan("com.kingroad.brainui.**.client")
 @EnableScheduling
 public class MainApplication {
 
-    public static void main(String[] args) {
-        SpringApplication application = new SpringApplication(MainApplication.class);
-        // application.setApplicationContextClass(XmlWebApplicationContext.class);
-        application.run(args);
-    }
+	public static void main(String[] args) {
+		// application.setApplicationContextClass(XmlWebApplicationContext.class);
+		SpringApplication.run(MainApplication.class, args);
+	}
 
 }

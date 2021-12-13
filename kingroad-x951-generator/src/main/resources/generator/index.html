@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>X951代码生成器</title>
+<!-- 引入样式 -->
+<link rel="stylesheet" href="/gen/layout/element/css/index.css">
+<!-- 引入组件库 -->
+<script src="/gen/layout/vue/index.js"></script>
+<script src="/gen/layout/element/js/index.js"></script>
+<script src="/gen/layout/jquery/jquery-3.5.1.min.js"></script>
+<style type="text/css">
+html, body {
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+}
+
+#background {
+	position: absolute;
+	height: 100%;
+	width: 100%;
+	z-index: -1;
+}
+#data-base-info {
+	position: absolute;
+	height: 240px;
+	width: 400px;
+	top: 50%;
+	left: 50%;
+	margin-left: -200px;
+	margin-top: -120px;
+	border: solid 1px #ccc;
+	border-radius: 10px;
+	background-color: white;
+	padding: 20px;
+	text-align: center;
+}
+.page-button{
+	display: block;
+	width: 80%;
+	margin: 35px auto!important;
+}
+</style>
+</head>
+<body>
+	<div id="background">
+		<img src="images/login_bg.jpg" width="100%" height="100%" />
+	</div>
+	<div id="app">
+		<!-- 文档连接界面 -->
+		<div id="data-base-info">
+			<h2 style="font-family: 华文彩云; color: goldenrod">X951代码生成器</h2>
+			<el-button class="page-button" @click="goPage('/gen/java.html')" type="primary">JAVA生成器</el-button>
+			<el-button class="page-button" @click="goPage('/gen/web.html')" type="primary">WEB生成器</el-button>
+		</div>
+	</div>
+</body>
+<script type="text/javascript">
+	var vue = new Vue({
+		el : "#app",
+		methods: {
+			goPage(href){
+				window.location = href
+			}
+		}
+	})
+</script>
+</html>

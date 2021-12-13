@@ -1,0 +1,26 @@
+/** LOAD_API_URL = ${url} **/
+/**
+ * ${tag} API
+ * @Author waltfe <510857289@qq.com>
+ * @CreateDate ${date?string('yyyy-MM-dd hh:mm:ss')}
+ * @Desc X951代码生成器-WebApi模板1.1
+ */
+import request from "@/utils/request";
+
+export default {
+<#list data as apiData>
+
+	/**
+	 * ${apiData.summary}
+	 <#list apiData.parameters as parameter>
+	 * @param {${parameter.type}} ${parameter.name} ${parameter.desc}
+	</#list>
+	 * @LoadingKey ${modelName}.${apiData.name}
+	 */
+	${apiData.name}(params) {
+		return request.${apiData.method}(`${apiData.host}`, params, '${modelName}.${apiData.name}')
+	},
+</#list>
+
+}
+

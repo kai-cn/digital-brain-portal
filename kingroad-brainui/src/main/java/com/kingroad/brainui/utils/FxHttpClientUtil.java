@@ -16,6 +16,7 @@ import java.util.Map.Entry;
 import javax.net.ssl.SSLException;
 import javax.net.ssl.SSLHandshakeException;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpEntityEnclosingRequest;
@@ -48,7 +49,6 @@ import org.apache.http.util.EntityUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.alibaba.druid.util.StringUtils;
 
 @SuppressWarnings({ "rawtypes", "unchecked"})
 public class FxHttpClientUtil {

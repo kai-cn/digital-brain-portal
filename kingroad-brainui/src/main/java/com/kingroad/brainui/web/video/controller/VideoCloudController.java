@@ -8,24 +8,31 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.alibaba.druid.util.StringUtils;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.enums.VideoTypeEnum;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.utils.DateUtils;
-import com.kingroad.brainui.web.video.dto.*;
+import com.kingroad.brainui.web.video.dto.TunnelDetailDto;
+import com.kingroad.brainui.web.video.dto.VideoCloudDataDto;
+import com.kingroad.brainui.web.video.dto.VideoCloudDataQueryDto;
+import com.kingroad.brainui.web.video.dto.VideoCloudDetailDto;
+import com.kingroad.brainui.web.video.dto.VideoCloudInfoDto;
+import com.kingroad.brainui.web.video.dto.VideoCloudInfoQueryDto;
+import com.kingroad.brainui.web.video.dto.VideoCloudRightDto;
+import com.kingroad.brainui.web.video.dto.VideoCloudTopDto;
+
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 
 /**
  * Created with IntelliJ IDEA.
