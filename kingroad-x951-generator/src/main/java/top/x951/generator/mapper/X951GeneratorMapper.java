@@ -12,7 +12,7 @@ import top.x951.generator.dto.Column;
  * @author waltfe
  *
  */
-public interface GeneratorMapper {
+public interface X951GeneratorMapper {
 
 	@Select("select database()")
 	public String getTableSchema();

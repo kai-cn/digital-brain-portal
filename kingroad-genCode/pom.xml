@@ -54,11 +54,10 @@
 			<artifactId>mybatis-spring-boot-starter</artifactId>
 			<version>1.1.1</version>
 		</dependency>
-		<!--druid -->
+		<!-- druid 连接池 -->
 		<dependency>
 			<groupId>com.alibaba</groupId>
-			<artifactId>druid</artifactId>
-			<version>1.0.28</version>
+			<artifactId>druid-spring-boot-starter</artifactId>
 		</dependency>
 		<!--commons -->
 		<dependency>

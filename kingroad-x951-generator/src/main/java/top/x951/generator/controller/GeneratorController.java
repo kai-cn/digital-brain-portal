@@ -20,19 +20,19 @@ import top.x951.common.vo.JsonResult;
 import top.x951.generator.dto.GenerateInfo;
 import top.x951.generator.dto.MouldDto;
 import top.x951.generator.dto.WebGenerateInfo;
-import top.x951.generator.mapper.GeneratorMapper;
+import top.x951.generator.mapper.X951GeneratorMapper;
 import top.x951.generator.mould.MouldTypeEnum;
 import top.x951.generator.service.CodeGenerateService;
 import top.x951.generator.util.PathConstant;
 import top.x951.generator.util.ZipUtil;
 
-@RestController
+@RestController("x951-generator")
 @RequestMapping("gen")
 @ConditionalOnProperty(name = "generator.show", havingValue = "true")
 public class GeneratorController {
 
 	@Autowired
-	private GeneratorMapper mapper;
+	private X951GeneratorMapper mapper;
 	@Autowired
 	private CodeGenerateService codeGenerateService;
 	@Autowired

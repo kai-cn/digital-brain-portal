@@ -43,7 +43,7 @@ import top.x951.generator.dto.MethodDto;
 import top.x951.generator.dto.MouldData;
 import top.x951.generator.dto.WebGenerateInfo;
 import top.x951.generator.freemarker.CustomTemplateMethod;
-import top.x951.generator.mapper.GeneratorMapper;
+import top.x951.generator.mapper.X951GeneratorMapper;
 import top.x951.generator.mould.CodeMould;
 import top.x951.generator.mould.MouldTypeEnum;
 import top.x951.generator.service.CodeGenerateService;
@@ -57,15 +57,16 @@ public class CodeGenerateServiceImpl implements CodeGenerateService {
 	@Autowired
 	private HttpServletRequest request;
 	@Autowired
-	private GeneratorMapper mapper;
+	private X951GeneratorMapper mapper;
 	@Autowired
 	public CustomTemplateMethod[] methods;
 	@Autowired
 	private DocumentationCache documentationCache;
 	@Autowired
 	private ServiceModelToSwagger2Mapper swaggerMaper;
-	
-	private static final List<String> IGNORE_FIELDS = Arrays.asList("createBy","creatorName","createTime","updateBy","updaterName","updateTime");
+
+	private static final List<String> IGNORE_FIELDS = Arrays.asList("createBy", "creatorName", "createTime", "updateBy",
+			"updaterName", "updateTime");
 
 	@Override
 	public void generate(GenerateInfo generateInfo) {
@@ -84,7 +85,7 @@ public class CodeGenerateServiceImpl implements CodeGenerateService {
 			mouldData.setTableComment(mapper.getTableComment(tableSchema, tableName));
 			List<Column> columnList = mapper.getColumList(tableSchema, tableName);
 			columnList.removeIf(column -> IGNORE_FIELDS.contains(column.getFieldName()));
-			
+
 			Set<String> packageSet = convertColumn(columnList);
 			mouldData.setColumnList(columnList);
 			mouldData.setPackageSet(packageSet);
@@ -166,7 +167,7 @@ public class CodeGenerateServiceImpl implements CodeGenerateService {
 					for (Parameter parameter : parameters) {
 						JSONObject param = JSON.parseObject(JSON.toJSONString(parameter));
 						JSONObject schema = param.getJSONObject("schema");
-						if(schema == null || !schema.containsKey("originalRef")) {
+						if (schema == null || !schema.containsKey("originalRef")) {
 							// 如果是GET、DELETE方法,直接解析参数
 							String name = param.getString("name");
 							String desc = param.getString("description");
@@ -200,13 +201,13 @@ public class CodeGenerateServiceImpl implements CodeGenerateService {
 
 				}).collect(Collectors.toList());
 
-		List<ApiParam> noneDescParams = apiDataList.stream().flatMap(v -> v.getParameters().stream()).filter(p -> StringUtils.isEmpty(p.getDesc())).collect(Collectors.toList());
-		System.out.println(noneDescParams);
+		apiDataList.stream().flatMap(v -> v.getParameters().stream()).filter(p -> StringUtils.isEmpty(p.getDesc()))
+				.forEach(p -> p.setDesc("未知"));
 
 		try {
 			// 生成代码
 			Map<String, Object> map = new HashMap<>();
-			System.out.printf("saas:"+JSON.toJSONString(apiDataList));
+			System.out.printf("saas:" + JSON.toJSONString(apiDataList));
 			map.put("data", apiDataList);
 			map.put("date", new Date());
 			map.put("tag", generateInfo.getTag());
@@ -235,13 +236,13 @@ public class CodeGenerateServiceImpl implements CodeGenerateService {
 		Map<String, ColumnTypeConverter> columnTypeConverters = SpringUtil.getBeans(ColumnTypeConverter.class);
 
 		for (Column column : columnList) {
-			
+
 			// id直接定义为String类型
-			if("id".equals(column.getFieldName())) {
+			if ("id".equals(column.getFieldName())) {
 				column.setJavaType("String");
 				continue;
 			}
-			
+
 			for (ColumnTypeConverter converter : columnTypeConverters.values()) {
 				// 筛选是否为转换器支持的类型
 				if (converter.getSupportTypes().contains(column.getColumnType().toLowerCase())) {

@@ -26,6 +26,11 @@
 			<artifactId>kingroad-genCode</artifactId>
 			<version>${project.version}</version>
 		</dependency>
+		<dependency>
+			<groupId>kingroad</groupId>
+			<artifactId>kingroad-x951-generator</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 
 		<!-- spring单元测试框架 -->
 		<dependency>

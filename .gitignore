@@ -5,10 +5,5 @@
 
 *.iml
 *.idea/
-/kingroad-test/
-/kingroad-genCode/
-/kingroad-boot/
+target
 *.log
-/brain-ui/target/
-/kingroad-brainui/target/
-/kingroad-brain-bkmgt/target/

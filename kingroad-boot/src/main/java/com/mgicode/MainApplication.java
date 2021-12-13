@@ -32,7 +32,7 @@ import tk.mybatis.spring.annotation.MapperScan;
 //@EnableWebMvc
 @Configuration
 @MapperScan(basePackages = { "com.mgicode.**.mapper", "com.lanyuan.*.mapper", "com.kingroad.*.mapper",
-		"com.lanyuan.*.*.mapper", "com.kuiren.*.mapper" })
+		"com.lanyuan.*.*.mapper", "com.kuiren.*.mapper", "top.x951.*.mapper" })
 @ImportResource(locations = { "classpath*:/spring/config-spring*.xml",
 		"classpath*:/META-INF/spring/mgicode-base-base.xml", "classpath*:/META-INF/spring/*.xml" })
 @ForestScan("com.kingroad.brainui.**.client")
