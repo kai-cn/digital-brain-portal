@@ -11,20 +11,6 @@
 	<artifactId>kingroad-genCode</artifactId>
 
 	<dependencies>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter</artifactId>
-		</dependency>
-
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-test</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-aop</artifactId>
-		</dependency>
 		<!--web -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -37,22 +23,6 @@
 		<dependency>
 			<groupId>net.sourceforge.nekohtml</groupId>
 			<artifactId>nekohtml</artifactId>
-		</dependency>
-		<!--mybatis -->
-		<dependency>
-			<groupId>mysql</groupId>
-			<artifactId>mysql-connector-java</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.mybatis</groupId>
-			<artifactId>mybatis</artifactId>
-			<version>3.4.4</version>
-		</dependency>
-
-		<dependency>
-			<groupId>org.mybatis.spring.boot</groupId>
-			<artifactId>mybatis-spring-boot-starter</artifactId>
-			<version>1.1.1</version>
 		</dependency>
 		<!-- druid 连接池 -->
 		<dependency>
@@ -74,12 +44,10 @@
 			<artifactId>commons-io</artifactId>
 			<version>2.5</version>
 		</dependency>
-
-		<!-- utils -->
+		<!-- knife4j-spring-boot-starter SwaggerApi文档 -->
 		<dependency>
-			<groupId>com.alibaba</groupId>
-			<artifactId>fastjson</artifactId>
-			<version>1.2.31</version>
+			<groupId>com.github.xiaoymin</groupId>
+			<artifactId>knife4j-spring-boot-starter</artifactId>
 		</dependency>
 		<!--velocity代码生成使用模板 -->
 		<dependency>
@@ -96,17 +64,7 @@
 			<groupId>net.sf.ehcache</groupId>
 			<artifactId>ehcache</artifactId>
 		</dependency>
-
-		<!-- knife4j-spring-boot-starter SwaggerApi文档 -->
-		<dependency>
-			<groupId>com.github.xiaoymin</groupId>
-			<artifactId>knife4j-spring-boot-starter</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>kingroad</groupId>
-			<artifactId>kingroad-logger</artifactId>
-		</dependency>
-
+		<!-- poi -->
 		<dependency>
 			<groupId>org.apache.poi</groupId>
 			<artifactId>poi</artifactId>
@@ -124,7 +82,33 @@
 			<version>1.9.2</version>
 		</dependency>
 
-	</dependencies>
+		<!-- 锦路框架依赖 -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-configuration-processor</artifactId>
+			<optional>true</optional>
+		</dependency>
 
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-undertow</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>kingroad</groupId>
+			<artifactId>kingroad-uums</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>kingroad</groupId>
+			<artifactId>kingroad-exception</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>kingroad</groupId>
+			<artifactId>kingroad-logger</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>kingroad</groupId>
+			<artifactId>kingroad-sso-server</artifactId>
+		</dependency>
+	</dependencies>
 
 </project>

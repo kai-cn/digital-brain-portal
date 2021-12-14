@@ -158,6 +158,44 @@
 				</exclusions>
 				<version>${kingroad.version}</version>
 			</dependency>
+			<dependency>
+				<groupId>kingroad</groupId>
+				<artifactId>kingroad-todeal</artifactId>
+				<version>${kingroad.version}</version>
+				<exclusions>
+					<exclusion>
+						<groupId>io.springfox</groupId>
+						<artifactId>*</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>io.swagger</groupId>
+						<artifactId>*</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>com.github.xiaoymin</groupId>
+						<artifactId>*</artifactId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+			<dependency>
+				<groupId>kingroad</groupId>
+				<artifactId>kingroad-msg</artifactId>
+				<version>${kingroad.version}</version>
+				<exclusions>
+					<exclusion>
+						<groupId>io.springfox</groupId>
+						<artifactId>*</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>io.swagger</groupId>
+						<artifactId>*</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>com.github.xiaoymin</groupId>
+						<artifactId>*</artifactId>
+					</exclusion>
+				</exclusions>
+			</dependency>
 		</dependencies>
 	</dependencyManagement>
 
