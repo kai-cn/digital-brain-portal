@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @ConditionalOnClass(ApplicationContext.class)
-public class SpringUtil implements ApplicationContextAware {
+public class SpringUtils implements ApplicationContextAware {
 
     private static ApplicationContext applicationContext;
 
@@ -32,8 +32,8 @@ public class SpringUtil implements ApplicationContextAware {
     @Override
     public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
     	
-        if(SpringUtil.applicationContext == null) {
-            SpringUtil.applicationContext = applicationContext;
+        if(SpringUtils.applicationContext == null) {
+        	SpringUtils.applicationContext = applicationContext;
         }
         
     }
@@ -69,7 +69,7 @@ public class SpringUtil implements ApplicationContextAware {
 	
 	@Autowired
 	public void setRequest(HttpServletRequest request) {
-		SpringUtil.request = request;
+		SpringUtils.request = request;
 	}
 
 	public static HttpServletResponse getResponse() {
@@ -78,7 +78,7 @@ public class SpringUtil implements ApplicationContextAware {
 	
 	@Autowired
 	public void setResponse(HttpServletResponse response) {
-		SpringUtil.response = response;
+		SpringUtils.response = response;
 	}
 
 }

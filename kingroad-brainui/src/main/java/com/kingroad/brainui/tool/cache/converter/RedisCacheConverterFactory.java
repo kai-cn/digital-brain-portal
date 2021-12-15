@@ -3,8 +3,7 @@ package com.kingroad.brainui.tool.cache.converter;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.kingroad.brainui.tool.cache.util.GenericsUtils;
-import com.kingroad.brainui.utils.SpringUtil;
+import com.kingroad.brainui.utils.SpringUtils;
 
 public class RedisCacheConverterFactory {
 
@@ -14,9 +13,8 @@ public class RedisCacheConverterFactory {
 	// 初始化
 	private static void init() {
 		cache = new HashMap<>();
-		for (RedisCacheConverter<?> converter : SpringUtil.getBeans(RedisCacheConverter.class).values()) {
-			Class<?> clazz = GenericsUtils.getParameterizedType(converter.getClass(), RedisCacheConverter.class, "T");
-			cache.put(clazz, converter);
+		for (RedisCacheConverter<?> converter : SpringUtils.getBeans(RedisCacheConverter.class).values()) {
+			cache.put(converter.supportClass(), converter);
 		}
 	}
 

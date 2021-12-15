@@ -9,6 +9,12 @@ import com.alibaba.fastjson.JSONObject;
  *
  */
 public interface RedisCacheConverter<T> {
+	
+	/**
+	 * 获取支持的类型
+	 * @return
+	 */
+	public Class<T> supportClass();
 
 	/**
 	 * 数据格式转换
