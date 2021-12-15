@@ -9,9 +9,6 @@ public interface ElectromechanicalConstantPC {
 	 * hash缓存key名称常量
 	 */
 
-	/**路段当日流量*/
-	static final String SECTION_TODAY_FLOW_CACHE = "static final String";
-
 	/**收费站基础信息*/
 	static final String TOLL_CACHE = "TOLL_CACHE";
 
@@ -26,4 +23,25 @@ public interface ElectromechanicalConstantPC {
 
 	/**收费站当日客车货车流量信息*/
 	static final String CACHE_TOLLAGE_CLOSE_TOTAL = "CACHE_TOLLAGE_CLOSE_TOTAL";
+
+	/**路段信息*/
+	static final String SECTION_CACHE = "SECTION_CACHE";
+
+	/**路段当日流量*/
+	static final String SECTION_TODAY_FLOW_CACHE = "SECTION_TODAY_FLOW_CACHE";
+
+	/**路段当日事故量*/
+	static final String SECTION_TODAY_ACCIDENT_CACHE = "SECTION_TODAY_ACCIDENT_CACHE";
+
+	/**路段昨日收费*/
+	static final String SECTION_YESTERDAY_FEES_CACHE = "SECTION_YESTERDAY_FEES_CACHE";
+
+	/**路段昨日第一数据*/
+	static final String SECTION_YESTERDAY_FIRST_CACHE = "SECTION_YESTERDAY_FIRST_CACHE";
+
+	/**省界、地市流量排名*/
+	static final String TOP_FLOW_CACHE = "TOP_FLOW_CACHE";
+
+	/**道路监控点资源信息*/
+	static final String MONITOR_RESOURCE_LANE = "MONITOR_RESOURCE_LANE";
 }
