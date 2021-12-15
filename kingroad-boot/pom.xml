@@ -21,7 +21,7 @@
 			<artifactId>kingroad-brainui</artifactId>
 			<version>${project.version}</version>
 		</dependency>
-		<dependency>
+		<!--<dependency>
 			<groupId>kingroad</groupId>
 			<artifactId>kingroad-genCode</artifactId>
 			<version>${project.version}</version>
@@ -30,7 +30,7 @@
 			<groupId>kingroad</groupId>
 			<artifactId>kingroad-x951-generator</artifactId>
 			<version>${project.version}</version>
-		</dependency>
+		</dependency>-->
 
 		<!-- spring单元测试框架 -->
 		<dependency>
