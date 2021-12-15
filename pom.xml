@@ -33,8 +33,8 @@
 		<module>kingroad-boot</module>
 		<module>kingroad-brain-bkmgt</module>
 		<module>kingroad-brainui</module>
-		<!--<module>kingroad-genCode</module>
-		<module>kingroad-x951-generator</module>-->
+		<module>kingroad-genCode</module>
+		<module>kingroad-x951-generator</module>
 	</modules>
 
 
