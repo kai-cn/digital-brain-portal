@@ -44,4 +44,34 @@ public interface ElectromechanicalConstantPC {
 
 	/**道路监控点资源信息*/
 	static final String MONITOR_RESOURCE_LANE = "MONITOR_RESOURCE_LANE";
+
+	/**安监数据统计*/
+	static final String CACHE_SAFETY_SUPERVISION = "CACHE_SAFETY_SUPERVISION";
+
+	/**救援详细信息*/
+	static final String CACHE_RESCUE_DETAIL = "CACHE_RESCUE_DETAIL";
+
+	/**救援车辆信息*/
+	static final String CACHE_RESCUE_CAR = "CACHE_RESCUE_CAR";
+
+	/**养护数据统计*/
+	static final String CACHE_MAINTAIN = "CACHE_MAINTAIN";
+
+	/**养护详细信息*/
+	static final String CACHE_MAINTAIN_DETAIL = "CACHE_MAINTAIN_DETAIL";
+
+	/**养护巡查车辆*/
+	static final String CACHE_MAINTAIN_CAR = "CACHE_MAINTAIN_CAR";
+
+	/**养护巡查路线*/
+	static final String CACHE_MAINTAIN_ROUTE = "CACHE_MAINTAIN_ROUTE";
+
+	/**机电数据统计*/
+	static final String CACHE_ELECTROMECHANICAL = "CACHE_SAFETY_SUPERVISION";
+
+	/**机电详细信息*/
+	static final String CACHE_ELECTROMECHANICAL_DETAIL = "CACHE_ELECTROMECHANICAL_DETAIL";
+
+	/**机电巡查车辆*/
+	static final String CACHE_ELECTROMECHANICAL_CAR = "CACHE_ELECTROMECHANICAL_CAR";
 }
