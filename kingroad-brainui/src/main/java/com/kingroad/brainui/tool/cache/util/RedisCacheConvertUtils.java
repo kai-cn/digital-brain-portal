@@ -1,33 +1,44 @@
 package com.kingroad.brainui.tool.cache.util;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.ParameterizedType;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.exception.BusinessException;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
 import com.kingroad.brainui.tool.cache.converter.RedisCacheConverter;
 import com.kingroad.brainui.tool.cache.converter.RedisCacheConverterFactory;
 
+@Component
 public class RedisCacheConvertUtils {
 
+	// Redis缓存工具类
+	private static CacheUtil cacheUtil;
 	// 字段注解缓存
 	private static Map<Field, RedisCacheField> fieldAnnoCache = new HashMap<>();
 
+	/**
+	 * 获取缓存对象
+	 * 
+	 * @param <T>
+	 * @param key
+	 * @param clazz
+	 * @return
+	 */
 	public static <T> T getCache(String key, Class<T> clazz) {
-
-		RedisCacheData anno = clazz.getAnnotation(RedisCacheData.class);
-		if (anno == null) {
-			throw new BusinessException("缓存转换失败：缓存类没有声明@RedisCacheData注解！");
-		}
-
-		return convertCacheObj(null, clazz);
+		RedisCacheData anno = getCacheDataAnno(clazz);
+		return convertCacheObj(cacheUtil.getJsonByHashCache(anno.value(), key), clazz);
 	}
 
 	// 转换缓存对象
@@ -62,6 +73,9 @@ public class RedisCacheConvertUtils {
 			case FIELD:
 				// 将缓存属性转换为已定义的类型
 				RedisCacheConverter<?> converter = RedisCacheConverterFactory.getConverter(field.getType());
+				if (converter == null) {
+					throw new BusinessException("缓存转换失败：不支持的数据类型 " + field.getType());
+				}
 				field.set(cacheObject, converter.convert(jsonObject, anno.value()));
 				break;
 			case OBJECT:
@@ -73,8 +87,7 @@ public class RedisCacheConvertUtils {
 				// 将缓存属性转换为LIST
 				JSONArray jsonArray = jsonObject.getJSONArray(anno.value());
 				List<?> innerList = IntStream.range(0, jsonArray.size()).mapToObj(i -> jsonArray.getJSONObject(i))
-						.map(jo -> convertCacheObj(jsonObject.getJSONObject(anno.value()), field.getType()))
-						.collect(Collectors.toList());
+						.map(jo -> convertCacheObj(jo, getListInnerClass(field))).collect(Collectors.toList());
 				field.set(cacheObject, innerList);
 				break;
 			}
@@ -84,6 +97,20 @@ public class RedisCacheConvertUtils {
 
 	}
 
+	@Autowired
+	public void setCacheUtil(CacheUtil cacheUtil) {
+		RedisCacheConvertUtils.cacheUtil = cacheUtil;
+	}
+
+	// 获取Redis缓存对象code申明注解
+	private static RedisCacheData getCacheDataAnno(Class<?> clazz) {
+		RedisCacheData anno = clazz.getAnnotation(RedisCacheData.class);
+		if (anno == null) {
+			throw new BusinessException("缓存转换失败：缓存类没有声明@RedisCacheData注解！");
+		}
+		return anno;
+	}
+
 	// 获取类实例
 	private static <T> T newInstance(Class<T> clazz) {
 		try {
@@ -91,6 +118,11 @@ public class RedisCacheConvertUtils {
 		} catch (InstantiationException | IllegalAccessException e) {
 			throw new BusinessException("缓存转换失败：对象实例获取失败！", e);
 		}
+	}
+
+	// 获取List集合的泛型class
+	private static Class<?> getListInnerClass(Field field) {
+		return (Class<?>) ((ParameterizedType) field.getGenericType()).getActualTypeArguments()[0];
 	}
 
 }
