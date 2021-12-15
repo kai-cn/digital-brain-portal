@@ -8,7 +8,7 @@
 		<groupId>kingroad</groupId>
 		<version>1.0.0</version>
 	</parent>
-	<artifactId>kingroad-boot</artifactId>
+	<artifactId>digital-brain</artifactId>
 	<dependencies>
 		<!--引入子模块 -->
 		<dependency>
@@ -32,25 +32,17 @@
 			<version>${project.version}</version>
 		</dependency>
 
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-web</artifactId>
-			<exclusions>
-				<exclusion>
-					<groupId>org.springframework.boot</groupId>
-					<artifactId>spring-boot-starter-tomcat</artifactId>
-				</exclusion>
-			</exclusions>
-		</dependency>
 		<!-- spring单元测试框架 -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
 		</dependency>
+		<!-- 锦路日志框架 -->
 		<dependency>
 			<groupId>kingroad</groupId>
 			<artifactId>kingroad-logger</artifactId>
 		</dependency>
+		<!-- mybatis类型转换处理器 -->
 		<dependency>
 			<groupId>org.mybatis</groupId>
 			<artifactId>mybatis-typehandlers-jsr310</artifactId>

@@ -20,30 +20,38 @@
 			<groupId>com.fasterxml.jackson.datatype</groupId>
 			<artifactId>jackson-datatype-jsr310</artifactId>
 		</dependency>
-		
 		<!-- druid 连接池 -->
 		<dependency>
 			<groupId>com.alibaba</groupId>
 			<artifactId>druid-spring-boot-starter</artifactId>
 		</dependency>
-
 		<!-- spring-web 服务基础 -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-configuration-processor</artifactId>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-undertow</artifactId>
+		</dependency>
 		<!-- knife4j-spring-boot-starter SwaggerApi文档 -->
 		<dependency>
 			<groupId>com.github.xiaoymin</groupId>
 			<artifactId>knife4j-spring-boot-starter</artifactId>
 		</dependency>
+		<!-- forest-http框架 -->
 		<dependency>
 			<groupId>com.dtflys.forest</groupId>
 			<artifactId>forest-spring-boot-starter</artifactId>
-			<version>1.5.0</version>
 		</dependency>
+		<!-- 加密工具包 -->
 		<dependency>
 			<groupId>org.bouncycastle</groupId>
 			<artifactId>bcprov-jdk16</artifactId>
 			<version>1.46</version>
 		</dependency>
-
+		<!-- 海康视频平台框架 -->
 		<dependency>
 			<groupId>com.hikvision.ga</groupId>
 			<artifactId>artemis-http-client</artifactId>
@@ -55,7 +63,7 @@
 				</exclusion>
 			</exclusions>
 		</dependency>
-
+		<!-- 工具类 -->
 		<dependency>
 			<groupId>shz</groupId>
 			<artifactId>as</artifactId>
@@ -64,23 +72,11 @@
 			<systemPath>${project.basedir}/src/main/resources/lib/as-2.7.5.jar</systemPath>
 		</dependency>
 
-
 		<!-- 锦路框架依赖 -->
 		<!-- Hibernate start 这里必须加上，默认的版本过高，原来的代码不支持jpa新的标准 -->
 		<dependency>
 			<groupId>org.hibernate</groupId>
 			<artifactId>hibernate-core</artifactId>
-		</dependency>
-
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-configuration-processor</artifactId>
-			<optional>true</optional>
-		</dependency>
-
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-undertow</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>kingroad</groupId>
@@ -98,5 +94,6 @@
 			<groupId>kingroad</groupId>
 			<artifactId>kingroad-sso-server</artifactId>
 		</dependency>
+		
 	</dependencies>
 </project>
