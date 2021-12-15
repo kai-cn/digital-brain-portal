@@ -1,0 +1,22 @@
+package com.kingroad.brainui.pc.safetySupervision.dto;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+@Data
+@ApiModel(description = "安监数据统计实体类")
+public class SafetySupervisionDto {
+
+    @ApiModelProperty("当日救援数量")
+    private String presentRescue;
+
+    @ApiModelProperty("2分钟接单率")
+    private String acceptProbability;
+
+    @ApiModelProperty("45分钟到场率")
+    private String presentProbability;
+
+    @ApiModelProperty("1小时畅通率")
+    private String unobstructedProbability;
+}
