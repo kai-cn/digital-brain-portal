@@ -40,6 +40,17 @@ public class RedisCacheConvertUtils {
 		RedisCacheData anno = getCacheDataAnno(clazz);
 		return convertCacheObj(cacheUtil.getJsonByHashCache(anno.value(), key), clazz);
 	}
+	
+	/**
+	 * 根据主缓存获取对象
+	 * @param <T>
+	 * @param clazz
+	 * @return
+	 */
+	public static <T> T getCache(Class<T> clazz) {
+		RedisCacheData anno = getCacheDataAnno(clazz);
+		return convertCacheObj(cacheUtil.getJsonByHash(anno.value()), clazz);
+	}
 
 	// 转换缓存对象
 	private static <T> T convertCacheObj(JSONObject jsonObject, Class<T> clazz) {
