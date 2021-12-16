@@ -9,6 +9,7 @@ public interface ElectromechanicalConstantPC {
 	 * hash缓存key名称常量
 	 */
 
+
 	/**收费站基础信息*/
 	static final String TOLL_CACHE = "TOLL_CACHE";
 
@@ -23,6 +24,12 @@ public interface ElectromechanicalConstantPC {
 
 	/**收费站当日客车货车流量信息*/
 	static final String CACHE_TOLLAGE_CLOSE_TOTAL = "CACHE_TOLLAGE_CLOSE_TOTAL";
+
+	/**收费站当日客车货车流量信息*/
+	static final String CACHE_TOLL_CLOSE_STATISTIC = "CACHE_TOLL_CLOSE_STATISTIC";
+
+	/**收费站当日客车货车流量信息*/
+	static final String CACHE_TOLL_FEE = "CACHE_TOLL_FEE";
 
 	/**路段信息*/
 	static final String SECTION_CACHE = "SECTION_CACHE";

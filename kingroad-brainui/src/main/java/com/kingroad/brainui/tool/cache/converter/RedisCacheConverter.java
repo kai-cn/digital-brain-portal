@@ -1,5 +1,6 @@
 package com.kingroad.brainui.tool.cache.converter;
 
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 
 /**
@@ -9,20 +10,30 @@ import com.alibaba.fastjson.JSONObject;
  *
  */
 public interface RedisCacheConverter<T> {
-	
-	/**
-	 * 获取支持的类型
-	 * @return
-	 */
-	public Class<T> supportClass();
 
 	/**
-	 * 数据格式转换
+	 * 获取支持的类型
+	 * 
+	 * @return
+	 */
+	public Class<T> getSupportClass();
+
+	/**
+	 * 数据JSON格式转换
 	 * 
 	 * @param jsonObject
 	 * @param key
 	 * @return
 	 */
-	public T convert(JSONObject jsonObject, String key);
+	public T convertJsonFileld(JSONObject jsonObject, String key);
+
+	/**
+	 * 转换数组数据
+	 * 
+	 * @param jsonArray
+	 * @param index
+	 * @return
+	 */
+	public T convertArrayField(JSONArray jsonArray, int index);
 
 }
