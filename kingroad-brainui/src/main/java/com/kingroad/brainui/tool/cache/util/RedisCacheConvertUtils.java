@@ -205,7 +205,7 @@ public class RedisCacheConvertUtils {
 		// 获取设置的code后缀
 		String suffix = SUFFIX.get();
 		String code = anno.value();
-		return suffix != null ? code : code + suffix;
+		return suffix == null ? code : code + suffix;
 
 	}
 

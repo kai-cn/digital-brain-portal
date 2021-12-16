@@ -11,19 +11,15 @@ import lombok.Data;
  * @Date: 2021/12/15 09:15
  */
 @Data
-@ApiModel(description = "路段当日流量")
-@RedisCacheData("SECTION_TODAY_FLOW_CACHE")
-public class SECTION_TODAY_FLOW_CACHE {
+@ApiModel(description = "路段昨日收费")
+@RedisCacheData("SECTION_YESTERDAY_FEE_CACHE")
+public class SectionYesterdayFeeCache {
 
-    @ApiModelProperty("当日流量")
+    @ApiModelProperty("当日事故量")
     @RedisCacheField("num")
     private String num;
 
     @ApiModelProperty("排名")
     @RedisCacheField("rank")
     private String rank;
-
-    @ApiModelProperty("更新时间")
-    @RedisCacheField("updateTime")
-    private String updateTime;
 }
