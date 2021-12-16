@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -69,11 +70,20 @@ public class RedisCacheConvertUtils {
 		Set<String> keySet = jsonByHash.keySet();
 		Map<String, T> resultMap = new HashMap<String, T>();
 		for (String key : keySet) {
-			resultMap.put(key, convertCacheObj(jsonByHash.getJSONObject(key), clazz));
+			resultMap.put(key, convertCacheObj(jsonByHash, key, clazz));
 		}
 		return resultMap;
 	}
-
+	
+	@SuppressWarnings("unchecked")
+	private static <T> T convertCacheObj(JSONObject json, String key, Class<T> clazz){
+		RedisCacheConverter<?> converter = RedisCacheConverterFactory.getConverter(clazz);
+		if(converter != null && StringUtils.isNotBlank(key)) {
+			return (T)converter.convert(json, key);
+		}
+		return convertCacheObj(json.getJSONObject(key), clazz);
+	}
+	
 	// 转换缓存对象
 	private static <T> T convertCacheObj(JSONObject jsonObject, Class<T> clazz) {
 		// 反射获取对象实例
