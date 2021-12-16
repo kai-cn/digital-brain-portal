@@ -77,6 +77,35 @@ public class RedisCacheConvertUtils {
 		return resultMap;
 	}
 
+	/**
+	 * 根据类型获取基础类型的Map对象
+	 * 
+	 * @param <T>
+	 * @param hashKey
+	 * @param clazz
+	 * @return
+	 */
+	public static <T> Map<String, T> getCacheBasicMap(String hashKey, Class<T> clazz) {
+		
+		RedisCacheConverter<T> converter = RedisCacheConverterFactory.getConverter(clazz);
+		if (converter == null) {
+			throw new BusinessException("缓存转换失败：不支持的数据类型 " + clazz);
+		}
+
+		JSONObject jsonByHash = cacheUtil.getJsonByHash(hashKey);
+		if (jsonByHash == null) {
+			return Collections.emptyMap();
+		}
+
+		Set<String> keySet = jsonByHash.keySet();
+		Map<String, T> resultMap = new HashMap<String, T>();
+		for (String key : keySet) {
+			resultMap.put(key, converter.convertJsonFileld(jsonByHash, key));
+		}
+
+		return resultMap;
+	}
+
 	// 转换缓存对象
 	private static <T> T convertCacheObj(JSONObject jsonObject, Class<T> clazz) {
 		// 反射获取对象实例
