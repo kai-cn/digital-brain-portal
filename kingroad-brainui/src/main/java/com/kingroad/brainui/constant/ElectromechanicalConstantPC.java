@@ -74,4 +74,22 @@ public interface ElectromechanicalConstantPC {
 
 	/**机电巡查车辆*/
 	static final String CACHE_ELECTROMECHANICAL_CAR = "CACHE_ELECTROMECHANICAL_CAR";
+
+	/**服务区预警状态*/
+	static final String CACHE_SERVICE_STATUS = "CACHE_SERVICE_STATUS";
+
+	/**服务区信息*/
+	static final String SERVICE_AREA_CACHE = "SERVICE_AREA_CACHE";
+
+	/**服务区收银*/
+	static final String CACHE_SERVICE_CASH_YESTERDAY_WEEK = "CACHE_SERVICE_CASH_YESTERDAY_WEEK";
+
+	/**服务区满意度及投诉*/
+	static final String CACHE_SERVICE_EVALUATE = "CACHE_SERVICE_EVALUATE";
+
+	/**服务区能源*/
+	static final String CACHE_SERVICE_ENERGY = "CACHE_SERVICE_ENERGY";
+
+	/**两客一危*/
+	static final String CACHE_SERVICE_AB_VEHICLE = "CACHE_SERVICE_AB_VEHICLE_";
 }
