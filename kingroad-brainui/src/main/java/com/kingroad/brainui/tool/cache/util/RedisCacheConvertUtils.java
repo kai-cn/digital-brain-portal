@@ -32,20 +32,7 @@ public class RedisCacheConvertUtils {
 	private static Map<Field, RedisCacheField> fieldAnnoCache = new HashMap<>();
 
 	/**
-	 * 获取缓存对象
-	 * 
-	 * @param <T>
-	 * @param key
-	 * @param clazz
-	 * @return
-	 */
-	public static <T> T getCache(String key, Class<T> clazz) {
-		RedisCacheData anno = getCacheDataAnno(clazz);
-		return convertCacheObj(cacheUtil.getJsonByHashCache(anno.value(), key), clazz);
-	}
-
-	/**
-	 * 根据主缓存获取对象
+	 * 获取主缓存对象
 	 * 
 	 * @param <T>
 	 * @param clazz
@@ -57,7 +44,7 @@ public class RedisCacheConvertUtils {
 	}
 
 	/**
-	 * 根据类型获取Map对象
+	 * 获取主缓存Map对象
 	 * 
 	 * @param <T>
 	 * @param clazz
@@ -78,32 +65,41 @@ public class RedisCacheConvertUtils {
 	}
 
 	/**
-	 * 根据类型获取基础类型的Map对象
+	 * 通过key获取缓存对象
 	 * 
 	 * @param <T>
-	 * @param hashKey
+	 * @param key
 	 * @param clazz
 	 * @return
 	 */
-	public static <T> Map<String, T> getCacheBasicMap(String hashKey, Class<T> clazz) {
-		
-		RedisCacheConverter<T> converter = RedisCacheConverterFactory.getConverter(clazz);
-		if (converter == null) {
-			throw new BusinessException("缓存转换失败：不支持的数据类型 " + clazz);
-		}
+	public static <T> T getCacheByKey(String key, Class<T> clazz) {
+		RedisCacheData anno = getCacheDataAnno(clazz);
+		return convertCacheObj(cacheUtil.getJsonByHashCache(anno.value(), key), clazz);
+	}
 
-		JSONObject jsonByHash = cacheUtil.getJsonByHash(hashKey);
-		if (jsonByHash == null) {
-			return Collections.emptyMap();
-		}
+	/**
+	 * 通过key获取缓存对象集合
+	 * 
+	 * @param <T>
+	 * @param key
+	 * @param clazz
+	 * @return
+	 */
+	public static <T> List<T> getCacheListByKey(String key, Class<T> clazz) {
+		RedisCacheData anno = getCacheDataAnno(clazz);
+		JSONArray jsonArray = cacheUtil.getJsonArrByHashCache(anno.value(), key);
+		return IntStream.range(0, jsonArray.size()).mapToObj(i -> convertCacheObj(jsonArray.getJSONObject(i), clazz))
+				.collect(Collectors.toList());
+	}
 
-		Set<String> keySet = jsonByHash.keySet();
-		Map<String, T> resultMap = new HashMap<String, T>();
-		for (String key : keySet) {
-			resultMap.put(key, converter.convertJsonFileld(jsonByHash, key));
-		}
-
-		return resultMap;
+	/**
+	 * 获取缓存的JsonObject对象
+	 * 
+	 * @param hashKey
+	 * @return
+	 */
+	public static JSONObject getCacheJsonObject(String hashKey) {
+		return cacheUtil.getJsonByHash(hashKey);
 	}
 
 	// 转换缓存对象
