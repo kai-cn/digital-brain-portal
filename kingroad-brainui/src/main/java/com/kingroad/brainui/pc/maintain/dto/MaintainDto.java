@@ -14,14 +14,8 @@ import java.util.List;
 @ApiModel(description = "养护数据统计实体类")
 public class MaintainDto {
 
-    @ApiModelProperty("巡查覆盖率")
-    private String patrolCoverage;
-
-    @ApiModelProperty("发现病害数")
-    private String discoverDisease;
-
-    @ApiModelProperty("日常维修")
-    private String dailyMaintain;
+    @ApiModelProperty("统计字段")
+    private StatisticsDto statistics;
 
     @ApiModelProperty("路面")
     private PercentageDto road;

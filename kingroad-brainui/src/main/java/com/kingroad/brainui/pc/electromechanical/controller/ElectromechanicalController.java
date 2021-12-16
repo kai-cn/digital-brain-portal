@@ -37,8 +37,9 @@ public class ElectromechanicalController {
         }
         ElectromechanicalDto result = json.getJSONObject("data").toJavaObject(ElectromechanicalDto.class);*/
 
+        StatisticsDto statisticsDto = new StatisticsDto("97.7%","268","196");
         BreakdownDto breakdownDto = new BreakdownDto("134","134","134");
-        ElectromechanicalDto result = new ElectromechanicalDto("97.7%","268","196",breakdownDto);
+        ElectromechanicalDto result = new ElectromechanicalDto(statisticsDto,breakdownDto);
         return JsonResult.ok(result);
     }
 
