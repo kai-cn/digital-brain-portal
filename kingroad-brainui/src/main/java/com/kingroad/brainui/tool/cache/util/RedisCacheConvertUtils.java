@@ -2,9 +2,11 @@ package com.kingroad.brainui.tool.cache.util;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.ParameterizedType;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -50,6 +52,26 @@ public class RedisCacheConvertUtils {
 	public static <T> T getCache(Class<T> clazz) {
 		RedisCacheData anno = getCacheDataAnno(clazz);
 		return convertCacheObj(cacheUtil.getJsonByHash(anno.value()), clazz);
+	}
+	
+	/**
+	 * 根据类型获取Map对象
+	 * @param <T>
+	 * @param clazz
+	 * @return
+	 */
+	public static <T> Map<String, T> getCacheToMap(Class<T> clazz){
+		RedisCacheData anno = getCacheDataAnno(clazz);
+		JSONObject jsonByHash = cacheUtil.getJsonByHash(anno.value());
+		if(jsonByHash == null) {
+			return Collections.emptyMap();
+		}
+		Set<String> keySet = jsonByHash.keySet();
+		Map<String, T> resultMap = new HashMap<String, T>();
+		for (String key : keySet) {
+			resultMap.put(key, convertCacheObj(jsonByHash.getJSONObject(key), clazz));
+		}
+		return resultMap;
 	}
 
 	// 转换缓存对象
