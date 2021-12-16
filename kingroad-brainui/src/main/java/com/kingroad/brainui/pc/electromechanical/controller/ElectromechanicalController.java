@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 @Slf4j
-@Api(tags = "养护业务")
+@Api(tags = "机电业务")
 @RestController
 @RequestMapping("pc/electromechanical")
 public class ElectromechanicalController {
