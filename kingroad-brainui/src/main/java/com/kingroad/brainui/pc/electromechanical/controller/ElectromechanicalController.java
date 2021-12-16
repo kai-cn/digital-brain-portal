@@ -31,28 +31,14 @@ public class ElectromechanicalController {
     public JsonResult<ElectromechanicalDto> getElectromechanical(){
         /*JSONObject json = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_ELECTROMECHANICAL);
         if(json == null || json.isEmpty()){
-            ElectromechanicalDto result = new ElectromechanicalDto();
-            result.setOnlineEquipment("0");
-            result.setBreakdownCount("0");
-            result.setMaintainCount("0");
-            BreakdownDto breakdownDto = new BreakdownDto();
-            breakdownDto.setSlightCount("0");
-            breakdownDto.setGeneralCount("0");
-            breakdownDto.setSeriousCount("0");
-            result.setBreakdownDetail(breakdownDto);
+            BreakdownDto breakdownDto = new BreakdownDto("0","0","0");
+            ElectromechanicalDto result = new ElectromechanicalDto("0","0","0",breakdownDto);
             return JsonResult.ok(result);
         }
         ElectromechanicalDto result = json.getJSONObject("data").toJavaObject(ElectromechanicalDto.class);*/
 
-        ElectromechanicalDto result = new ElectromechanicalDto();
-        result.setOnlineEquipment("97.7%");
-        result.setBreakdownCount("268");
-        result.setMaintainCount("196");
-        BreakdownDto breakdownDto = new BreakdownDto();
-        breakdownDto.setSlightCount("134");
-        breakdownDto.setGeneralCount("134");
-        breakdownDto.setSeriousCount("134");
-        result.setBreakdownDetail(breakdownDto);
+        BreakdownDto breakdownDto = new BreakdownDto("134","134","134");
+        ElectromechanicalDto result = new ElectromechanicalDto("97.7%","268","196",breakdownDto);
         return JsonResult.ok(result);
     }
 
@@ -65,12 +51,7 @@ public class ElectromechanicalController {
             List<PointDto> slight = new ArrayList<>();
             List<PointDto> general = new ArrayList<>();
             List<PointDto> serious = new ArrayList<>();
-            PointDto pointDto = new PointDto();
-            pointDto.setOrgName("0");
-            pointDto.setOrgCode("0");
-            pointDto.setLongitude("0");
-            pointDto.setLatitude("0");
-            pointDto.setStatus("0");
+            PointDto pointDto = new PointDto("0","0","0","0","0");
             slight.add(pointDto);
             general.add(pointDto);
             serious.add(pointDto);
@@ -88,21 +69,14 @@ public class ElectromechanicalController {
         result.put("seriousPoint",seriousPoint);*/
 
         Map<String,List<PointDto>> result = new HashMap<>();
-        List<PointDto> slight = new ArrayList<>();
-        List<PointDto> general = new ArrayList<>();
-        List<PointDto> serious = new ArrayList<>();
-        PointDto pointDto = new PointDto();
-        pointDto.setOrgName("吉安管理中心");
-        pointDto.setOrgCode("030000011");
-        pointDto.setLongitude("116.31995637051689");
-        pointDto.setLatitude("27.960477044132954");
-        pointDto.setStatus("1");
-        slight.add(pointDto);
-        general.add(pointDto);
-        serious.add(pointDto);
-        result.put("slightPoint",slight);
-        result.put("generalPoint",general);
-        result.put("seriousPoint",serious);
+        List<PointDto> pointList = new ArrayList<>();
+        PointDto pointDto = new PointDto("0","吉安管理中心","030000011","116.31995637051689","27.960477044132954","1");
+        PointDto pointDto2 = new PointDto("1","九江管理中心","030000011","116.31995637051689","27.960477044132954","1");
+        PointDto pointDto3 = new PointDto("2","南昌管理中心","030000011","116.31995637051689","27.960477044132954","1");
+        pointList.add(pointDto);
+        pointList.add(pointDto2);
+        pointList.add(pointDto3);
+        result.put("point",pointList);
         return JsonResult.ok(result);
     }
 
@@ -112,15 +86,9 @@ public class ElectromechanicalController {
         /*JSONObject json = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_ELECTROMECHANICAL_CAR);
         if(json == null || json.isEmpty()){
             Map<String,PatrolCarDto> result = new HashMap<>();
-            PatrolCarDto patrolCarDto = new PatrolCarDto();
-            patrolCarDto.setOrgName("0");
-            patrolCarDto.setOrgCode("0");
-            patrolCarDto.setLongitude("0");
-            patrolCarDto.setLatitude("0");
-            patrolCarDto.setAngle("0");
-            patrolCarDto.setStatus("0");
-            result.put("赣A12345",patrolCarDto);
-            result.put("赣B12345",patrolCarDto);
+            PatrolCarDto patrolCarDto = new PatrolCarDto("0","0","0","0","0","0");
+            result.put("赣Axxxx",patrolCarDto);
+            result.put("赣Bxxxx",patrolCarDto);
             return JsonResult.ok(result);
         }
         Map<String,PatrolCarDto> result = new HashMap<>();
@@ -130,13 +98,7 @@ public class ElectromechanicalController {
         }*/
 
         Map<String,PatrolCarDto> result = new HashMap<>();
-        PatrolCarDto patrolCarDto = new PatrolCarDto();
-        patrolCarDto.setOrgName("吉安管理中心");
-        patrolCarDto.setOrgCode("030000011");
-        patrolCarDto.setLongitude("116.31995637051689");
-        patrolCarDto.setLatitude("27.960477044132954");
-        patrolCarDto.setAngle("45");
-        patrolCarDto.setStatus("1");
+        PatrolCarDto patrolCarDto = new PatrolCarDto("吉安管理中心","030000011","116.31995637051689","27.960477044132954","45","1");
         result.put("赣A12345",patrolCarDto);
         result.put("赣B12345",patrolCarDto);
         return JsonResult.ok(result);

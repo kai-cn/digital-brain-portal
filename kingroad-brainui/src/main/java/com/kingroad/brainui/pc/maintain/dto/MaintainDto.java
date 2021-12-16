@@ -2,11 +2,15 @@ package com.kingroad.brainui.pc.maintain.dto;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 @ApiModel(description = "养护数据统计实体类")
 public class MaintainDto {
 
@@ -19,12 +23,12 @@ public class MaintainDto {
     @ApiModelProperty("日常维修")
     private String dailyMaintain;
 
-    @ApiModelProperty("路面list")
+    @ApiModelProperty("路面")
     private PercentageDto road;
 
-    @ApiModelProperty("桥梁list")
+    @ApiModelProperty("桥梁")
     private PercentageDto bridge;
 
-    @ApiModelProperty("隧道list")
+    @ApiModelProperty("隧道")
     private PercentageDto tunnel;
 }

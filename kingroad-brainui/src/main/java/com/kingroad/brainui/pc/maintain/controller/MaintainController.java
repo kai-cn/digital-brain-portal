@@ -31,38 +31,15 @@ public class MaintainController {
     public JsonResult<MaintainDto> getMaintain(){
         /*JSONObject json = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN);
         if(json == null || json.isEmpty()){
-            MaintainDto result = new MaintainDto();
-            result.setPatrolCoverage("0%");
-            result.setDiscoverDisease("0");
-            result.setDailyMaintain("0");
-            PercentageDto dto = new PercentageDto();
-            dto.setRQI("0");
-            dto.setSRI("0");
-            dto.setPSSI("0");
-            dto.setPBI("0");
-            dto.setRDI("0");
-            dto.setPCI("0");
-            result.setRoad(dto);
-            result.setBridge(dto);
-            result.setTunnel(dto);
+            PercentageDto dto = new PercentageDto("0","0","0","0","0","0");
+            MaintainDto result = new MaintainDto("0%","0","0",dto,dto,dto);
             return JsonResult.ok(result);
         }
         MaintainDto result = json.getJSONObject("data").toJavaObject(MaintainDto.class);*/
 
-        MaintainDto result = new MaintainDto();
-        result.setPatrolCoverage("86%");
-        result.setDiscoverDisease("2936");
-        result.setDailyMaintain("826");
-        PercentageDto dto = new PercentageDto();
-        dto.setRQI("94.56");
-        dto.setSRI("91.58");
-        dto.setPSSI("100");
-        dto.setPBI("99.97");
-        dto.setRDI("95.32");
-        dto.setPCI("95.91");
-        result.setRoad(dto);
-        result.setBridge(dto);
-        result.setTunnel(dto);
+        PercentageDto dto = new PercentageDto("94.56","91.58","100","99.97","95.32","95.91");
+        MaintainDto result = new MaintainDto("86%","2936","826",dto,dto,dto);
+
         return JsonResult.ok(result);
     }
 
@@ -72,22 +49,14 @@ public class MaintainController {
         /*JSONObject json = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN_DETAIL);
         if(json == null || json.isEmpty()){
             List<MaintainDetailDto> result = new ArrayList<>();
-            MaintainDetailDto dto = new MaintainDetailDto();
-            dto.setOrgName("0");
-            dto.setOrgCode("0");
-            dto.setLongitude("0");
-            dto.setLatitude("0");
+            MaintainDetailDto dto = new MaintainDetailDto("0","0","0","0");
             result.add(dto);
             return JsonResult.ok(result);
         }
         List<MaintainDetailDto> result = json.getJSONArray("maintenanceOperation").toJavaList(MaintainDetailDto.class);*/
 
         List<MaintainDetailDto> result = new ArrayList<>();
-        MaintainDetailDto dto = new MaintainDetailDto();
-        dto.setOrgName("吉安管理中心");
-        dto.setOrgCode("030000011");
-        dto.setLongitude("116.31995637051689");
-        dto.setLatitude("27.960477044132954");
+        MaintainDetailDto dto = new MaintainDetailDto("吉安管理中心","030000011","116.31995637051689","27.960477044132954");
         result.add(dto);
         return JsonResult.ok(result);
     }
@@ -98,14 +67,8 @@ public class MaintainController {
         /*JSONObject json = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN_CAR);
         if(json == null || json.isEmpty()){
             Map<String,PatrolCarDto> result = new HashMap<>();
-            PatrolCarDto patrolCarDto = new PatrolCarDto();
-            patrolCarDto.setOrgName("0");
-            patrolCarDto.setOrgCode("0");
-            patrolCarDto.setLongitude("0");
-            patrolCarDto.setLatitude("0");
-            patrolCarDto.setAngle("0");
-            patrolCarDto.setStatus("0");
-            result.put("赣A12345",patrolCarDto);
+            PatrolCarDto patrolCarDto = new PatrolCarDto("0","0","0","0","0","0");
+            result.put("赣Axxxx",patrolCarDto);
             return JsonResult.ok(result);
         }
         Map<String,PatrolCarDto> result = new HashMap<>();
@@ -115,13 +78,7 @@ public class MaintainController {
         }*/
 
         Map<String,PatrolCarDto> result = new HashMap<>();
-        PatrolCarDto patrolCarDto = new PatrolCarDto();
-        patrolCarDto.setOrgName("吉安管理中心");
-        patrolCarDto.setOrgCode("116.31995637051689");
-        patrolCarDto.setLongitude("116.31995637051689");
-        patrolCarDto.setLatitude("27.960477044132954");
-        patrolCarDto.setAngle("45");
-        patrolCarDto.setStatus("1");
+        PatrolCarDto patrolCarDto = new PatrolCarDto("吉安管理中心","030000011","116.31995637051689","27.960477044132954","45","1");
         result.put("赣A12345",patrolCarDto);
         result.put("赣B12345",patrolCarDto);
         return JsonResult.ok(result);
@@ -133,8 +90,7 @@ public class MaintainController {
         /*JSONObject json = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN_ROUTE);
         if(json == null || json.isEmpty()){
             Map<String,String> result = new HashMap<>();
-            PatrolRouteDto patrolRouteDto = new PatrolRouteDto();
-            patrolRouteDto.setRoadCode("0");
+            PatrolRouteDto patrolRouteDto = new PatrolRouteDto("0");
             result.put("S46",patrolRouteDto.getRoadCode());
             result.put("S47",patrolRouteDto.getRoadCode());
             return JsonResult.ok(result);
@@ -146,8 +102,7 @@ public class MaintainController {
         }*/
 
         Map<String,String> result = new HashMap<>();
-        PatrolRouteDto patrolRouteDto = new PatrolRouteDto();
-        patrolRouteDto.setRoadCode("1");
+        PatrolRouteDto patrolRouteDto = new PatrolRouteDto("1");
         result.put("S46",patrolRouteDto.getRoadCode());
         result.put("S47",patrolRouteDto.getRoadCode());
         return JsonResult.ok(result);
