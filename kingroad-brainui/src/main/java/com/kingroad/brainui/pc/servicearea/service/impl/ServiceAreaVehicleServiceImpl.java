@@ -35,7 +35,7 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
 
         return serviceAreaInfoMap.keySet().stream().map(key  -> {
             ServiceAreaVehicleDto vehicleDto = new ServiceAreaVehicleDto();
-            ServiceAreaVehicle serviceAreaVehicle = RedisCacheConvertUtils.getCache(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key, ServiceAreaVehicle.class);
+            ServiceAreaVehicle serviceAreaVehicle = RedisCacheConvertUtils.getCacheByKey(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key, ServiceAreaVehicle.class);
             // 服务区信息
             ServiceAreaInfo serviceAreaInfo = serviceAreaInfoMap.get(key);
             if(BeanUtil.isEmpty(serviceAreaInfo)){
