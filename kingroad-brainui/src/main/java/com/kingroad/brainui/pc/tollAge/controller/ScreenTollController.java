@@ -1,6 +1,5 @@
 package com.kingroad.brainui.pc.tollAge.controller;
 
-import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
@@ -9,7 +8,6 @@ import com.kingroad.brainui.resultutils.JsonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -54,8 +52,8 @@ public class ScreenTollController {
     @GetMapping("/tollClose")
     @ApiOperation("收费站封闭")
     public JsonResult<Map<String, List<ScreenTollDto>>> selectTollClose() {
-        JSONObject tollsInfo = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_TOLLAGE_INFO);
-        if (tollsInfo == null || tollsInfo.isEmpty()) {
+        JSONObject closeTolls = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_TOLL_CLOSE_STATISTIC);
+        if (closeTolls == null || closeTolls.isEmpty()) {
             return JsonResult.error("无收费站信息数据");
         }
         JSONObject tolls = cache.getJsonByHash(ElectromechanicalConstantPC.TOLL_CACHE);
@@ -68,38 +66,38 @@ public class ScreenTollController {
         closeMap.put("入口封闭", new ArrayList<>());
         closeMap.put("出口封闭", new ArrayList<>());
         closeMap.put("出入口封闭", new ArrayList<>());
-        for (String key : tollsInfo.keySet()) {
-            if ("0".equals(tollsInfo.getJSONObject(key).getString("IN_LANE_OPEN_NUMBER"))
-                    && "0".equals(tollsInfo.getJSONObject(key).getString("OUT_LANE_OPEN_NUMBER"))) {
-                ScreenTollDto screenTollDto = new ScreenTollDto();
-                screenTollDto.setTollCode(tolls.getJSONObject(key).getString("tollCode"));
-                screenTollDto.setTollName(tolls.getJSONObject(key).getString("tollName"));
-                screenTollDto.setLongitude(tolls.getJSONObject(key).getString("longitude"));
-                screenTollDto.setLatitude(tolls.getJSONObject(key).getString("latitude"));
-                closeMap.get("出入口封闭").add(screenTollDto);
-            } else if (!"0".equals(tollsInfo.getJSONObject(key).getString("IN_LANE_OPEN_NUMBER"))
-                    && "0".equals(tollsInfo.getJSONObject(key).getString("OUT_LANE_OPEN_NUMBER"))) {
-                ScreenTollDto screenTollDto = new ScreenTollDto();
-                screenTollDto.setTollCode(tolls.getJSONObject(key).getString("tollCode"));
-                screenTollDto.setTollName(tolls.getJSONObject(key).getString("tollName"));
-                screenTollDto.setLongitude(tolls.getJSONObject(key).getString("longitude"));
-                screenTollDto.setLatitude(tolls.getJSONObject(key).getString("latitude"));
-                closeMap.get("出口封闭").add(screenTollDto);
-            } else if ("0".equals(tollsInfo.getJSONObject(key).getString("IN_LANE_OPEN_NUMBER"))
-                    && !"0".equals(tollsInfo.getJSONObject(key).getString("OUT_LANE_OPEN_NUMBER"))) {
-                ScreenTollDto screenTollDto = new ScreenTollDto();
-                screenTollDto.setTollCode(tolls.getJSONObject(key).getString("tollCode"));
-                screenTollDto.setTollName(tolls.getJSONObject(key).getString("tollName"));
-                screenTollDto.setLongitude(tolls.getJSONObject(key).getString("longitude"));
-                screenTollDto.setLatitude(tolls.getJSONObject(key).getString("latitude"));
-                closeMap.get("入口封闭").add(screenTollDto);
-            } else {
-                ScreenTollDto screenTollDto = new ScreenTollDto();
-                screenTollDto.setTollCode(tolls.getJSONObject(key).getString("tollCode"));
-                screenTollDto.setTollName(tolls.getJSONObject(key).getString("tollName"));
-                screenTollDto.setLongitude(tolls.getJSONObject(key).getString("longitude"));
-                screenTollDto.setLatitude(tolls.getJSONObject(key).getString("latitude"));
-                closeMap.get("正常").add(screenTollDto);
+        for (String key : closeTolls.keySet()) {
+            String type = closeTolls.getJSONObject(key).getString("closeType");
+            ScreenTollDto screenTollDto = new ScreenTollDto();
+            switch (type) {
+                case "00":
+                    screenTollDto.setTollCode(tolls.getJSONObject(key).getString("tollCode"));
+                    screenTollDto.setTollName(tolls.getJSONObject(key).getString("tollName"));
+                    screenTollDto.setLongitude(tolls.getJSONObject(key).getString("longitude"));
+                    screenTollDto.setLatitude(tolls.getJSONObject(key).getString("latitude"));
+                    closeMap.get("出入口封闭").add(screenTollDto);
+                    break;
+                case "01":
+                    screenTollDto.setTollCode(tolls.getJSONObject(key).getString("tollCode"));
+                    screenTollDto.setTollName(tolls.getJSONObject(key).getString("tollName"));
+                    screenTollDto.setLongitude(tolls.getJSONObject(key).getString("longitude"));
+                    screenTollDto.setLatitude(tolls.getJSONObject(key).getString("latitude"));
+                    closeMap.get("入口关闭").add(screenTollDto);
+                    break;
+                case "10":
+                    screenTollDto.setTollCode(tolls.getJSONObject(key).getString("tollCode"));
+                    screenTollDto.setTollName(tolls.getJSONObject(key).getString("tollName"));
+                    screenTollDto.setLongitude(tolls.getJSONObject(key).getString("longitude"));
+                    screenTollDto.setLatitude(tolls.getJSONObject(key).getString("latitude"));
+                    closeMap.get("出口关闭").add(screenTollDto);
+                    break;
+                default:
+                    screenTollDto.setTollCode(tolls.getJSONObject(key).getString("tollCode"));
+                    screenTollDto.setTollName(tolls.getJSONObject(key).getString("tollName"));
+                    screenTollDto.setLongitude(tolls.getJSONObject(key).getString("longitude"));
+                    screenTollDto.setLatitude(tolls.getJSONObject(key).getString("latitude"));
+                    closeMap.get("正常").add(screenTollDto);
+                    break;
             }
         }
         return JsonResult.ok(closeMap);
@@ -124,19 +122,19 @@ public class ScreenTollController {
     public CarTruckFlowDto carTruckProportion() {
         JSONObject tollsFlow = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_TOLLAGE_DAY_FLOW);
 
-        Map<String,Map<String,String>> map = new HashMap<>();
-        Map<String,String> map1 = new HashMap<>();
-        map1.put("carFlow","15000");
-        map1.put("truckFlow","25000");
-        map1.put("flow","40000");
-        map1.put("flowRank","237");
-        map.put("G1234567",map1);
-        Map<String,String> map2 = new HashMap<>();
-        map2.put("carFlow","22000");
-        map2.put("truckFlow","29000");
-        map2.put("flow","51000");
-        map2.put("flowRank","137");
-        map.put("G1234568",map2);
+        Map<String, Map<String, String>> map = new HashMap<>();
+        Map<String, String> map1 = new HashMap<>();
+        map1.put("carFlow", "15000");
+        map1.put("truckFlow", "25000");
+        map1.put("flow", "40000");
+        map1.put("flowRank", "237");
+        map.put("G1234567", map1);
+        Map<String, String> map2 = new HashMap<>();
+        map2.put("carFlow", "22000");
+        map2.put("truckFlow", "29000");
+        map2.put("flow", "51000");
+        map2.put("flowRank", "137");
+        map.put("G1234568", map2);
         tollsFlow.putAll(map);
         CarTruckFlowDto carTruckFlowDto = new CarTruckFlowDto();
         carTruckFlowDto.setCarFlow(0);
@@ -167,15 +165,15 @@ public class ScreenTollController {
     public CongestTotalDto congestTotal() {
         JSONObject YDTotal = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_TOLLAGE_YD_TOATL);
 
-        Map<String,Map<String,String>> map = new HashMap<>();
-        Map<String,String> map1 = new HashMap<>();
-        map1.put("congestLength","1000");
-        map1.put("closeDuration","80");
-        map.put("G1234567",map1);
-        Map<String,String> map2 = new HashMap<>();
-        map2.put("congestLength","400");
-        map2.put("closeDuration","40");
-        map.put("G1234568",map2);
+        Map<String, Map<String, String>> map = new HashMap<>();
+        Map<String, String> map1 = new HashMap<>();
+        map1.put("congestLength", "1000");
+        map1.put("closeDuration", "80");
+        map.put("G1234567", map1);
+        Map<String, String> map2 = new HashMap<>();
+        map2.put("congestLength", "400");
+        map2.put("closeDuration", "40");
+        map.put("G1234568", map2);
         YDTotal.putAll(map);
         CongestTotalDto congestTotalDto = new CongestTotalDto();
         congestTotalDto.setCongestCount(0);
@@ -204,13 +202,13 @@ public class ScreenTollController {
     public CloseTotalDto closeTotal() {
         JSONObject closeTotal = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_TOLLAGE_CLOSE_TOTAL);
 
-        Map<String,Map<String,String>> map = new HashMap<>();
-        Map<String,String> map1 = new HashMap<>();
-        map1.put("closeDuration","20");
-        map.put("G1234567",map1);
-        Map<String,String> map2 = new HashMap<>();
-        map2.put("closeDuration","220");
-        map.put("G1234568",map2);
+        Map<String, Map<String, String>> map = new HashMap<>();
+        Map<String, String> map1 = new HashMap<>();
+        map1.put("closeTime", "20");
+        map.put("G1234567", map1);
+        Map<String, String> map2 = new HashMap<>();
+        map2.put("closeTime", "220");
+        map.put("G1234568", map2);
         closeTotal.putAll(map);
         CloseTotalDto closeTotalDto = new CloseTotalDto();
         closeTotalDto.setCloseCount(0);
@@ -226,6 +224,42 @@ public class ScreenTollController {
         closeTotalDto.setCloseCount(closeTotal.size());
         closeTotalDto.setCloseTime(congestTime);
         return closeTotalDto;
+    }
+
+
+    @GetMapping("/tollBusiness")
+    @ApiOperation("收费业务")
+    public JsonResult<TollFeeDto> tollBusiness() {
+        JSONObject tollFee = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_TOLL_FEE);
+
+        Map<String,String> map = new HashMap<>();
+        map.put("yesterdayFee","12000000");
+        map.put("tollTop1","南昌西站");
+        map.put("sectionTop1","景鹰鹰瑞段");
+        map.put("ETCFee","300000000");
+        map.put("otherFee","5000000");
+        map.put("upOrDown","-2.6%");
+        tollFee.putAll(map);
+        TollFeeDto tollFeeDto = new TollFeeDto();
+        tollFeeDto.setYesterdayFee("0");
+        tollFeeDto.setTollTop1("");
+        tollFeeDto.setSectionTop1("");
+        tollFeeDto.setETCFee("0");
+        tollFeeDto.setSectionTop1("0");
+        tollFeeDto.setUpOrDown("0%");
+
+        if (tollFee == null || tollFee.isEmpty()) {
+            return JsonResult.ok(tollFeeDto);
+        }
+
+        tollFeeDto.setYesterdayFee(tollFee.getString("yesterdayFee"));
+        tollFeeDto.setTollTop1(tollFee.getString("tollTop1"));
+        tollFeeDto.setSectionTop1(tollFee.getString("sectionTop1"));
+        tollFeeDto.setETCFee(tollFee.getString("ETCFee"));
+        tollFeeDto.setOtherFee(tollFee.getString("otherFee"));
+        tollFeeDto.setUpOrDown(tollFee.getString("upOrDown"));
+
+        return JsonResult.ok(tollFeeDto);
     }
 
 }

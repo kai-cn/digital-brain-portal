@@ -14,7 +14,7 @@ public class RedisCacheConverterFactory {
 	private static void init() {
 		cache = new HashMap<>();
 		for (RedisCacheConverter<?> converter : SpringUtils.getBeans(RedisCacheConverter.class).values()) {
-			cache.put(converter.supportClass(), converter);
+			cache.put(converter.getSupportClass(), converter);
 		}
 	}
 
@@ -24,14 +24,14 @@ public class RedisCacheConverterFactory {
 	 * @param clazz
 	 * @return
 	 */
-	public static RedisCacheConverter<?> getConverter(Class<?> clazz) {
+	@SuppressWarnings("unchecked")
+	public static <T> RedisCacheConverter<T> getConverter(Class<T> clazz) {
 
 		if (cache == null) {
 			init();
 		}
 
-		return cache.get(clazz);
-
+		return (RedisCacheConverter<T>) cache.get(clazz);
 	}
 
 }

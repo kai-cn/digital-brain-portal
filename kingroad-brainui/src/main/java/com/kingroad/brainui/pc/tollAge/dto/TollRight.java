@@ -5,7 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 @Data
-@ApiModel
+@ApiModel(description = "收费站右侧面板")
 public class TollRight {
 
     @ApiModelProperty("客货比")
@@ -14,6 +14,6 @@ public class TollRight {
     @ApiModelProperty("拥堵信息统计")
     private CongestTotalDto congestTotalDto;
 
-    @ApiModelProperty("收费站封闭封闭统计")
+    @ApiModelProperty("收费站封闭信息统计")
     private CloseTotalDto closeTotalDto;
 }

@@ -5,7 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 @Data
-@ApiModel
+@ApiModel(description = "收费站封闭统计")
 public class CloseTotalDto {
 
     @ApiModelProperty("封闭个数")
