@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -30,6 +31,25 @@ public class RedisCacheConvertUtils {
 	private static CacheUtil cacheUtil;
 	// 字段注解缓存
 	private static Map<Field, RedisCacheField> fieldAnnoCache = new HashMap<>();
+	// CODE后缀
+	private static final ThreadLocal<String> SUFFIX = new ThreadLocal<>();
+
+	/**
+	 * 调用缓存并添加后缀
+	 * 
+	 * @param <R>
+	 * @param supplier
+	 * @param suffix
+	 * @return
+	 */
+	public static <R> R getCacheWithSuffix(Supplier<R> supplier, String suffix) {
+		try {
+			SUFFIX.set(suffix);
+			return supplier.get();
+		} finally {
+			SUFFIX.remove();
+		}
+	}
 
 	/**
 	 * 获取主缓存对象
@@ -39,8 +59,7 @@ public class RedisCacheConvertUtils {
 	 * @return
 	 */
 	public static <T> T getCache(Class<T> clazz) {
-		RedisCacheData anno = getCacheDataAnno(clazz);
-		return convertCacheObj(cacheUtil.getJsonByHash(anno.value()), clazz);
+		return convertCacheObj(cacheUtil.getJsonByHash(getCacheDataCode(clazz)), clazz);
 	}
 
 	/**
@@ -51,8 +70,7 @@ public class RedisCacheConvertUtils {
 	 * @return
 	 */
 	public static <T> Map<String, T> getCacheToMap(Class<T> clazz) {
-		RedisCacheData anno = getCacheDataAnno(clazz);
-		JSONObject jsonByHash = cacheUtil.getJsonByHash(anno.value());
+		JSONObject jsonByHash = cacheUtil.getJsonByHash(getCacheDataCode(clazz));
 		if (jsonByHash == null) {
 			return Collections.emptyMap();
 		}
@@ -73,8 +91,7 @@ public class RedisCacheConvertUtils {
 	 * @return
 	 */
 	public static <T> T getCacheByKey(String key, Class<T> clazz) {
-		RedisCacheData anno = getCacheDataAnno(clazz);
-		return convertCacheObj(cacheUtil.getJsonByHashCache(anno.value(), key), clazz);
+		return convertCacheObj(cacheUtil.getJsonByHashCache(getCacheDataCode(clazz), key), clazz);
 	}
 
 	/**
@@ -86,8 +103,7 @@ public class RedisCacheConvertUtils {
 	 * @return
 	 */
 	public static <T> List<T> getCacheListByKey(String key, Class<T> clazz) {
-		RedisCacheData anno = getCacheDataAnno(clazz);
-		JSONArray jsonArray = cacheUtil.getJsonArrByHashCache(anno.value(), key);
+		JSONArray jsonArray = cacheUtil.getJsonArrByHashCache(getCacheDataCode(clazz), key);
 		return IntStream.range(0, jsonArray.size()).mapToObj(i -> convertCacheObj(jsonArray.getJSONObject(i), clazz))
 				.collect(Collectors.toList());
 	}
@@ -179,12 +195,18 @@ public class RedisCacheConvertUtils {
 	}
 
 	// 获取Redis缓存对象code申明注解
-	private static RedisCacheData getCacheDataAnno(Class<?> clazz) {
+	private static String getCacheDataCode(Class<?> clazz) {
+
 		RedisCacheData anno = clazz.getAnnotation(RedisCacheData.class);
 		if (anno == null) {
 			throw new BusinessException("缓存转换失败：缓存类没有声明@RedisCacheData注解！");
 		}
-		return anno;
+
+		// 获取设置的code后缀
+		String suffix = SUFFIX.get();
+		String code = anno.value();
+		return suffix != null ? code : code + suffix;
+
 	}
 
 	// 获取类实例
