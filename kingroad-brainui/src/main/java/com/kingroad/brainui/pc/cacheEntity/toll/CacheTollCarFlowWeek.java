@@ -3,6 +3,7 @@ package com.kingroad.brainui.pc.cacheEntity.toll;
 import com.kingroad.brainui.pc.tollAge.dto.DayFlow;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
+import com.kingroad.brainui.tool.cache.enums.RedisCacheFieldTypeEnum;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -17,10 +18,10 @@ import java.util.List;
 public class CacheTollCarFlowWeek {
 
     @ApiModelProperty("客车流量")
-    @RedisCacheField("carWeekFlow")
+    @RedisCacheField(value = "carWeekFlow",type = RedisCacheFieldTypeEnum.LIST)
     private List<DayFlow> carWeekFlow;
 
     @ApiModelProperty("货车流量")
-    @RedisCacheField("truckWeekFlow")
+    @RedisCacheField(value = "truckWeekFlow",type = RedisCacheFieldTypeEnum.LIST)
     private List<DayFlow> truckWeekFlow;
 }
