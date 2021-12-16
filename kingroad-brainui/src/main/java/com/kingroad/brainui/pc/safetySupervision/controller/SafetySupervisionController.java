@@ -1,8 +1,6 @@
 package com.kingroad.brainui.pc.safetySupervision.controller;
 
-import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
-import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.electromechanical.dto.BreakdownDto;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalDto;
 import com.kingroad.brainui.pc.maintain.dto.MaintainDto;
@@ -52,10 +50,11 @@ public class SafetySupervisionController {
         countDto.setSafetySupervisionDto(result);
         countDto.setMaintainDto(result2);
         countDto.setElectromechanicalDto(result3);*/
-        Statistics statistics = new Statistics();
-        SafetySupervisionDto result = new SafetySupervisionDto("481","98.3%","94.8%","95.9%");
-        MaintainDto result2 = new MaintainDto("86%","2936","826",new PercentageDto("94.56","91.58","100","99.97","95.32","95.91"),new PercentageDto("94.56","91.58","100","99.97","95.32","95.91"),new PercentageDto("94.56","91.58","100","99.97","95.32","95.91"));
-        ElectromechanicalDto result3 = new ElectromechanicalDto("97.7%","268","196",new BreakdownDto("134","134","134"));
+
+
+        SafetySupervisionDto result = new SafetySupervisionDto(new StatisticsDto("481","98.3%","94.8%","95.9%"));
+        MaintainDto result2 = new MaintainDto(new com.kingroad.brainui.pc.maintain.dto.StatisticsDto("86%","2936","826"),new PercentageDto("94.56","91.58","100","99.97","95.32","95.91"),new PercentageDto("94.56","91.58","100","99.97","95.32","95.91"),new PercentageDto("94.56","91.58","100","99.97","95.32","95.91"));
+        ElectromechanicalDto result3 = new ElectromechanicalDto(new com.kingroad.brainui.pc.electromechanical.dto.StatisticsDto("97.7%","268","196"),new BreakdownDto("134","134","134"));
         countDto.setSafetySupervisionDto(result);
         countDto.setMaintainDto(result2);
         countDto.setElectromechanicalDto(result3);
