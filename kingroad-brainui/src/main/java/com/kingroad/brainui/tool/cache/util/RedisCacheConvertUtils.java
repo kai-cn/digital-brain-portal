@@ -70,18 +70,29 @@ public class RedisCacheConvertUtils {
 		Set<String> keySet = jsonByHash.keySet();
 		Map<String, T> resultMap = new HashMap<String, T>();
 		for (String key : keySet) {
-			resultMap.put(key, convertCacheObj(jsonByHash, key, clazz));
+			resultMap.put(key, convertCacheObj(jsonByHash.getJSONObject(key), clazz));
 		}
 		return resultMap;
 	}
 	
+	/**
+	 * 根据类型获取基础类型的Map对象
+	 * @param <T>
+	 * @param hashKey
+	 * @param clazz
+	 * @return
+	 */
 	@SuppressWarnings("unchecked")
-	private static <T> T convertCacheObj(JSONObject json, String key, Class<T> clazz){
+	public static <T> Map<String, T> getCacheToMap(String hashKey, Class<T> clazz){
 		RedisCacheConverter<?> converter = RedisCacheConverterFactory.getConverter(clazz);
-		if(converter != null && StringUtils.isNotBlank(key)) {
-			return (T)converter.convert(json, key);
+		if(converter == null) {
+			return Collections.emptyMap();
 		}
-		return convertCacheObj(json.getJSONObject(key), clazz);
+		JSONObject jsonByHash = cacheUtil.getJsonByHash(hashKey);
+		if(jsonByHash == null) {
+			return Collections.emptyMap();
+		}
+		return jsonByHash.keySet().stream().collect(Collectors.toMap(key -> key, key -> (T)converter.convert(jsonByHash, key)));
 	}
 	
 	// 转换缓存对象
