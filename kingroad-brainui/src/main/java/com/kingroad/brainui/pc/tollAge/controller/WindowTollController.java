@@ -39,6 +39,7 @@ public class WindowTollController {
         tollStableDto.setLEFT_VIDEO_URL(cacheTollInfo.getLEFT_VIDEO_URL());
         tollStableDto.setRIGHT_VIDEO_URL(cacheTollInfo.getRIGHT_VIDEO_URL());
 
+        //以下为测试数据
         CacheTollYesterdayFee tollYesterdayFee1 = new CacheTollYesterdayFee();
         CacheTollCarFlowWeek tollCarFlowWeek1 = new CacheTollCarFlowWeek();
         tollYesterdayFee1.setYesterdayMoney("500000");
@@ -48,17 +49,29 @@ public class WindowTollController {
         List<DayFlow> truckWeekFlow = new ArrayList<>();
         for (int i = 0; i < 7; i++) {
             DayFlow dayFlow = new DayFlow();
-            dayFlow.setDay("2021.12."+1+i);
-            dayFlow.setFlow(1+i+"0000");
+            dayFlow.setDay("2021.12." + 1 + i);
+            dayFlow.setFlow(1 + i + "0000");
             carWeekFlow.add(dayFlow);
-            dayFlow.setDay("2021.12."+1+i);
-            dayFlow.setFlow(2+i+"0000");
+            dayFlow.setDay("2021.12." + 1 + i);
+            dayFlow.setFlow(2 + i + "0000");
             truckWeekFlow.add(dayFlow);
         }
         tollCarFlowWeek1.setCarWeekFlow(carWeekFlow);
         tollCarFlowWeek1.setTruckWeekFlow(truckWeekFlow);
+
+        tollStableDto.setCacheTollCarFlowWeek(tollCarFlowWeek1);
+        tollStableDto.setCacheTollYesterdayFee(tollYesterdayFee1);
+        tollStableDto.setLEFT_VIDEO_URL("adaidnoqcoqhoq");
+        tollStableDto.setRIGHT_VIDEO_URL("adaedjeaicxac");
+
         return JsonResult.ok(tollStableDto);
     }
 
+
+//    @GetMapping("/oftenFlushData")
+//    public JsonResult<aa> xx() {
+//
+//        return null;
+//    }
 
 }
