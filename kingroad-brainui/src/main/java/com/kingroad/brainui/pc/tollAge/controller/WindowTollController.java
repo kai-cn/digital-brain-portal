@@ -79,17 +79,17 @@ public class WindowTollController {
         //以下为测试数据
         tollInfo.setSECTION_NAME("吉安");
         tollInfo.setTOLLGATE_CODE("G1517360310040");
-        tollInfo.setRIGHT_VIDEO_TYPE(1);
+        tollInfo.setRIGHT_VIDEO_TYPE("1");
         tollInfo.setSTATION_CODE("3611804");
-        tollInfo.setLANECOUNT(5);
-        tollInfo.setOUT_LANE_CLOSE_NUMBER(0);
-        tollInfo.setIN_LANE_OPEN_NUMBER(2);
-        tollInfo.setOUT_LANE_OPEN_NUMBER(3);
+        tollInfo.setLANECOUNT("5");
+        tollInfo.setOUT_LANE_CLOSE_NUMBER("0");
+        tollInfo.setIN_LANE_OPEN_NUMBER("2");
+        tollInfo.setOUT_LANE_OPEN_NUMBER("3");
         tollInfo.setLEFT_VIDEO_URL("c0df1925aa21421f9266de21dd192609");
         tollInfo.setTOLLGATE_NAME("");
         tollInfo.setRIGHT_VIDEO_URL("2e79ee57226d4af8ad8b598ad32a1212");
-        tollInfo.setLEFT_VIDEO_TYPE(1);
-        tollInfo.setIN_LANE_CLOSE_NUMBER(0);
+        tollInfo.setLEFT_VIDEO_TYPE("1");
+        tollInfo.setIN_LANE_CLOSE_NUMBER("0");
         tollInfo.setORGCODE("020110016");
         tollInfo.setORGNAME("南昌东管理中心");
         tollInfo.setDURATION("40分钟");
@@ -119,9 +119,9 @@ public class WindowTollController {
         tollOftenFlushDataDto.setOutLaneOpenNumber(tollInfo.getOUT_LANE_OPEN_NUMBER());
         tollOftenFlushDataDto.setOutLaneCloseNumber(tollInfo.getOUT_LANE_CLOSE_NUMBER());
         tollOftenFlushDataDto.setLanesList(lanes);
-        tollOftenFlushDataDto.setETCLaneNumber(ETCLaneNumber);
-        tollOftenFlushDataDto.setMixtureLaneNumber(mixtureLaneNumber);
-        tollOftenFlushDataDto.setMTCLaneNumber(MTCLaneNumber);
+        tollOftenFlushDataDto.setETCLaneNumber(Integer.toString(ETCLaneNumber));
+        tollOftenFlushDataDto.setMixtureLaneNumber(Integer.toString(mixtureLaneNumber));
+        tollOftenFlushDataDto.setMTCLaneNumber(Integer.toString(MTCLaneNumber));
         tollOftenFlushDataDto.setCacheTollInAndOutFlow(carFlow);
         return JsonResult.ok(tollOftenFlushDataDto);
     }

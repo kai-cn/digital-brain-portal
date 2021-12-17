@@ -25,7 +25,7 @@ public class CacheTollInfo {
 
     @ApiModelProperty("右摄像头类型")
     @RedisCacheField(value = "RIGHT_VIDEO_TYPE", type = RedisCacheFieldTypeEnum.FIELD)
-    private int RIGHT_VIDEO_TYPE;
+    private String RIGHT_VIDEO_TYPE;
 
     @ApiModelProperty("所属路段编码")
     @RedisCacheField(value = "STATION_CODE", type = RedisCacheFieldTypeEnum.FIELD)
@@ -33,19 +33,19 @@ public class CacheTollInfo {
 
     @ApiModelProperty("车道数量")
     @RedisCacheField(value = "LANECOUNT", type = RedisCacheFieldTypeEnum.FIELD)
-    private int LANECOUNT;
+    private String LANECOUNT;
 
     @ApiModelProperty("出口车道关闭数量")
     @RedisCacheField(value = "OUT_LANE_CLOSE_NUMBER", type = RedisCacheFieldTypeEnum.FIELD)
-    private int OUT_LANE_CLOSE_NUMBER;
+    private String OUT_LANE_CLOSE_NUMBER;
 
     @ApiModelProperty("入口车道开启数量")
     @RedisCacheField(value = "IN_LANE_OPEN_NUMBER", type = RedisCacheFieldTypeEnum.FIELD)
-    private int IN_LANE_OPEN_NUMBER;
+    private String IN_LANE_OPEN_NUMBER;
 
     @ApiModelProperty("出口车道开启数量")
     @RedisCacheField(value = "OUT_LANE_OPEN_NUMBER", type = RedisCacheFieldTypeEnum.FIELD)
-    private int OUT_LANE_OPEN_NUMBER;
+    private String OUT_LANE_OPEN_NUMBER;
 
     @ApiModelProperty("左摄像头url")
     @RedisCacheField(value = "LEFT_VIDEO_URL", type = RedisCacheFieldTypeEnum.FIELD)
@@ -61,11 +61,11 @@ public class CacheTollInfo {
 
     @ApiModelProperty("左摄像头类型")
     @RedisCacheField(value = "LEFT_VIDEO_TYPE", type = RedisCacheFieldTypeEnum.FIELD)
-    private int LEFT_VIDEO_TYPE;
+    private String LEFT_VIDEO_TYPE;
 
     @ApiModelProperty("入口车道关闭数量")
     @RedisCacheField(value = "IN_LANE_CLOSE_NUMBER", type = RedisCacheFieldTypeEnum.FIELD)
-    private int IN_LANE_CLOSE_NUMBER;
+    private String IN_LANE_CLOSE_NUMBER;
 
     @ApiModelProperty("所属管理中心机构编码")
     @RedisCacheField(value = "ORGCODE", type = RedisCacheFieldTypeEnum.FIELD)
