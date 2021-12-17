@@ -24,7 +24,6 @@ import java.util.stream.Collectors;
 @Service
 public class ServiceAreaEnergyServiceImpl implements ServiceAreaEnergyService {
 
-
     @Override
     public ServiceAreaTotalEnergyDto getServiceAreaTotalEnergy() {
         ServiceAreaTotalEnergyDto serviceAreaTotalEnergy = new ServiceAreaTotalEnergyDto();

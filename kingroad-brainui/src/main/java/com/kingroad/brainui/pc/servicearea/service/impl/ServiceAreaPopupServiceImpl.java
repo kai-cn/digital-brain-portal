@@ -1,6 +1,7 @@
 package com.kingroad.brainui.pc.servicearea.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.map.MapUtil;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.*;
 import com.kingroad.brainui.pc.servicearea.dto.*;
 import com.kingroad.brainui.pc.servicearea.service.*;
@@ -9,8 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
@@ -108,5 +108,95 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
             serviceAreaPopupRightDto.setServiceAreaPopupVehicleDto(popupVehicle);
         }
         return serviceAreaPopupRightDto;
+    }
+
+    @Override
+    public Set<String> getPopupCentre(PopupCentreParam param) {
+        Map<String, ServiceAreaInfo> cacheBasicMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
+        if(MapUtil.isEmpty(cacheBasicMap)){
+            log.error("method: getPopupCentre(), 服务区数据不存在");
+            return Collections.EMPTY_SET;
+        }
+        List<String> keyList = cacheBasicMap.keySet().stream().filter(key -> {
+            ServiceAreaInfo serviceAreaInfo = cacheBasicMap.get(key);
+            return !BeanUtil.isEmpty(serviceAreaInfo) && param.getDirection().equals(serviceAreaInfo.getDirection()) &&
+                    param.getServiceCode().equals(serviceAreaInfo.getServiceCode());
+        }).collect(Collectors.toList());
+        Set<String> set = new HashSet<>();
+        switch (param.getType()){
+            case 1:
+                set = outSquareMonitorResource(cacheBasicMap, keyList);
+                break;
+            case 2:
+                set = inSquareMonitorResource(cacheBasicMap, keyList);
+                break;
+            case 3:
+                set = inMonitorResource(cacheBasicMap, keyList);
+                break;
+            case 4:
+                set = outMonitorResource(cacheBasicMap, keyList);
+                break;
+            default:
+                log.error("param error, data: {}", param.getType());
+                break;
+        }
+        return set;
+    }
+
+    /**
+     * 出口监控
+     */
+    private Set<String> outMonitorResource(Map<String, ServiceAreaInfo> cacheBasicMap, List<String> keyList) {
+        Set<String> list = new HashSet<>();
+        keyList.forEach(key -> {
+            ServiceAreaInfo serviceAreaInfo = cacheBasicMap.get(key);
+            String outMonitorResource = serviceAreaInfo.getOutMonitorResource();
+            List<String> collect = Arrays.stream(outMonitorResource.split(",")).collect(Collectors.toList());
+            list.addAll(collect);
+        });
+        return list;
+    }
+
+    /**
+     * 内场监控
+     */
+    private Set<String> inMonitorResource(Map<String, ServiceAreaInfo> cacheBasicMap, List<String> keyList) {
+        Set<String> list = new HashSet<>();
+        keyList.forEach(key -> {
+            ServiceAreaInfo serviceAreaInfo = cacheBasicMap.get(key);
+            String inMonitorResource = serviceAreaInfo.getInMonitorResource();
+            List<String> collect = Arrays.stream(inMonitorResource.split(",")).collect(Collectors.toList());
+            list.addAll(collect);
+        });
+        return list;
+
+    }
+
+    /**
+     * 内广场视频
+     */
+    private Set<String> inSquareMonitorResource(Map<String, ServiceAreaInfo> cacheBasicMap, List<String> keyList) {
+        Set<String> list = new HashSet<>();
+        keyList.forEach(key -> {
+            ServiceAreaInfo serviceAreaInfo = cacheBasicMap.get(key);
+            String inSquareMonitorResource = serviceAreaInfo.getInSquareMonitorResource();
+            List<String> collect = Arrays.stream(inSquareMonitorResource.split(",")).collect(Collectors.toList());
+            list.addAll(collect);
+        });
+        return list;
+    }
+
+    /**
+     * 外广场
+     */
+    private Set<String> outSquareMonitorResource(Map<String, ServiceAreaInfo> cacheBasicMap, List<String> keyList) {
+        Set<String> list = new HashSet<>();
+        keyList.forEach(key -> {
+            ServiceAreaInfo serviceAreaInfo = cacheBasicMap.get(key);
+            String outSquareMonitorResource = serviceAreaInfo.getOutSquareMonitorResource();
+            List<String> collect = Arrays.stream(outSquareMonitorResource.split(",")).collect(Collectors.toList());
+            list.addAll(collect);
+        });
+        return list;
     }
 }

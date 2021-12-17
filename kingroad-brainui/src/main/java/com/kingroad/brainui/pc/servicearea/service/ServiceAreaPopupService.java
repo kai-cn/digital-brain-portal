@@ -5,6 +5,8 @@ import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaEnergy;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaRevenue;
 import com.kingroad.brainui.pc.servicearea.dto.*;
 
+import java.util.Set;
+
 /**
  * @author yf
  * @date 2021/12/16
@@ -24,4 +26,6 @@ public interface ServiceAreaPopupService {
     ServiceAreaPopupVehicleDto getPopupVehicle(BaseRequestParam param);
 
     ServiceAreaPopupRightDto getPopupRight(BaseRequestParam param);
+
+    Set<String> getPopupCentre(PopupCentreParam param);
 }

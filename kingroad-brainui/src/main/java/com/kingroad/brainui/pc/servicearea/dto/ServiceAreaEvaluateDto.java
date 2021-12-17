@@ -24,7 +24,10 @@ public class ServiceAreaEvaluateDto extends BaseDto{
     @ApiModelProperty("投诉处理率")
     private String complainHandle;
 
-    @ApiModelProperty("类型  1: 100%, 2: [95%, 100%), 3: [90%, 95%), 4: [85%, 90%), 5: <85%")
-    private Integer type;
-
+    /**
+     * 类型
+     * 默认0
+     */
+    @ApiModelProperty("类型 默认0, 0: 不存在或数据错误 1: 100%, 2: [95%, 100%), 3: [90%, 95%), 4: [85%, 90%), 5: <85%")
+    private Integer type = 0;
 }

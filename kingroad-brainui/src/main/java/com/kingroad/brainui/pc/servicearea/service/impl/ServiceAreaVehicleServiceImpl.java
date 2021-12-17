@@ -44,7 +44,7 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
                 log.error("method:getServiceAreaVehicleList(), 服务区数据不存在");
                 return false;
             }
-            return "0".equals(serviceAreaInfo.getDirection());
+            return "1".equals(serviceAreaInfo.getDirection());
         }).map(key  -> {
             JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key);
             // 服务区信息
@@ -53,6 +53,7 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
             ServiceAreaVehicleDto vehicleDto = new ServiceAreaVehicleDto();
             vehicleDto.setStatus(jsonObject.size() > 0  ? 1 : 0);
             vehicleDto.setServiceCode(serviceAreaInfo.getServiceCode());
+            vehicleDto.setServiceName(serviceAreaInfo.getServiceName());
             vehicleDto.setIdCard(serviceAreaInfo.getIdCard());
             vehicleDto.setLatitude(serviceAreaInfo.getLatitude());
             vehicleDto.setLongitude(serviceAreaInfo.getLongitude());

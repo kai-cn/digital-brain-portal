@@ -45,7 +45,7 @@ public class ServiceAreaWarnServiceImpl implements ServiceAreaWarnService {
                 log.error("method:getServiceAreaWarnList(), 服务区数据不存在");
                 return false;
             }
-            return "0".equals(serviceAreaInfo.getDirection());
+            return "1".equals(serviceAreaInfo.getDirection());
         }).map(key -> {
             ServiceAreaWarnDto serviceAreaWarnDto = new ServiceAreaWarnDto();
             ServiceAreaInfo serviceAreaInfo = serviceAreaInfoMap.get(key);
