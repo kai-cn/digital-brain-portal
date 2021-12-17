@@ -1,32 +1,21 @@
 package com.kingroad.brainui.pc.cacheEntity.business;
 
+import com.kingroad.brainui.pc.cacheEntity.business.inside.MaintenanceOperationDto;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
+import com.kingroad.brainui.tool.cache.enums.RedisCacheFieldTypeEnum;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+
+import java.util.List;
 
 @Data
 @ApiModel(description = "养护详细信息")
 @RedisCacheData("CACHE_MAINTAIN_DETAIL")
 public class CacheMaintainDetail {
 
-    static String maintenanceOperation = "maintenanceOperation";
-
-    @ApiModelProperty("路段名称")
-    @RedisCacheField("sectionName")
-    private String sectionName;
-
-    @ApiModelProperty("路段编码")
-    @RedisCacheField("sectionCode")
-    private String sectionCode;
-
-    @ApiModelProperty("经度")
-    @RedisCacheField("longitude")
-    private String longitude;
-
-    @ApiModelProperty("纬度")
-    @RedisCacheField("latitude")
-    private String latitude;
-
+    @ApiModelProperty("维修作业点")
+    @RedisCacheField(value = "maintenanceOperation", type = RedisCacheFieldTypeEnum.LIST)
+    private List<MaintenanceOperationDto> maintenanceOperation;
 }

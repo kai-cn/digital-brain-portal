@@ -11,8 +11,6 @@ import lombok.Data;
 @RedisCacheData("CACHE_MAINTAIN_CAR")
 public class CacheMaintainCar {
 
-//    static String chepaihao = "tunnel";
-
     @ApiModelProperty("机构名称")
     @RedisCacheField("orgName")
     private String orgName;
