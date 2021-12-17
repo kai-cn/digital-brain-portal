@@ -170,7 +170,7 @@ public class RedisCacheConvertUtils {
 				// 将缓存属性转换为LIST
 				JSONArray jsonArray = jsonObject.getJSONArray(anno.value());
 				Class<?> listInnerClass = getListInnerClass(field);
-				RedisCacheConverter<?> innerClassConverter = RedisCacheConverterFactory.getConverter(field.getType());
+				RedisCacheConverter<?> innerClassConverter = RedisCacheConverterFactory.getConverter(listInnerClass);
 				List<?> innerList = null;
 				if (innerClassConverter != null) {
 					innerList = IntStream.range(0, jsonArray.size())
