@@ -1,6 +1,8 @@
 package com.kingroad.brainui.pc.monitor.controller;
 
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.pc.cacheEntity.basics.MonitorResourceLane;
+import com.kingroad.brainui.pc.cacheEntity.section.SectionYesterdayFirstCache;
 import com.kingroad.brainui.pc.monitor.dto.MonitorDto;
 import com.kingroad.brainui.pc.monitor.dto.MonitorTypeDto;
 import com.kingroad.brainui.resultutils.JsonResult;
@@ -34,26 +36,38 @@ public class MonitorController {
         String type = dto.getType();
         switch (type) {
             case "1":// 道路
-                result = getMonitorList(ElectromechanicalConstantPC.MONITOR_RESOURCE_LANE);
+                result = getSectionMonitorList();
                 break;
-            case "2":// 收费站
-                result = getMonitorList(ElectromechanicalConstantPC.TOLL_CACHE);
+            /*case "2":// 收费站
+                result = getTollMonitorList();
                 break;
             case "3":// 隧道
-                result = getMonitorList("");
+                result = getTunnelMonitorList();
                 break;
             case "4":// 服务区
-                result = getMonitorList("");
-                break;
+                result = getServiceMonitorList();
+                break;*/
             default:// 道路
-                result = getMonitorList(ElectromechanicalConstantPC.MONITOR_RESOURCE_LANE);
+                result = getSectionMonitorList();
         }
         return JsonResult.ok(result);
     }
 
-    public List<MonitorDto> getMonitorList(String hash){
-        Map<String, MonitorDto> cacheToMap = RedisCacheConvertUtils.getCacheToMap(MonitorDto.class);
-        List<MonitorDto> collect = cacheToMap.values().stream().collect(Collectors.toList());
+    public List<MonitorDto> getSectionMonitorList(){
+        Map<String, MonitorResourceLane> cacheToMap = RedisCacheConvertUtils.getCacheToMap(MonitorResourceLane.class);
+        List<MonitorDto> collect = cacheToMap.values().stream()
+                .map(obj -> {
+                    MonitorDto monitorDto = new MonitorDto(
+                            obj.getCameraIndexCode(),
+                            obj.getName(),
+                            obj.getStatus(),
+                            obj.getCameraType(),
+                            obj.getLongitude(),
+                            obj.getLatitude()
+                    );
+                    return monitorDto;
+                })
+                .collect(Collectors.toList());
         return collect;
     }
 

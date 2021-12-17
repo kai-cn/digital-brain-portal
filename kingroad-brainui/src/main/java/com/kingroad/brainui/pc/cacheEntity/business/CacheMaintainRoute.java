@@ -8,4 +8,6 @@ import lombok.Data;
 @ApiModel(description = "养护巡查路段")
 @RedisCacheData("CACHE_MAINTAIN_ROUTE")
 public class CacheMaintainRoute {
+
+
 }

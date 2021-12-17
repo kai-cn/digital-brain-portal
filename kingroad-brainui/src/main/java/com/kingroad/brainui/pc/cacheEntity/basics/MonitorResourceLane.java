@@ -15,7 +15,7 @@ import java.util.List;
 @Data
 @ApiModel(description = "道路监控点资源信息")
 @RedisCacheData("MONITOR_RESOURCE_LANE")
-public class MONITOR_RESOURCE_LANE {
+public class MonitorResourceLane {
 
     @ApiModelProperty("监控点编号")
     @RedisCacheField("cameraIndexCode")
@@ -30,8 +30,8 @@ public class MONITOR_RESOURCE_LANE {
     private String status;
 
     @ApiModelProperty("监控资源类型[0:枪机,1:半球,2:快球,3:带云机]")
-    @RedisCacheField("camera_type")
-    private String camera_type;
+    @RedisCacheField("cameraType")
+    private String cameraType;
 
     @ApiModelProperty("经度")
     @RedisCacheField("longitude")

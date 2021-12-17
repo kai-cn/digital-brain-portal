@@ -11,6 +11,11 @@ import lombok.Data;
 @RedisCacheData("CACHE_MAINTAIN")
 public class CacheMaintain {
 
+    static String statistics = "statistics";
+    static String road = "road";
+    static String bridge = "bridge";
+    static String tunnel = "tunnel";
+
     @ApiModelProperty("巡查覆盖率")
     @RedisCacheField("patrolCoverage")
     private String patrolCoverage;

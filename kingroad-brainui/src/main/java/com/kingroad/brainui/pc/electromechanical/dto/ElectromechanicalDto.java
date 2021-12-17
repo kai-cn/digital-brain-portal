@@ -14,15 +14,10 @@ import java.util.List;
 @ApiModel(description = "机电统计实体类")
 public class ElectromechanicalDto {
 
-    @ApiModelProperty("接入设备总在线率")
-    private String onlineEquipment;
+    @ApiModelProperty("统计字段")
+    private StatisticsDto statistics;
 
-    @ApiModelProperty("故障数")
-    private String breakdownCount;
-
-    @ApiModelProperty("维修数")
-    private String maintainCount;
-
-    @ApiModelProperty("故障详情")
+    @ApiModelProperty("故障数量详情")
     private BreakdownDto breakdownDetail;
+
 }

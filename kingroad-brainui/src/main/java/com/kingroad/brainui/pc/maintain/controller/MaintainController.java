@@ -37,8 +37,9 @@ public class MaintainController {
         }
         MaintainDto result = json.getJSONObject("data").toJavaObject(MaintainDto.class);*/
 
+        StatisticsDto statisticsDto = new StatisticsDto("86%","2936","826");
         PercentageDto dto = new PercentageDto("94.56","91.58","100","99.97","95.32","95.91");
-        MaintainDto result = new MaintainDto("86%","2936","826",dto,dto,dto);
+        MaintainDto result = new MaintainDto(statisticsDto,dto,dto,dto);
 
         return JsonResult.ok(result);
     }
