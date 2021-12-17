@@ -26,8 +26,8 @@ public class ElectromechanicalController {
     @Autowired
     private CacheUtil cache;
 
-    @GetMapping("/count")
-    @ApiOperation("机电数据统计")
+//    @GetMapping("/count")
+//    @ApiOperation("机电数据统计")
     public JsonResult<ElectromechanicalDto> getElectromechanical(){
         /*Map<String, CacheElectromechanical> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheElectromechanical.class);
         if(cacheToMap.size()==0){

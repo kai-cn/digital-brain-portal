@@ -26,8 +26,8 @@ public class MaintainController {
     @Autowired
     private CacheUtil cache;
 
-    @GetMapping("/count")
-    @ApiOperation("养护数据统计")
+//    @GetMapping("/count")
+//    @ApiOperation("养护数据统计")
     public JsonResult<MaintainDto> getMaintain(){
         /*JSONObject json = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN);
         if(json == null || json.isEmpty()){
@@ -38,8 +38,9 @@ public class MaintainController {
         MaintainDto result = json.getJSONObject("data").toJavaObject(MaintainDto.class);*/
 
         StatisticsDto statisticsDto = new StatisticsDto("86%","2936","826");
-        PercentageDto dto = new PercentageDto("94.56","91.58","100","99.97","95.32","95.91");
-        MaintainDto result = new MaintainDto(statisticsDto,dto,dto,dto);
+        PercentageDto percentageDto = new PercentageDto("94.56","91.58","100","99.97","95.32","95.91");
+        ClassDto classDto = new ClassDto("10","10","10","10","10","10");
+        MaintainDto result = new MaintainDto(statisticsDto,percentageDto,classDto,classDto);
 
         return JsonResult.ok(result);
     }
