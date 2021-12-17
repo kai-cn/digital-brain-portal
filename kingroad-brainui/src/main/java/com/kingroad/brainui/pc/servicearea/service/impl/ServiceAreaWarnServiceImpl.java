@@ -1,8 +1,9 @@
 package com.kingroad.brainui.pc.servicearea.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
-import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaWarn;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaWarnDto;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaWarnService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
@@ -25,9 +26,9 @@ public class ServiceAreaWarnServiceImpl implements ServiceAreaWarnService {
     @Override
     public List<ServiceAreaWarnDto> getServiceAreaWarnList() {
         // 获取服务器预警状态数据
-        Map<String, ServiceAreaWarn> serviceAreaWarnMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaWarn.class);
-        if (BeanUtil.isEmpty(serviceAreaWarnMap) || serviceAreaWarnMap.size() <= 0){
-            log.error("method:getServiceAreaWarnList(), 服务区数据不存在");
+        JSONObject cacheJsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_STATUS);
+        if (BeanUtil.isEmpty(cacheJsonObject) || cacheJsonObject.size() <= 0){
+            log.error("method:getServiceAreaWarnList(), 服务区预警数据不存在");
             return Collections.emptyList();
         }
 
@@ -42,19 +43,14 @@ public class ServiceAreaWarnServiceImpl implements ServiceAreaWarnService {
             // 筛选上行数据
             ServiceAreaInfo serviceAreaInfo = serviceAreaInfoMap.get(v);
             if(BeanUtil.isEmpty(serviceAreaInfo)){
-                log.error("method:getServiceAreaWarnList(), 服务区数据不存在");
                 return false;
             }
             return "1".equals(serviceAreaInfo.getDirection());
         }).map(key -> {
             ServiceAreaWarnDto serviceAreaWarnDto = new ServiceAreaWarnDto();
             ServiceAreaInfo serviceAreaInfo = serviceAreaInfoMap.get(key);
-            ServiceAreaWarn serviceAreaWarn = serviceAreaWarnMap.get(key);
-            if(BeanUtil.isEmpty(serviceAreaWarn)){
-                log.error("method:getServiceAreaWarnList(), 预警数据不存在");
-                return serviceAreaWarnDto;
-            }
-            serviceAreaWarnDto.setStatus(serviceAreaWarn.getStatus());
+            Object status = cacheJsonObject.get(key);
+            serviceAreaWarnDto.setStatus(status == null ? "-1" : String.valueOf(status));
             serviceAreaWarnDto.setServiceCode(serviceAreaInfo.getServiceCode());
             serviceAreaWarnDto.setIdCard(serviceAreaInfo.getIdCard());
             serviceAreaWarnDto.setServiceName(serviceAreaInfo.getServiceName());

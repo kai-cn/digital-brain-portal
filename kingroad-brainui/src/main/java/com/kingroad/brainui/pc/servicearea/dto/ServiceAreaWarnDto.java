@@ -16,7 +16,7 @@ public class ServiceAreaWarnDto extends BaseDto {
     /**
      *  0:正常，1：封闭，2:拥堵预警，3:火灾预警
      */
-    @ApiModelProperty("状态， 0:正常，1：封闭，2:拥堵预警，3:火灾预警")
+    @ApiModelProperty("状态，-1: 异常数据或数据不存在 0:正常，1：封闭，2:拥堵预警，3:火灾预警")
     private String status;
 
 }
