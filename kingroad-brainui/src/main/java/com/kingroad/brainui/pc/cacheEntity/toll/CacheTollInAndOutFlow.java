@@ -2,6 +2,7 @@ package com.kingroad.brainui.pc.cacheEntity.toll;
 
 import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
+import com.kingroad.brainui.tool.cache.enums.RedisCacheFieldTypeEnum;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -12,20 +13,20 @@ import lombok.Data;
 public class CacheTollInAndOutFlow {
 
     @ApiModelProperty("入口车流量")
-    @RedisCacheField("inCarFlow")
+    @RedisCacheField(value = "inCarFlow",type = RedisCacheFieldTypeEnum.FIELD)
     private String inCarFlow;
 
     @ApiModelProperty("入口车排名")
-    @RedisCacheField("inCarFlowRank")
+    @RedisCacheField(value = "inCarFlowRank",type = RedisCacheFieldTypeEnum.FIELD)
     private String inCarFlowRank;
 
 
     @ApiModelProperty("出口车流量")
-    @RedisCacheField("outCarFlow")
+    @RedisCacheField(value = "outCarFlow",type = RedisCacheFieldTypeEnum.FIELD)
     private String outCarFlow;
 
 
     @ApiModelProperty("出口车排名")
-    @RedisCacheField("outCarFlowRank")
+    @RedisCacheField(value = "outCarFlowRank",type = RedisCacheFieldTypeEnum.FIELD)
     private String outCarFlowRank;
 }

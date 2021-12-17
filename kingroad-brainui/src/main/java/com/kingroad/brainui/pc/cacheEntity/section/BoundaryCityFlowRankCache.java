@@ -1,10 +1,14 @@
 package com.kingroad.brainui.pc.cacheEntity.section;
 
+import com.kingroad.brainui.pc.cacheEntity.section.inside.BoundaryCityInsideDto;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
+import com.kingroad.brainui.tool.cache.enums.RedisCacheFieldTypeEnum;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+
+import java.util.List;
 
 /**
  * @Author: jiaokunpeng
@@ -15,29 +19,11 @@ import lombok.Data;
 @RedisCacheData("BOUNDARY_CITY_FLOW_RANK_CACHE")
 public class BoundaryCityFlowRankCache {
 
-    /**固定的键*/
-    /**省界流量*/
-    private static String boundaryFlowList = "boundaryFlowList";
-    /**地市流量*/
-    private static String cityFlowList = "cityFlowList";
+    @ApiModelProperty("流量")
+    @RedisCacheField(value = "boundaryFlowList", type = RedisCacheFieldTypeEnum.LIST)
+    private List<BoundaryCityInsideDto> boundaryFlowList;
 
-    @ApiModelProperty("省界名称")
-    @RedisCacheField("total")
-    private String name;
-
-    @ApiModelProperty("总流量")
-    @RedisCacheField("firstNum")
-    private String flowCount;
-
-    @ApiModelProperty("出口流量")
-    @RedisCacheField("sectionCode")
-    private String sectionCode;
-
-    @ApiModelProperty("入口流量")
-    @RedisCacheField("flowIn")
-    private String flowIn;
-
-    @ApiModelProperty("总流量排名")
-    @RedisCacheField("rank")
-    private String rank;
+    @ApiModelProperty("流量")
+    @RedisCacheField(value = "cityFlowList", type = RedisCacheFieldTypeEnum.LIST)
+    private List<BoundaryCityInsideDto> cityFlowList;
 }

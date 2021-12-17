@@ -55,7 +55,7 @@ public class VideoCloudController {
         List<VideoCloudInfoDto> result = null;
         switch (dto.getType()) {
             case ElectromechanicalConstant.VIDEO_ROAD://道路监控
-                result = getVideoInfo(ElectromechanicalConstant.MONITOR_RESOURCE_LANE_CACHE,
+                result = getVideoRoadInfo(ElectromechanicalConstant.MONITOR_RESOURCE_LANE_CACHE,
                         "name",
                         ElectromechanicalConstant.VIDEO_ROAD,
                         "latitude","longitude","installPlace");
@@ -86,7 +86,34 @@ public class VideoCloudController {
     }
 
     /**
-     * 获取服务区视频信息
+     * 获取道路视频信息
+     * @param cacheKey 缓存 key
+     * @param nameKey   设备[设施]名称key
+     * @param videoType 视频类型
+     * @return
+     */
+    private List<VideoCloudInfoDto> getVideoRoadInfo(String cacheKey,String nameKey,String videoType,
+                                                 String latitudeKry,String longitudeKey,String orgNameKey){
+
+        JSONObject jsonData = cache.getJsonByHash(cacheKey);
+        List<VideoCloudInfoDto> list = jsonData.keySet().stream().map(key -> {
+            VideoCloudInfoDto dto = new VideoCloudInfoDto();
+            dto.setDeviceId(key);
+            dto.setName(jsonData.getJSONObject(key).getString(nameKey));
+            dto.setType(videoType);
+            dto.setLatitude(jsonData.getJSONObject(key).getString(latitudeKry));
+            dto.setLongitude(jsonData.getJSONObject(key).getString(longitudeKey));
+            dto.setOrgName(jsonData.getJSONObject(key).getString(orgNameKey));
+            //新增 监控资源类型 和 监控资源状态
+            dto.setCameraType(jsonData.getJSONObject(key).getString("cameraType"));
+            dto.setStatus(jsonData.getJSONObject(key).getString("status"));
+            return dto;
+        }).collect(Collectors.toList());
+        return list;
+    }
+
+    /**
+     * 获取收费站/服务区视频信息
      * @param cacheKey 缓存 key
      * @param nameKey   设备[设施]名称key
      * @param videoType 视频类型

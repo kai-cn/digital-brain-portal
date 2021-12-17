@@ -2,6 +2,7 @@ package com.kingroad.brainui.pc.cacheEntity.toll;
 
 import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
+import com.kingroad.brainui.tool.cache.enums.RedisCacheFieldTypeEnum;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -12,34 +13,34 @@ import lombok.Data;
 public class CacheTollLane {
 
     @ApiModelProperty("所属收费站国编")
-    @RedisCacheField("tollCode")
+    @RedisCacheField(value = "tollCode",type = RedisCacheFieldTypeEnum.FIELD)
     private String tollCode;
 
     @ApiModelProperty("车道名称")
-    @RedisCacheField("name")
+    @RedisCacheField(value = "name",type = RedisCacheFieldTypeEnum.FIELD)
     private String name;
 
 
     @ApiModelProperty("车道编码")
-    @RedisCacheField("code")
+    @RedisCacheField(value = "code",type = RedisCacheFieldTypeEnum.FIELD)
     private String code;
 
 
     @ApiModelProperty("经度")
-    @RedisCacheField("lon")
+    @RedisCacheField(value = "lon",type = RedisCacheFieldTypeEnum.FIELD)
     private String lon;
 
     @ApiModelProperty("纬度")
-    @RedisCacheField("lat")
+    @RedisCacheField(value = "lat",type = RedisCacheFieldTypeEnum.FIELD)
     private String lat;
 
     @ApiModelProperty("所属管理中心机构编码")
-    @RedisCacheField("orgCode")
+    @RedisCacheField(value = "orgCode",type = RedisCacheFieldTypeEnum.FIELD)
     private String orgCode;
 
 
     @ApiModelProperty("所属机构名称")
-    @RedisCacheField("orgName")
+    @RedisCacheField(value = "orgName",type = RedisCacheFieldTypeEnum.FIELD)
     private String orgName;
 
 

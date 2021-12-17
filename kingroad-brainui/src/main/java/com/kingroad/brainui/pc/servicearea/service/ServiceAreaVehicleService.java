@@ -15,4 +15,11 @@ public interface ServiceAreaVehicleService {
      * @return 两客一危列表
      */
     List<ServiceAreaVehicleDto> getServiceAreaVehicleList();
+
+    /**
+     * 弹窗两客一危
+     * @param param 参数
+     * @return 两客一危
+     */
+    ServiceAreaPopupVehicleDto getPopupVehicle(BaseRequestParam param);
 }

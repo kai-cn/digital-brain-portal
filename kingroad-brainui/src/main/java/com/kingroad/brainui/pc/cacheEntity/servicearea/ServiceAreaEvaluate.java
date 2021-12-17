@@ -1,4 +1,4 @@
-package com.kingroad.brainui.pc.servicearea.entity;
+package com.kingroad.brainui.pc.cacheEntity.servicearea;
 
 import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
@@ -18,11 +18,11 @@ public class ServiceAreaEvaluate {
 
     @ApiModelProperty("满意度")
     @RedisCacheField(value = "satisfaction")
-    private Double satisfaction;
+    private String satisfaction;
 
     @ApiModelProperty("投诉处理率")
     @RedisCacheField(value = "complainHandle")
-    private Double complainHandle;
+    private String complainHandle;
 
     @ApiModelProperty("环境卫生")
     @RedisCacheField(value = "environment")

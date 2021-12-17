@@ -1,8 +1,7 @@
-package com.kingroad.brainui.pc.servicearea.entity;
+package com.kingroad.brainui.pc.cacheEntity.servicearea;
 
 import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
-import com.kingroad.brainui.tool.cache.enums.RedisCacheFieldTypeEnum;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -29,10 +28,10 @@ public class ServiceAreaRevenue {
     private Integer cashYesterdayRank;
 
     @ApiModelProperty("上一年近一周收银流水")
-    @RedisCacheField(value = "lastYearWeek", type = RedisCacheFieldTypeEnum.LIST)
+//    @RedisCacheField(value = "lastYearWeek", type = RedisCacheFieldTypeEnum.LIST)
     private List<Map<String, Object>> lastYearWeek;
 
     @ApiModelProperty("本年近一周收银流水")
-    @RedisCacheField(value = "currentYearWeek", type = RedisCacheFieldTypeEnum.LIST)
+//    @RedisCacheField(value = "currentYearWeek", type = RedisCacheFieldTypeEnum.LIST)
     private List<Map<String, Object>> currentYearWeek;
 }
