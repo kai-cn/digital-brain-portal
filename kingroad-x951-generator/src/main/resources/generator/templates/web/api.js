@@ -5,7 +5,7 @@
  * @CreateDate ${date?string('yyyy-MM-dd hh:mm:ss')}
  * @Desc X951代码生成器-WebApi模板kingraod
  */
-import * as request from "@/utils/request";
+import request from "@/utils/request";
 
 export default {
 <#list data as apiData>
