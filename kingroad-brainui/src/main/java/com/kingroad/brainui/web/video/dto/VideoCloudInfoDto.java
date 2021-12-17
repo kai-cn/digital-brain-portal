@@ -30,8 +30,8 @@ public class VideoCloudInfoDto {
 	private String lenType;
 
 	@ApiModelProperty("新增字段：监控资源类型[0:枪机,1:半球,2:快球,3:带云机]")
-	private String cameraType = ((int) (Math.random()*4))+"";
+	private String cameraType;
 
 	@ApiModelProperty("新增字段：监控资源状态[0:离线,1:在线]")
-	private String status = ((int) (Math.random()*2))+"";
+	private String status;
 }
