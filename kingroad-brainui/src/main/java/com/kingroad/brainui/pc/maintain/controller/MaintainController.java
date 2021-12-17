@@ -48,7 +48,7 @@ public class MaintainController {
 
     @GetMapping("/detail")
     @ApiOperation("养护详细信息")
-    public JsonResult<List<MaintainDetailDto>> getMaintainDetail(){
+    public JsonResult<MaintainDetailDto> getMaintainDetail(){
         /*JSONObject json = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN_DETAIL);
         if(json == null || json.isEmpty()){
             List<MaintainDetailDto> result = new ArrayList<>();
@@ -58,9 +58,11 @@ public class MaintainController {
         }
         List<MaintainDetailDto> result = json.getJSONArray("maintenanceOperation").toJavaList(MaintainDetailDto.class);*/
 
-        List<MaintainDetailDto> result = new ArrayList<>();
-        MaintainDetailDto dto = new MaintainDetailDto("吉安管理中心","030000011","116.31995637051689","27.960477044132954");
-        result.add(dto);
+        MaintainDetailDto result = new MaintainDetailDto();
+        List<OperationPoint> pointList = new ArrayList<>();
+        OperationPoint dto = new OperationPoint("吉安管理中心","030000011","116.31995637051689","27.960477044132954");
+        pointList.add(dto);
+        result.setMaintenanceOperation(pointList);
         return JsonResult.ok(result);
     }
 
