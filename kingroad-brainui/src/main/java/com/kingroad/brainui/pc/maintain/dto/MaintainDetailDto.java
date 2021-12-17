@@ -6,21 +6,16 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@ApiModel(description = "维修作业点实体类")
+@ApiModel(description = "养护详细信息实体类")
 public class MaintainDetailDto {
 
-    @ApiModelProperty("机构名称")
-    private String orgName;
+    @ApiModelProperty("维修作业点")
+    private List<OperationPoint> maintenanceOperation;
 
-    @ApiModelProperty("机构编码")
-    private String orgCode;
 
-    @ApiModelProperty("经度")
-    private String longitude;
-
-    @ApiModelProperty("纬度")
-    private String latitude;
 }
