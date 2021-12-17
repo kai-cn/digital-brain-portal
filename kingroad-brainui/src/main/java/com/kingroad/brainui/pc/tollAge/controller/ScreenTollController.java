@@ -26,25 +26,25 @@ import java.util.Map;
 @RequestMapping("pc/screenToll")
 public class ScreenTollController {
 
-    @GetMapping("/tollsList")
-    @ApiOperation("获取所有收费站")
-    public JsonResult<List<ScreenTollDto>> sectionMonitorList() {
-        Map<String, TollCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(TollCache.class);
-        List<ScreenTollDto> result = new ArrayList<>();
-        if (cacheToMap.isEmpty()) {
-            return JsonResult.ok(result);
-        }
-
-        for (String key : cacheToMap.keySet()) {
-            ScreenTollDto screenTollDto = new ScreenTollDto();
-            screenTollDto.setTollCode(key);
-            screenTollDto.setTollName(cacheToMap.get(key).getTollName());
-            screenTollDto.setLongitude(cacheToMap.get(key).getLongitude());
-            screenTollDto.setLatitude(cacheToMap.get(key).getLatitude());
-            result.add(screenTollDto);
-        }
-        return JsonResult.ok(result);
-    }
+//    @GetMapping("/tollsList")
+//    @ApiOperation("获取所有收费站")
+//    public JsonResult<List<ScreenTollDto>> sectionMonitorList() {
+//        Map<String, TollCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(TollCache.class);
+//        List<ScreenTollDto> result = new ArrayList<>();
+//        if (cacheToMap.isEmpty()) {
+//            return JsonResult.ok(result);
+//        }
+//
+//        for (String key : cacheToMap.keySet()) {
+//            ScreenTollDto screenTollDto = new ScreenTollDto();
+//            screenTollDto.setTollCode(key);
+//            screenTollDto.setTollName(cacheToMap.get(key).getTollName());
+//            screenTollDto.setLongitude(cacheToMap.get(key).getLongitude());
+//            screenTollDto.setLatitude(cacheToMap.get(key).getLatitude());
+//            result.add(screenTollDto);
+//        }
+//        return JsonResult.ok(result);
+//    }
 
     @GetMapping("/tollClose")
     @ApiOperation("收费站封闭")
