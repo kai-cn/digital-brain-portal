@@ -1,4 +1,4 @@
-package com.kingroad.brainui.pc.servicearea.entity;
+package com.kingroad.brainui.pc.cacheEntity.servicearea;
 
 import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;

@@ -1,6 +1,6 @@
 package com.kingroad.brainui.pc.servicearea.dto;
 
-import com.kingroad.brainui.pc.servicearea.entity.ServiceAreaEnergy;
+import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaEnergy;
 import io.swagger.annotations.ApiModel;
 import lombok.Data;
 

@@ -12,21 +12,21 @@ import lombok.NoArgsConstructor;
 @ApiModel(description = "百分比")
 public class PercentageDto {
 
-    @ApiModelProperty
+    @ApiModelProperty("RQI")
     private String RQI;
 
-    @ApiModelProperty
+    @ApiModelProperty("SRI")
     private String SRI;
 
-    @ApiModelProperty
+    @ApiModelProperty("PSSI")
     private String PSSI;
 
-    @ApiModelProperty
+    @ApiModelProperty("PBI")
     private String PBI;
 
-    @ApiModelProperty
+    @ApiModelProperty("RDI")
     private String RDI;
 
-    @ApiModelProperty
+    @ApiModelProperty("PCI")
     private String PCI;
 }

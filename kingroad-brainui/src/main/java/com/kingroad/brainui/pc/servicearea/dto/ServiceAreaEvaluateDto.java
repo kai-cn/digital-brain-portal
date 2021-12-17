@@ -16,12 +16,15 @@ public class ServiceAreaEvaluateDto extends BaseDto{
      * 满意度
      */
     @ApiModelProperty("满意度")
-    private Double satisfaction;
+    private String satisfaction;
 
     /**
      * 投诉处理率
      */
     @ApiModelProperty("投诉处理率")
-    private Double complainHandle;
+    private String complainHandle;
+
+    @ApiModelProperty("类型  1: 100%, 2: [95%, 100%), 3: [90%, 95%), 4: [85%, 90%), 5: <85%")
+    private Integer type;
 
 }

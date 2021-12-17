@@ -2,11 +2,11 @@ package com.kingroad.brainui.pc.servicearea.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.map.MapUtil;
+import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
+import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaRevenue;
 import com.kingroad.brainui.pc.servicearea.dto.BaseRequestParam;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaRevenueDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaTotalRevenueDto;
-import com.kingroad.brainui.pc.servicearea.entity.ServiceAreaInfo;
-import com.kingroad.brainui.pc.servicearea.entity.ServiceAreaRevenue;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaRevenueService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -26,7 +26,7 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
 
     @Override
     public List<ServiceAreaRevenueDto> getServiceAreaRevenueList() {
-        // 获取服务器预警状态数据
+        // 获取服务区营收数据
         Map<String, ServiceAreaRevenue> serviceAreaRevenueMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaRevenue.class);
         if (MapUtil.isEmpty(serviceAreaRevenueMap)){
             return Collections.emptyList();
@@ -37,15 +37,19 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
         if (MapUtil.isEmpty(serviceAreaInfoMap)){
             return Collections.emptyList();
         }
-
-        return serviceAreaInfoMap.keySet().stream().map(key -> {
+        // todo 测试
+        return serviceAreaInfoMap.keySet().stream().filter(v -> {
+            // 筛选上行数据
+            ServiceAreaInfo serviceAreaInfo = serviceAreaInfoMap.get(v);
+            if(BeanUtil.isEmpty(serviceAreaInfo)){
+                log.error("method:getServiceAreaRevenueList(), 服务区数据不存在");
+                return false;
+            }
+            return "0".equals(serviceAreaInfo.getDirection());
+        }).map(key -> {
             ServiceAreaRevenueDto serviceAreaRevenueDto = new ServiceAreaRevenueDto();
             // 基础信息实体类
             ServiceAreaInfo serviceAreaInfo = serviceAreaInfoMap.get(key);
-            if(BeanUtil.isEmpty(serviceAreaInfo)){
-                log.error("method:getServiceAreaRevenueList(), 服务区数据不存在");
-                return serviceAreaRevenueDto;
-            }
             // 转成营收实体类
             ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.get(key);
             if(BeanUtil.isEmpty(serviceAreaRevenue)){
@@ -56,6 +60,8 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
             serviceAreaRevenueDto.setCashYesterday(serviceAreaRevenue.getCashYesterday());
             serviceAreaRevenueDto.setServiceCode(serviceAreaInfo.getServiceCode());
             serviceAreaRevenueDto.setIdCard(serviceAreaInfo.getIdCard());
+//            serviceAreaRevenueDto.setType(serviceAreaRevenue.get);
+            serviceAreaRevenueDto.setServiceName(serviceAreaInfo.getServiceName());
             serviceAreaRevenueDto.setLatitude(serviceAreaInfo.getLatitude());
             serviceAreaRevenueDto.setLongitude(serviceAreaInfo.getLongitude());
             return serviceAreaRevenueDto;

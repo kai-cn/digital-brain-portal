@@ -3,9 +3,11 @@ package com.kingroad.brainui.pc.safetySupervision.controller;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.pc.electromechanical.dto.BreakdownDto;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalDto;
+import com.kingroad.brainui.pc.maintain.dto.ClassDto;
 import com.kingroad.brainui.pc.maintain.dto.MaintainDto;
 import com.kingroad.brainui.pc.maintain.dto.PercentageDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.*;
+import com.kingroad.brainui.pc.tollAge.dto.TollFeeDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -29,7 +31,7 @@ public class SafetySupervisionController {
     private CacheUtil cache;
 
     @GetMapping("/count")
-    @ApiOperation("安监数据统计")
+    @ApiOperation("底部数据统计")
     public JsonResult<CountDto> getSafetySupervision(){
         CountDto countDto = new CountDto();
         /*SafetySupervisionDto result;
@@ -53,11 +55,20 @@ public class SafetySupervisionController {
 
 
         SafetySupervisionDto result = new SafetySupervisionDto(new StatisticsDto("481","98.3%","94.8%","95.9%"));
-        MaintainDto result2 = new MaintainDto(new com.kingroad.brainui.pc.maintain.dto.StatisticsDto("86%","2936","826"),new PercentageDto("94.56","91.58","100","99.97","95.32","95.91"),new PercentageDto("94.56","91.58","100","99.97","95.32","95.91"),new PercentageDto("94.56","91.58","100","99.97","95.32","95.91"));
+        MaintainDto result2 = new MaintainDto(new com.kingroad.brainui.pc.maintain.dto.StatisticsDto("86%","2936","826"),new PercentageDto("94.56","91.58","100","99.97","95.32","95.91"),new ClassDto("10","9","8","7","6","5"),new ClassDto("5","6","7","8","9","10"));
         ElectromechanicalDto result3 = new ElectromechanicalDto(new com.kingroad.brainui.pc.electromechanical.dto.StatisticsDto("97.7%","268","196"),new BreakdownDto("134","134","134"));
+        TollFeeDto tollFeeDto = new TollFeeDto();
+        tollFeeDto.setYesterdayFee("0");
+        tollFeeDto.setTollTop1("");
+        tollFeeDto.setSectionTop1("");
+        tollFeeDto.setETCFee("0");
+        tollFeeDto.setSectionTop1("0");
+        tollFeeDto.setUpOrDown("0%");
+
         countDto.setSafetySupervisionDto(result);
         countDto.setMaintainDto(result2);
         countDto.setElectromechanicalDto(result3);
+        countDto.setTollFeeDto(tollFeeDto);
         return JsonResult.ok(countDto);
     }
 

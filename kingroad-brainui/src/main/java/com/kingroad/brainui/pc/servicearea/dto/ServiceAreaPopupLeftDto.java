@@ -1,8 +1,8 @@
 package com.kingroad.brainui.pc.servicearea.dto;
 
-import com.kingroad.brainui.pc.servicearea.entity.ServiceAreaEnergy;
-import com.kingroad.brainui.pc.servicearea.entity.ServiceAreaRevenue;
+import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaRevenue;
 import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 /**
@@ -13,7 +13,9 @@ import lombok.Data;
 @ApiModel(description = "弹窗左侧面板")
 public class ServiceAreaPopupLeftDto {
 
-    private ServiceAreaEnergy serviceAreaEnergy;
+    @ApiModelProperty("满意度")
+    private ServiceAreaTotalEvaluateDto serviceAreaTotalEvaluateDto;
 
+    @ApiModelProperty("收银")
     private ServiceAreaRevenue serviceAreaRevenue;
 }
