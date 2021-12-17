@@ -15,11 +15,11 @@ import lombok.Data;
 @RedisCacheData("SECTION_YESTERDAY_FEE_CACHE")
 public class SectionYesterdayFeeCache {
 
-    @ApiModelProperty("当日事故量")
+    @ApiModelProperty("昨日收费")
     @RedisCacheField("num")
     private String num;
 
-    @ApiModelProperty("排名")
+    @ApiModelProperty("昨日收费排名")
     @RedisCacheField("rank")
     private String rank;
 }

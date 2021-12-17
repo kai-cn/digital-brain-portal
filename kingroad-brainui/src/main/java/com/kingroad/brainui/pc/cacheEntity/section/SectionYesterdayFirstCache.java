@@ -1,7 +1,9 @@
 package com.kingroad.brainui.pc.cacheEntity.section;
 
+import com.kingroad.brainui.pc.cacheEntity.section.inside.FirstInsideDto;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
+import com.kingroad.brainui.tool.cache.enums.RedisCacheFieldTypeEnum;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -15,29 +17,16 @@ import lombok.Data;
 @RedisCacheData("SECTION_YESTERDAY_FIRST_CACHE")
 public class SectionYesterdayFirstCache {
 
-    /**固定的键*/
-    /**流量*/
-    private Dto flow;
-    /**收费*/
-    private Dto fee;
-    /**事故*/
-    private Dto accident;
+    @ApiModelProperty("流量")
+    @RedisCacheField(value = "flow", type = RedisCacheFieldTypeEnum.OBJECT)
+    private FirstInsideDto flow;
 
-    class Dto {
-        @ApiModelProperty("总数")
-        @RedisCacheField("total")
-        private String total;
+    @ApiModelProperty("收费")
+    @RedisCacheField(value = "fee", type = RedisCacheFieldTypeEnum.OBJECT)
+    private FirstInsideDto fee;
 
-        @ApiModelProperty("第一的数量")
-        @RedisCacheField("firstNum")
-        private String firstNum;
+    @ApiModelProperty("事故")
+    @RedisCacheField(value = "accident", type = RedisCacheFieldTypeEnum.OBJECT)
+    private FirstInsideDto accident;
 
-        @ApiModelProperty("收费站编码")
-        @RedisCacheField("sectionCode")
-        private String sectionCode;
-
-        @ApiModelProperty("收费站名称")
-        @RedisCacheField("sectionName")
-        private String sectionName;
-    }
 }
