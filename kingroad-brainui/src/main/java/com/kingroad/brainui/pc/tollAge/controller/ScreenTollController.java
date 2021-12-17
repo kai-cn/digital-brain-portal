@@ -10,11 +10,13 @@ import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -48,53 +50,65 @@ public class ScreenTollController {
 
     @GetMapping("/tollClose")
     @ApiOperation("收费站封闭")
-    public JsonResult<Map<String, List<ScreenTollDto>>> selectTollClose() {
+    public JsonResult<TollClosedInfoDto> selectTollClose() {
         Map<String, CacheTollCloseStatistic> map = RedisCacheConvertUtils.getCacheToMap(CacheTollCloseStatistic.class);
         Map<String, TollCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(TollCache.class);
-        Map<String, List<ScreenTollDto>> closeMap = new HashMap<>();
-        closeMap.put("正常", new ArrayList<>());
-        closeMap.put("入口封闭", new ArrayList<>());
-        closeMap.put("出口封闭", new ArrayList<>());
-        closeMap.put("出入口封闭", new ArrayList<>());
-        if (map.isEmpty() || cacheToMap.isEmpty()) {
-            return JsonResult.ok(closeMap);
-        }
+        //以下为测试数据
+        TollCache tollCache = new TollCache();
+        tollCache.setLaneMonitorResource("c78bfd8f9dc949b4b99bba8c0fbd1b2f,784e12c943af4fe298558426ff3d8df0,b3891c562cda43b4b69fea096a064530,037164e4367b43b6a8a7389ce23ed024,b5bb7329b67042928ef0fd4e5fd4809f,8d322e3e84c24963bbce3dddc1e55ad7,7193cdd14810412e8e987e36c587ca3c,6c25d5922cc44a0bb2979a1aa32d3f3e,45f563b358934e13a8a40169531e06fd,f5955f559225488ea1f996f5366b062f,45d593d20312427684ca62c3de46ef7e,69a59844611d4daf8fcfa5f08047cfc9,fc49b0b63bbf45a885f94fcd6c0f6f27,18500264090f42038e81bab4c033a249,d12a9f1a086e4ee9958e6b3e8f89cd63,e97283d0941141a89f63792011cb7a04,3686bbe992c54d9ca630095026ffb207,5c9a9bf7fd2a4383a19d5cd2c8c7c9d9,7e4e2ae0ff8f4cb59f5618d11ee4d429,d1a9419117f34669a801c604cece8054,0890694ad7f64b3d842b0a3cbd178779,c9a0d7e016864b74921f2cf934478053");
+        tollCache.setOrgName("南昌东管理中心");
+        tollCache.setSquareMonitorResource("8f93e8f444164558887305be771cf566,b6ad001e91964f838088dc0726dacfc3,c7f79366efc5473e93a5cee83dde873e");
+        tollCache.setIdCard("44L4458628500849000");
+        tollCache.setInMonitorResource("30d12b04af9c48e985d39575ca2c290d");
+        tollCache.setLatitude("28.497280518194785");
+        tollCache.setSectionCode("200R50047360804000");
+        tollCache.setTollAliasName(null);
+        tollCache.setPileNo("4.845290184020996");
+        tollCache.setRoadCode("S47");
+        tollCache.setTollCode("S47360121F0010");
+        tollCache.setHexCode("");
+        tollCache.setDynamicMonitorResource(null);
+        tollCache.setOrgCode("020110016");
+        tollCache.setTollName("南昌南收费站");
+        tollCache.setStateCode("G6011360600010");
+        tollCache.setId(507);
+        Timestamp t = new Timestamp(-2209190400000L);
+        tollCache.setOpenDate(t);
+        tollCache.setLongitude("115.86053022190664");
 
+        CacheTollCloseStatistic cacheTollCloseStatistic = new CacheTollCloseStatistic();
+        cacheTollCloseStatistic.setCloseType("01");
+        cacheTollCloseStatistic.setCloseTime("210");
+
+
+        cacheToMap.put("S47360121F0010",tollCache);
+        map.put("S47360121F0010",cacheTollCloseStatistic);
+        //以上为测试数据
+
+        TollClosedInfoDto tollClosedInfoDto = new TollClosedInfoDto();
+        tollClosedInfoDto.setNormal(new ArrayList<>());
+        tollClosedInfoDto.setInAndOutClose(new ArrayList<>());
+        tollClosedInfoDto.setInClose(new ArrayList<>());
+        tollClosedInfoDto.setOutClose(new ArrayList<>());
         for (String key : map.keySet()) {
             String type = map.get(key).getCloseType();
-            ScreenTollDto screenTollDto = new ScreenTollDto();
+            TollCache toll = cacheToMap.get(key);
             switch (type) {
                 case "00":
-                    screenTollDto.setTollCode(cacheToMap.get(key).getTollCode());
-                    screenTollDto.setTollName(cacheToMap.get(key).getTollName());
-                    screenTollDto.setLongitude(cacheToMap.get(key).getLongitude());
-                    screenTollDto.setLatitude(cacheToMap.get(key).getLatitude());
-                    closeMap.get("出入口封闭").add(screenTollDto);
+                    tollClosedInfoDto.getInAndOutClose().add(toll);
                     break;
                 case "01":
-                    screenTollDto.setTollCode(cacheToMap.get(key).getTollCode());
-                    screenTollDto.setTollName(cacheToMap.get(key).getTollName());
-                    screenTollDto.setLongitude(cacheToMap.get(key).getLongitude());
-                    screenTollDto.setLatitude(cacheToMap.get(key).getLatitude());
-                    closeMap.get("入口关闭").add(screenTollDto);
+                    tollClosedInfoDto.getInClose().add(toll);
                     break;
                 case "10":
-                    screenTollDto.setTollCode(cacheToMap.get(key).getTollCode());
-                    screenTollDto.setTollName(cacheToMap.get(key).getTollName());
-                    screenTollDto.setLongitude(cacheToMap.get(key).getLongitude());
-                    screenTollDto.setLatitude(cacheToMap.get(key).getLatitude());
-                    closeMap.get("出口关闭").add(screenTollDto);
+                    tollClosedInfoDto.getOutClose().add(toll);
                     break;
                 default:
-                    screenTollDto.setTollCode(cacheToMap.get(key).getTollCode());
-                    screenTollDto.setTollName(cacheToMap.get(key).getTollName());
-                    screenTollDto.setLongitude(cacheToMap.get(key).getLongitude());
-                    screenTollDto.setLatitude(cacheToMap.get(key).getLatitude());
-                    closeMap.get("正常").add(screenTollDto);
+                    tollClosedInfoDto.getNormal().add(toll);
                     break;
             }
         }
-        return JsonResult.ok(closeMap);
+        return JsonResult.ok(tollClosedInfoDto);
     }
 
     @GetMapping("/rightBoard")

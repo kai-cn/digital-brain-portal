@@ -38,15 +38,17 @@ public class MaintainController {
         MaintainDto result = json.getJSONObject("data").toJavaObject(MaintainDto.class);*/
 
         StatisticsDto statisticsDto = new StatisticsDto("86%","2936","826");
-        PercentageDto dto = new PercentageDto("94.56","91.58","100","99.97","95.32","95.91");
-        MaintainDto result = new MaintainDto(statisticsDto,dto,dto,dto);
+        PercentageDto percentageDto = new PercentageDto("94.56","91.58","100","99.97","95.32","95.91");
+        ClassDto classDto = new ClassDto("10","10","10","10","10","10");
+        ClassDto classDto2 = new ClassDto("9","9","9","9","9","9");
+        MaintainDto result = new MaintainDto(statisticsDto,percentageDto,classDto,classDto2);
 
         return JsonResult.ok(result);
     }
 
     @GetMapping("/detail")
     @ApiOperation("养护详细信息")
-    public JsonResult<List<MaintainDetailDto>> getMaintainDetail(){
+    public JsonResult<MaintainDetailDto> getMaintainDetail(){
         /*JSONObject json = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN_DETAIL);
         if(json == null || json.isEmpty()){
             List<MaintainDetailDto> result = new ArrayList<>();
@@ -56,9 +58,11 @@ public class MaintainController {
         }
         List<MaintainDetailDto> result = json.getJSONArray("maintenanceOperation").toJavaList(MaintainDetailDto.class);*/
 
-        List<MaintainDetailDto> result = new ArrayList<>();
-        MaintainDetailDto dto = new MaintainDetailDto("吉安管理中心","030000011","116.31995637051689","27.960477044132954");
-        result.add(dto);
+        MaintainDetailDto result = new MaintainDetailDto();
+        List<OperationPoint> pointList = new ArrayList<>();
+        OperationPoint dto = new OperationPoint("吉安管理中心","030000011","116.31995637051689","27.960477044132954");
+        pointList.add(dto);
+        result.setMaintenanceOperation(pointList);
         return JsonResult.ok(result);
     }
 

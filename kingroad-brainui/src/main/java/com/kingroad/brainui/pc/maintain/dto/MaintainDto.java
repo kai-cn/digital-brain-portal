@@ -21,8 +21,8 @@ public class MaintainDto {
     private PercentageDto road;
 
     @ApiModelProperty("桥梁")
-    private PercentageDto bridge;
+    private ClassDto bridge;
 
     @ApiModelProperty("隧道")
-    private PercentageDto tunnel;
+    private ClassDto tunnel;
 }
