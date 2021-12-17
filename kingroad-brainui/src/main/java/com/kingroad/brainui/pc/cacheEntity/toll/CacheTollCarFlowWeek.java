@@ -1,6 +1,6 @@
 package com.kingroad.brainui.pc.cacheEntity.toll;
 
-import com.kingroad.brainui.pc.tollAge.dto.DayFlow;
+import com.kingroad.brainui.pc.tollAge.dto.DayFlowDto;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
 import com.kingroad.brainui.tool.cache.enums.RedisCacheFieldTypeEnum;
@@ -19,9 +19,9 @@ public class CacheTollCarFlowWeek {
 
     @ApiModelProperty("客车流量")
     @RedisCacheField(value = "carWeekFlow",type = RedisCacheFieldTypeEnum.LIST)
-    private List<DayFlow> carWeekFlow;
+    private List<DayFlowDto> carWeekFlow;
 
     @ApiModelProperty("货车流量")
     @RedisCacheField(value = "truckWeekFlow",type = RedisCacheFieldTypeEnum.LIST)
-    private List<DayFlow> truckWeekFlow;
+    private List<DayFlowDto> truckWeekFlow;
 }

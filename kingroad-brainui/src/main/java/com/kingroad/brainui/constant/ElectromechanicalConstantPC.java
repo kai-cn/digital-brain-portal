@@ -99,4 +99,8 @@ public interface ElectromechanicalConstantPC {
 
 	/**两客一危*/
 	static final String CACHE_SERVICE_AB_VEHICLE = "CACHE_SERVICE_AB_VEHICLE_";
+
+	static final String CACHE_SERVICE_DAY_CAR_FLOW = "CACHE_SERVICE_DAY_CAR_FLOW";
+
+	static final String CACHE_SERVICE_DAY_CAR_FLOW_RANK = "CACHE_SERVICE_DAY_CAR_FLOW_RANK";
 }

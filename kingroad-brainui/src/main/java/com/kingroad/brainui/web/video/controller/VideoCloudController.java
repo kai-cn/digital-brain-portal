@@ -106,7 +106,7 @@ public class VideoCloudController {
             dto.setOrgName(jsonData.getJSONObject(key).getString(orgNameKey));
             //新增 监控资源类型 和 监控资源状态
             dto.setCameraType(jsonData.getJSONObject(key).getString("cameraType"));
-            dto.setCameraType(jsonData.getJSONObject(key).getString("status"));
+            dto.setStatus(jsonData.getJSONObject(key).getString("status"));
             return dto;
         }).collect(Collectors.toList());
         return list;

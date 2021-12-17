@@ -25,6 +25,12 @@ public class BaseDto {
     private String idCard;
 
     /**
+     * 服务区名称
+     */
+    @ApiModelProperty("服务区名称")
+    private String serviceName;
+
+    /**
      * 经度
      */
     @ApiModelProperty("经度")

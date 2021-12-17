@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Data
 @ApiModel(description = "某天车流量")
-public class DayFlow {
+public class DayFlowDto {
 
     @ApiModelProperty("日期")
     private String day;

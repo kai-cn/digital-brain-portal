@@ -1,16 +1,15 @@
 package com.kingroad.brainui.pc.tollAge.controller;
 
-import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollCarFlowWeek;
-import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollInfo;
-import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollYesterdayFee;
-import com.kingroad.brainui.pc.tollAge.dto.DayFlow;
+import com.kingroad.brainui.pc.cacheEntity.toll.*;
+import com.kingroad.brainui.pc.tollAge.dto.DayFlowDto;
+import com.kingroad.brainui.pc.tollAge.dto.TollLaneDto;
+import com.kingroad.brainui.pc.tollAge.dto.TollOftenFlushDataDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollStableDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -45,16 +44,16 @@ public class WindowTollController {
         tollYesterdayFee1.setYesterdayMoney("500000");
         tollYesterdayFee1.setYesterdayETCMoney("400000");
         tollYesterdayFee1.setYesterdayOtherMoney("100000");
-        List<DayFlow> carWeekFlow = new ArrayList<>();
-        List<DayFlow> truckWeekFlow = new ArrayList<>();
+        List<DayFlowDto> carWeekFlow = new ArrayList<>();
+        List<DayFlowDto> truckWeekFlow = new ArrayList<>();
         for (int i = 0; i < 7; i++) {
-            DayFlow dayFlow = new DayFlow();
-            dayFlow.setDay("2021.12." + 1 + i);
-            dayFlow.setFlow(1 + i + "0000");
-            carWeekFlow.add(dayFlow);
-            dayFlow.setDay("2021.12." + 1 + i);
-            dayFlow.setFlow(2 + i + "0000");
-            truckWeekFlow.add(dayFlow);
+            DayFlowDto dayFlowDto = new DayFlowDto();
+            dayFlowDto.setDay("2021.12." + 1 + i);
+            dayFlowDto.setFlow(1 + i + "0000");
+            carWeekFlow.add(dayFlowDto);
+            dayFlowDto.setDay("2021.12." + 1 + i);
+            dayFlowDto.setFlow(2 + i + "0000");
+            truckWeekFlow.add(dayFlowDto);
         }
         tollCarFlowWeek1.setCarWeekFlow(carWeekFlow);
         tollCarFlowWeek1.setTruckWeekFlow(truckWeekFlow);
@@ -68,10 +67,44 @@ public class WindowTollController {
     }
 
 
-//    @GetMapping("/oftenFlushData")
-//    public JsonResult<aa> xx() {
-//
-//        return null;
-//    }
+    @GetMapping("/oftenFlushData")
+    public JsonResult<TollOftenFlushDataDto> getTollOftenFlushData(String tollCode) {
+        TollOftenFlushDataDto tollOftenFlushDataDto = new TollOftenFlushDataDto();
+
+        CacheTollInfo tollInfo = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollInfo.class);
+        CacheTollLaneStatus cacheByKey = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollLaneStatus.class);
+        List<TollLaneDto> lanes = cacheByKey.getTollCode();
+        CacheTollInAndOutFlow carFlow = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollInAndOutFlow.class);
+
+        int ETCLaneNumber = 0;
+        int mixtureLaneNumber = 0;
+        int MTCLaneNumber = 0;
+
+        for (TollLaneDto toll : lanes) {
+            String type = toll.getLANE_TYPE();
+            switch (type) {
+                case "ETC车道":
+                    ETCLaneNumber++;
+                    break;
+                case "混合车道":
+                    mixtureLaneNumber++;
+                    break;
+                case "MTC车道":
+                    MTCLaneNumber++;
+                    break;
+            }
+        }
+
+        tollOftenFlushDataDto.setInLaneOpenNumber(tollInfo.getIN_LANE_OPEN_NUMBER());
+        tollOftenFlushDataDto.setInLaneCloseNumber(tollInfo.getIN_LANE_CLOSE_NUMBER());
+        tollOftenFlushDataDto.setOutLaneOpenNumber(tollInfo.getOUT_LANE_OPEN_NUMBER());
+        tollOftenFlushDataDto.setOutLaneCloseNumber(tollInfo.getOUT_LANE_CLOSE_NUMBER());
+        tollOftenFlushDataDto.setLanesList(lanes);
+        tollOftenFlushDataDto.setETCLaneNumber(ETCLaneNumber);
+        tollOftenFlushDataDto.setMixtureLaneNumber(mixtureLaneNumber);
+        tollOftenFlushDataDto.setMTCLaneNumber(MTCLaneNumber);
+        tollOftenFlushDataDto.setCacheTollInAndOutFlow(carFlow);
+        return JsonResult.ok(tollOftenFlushDataDto);
+    }
 
 }

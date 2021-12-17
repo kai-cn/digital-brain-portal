@@ -27,56 +27,32 @@ public class ServiceAreaPcController {
     private ServiceAreaService service;
 
     @GetMapping("getServiceAreaWarnList")
-    @ApiOperation("列表_服务区预警")
+    @ApiOperation("首页_列表_服务区预警")
     public JsonResult<List<ServiceAreaWarnDto>> getServiceAreaWarnList(){
         return JsonResult.ok(service.getServiceAreaWarnList());
     }
 
     @GetMapping("getServiceAreaRevenueList")
-    @ApiOperation("列表_服务区营收")
+    @ApiOperation("首页_列表_服务区营收")
     public JsonResult<List<ServiceAreaRevenueDto>> getServiceAreaRevenueList(){
         return JsonResult.ok(service.getServiceAreaRevenueList());
     }
 
     @GetMapping("getServiceAreaEvaluateList")
-    @ApiOperation("列表_服务区总满意度及总投诉")
+    @ApiOperation("首页_列表_服务区满意度及投诉")
     public JsonResult<List<ServiceAreaEvaluateDto>> getServiceAreaEvaluateList(){
         return JsonResult.ok(this.service.getServiceAreaEvaluateList());
     }
 
     @GetMapping("getServiceAreaVehicleList")
-    @ApiOperation("列表_两客一危")
+    @ApiOperation("首页_列表_两客一危")
     public JsonResult<List<ServiceAreaVehicleDto>> getServiceAreaVehicleList(){
         return JsonResult.ok(this.service.getServiceAreaVehicleList());
     }
 
-
-    @GetMapping("getServiceAreaTotalRevenue")
-    @ApiOperation("服务区昨日营收")
-    public JsonResult<ServiceAreaTotalRevenueDto> getServiceAreaTotalRevenue(){
-        return JsonResult.ok(this.service.getServiceAreaTotalRevenue());
-    }
-
-    @GetMapping("getServiceAreaTotalEvaluate")
-    @ApiOperation("服务区总满意度及总投诉")
-    public JsonResult<ServiceAreaTotalEvaluateDto> getServiceAreaTotalEvaluate(){
-        return JsonResult.ok(this.service.getServiceAreaTotalEvaluate());
-    }
-
-
-    @GetMapping("getServiceAreaTotalEnergy")
-    @ApiOperation("服务区满意度及投诉")
-    public JsonResult<ServiceAreaTotalEnergyDto> getServiceAreaTotalEnergy(){
-        return JsonResult.ok(this.service.getServiceAreaTotalEnergy());
-    }
-
     @GetMapping("rightBoard")
-    @ApiOperation("右侧信息板数据")
+    @ApiOperation("首页_右侧信息板")
     public JsonResult<ServiceAreaRightBoardDto> rightBoard(){
         return JsonResult.ok(this.service.rightBoard());
     }
-
-
-
-
 }
