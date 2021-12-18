@@ -1,12 +1,12 @@
 package com.kingroad.brainui.pc.electromechanical.dto;
 
+import com.kingroad.brainui.pc.cacheEntity.business.inside.EleBreakdownDetailDto;
+import com.kingroad.brainui.pc.cacheEntity.business.inside.EleStatisticsDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -15,9 +15,9 @@ import java.util.List;
 public class ElectromechanicalDto {
 
     @ApiModelProperty("统计字段")
-    private StatisticsDto statistics;
+    private EleStatisticsDto statistics;
 
     @ApiModelProperty("故障数量详情")
-    private BreakdownDto breakdownDetail;
+    private EleBreakdownDetailDto breakdownDetail;
 
 }

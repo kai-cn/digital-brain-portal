@@ -3,9 +3,13 @@ package com.kingroad.brainui.pc.cacheEntity.business.inside;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 @ApiModel(description = "安监统计内部类")
 public class SafStatisticsDto {
 

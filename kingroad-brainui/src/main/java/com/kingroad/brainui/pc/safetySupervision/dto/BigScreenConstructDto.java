@@ -1,5 +1,6 @@
 package com.kingroad.brainui.pc.safetySupervision.dto;
 
+import com.kingroad.brainui.pc.cacheEntity.business.inside.ConstructManageDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -16,8 +17,8 @@ public class BigScreenConstructDto {
     private String totalMileage;
 
     @ApiModelProperty("拟建项目")
-    private ConstructDetailDto proposeNum;
+    private ConstructManageDto proposeNum;
 
     @ApiModelProperty("在建项目")
-    private ConstructDetailDto underConstruct;
+    private ConstructManageDto underConstruct;
 }

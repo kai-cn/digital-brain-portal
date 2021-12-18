@@ -1,9 +1,14 @@
 package com.kingroad.brainui.pc.maintain.controller;
 
-import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
-import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
-import com.kingroad.brainui.pc.maintain.dto.*;
+import com.kingroad.brainui.pc.cacheEntity.business.inside.MainClassDto;
+import com.kingroad.brainui.pc.cacheEntity.business.inside.MainRoadDto;
+import com.kingroad.brainui.pc.cacheEntity.business.inside.MainStatisticsDto;
+import com.kingroad.brainui.pc.cacheEntity.business.inside.MaintenanceOperationDto;
+import com.kingroad.brainui.pc.maintain.dto.MaintainDetailDto;
+import com.kingroad.brainui.pc.maintain.dto.MaintainDto;
+import com.kingroad.brainui.pc.maintain.dto.PatrolCarDto;
+import com.kingroad.brainui.pc.maintain.dto.PatrolRouteDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -26,41 +31,34 @@ public class MaintainController {
     @Autowired
     private CacheUtil cache;
 
-    @GetMapping("/count")
-    @ApiOperation("养护数据统计")
+//    @GetMapping("/count")
+//    @ApiOperation("养护数据统计")
     public JsonResult<MaintainDto> getMaintain(){
-        /*JSONObject json = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN);
-        if(json == null || json.isEmpty()){
-            PercentageDto dto = new PercentageDto("0","0","0","0","0","0");
-            MaintainDto result = new MaintainDto("0%","0","0",dto,dto,dto);
-            return JsonResult.ok(result);
-        }
-        MaintainDto result = json.getJSONObject("data").toJavaObject(MaintainDto.class);*/
+        /*CacheMaintain cache = RedisCacheConvertUtils.getCache(CacheMaintain.class);
+        MaintainDto result = new MaintainDto();
+        result.setStatistics(cache.getStatistics());
+        result.setRoad(cache.getRoad());
+        result.setBridge(cache.getBridge());
+        result.setTunnel(cache.getTunnel());*/
 
-        StatisticsDto statisticsDto = new StatisticsDto("86%","2936","826");
-        PercentageDto percentageDto = new PercentageDto("94.56","91.58","100","99.97","95.32","95.91");
-        ClassDto classDto = new ClassDto("10","10","10","10","10","10");
-        ClassDto classDto2 = new ClassDto("9","9","9","9","9","9");
+        MainStatisticsDto statisticsDto = new MainStatisticsDto("86%","2936","826");
+        MainRoadDto percentageDto = new MainRoadDto("94.56","91.58","100","99.97","95.32","95.91");
+        MainClassDto classDto = new MainClassDto("10","10","10","10","10","10");
+        MainClassDto classDto2 = new MainClassDto("9","9","9","9","9","9");
         MaintainDto result = new MaintainDto(statisticsDto,percentageDto,classDto,classDto2);
-
         return JsonResult.ok(result);
     }
 
     @GetMapping("/detail")
     @ApiOperation("养护详细信息")
     public JsonResult<MaintainDetailDto> getMaintainDetail(){
-        /*JSONObject json = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN_DETAIL);
-        if(json == null || json.isEmpty()){
-            List<MaintainDetailDto> result = new ArrayList<>();
-            MaintainDetailDto dto = new MaintainDetailDto("0","0","0","0");
-            result.add(dto);
-            return JsonResult.ok(result);
-        }
-        List<MaintainDetailDto> result = json.getJSONArray("maintenanceOperation").toJavaList(MaintainDetailDto.class);*/
+        /*CacheMaintainDetail cache = RedisCacheConvertUtils.getCache(CacheMaintainDetail.class);
+        MaintainDetailDto result = new MaintainDetailDto();
+        result.setMaintenanceOperation(cache.getMaintenanceOperation());*/
 
         MaintainDetailDto result = new MaintainDetailDto();
-        List<OperationPoint> pointList = new ArrayList<>();
-        OperationPoint dto = new OperationPoint("吉安管理中心","030000011","116.31995637051689","27.960477044132954");
+        List<MaintenanceOperationDto> pointList = new ArrayList<>();
+        MaintenanceOperationDto dto = new MaintenanceOperationDto("金抚","200R50046360791000","116.31995637051689","27.960477044132954");
         pointList.add(dto);
         result.setMaintenanceOperation(pointList);
         return JsonResult.ok(result);
@@ -68,19 +66,40 @@ public class MaintainController {
 
     @GetMapping("/patrolCar")
     @ApiOperation("养护巡查车辆")
-    public JsonResult<Map<String,PatrolCarDto>> getPatrolCar(){
-        /*JSONObject json = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN_CAR);
-        if(json == null || json.isEmpty()){
+    public JsonResult<Map<String,PatrolCarDto>> getPatrolCar(String carNo){
+        /*Map<String, CacheMaintainCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheMaintainCar.class);
+        if(cacheToMap.isEmpty()){
             Map<String,PatrolCarDto> result = new HashMap<>();
-            PatrolCarDto patrolCarDto = new PatrolCarDto("0","0","0","0","0","0");
-            result.put("赣Axxxx",patrolCarDto);
+            PatrolCarDto patrolCarDto = new PatrolCarDto();
+            result.put("赣A12345",patrolCarDto);
+            result.put("赣A66666",patrolCarDto);
             return JsonResult.ok(result);
         }
         Map<String,PatrolCarDto> result = new HashMap<>();
-        for (String key:json.keySet()) {
-            PatrolCarDto car = json.getJSONObject(key).toJavaObject(PatrolCarDto.class);
-            result.put(key,car);
-        }*/
+        if(!carNo.isEmpty()){
+            cacheToMap.forEach((k,v) -> {
+                if(carNo.equals(k)){
+                    PatrolCarDto patrolCarDto = new PatrolCarDto();
+                    patrolCarDto.setOrgName(v.getOrgName());
+                    patrolCarDto.setOrgCode(v.getOrgCode());
+                    patrolCarDto.setLongitude(v.getLongitude());
+                    patrolCarDto.setLatitude(v.getLatitude());
+                    patrolCarDto.setAngle(v.getAngle());
+                    patrolCarDto.setStatus(v.getStatus());
+                    result.put(k,patrolCarDto);
+                }
+            });
+            return JsonResult.ok(result);
+        }
+        cacheToMap.forEach((k,v) -> {
+            PatrolCarDto dto = new PatrolCarDto();
+            dto.setOrgCode(v.getOrgCode());
+            dto.setOrgName(v.getOrgName());
+            dto.setLongitude(v.getLongitude());
+            dto.setAngle(v.getAngle());
+            dto.setStatus(v.getStatus());
+            result.put(k,dto);
+        });*/
 
         Map<String,PatrolCarDto> result = new HashMap<>();
         PatrolCarDto patrolCarDto = new PatrolCarDto("吉安管理中心","030000011","116.31995637051689","27.960477044132954","45","1");
