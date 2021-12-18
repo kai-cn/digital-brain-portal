@@ -3,7 +3,6 @@ package com.kingroad.brainui.pc.servicearea.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
-import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.enums.ServiceAreaEvaluateTypeEnum;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaEvaluate;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
@@ -18,7 +17,6 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -36,35 +34,6 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
 
     @Override
     public List<ServiceAreaEvaluateDto> getServiceAreaEvaluateList() {
-        Map<String, Object> map = new HashMap<>();
-        ServiceAreaEvaluate serviceAreaEvaluate1 = new ServiceAreaEvaluate();
-        serviceAreaEvaluate1.setService(1);
-        serviceAreaEvaluate1.setEnvironment(2);
-        serviceAreaEvaluate1.setFacilities(3);
-        serviceAreaEvaluate1.setFood(4);
-        serviceAreaEvaluate1.setManage(5);
-        serviceAreaEvaluate1.setOther(6);
-        serviceAreaEvaluate1.setPark(7);
-        serviceAreaEvaluate1.setComplainHandle("92%");
-        serviceAreaEvaluate1.setSatisfaction("98%");
-        ServiceAreaEvaluate serviceAreaEvaluate2 = new ServiceAreaEvaluate();
-        serviceAreaEvaluate2.setService(1);
-        serviceAreaEvaluate2.setEnvironment(2);
-        serviceAreaEvaluate2.setFacilities(3);
-        serviceAreaEvaluate2.setFood(4);
-        serviceAreaEvaluate2.setManage(5);
-        serviceAreaEvaluate2.setOther(6);
-        serviceAreaEvaluate2.setPark(7);
-        serviceAreaEvaluate2.setComplainHandle("92%");
-        serviceAreaEvaluate2.setSatisfaction("98%");
-        ServiceAreaEvaluate serviceAreaEvaluate3 = new ServiceAreaEvaluate();
-        serviceAreaEvaluate3.setComplainHandle("95%");
-        serviceAreaEvaluate3.setSatisfaction("96%");
-        map.put("45L4440726720847000", serviceAreaEvaluate1);
-        map.put("45L4453627230847031", serviceAreaEvaluate2);
-        map.put("statistics", serviceAreaEvaluate3);
-        redisTemplate.opsForHash().putAll(ElectromechanicalConstantPC.CACHE_SERVICE_EVALUATE, map);
-
         // 获取服务器预警状态数据
         Map<String, ServiceAreaEvaluate> stringServiceAreaEvaluateMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaEvaluate.class);
         if (MapUtil.isEmpty(stringServiceAreaEvaluateMap)){
@@ -81,7 +50,6 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
             // 筛选上行数据
             ServiceAreaInfo serviceAreaInfo = serviceAreaInfoMap.get(v);
             if(BeanUtil.isEmpty(serviceAreaInfo)){
-                log.error("method:getServiceAreaEvaluateList(), 服务区数据不存在");
                 return false;
             }
             return "1".equals(serviceAreaInfo.getDirection());
@@ -92,7 +60,6 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
             // 满意度对象
             ServiceAreaEvaluate serviceAreaEvaluate = stringServiceAreaEvaluateMap.get(key);
             if(BeanUtil.isEmpty(serviceAreaEvaluate)){
-                log.error("method:getServiceAreaEvaluateList(), 满意度数据不存在");
                 return serviceAreaEvaluateDto;
             }
 

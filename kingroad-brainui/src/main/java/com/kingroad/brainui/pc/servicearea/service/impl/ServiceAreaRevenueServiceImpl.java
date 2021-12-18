@@ -54,7 +54,6 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
             // 转成营收实体类
             ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.get(key);
             if(BeanUtil.isEmpty(serviceAreaRevenue)){
-                log.error("method:getServiceAreaRevenueList(), 营收数据不存在, 服务区编号：{}",key);
                 return serviceAreaRevenueDto;
             }
             serviceAreaRevenueDto.setCashYesterdayRank(serviceAreaRevenue.getCashYesterdayRank());
@@ -92,7 +91,7 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
         ServiceAreaRevenue serviceAreaRevenue = new ServiceAreaRevenue();
         Map<String, ServiceAreaRevenue> serviceAreaRevenueMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaRevenue.class);
         if(MapUtil.isEmpty(serviceAreaRevenueMap)){
-            log.error("method: getServiceAreaTotalRevenue(), 营收数据不存在");
+            log.error("method: getPopupRevenue(), 营收数据不存在");
             return serviceAreaRevenue;
         }
         return serviceAreaRevenueMap.get(param.getServiceCode());

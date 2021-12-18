@@ -2,6 +2,8 @@ package com.kingroad.brainui.pc.servicearea.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.map.MapUtil;
+import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.*;
 import com.kingroad.brainui.pc.servicearea.dto.*;
 import com.kingroad.brainui.pc.servicearea.service.*;
@@ -67,23 +69,27 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
         List<String> keyList = cacheBasicMap.keySet().stream().filter(key -> {
             ServiceAreaInfo serviceAreaInfo = cacheBasicMap.get(key);
             return !BeanUtil.isEmpty(serviceAreaInfo) &&
-                    serviceAreaInfo.getServiceCode().equals(param.getServiceCode());
+                    param.getServiceCode().equals(serviceAreaInfo.getServiceCode());
         }).collect(Collectors.toList());
 
         // 从redis中获取数据
         ServiceAreaPopupTrafficFlowDto serviceAreaPopupTrafficFlowDto = new ServiceAreaPopupTrafficFlowDto();
-        Map<String, ServiceAreaTrafficFlow> trafficFlowMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaTrafficFlow.class);
-        Map<String, ServiceAreaTrafficFlowRanking> rankingMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaTrafficFlowRanking.class);
-
+        JSONObject trafficFlowObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_DAY_CAR_FLOW);
+        JSONObject rankingObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_DAY_CAR_FLOW_RANK);
+        if(trafficFlowObject == null || rankingObject == null){
+            log.warn("trafficFlow or ranking is not data");
+            return serviceAreaPopupTrafficFlowDto;
+        }
         // 遍历上下行唯一编码 汇总车流量
         AtomicReference<Integer> complainHandleAtomic = new AtomicReference<>(0);
         for (String key : keyList) {
-            if (trafficFlowMap.containsKey(key)){
-                complainHandleAtomic.updateAndGet(v -> v + trafficFlowMap.get(key).getTrafficFlow());
+            if (trafficFlowObject.containsKey(key)){
+                complainHandleAtomic.updateAndGet(v -> v + Integer.parseInt(String.valueOf(trafficFlowObject.get(key))));
             }
         }
+        Object rankObject = rankingObject.get(param.getServiceCode());
         serviceAreaPopupTrafficFlowDto.setDailyFlow(complainHandleAtomic.get());
-        serviceAreaPopupTrafficFlowDto.setRanking(rankingMap.get(param.getServiceCode()).getRanking());
+        serviceAreaPopupTrafficFlowDto.setRanking( rankObject == null ? 0 : Integer.parseInt(String.valueOf(rankObject)));
         return serviceAreaPopupTrafficFlowDto;
     }
 
@@ -95,14 +101,17 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
     @Override
     public ServiceAreaPopupRightDto getPopupRight(BaseRequestParam param) {
         ServiceAreaPopupRightDto serviceAreaPopupRightDto = new ServiceAreaPopupRightDto();
+        // 车流量
         ServiceAreaPopupTrafficFlowDto popupTrafficFlow = this.getPopupTrafficFlow(param);
         if(!BeanUtil.isEmpty(popupTrafficFlow)){
             serviceAreaPopupRightDto.setServiceAreaPopupTrafficFlowDto(popupTrafficFlow);
         }
+        // 能源
         ServiceAreaEnergy popUpEnergy = this.serviceAreaEnergyService.getPopUpEnergy(param);
         if(!BeanUtil.isEmpty(popUpEnergy)){
             serviceAreaPopupRightDto.setServiceAreaEnergy(popUpEnergy);
         }
+        // 两车一危
         ServiceAreaPopupVehicleDto popupVehicle = this.serviceAreaVehicleService.getPopupVehicle(param);
         if(!BeanUtil.isEmpty(popupVehicle)){
             serviceAreaPopupRightDto.setServiceAreaPopupVehicleDto(popupVehicle);
