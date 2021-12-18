@@ -3,8 +3,11 @@ package com.kingroad.brainui.pc.section.controller;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.pc.cacheEntity.section.BoundaryCityFlowRankCache;
+import com.kingroad.brainui.pc.cacheEntity.section.inside.BoundaryCityInsideDto;
 import com.kingroad.brainui.pc.section.dto.*;
 import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -174,7 +177,7 @@ public class SectionController {
     }
 
     @GetMapping("/rightBoard")
-    @ApiOperation("路段_右侧板块")
+    @ApiOperation("路段_右侧板块/大屏左-省界地市")
     public JsonResult<SectionRightDto> rightBoard() {
         /*SectionRightDto result = new SectionRightDto();
         JSONObject firstCache = cache.getJsonByHash(ElectromechanicalConstantPC.SECTION_YESTERDAY_FIRST_CACHE);

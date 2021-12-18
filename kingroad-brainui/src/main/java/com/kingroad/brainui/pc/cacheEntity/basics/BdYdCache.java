@@ -1,12 +1,11 @@
 package com.kingroad.brainui.pc.cacheEntity.basics;
 
+import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-
-import java.util.Map;
 
 /**
  * @Author: jiaokunpeng
@@ -75,7 +74,7 @@ public class BdYdCache {
 
     @ApiModelProperty("link的拥堵状态(依次对于的拥堵等级为1-4，同一段用“,”分割，多段用;分割，务必排序)")
     @RedisCacheField("linkStates")
-    private Map<String,String> linkStates;
+    private JSONObject linkStates;
 
     @ApiModelProperty("事件ID")
     @RedisCacheField("eventId")
