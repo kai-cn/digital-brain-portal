@@ -2,6 +2,8 @@ package com.kingroad.brainui.pc.servicearea.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.StrUtil;
+import com.kingroad.brainui.enums.ServiceAreaEvaluateTypeEnum;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaEvaluate;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
 import com.kingroad.brainui.pc.servicearea.dto.BaseRequestParam;
@@ -10,6 +12,8 @@ import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaTotalEvaluateDto;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaEvaluateService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
@@ -24,6 +28,9 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateService {
+
+    @Autowired
+    private RedisTemplate<String, Object> redisTemplate;
 
     @Override
     public List<ServiceAreaEvaluateDto> getServiceAreaEvaluateList() {
@@ -43,10 +50,9 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
             // 筛选上行数据
             ServiceAreaInfo serviceAreaInfo = serviceAreaInfoMap.get(v);
             if(BeanUtil.isEmpty(serviceAreaInfo)){
-                log.error("method:getServiceAreaEvaluateList(), 服务区数据不存在");
                 return false;
             }
-            return "0".equals(serviceAreaInfo.getDirection());
+            return "1".equals(serviceAreaInfo.getDirection());
         }).map(key -> {
             ServiceAreaEvaluateDto serviceAreaEvaluateDto = new ServiceAreaEvaluateDto();
             // 基础信息实体类
@@ -54,15 +60,19 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
             // 满意度对象
             ServiceAreaEvaluate serviceAreaEvaluate = stringServiceAreaEvaluateMap.get(key);
             if(BeanUtil.isEmpty(serviceAreaEvaluate)){
-                log.error("method:getServiceAreaEvaluateList(), 满意度数据不存在");
                 return serviceAreaEvaluateDto;
             }
 
             if(!BeanUtil.isEmpty(serviceAreaEvaluate) && !BeanUtil.isEmpty(serviceAreaInfo)){
+                Integer satisfaction = null;
+                if(!StrUtil.isEmpty(serviceAreaEvaluate.getSatisfaction())){
+                    satisfaction = Integer.parseInt(serviceAreaEvaluate.getSatisfaction().substring(0, serviceAreaEvaluate.getSatisfaction().indexOf("%")));
+                }
                 serviceAreaEvaluateDto.setSatisfaction(serviceAreaEvaluate.getSatisfaction());
                 serviceAreaEvaluateDto.setComplainHandle(serviceAreaEvaluate.getComplainHandle());
                 serviceAreaEvaluateDto.setIdCard(serviceAreaInfo.getIdCard());
-
+                serviceAreaEvaluateDto.setServiceName(serviceAreaInfo.getServiceName());
+                serviceAreaEvaluateDto.setType(ServiceAreaEvaluateTypeEnum.getSatisfactionType(satisfaction));
                 serviceAreaEvaluateDto.setServiceCode(serviceAreaInfo.getServiceCode());
                 serviceAreaEvaluateDto.setLatitude(serviceAreaInfo.getLatitude());
                 serviceAreaEvaluateDto.setLongitude(serviceAreaInfo.getLongitude());
@@ -98,10 +108,14 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
 
     @Override
     public ServiceAreaTotalEvaluateDto getPopupEvaluate(BaseRequestParam param) {
-        Map<String, ServiceAreaTotalEvaluateDto> serviceAreaEvaluateMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaTotalEvaluateDto.class);
-        ServiceAreaTotalEvaluateDto serviceAreaTotalEvaluateDto = serviceAreaEvaluateMap.get(param.getIdCard());
-        serviceAreaTotalEvaluateDto.setTotalComplaint(serviceAreaTotalEvaluateDto.getEnvironment() + serviceAreaTotalEvaluateDto.getService() + serviceAreaTotalEvaluateDto.getFacilities()
-                + serviceAreaTotalEvaluateDto.getFood() + serviceAreaTotalEvaluateDto.getManage() + serviceAreaTotalEvaluateDto.getOther() + serviceAreaTotalEvaluateDto.getPark());
+        ServiceAreaTotalEvaluateDto serviceAreaTotalEvaluateDto = new ServiceAreaTotalEvaluateDto();
+        Map<String, ServiceAreaEvaluate> serviceAreaEvaluateMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaEvaluate.class);
+        ServiceAreaEvaluate serviceAreaTotalEvaluate = serviceAreaEvaluateMap.get(param.getServiceCode());
+        if(BeanUtil.isEmpty(serviceAreaTotalEvaluate)){
+            return serviceAreaTotalEvaluateDto;
+        }
+        serviceAreaTotalEvaluateDto.setTotalComplaint(serviceAreaTotalEvaluate.getEnvironment() + serviceAreaTotalEvaluate.getService() + serviceAreaTotalEvaluate.getFacilities()
+                + serviceAreaTotalEvaluate.getFood() + serviceAreaTotalEvaluate.getManage() + serviceAreaTotalEvaluate.getOther() + serviceAreaTotalEvaluate.getPark());
         return serviceAreaTotalEvaluateDto;
     }
 }

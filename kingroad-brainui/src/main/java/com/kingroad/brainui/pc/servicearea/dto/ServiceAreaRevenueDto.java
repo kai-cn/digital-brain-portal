@@ -19,21 +19,23 @@ public class ServiceAreaRevenueDto extends BaseDto{
     @ApiModelProperty("昨日营业额排名")
     private Integer cashYesterdayRank;
 
-    @ApiModelProperty("类型， 1: 1-3名， 2: 4-10名， 3: 11-最后")
+    @ApiModelProperty("类型，0:数据不存在或排名参数错误 1: 1-3名， 2: 4-10名， 3: 11-最后")
     private Integer type;
 
 
     public Integer getType() {
-        if(1 <= this.cashYesterdayRank && this.cashYesterdayRank <= 3){
-            type = 1;
+        if(this.cashYesterdayRank != null){
+            if(1 <= this.cashYesterdayRank && this.cashYesterdayRank <= 3){
+                type = 1;
+            }
+            if(4 <= this.cashYesterdayRank && this.cashYesterdayRank <= 10){
+                type = 2;
+            }
+            if(this.cashYesterdayRank <= 11){
+                type = 3;
+            }
         }
-        if(4 <= this.cashYesterdayRank && this.cashYesterdayRank <= 10){
-            type = 2;
-        }
-        if(this.cashYesterdayRank <= 11){
-            type = 3;
-        }
-        return type;
+        return 0;
     }
 
     public Integer setType(Integer type){

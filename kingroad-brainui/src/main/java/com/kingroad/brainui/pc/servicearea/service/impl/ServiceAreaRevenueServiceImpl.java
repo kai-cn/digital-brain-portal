@@ -12,7 +12,9 @@ import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
@@ -23,6 +25,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService {
+
 
     @Override
     public List<ServiceAreaRevenueDto> getServiceAreaRevenueList() {
@@ -37,15 +40,13 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
         if (MapUtil.isEmpty(serviceAreaInfoMap)){
             return Collections.emptyList();
         }
-        // todo 测试
         return serviceAreaInfoMap.keySet().stream().filter(v -> {
             // 筛选上行数据
             ServiceAreaInfo serviceAreaInfo = serviceAreaInfoMap.get(v);
             if(BeanUtil.isEmpty(serviceAreaInfo)){
-                log.error("method:getServiceAreaRevenueList(), 服务区数据不存在");
                 return false;
             }
-            return "0".equals(serviceAreaInfo.getDirection());
+            return "1".equals(serviceAreaInfo.getDirection());
         }).map(key -> {
             ServiceAreaRevenueDto serviceAreaRevenueDto = new ServiceAreaRevenueDto();
             // 基础信息实体类
@@ -53,21 +54,17 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
             // 转成营收实体类
             ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.get(key);
             if(BeanUtil.isEmpty(serviceAreaRevenue)){
-                log.error("method:getServiceAreaRevenueList(), 营收数据不存在");
                 return serviceAreaRevenueDto;
             }
             serviceAreaRevenueDto.setCashYesterdayRank(serviceAreaRevenue.getCashYesterdayRank());
             serviceAreaRevenueDto.setCashYesterday(serviceAreaRevenue.getCashYesterday());
             serviceAreaRevenueDto.setServiceCode(serviceAreaInfo.getServiceCode());
             serviceAreaRevenueDto.setIdCard(serviceAreaInfo.getIdCard());
-//            serviceAreaRevenueDto.setType(serviceAreaRevenue.get);
             serviceAreaRevenueDto.setServiceName(serviceAreaInfo.getServiceName());
             serviceAreaRevenueDto.setLatitude(serviceAreaInfo.getLatitude());
             serviceAreaRevenueDto.setLongitude(serviceAreaInfo.getLongitude());
             return serviceAreaRevenueDto;
-        }).collect(Collectors.collectingAndThen(Collectors.toCollection(() -> new TreeSet<>(
-                Comparator.comparing(ServiceAreaRevenueDto::getServiceCode)
-        )), ArrayList::new));
+        }).collect(Collectors.toList());
     }
 
 
@@ -94,7 +91,7 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
         ServiceAreaRevenue serviceAreaRevenue = new ServiceAreaRevenue();
         Map<String, ServiceAreaRevenue> serviceAreaRevenueMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaRevenue.class);
         if(MapUtil.isEmpty(serviceAreaRevenueMap)){
-            log.error("method: getServiceAreaTotalRevenue(), 营收数据不存在");
+            log.error("method: getPopupRevenue(), 营收数据不存在");
             return serviceAreaRevenue;
         }
         return serviceAreaRevenueMap.get(param.getServiceCode());

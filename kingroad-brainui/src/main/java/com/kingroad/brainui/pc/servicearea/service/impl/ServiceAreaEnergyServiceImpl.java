@@ -24,7 +24,6 @@ import java.util.stream.Collectors;
 @Service
 public class ServiceAreaEnergyServiceImpl implements ServiceAreaEnergyService {
 
-
     @Override
     public ServiceAreaTotalEnergyDto getServiceAreaTotalEnergy() {
         ServiceAreaTotalEnergyDto serviceAreaTotalEnergy = new ServiceAreaTotalEnergyDto();
@@ -51,7 +50,7 @@ public class ServiceAreaEnergyServiceImpl implements ServiceAreaEnergyService {
         List<String> keyList = cacheBasicMap.keySet().stream().filter(key -> {
             ServiceAreaInfo serviceAreaInfo = cacheBasicMap.get(key);
             return !BeanUtil.isEmpty(serviceAreaInfo) &&
-                    serviceAreaInfo.getServiceCode().equals(param.getServiceCode());
+                    param.getServiceCode().equals(serviceAreaInfo.getServiceCode());
         }).collect(Collectors.toList());
 
         Map<String, ServiceAreaEnergy> serviceAreaEnergyMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaEnergy.class);

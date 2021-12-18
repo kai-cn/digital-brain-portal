@@ -15,6 +15,8 @@ import com.kingroad.brainui.pc.servicearea.dto.VehicleInfoDto;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaVehicleService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -29,6 +31,9 @@ import java.util.stream.Collectors;
 @Service
 public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService {
 
+    @Autowired
+    private RedisTemplate<String, Object> redisTemplate;
+
     @Override
     public List<ServiceAreaVehicleDto> getServiceAreaVehicleList() {
         // 查询服务区基础信息
@@ -41,10 +46,9 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
             // 筛选上行数据
             ServiceAreaInfo serviceAreaInfo = serviceAreaInfoMap.get(v);
             if(BeanUtil.isEmpty(serviceAreaInfo)){
-                log.error("method:getServiceAreaVehicleList(), 服务区数据不存在");
                 return false;
             }
-            return "0".equals(serviceAreaInfo.getDirection());
+            return "1".equals(serviceAreaInfo.getDirection());
         }).map(key  -> {
             JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key);
             // 服务区信息
@@ -53,6 +57,7 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
             ServiceAreaVehicleDto vehicleDto = new ServiceAreaVehicleDto();
             vehicleDto.setStatus(jsonObject.size() > 0  ? 1 : 0);
             vehicleDto.setServiceCode(serviceAreaInfo.getServiceCode());
+            vehicleDto.setServiceName(serviceAreaInfo.getServiceName());
             vehicleDto.setIdCard(serviceAreaInfo.getIdCard());
             vehicleDto.setLatitude(serviceAreaInfo.getLatitude());
             vehicleDto.setLongitude(serviceAreaInfo.getLongitude());
@@ -62,13 +67,44 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
 
     @Override
     public ServiceAreaPopupVehicleDto getPopupVehicle(BaseRequestParam param) {
+        Map<String, Object> map = new HashMap<>();
+        ServiceAreaVehicle serviceAreaVehicle5 = new ServiceAreaVehicle();
+        serviceAreaVehicle5.setCrossCode("45L4456528290847000");
+        serviceAreaVehicle5.setIsSpecies("030");
+        serviceAreaVehicle5.setIncomeTime("2021-12-18 08:36:09");
+        serviceAreaVehicle5.setPlateCode("浙HA7815");
+        serviceAreaVehicle5.setPlateColor("1");
+        ServiceAreaVehicle serviceAreaVehicle1 = new ServiceAreaVehicle();
+        serviceAreaVehicle1.setCrossCode("45L4456528290847000");
+        serviceAreaVehicle1.setIsSpecies("011");
+        serviceAreaVehicle1.setIncomeTime("2021-12-18 08:36:09");
+        serviceAreaVehicle1.setPlateCode("辽MS0861");
+        serviceAreaVehicle1.setPlateColor("1");
+        ServiceAreaVehicle serviceAreaVehicle4 = new ServiceAreaVehicle();
+        serviceAreaVehicle4.setCrossCode("45L4456528290847000");
+        serviceAreaVehicle4.setIsSpecies("012");
+        serviceAreaVehicle4.setIncomeTime("2021-12-18 08:36:09");
+        serviceAreaVehicle4.setPlateCode("辽HM7153");
+        serviceAreaVehicle4.setPlateColor("1");
+        ServiceAreaVehicle serviceAreaVehicle2 = new ServiceAreaVehicle();
+        serviceAreaVehicle2.setCrossCode("45L4456528290847000");
+        serviceAreaVehicle2.setIsSpecies("031");
+        serviceAreaVehicle2.setIncomeTime("2021-12-18 08:36:09");
+        serviceAreaVehicle2.setPlateCode("赣CJ1783");
+        serviceAreaVehicle2.setPlateColor("1");
+        map.put("浙HA7815", serviceAreaVehicle5);
+        map.put("辽MS0861", serviceAreaVehicle1);
+        map.put("辽HM7153", serviceAreaVehicle4);
+        map.put("赣CJ1783", serviceAreaVehicle2);
+        redisTemplate.opsForHash().putAll(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + "45L4456528290847000", map);
+
         ServiceAreaPopupVehicleDto serviceAreaPopupVehicleDto = new ServiceAreaPopupVehicleDto();
         Map<String, ServiceAreaInfo> cacheBasicMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
         // 获取同一个服务区下的服务区业务唯一编码集合（上行和下行）
         List<String> keyList = cacheBasicMap.keySet().stream().filter(key -> {
             ServiceAreaInfo serviceAreaInfo = cacheBasicMap.get(key);
             return !BeanUtil.isEmpty(serviceAreaInfo) &&
-                    serviceAreaInfo.getServiceCode().equals(param.getServiceCode());
+                    param.getServiceCode().equals(serviceAreaInfo.getServiceCode());
         }).collect(Collectors.toList());
 
         Map<String, Object> totalMap = new HashMap<>(16);
@@ -86,7 +122,7 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
         AtomicInteger charteredTransportAtomic = new AtomicInteger(0);
         AtomicInteger hazardousGoodsFreightAtomic = new AtomicInteger(0);
         totalMap.keySet().forEach(key -> {
-            ServiceAreaVehicle serviceAreaVehicle = JSONObject.parseObject(String.valueOf(totalMap.get(key)), ServiceAreaVehicle.class);
+            ServiceAreaVehicle serviceAreaVehicle = (ServiceAreaVehicle)totalMap.get(key);
             if(!BeanUtil.isEmpty(serviceAreaVehicle)){
                 // 计算车辆
                 this.type(serviceAreaVehicle.getIsSpecies(), scheduledTransportAtomic, charteredTransportAtomic, hazardousGoodsFreightAtomic);
@@ -105,8 +141,8 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
         // 组装数据
         serviceAreaPopupVehicleDto.setHazardousGoodsFreightCount(hazardousGoodsFreightAtomic.get());
         serviceAreaPopupVehicleDto.setCharteredTransportCount(charteredTransportAtomic.get());
-        serviceAreaPopupVehicleDto.setScheduledTransportCount(scheduledTransportAtomic.incrementAndGet());
-        serviceAreaPopupVehicleDto.setTotal(hazardousGoodsFreightAtomic.get() + charteredTransportAtomic.get() + scheduledTransportAtomic.incrementAndGet());
+        serviceAreaPopupVehicleDto.setScheduledTransportCount(scheduledTransportAtomic.get());
+        serviceAreaPopupVehicleDto.setTotal(hazardousGoodsFreightAtomic.get() + charteredTransportAtomic.get() + scheduledTransportAtomic.get());
         serviceAreaPopupVehicleDto.setVehicleInfoDto(vehicleInfoList);
         return serviceAreaPopupVehicleDto;
     }

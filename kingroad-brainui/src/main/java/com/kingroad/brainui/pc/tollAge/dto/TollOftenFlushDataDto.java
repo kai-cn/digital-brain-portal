@@ -12,25 +12,25 @@ import java.util.List;
 public class TollOftenFlushDataDto {
 
     @ApiModelProperty("入口车道开启数量")
-    private int inLaneOpenNumber;
+    private String inLaneOpenNumber;
 
     @ApiModelProperty("入口车道关闭数量")
-    private int inLaneCloseNumber;
+    private String inLaneCloseNumber;
 
     @ApiModelProperty("出口车道开启数量")
-    private int outLaneOpenNumber;
+    private String outLaneOpenNumber;
 
     @ApiModelProperty("出口车道关闭数量")
-    private int outLaneCloseNumber;
+    private String outLaneCloseNumber;
 
     @ApiModelProperty("ETC车道数量")
-    private int ETCLaneNumber;
+    private String ETCLaneNumber;
 
     @ApiModelProperty("混合车道数量")
-    private int mixtureLaneNumber;
+    private String mixtureLaneNumber;
 
     @ApiModelProperty("MTC车道数量")
-    private int MTCLaneNumber;
+    private String MTCLaneNumber;
 
     @ApiModelProperty("所有车道信息")
     private List<TollLaneDto> lanesList;

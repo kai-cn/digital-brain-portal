@@ -11,12 +11,12 @@ import java.sql.Timestamp;
 
 @Data
 @ApiModel(description = "收费站基础信息")
-@RedisCacheData("CACHE_TOLL_FEE")
+@RedisCacheData("TOLL_CACHE")
 public class TollCache {
 
     @ApiModelProperty("主键")
     @RedisCacheField(value = "id", type = RedisCacheFieldTypeEnum.FIELD)
-    private int id;
+    private Integer id;
 
     @ApiModelProperty("所属路线编号")
     @RedisCacheField(value = "roadCode", type = RedisCacheFieldTypeEnum.FIELD)
@@ -72,7 +72,7 @@ public class TollCache {
 
     @ApiModelProperty("开通日期")
     @RedisCacheField(value = "openDate", type = RedisCacheFieldTypeEnum.FIELD)
-    private Timestamp openDate;
+    private String openDate;
 
     @ApiModelProperty("入口治超监控资源，多个以英文逗号分割")
     @RedisCacheField(value = "inMonitorResource", type = RedisCacheFieldTypeEnum.FIELD)

@@ -5,6 +5,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import javax.validation.constraints.NotEmpty;
+
 /**
  * @author yf
  * @date 2021/12/16
@@ -16,12 +18,7 @@ public class BaseRequestParam {
     /**
      * 服务区编码
      */
-    @ApiModelProperty("服务区编码")
+    @NotEmpty
+    @ApiModelProperty(value = "服务区编码")
     private String serviceCode;
-
-    /**
-     * 服务区唯一编码
-     */
-    @ApiModelProperty("服务区唯一编码")
-    private String idCard;
 }
