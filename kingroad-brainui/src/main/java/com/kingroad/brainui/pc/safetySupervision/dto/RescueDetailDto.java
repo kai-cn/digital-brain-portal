@@ -6,24 +6,17 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @ApiModel(description = "救援详细信息实体类")
 public class RescueDetailDto {
 
-    @ApiModelProperty("机构名称")
-    private String orgName;
+    @ApiModelProperty("事故点")
+    private List<RescueDetailPointDto> accident;
 
-    @ApiModelProperty("机构编码")
-    private String orgCode;
-
-    @ApiModelProperty("经度")
-    private String longitude;
-
-    @ApiModelProperty("纬度")
-    private String latitude;
-
-    @ApiModelProperty("状态")
-    private String status;
+    @ApiModelProperty("故障点")
+    private List<RescueDetailPointDto> trouble;
 }
