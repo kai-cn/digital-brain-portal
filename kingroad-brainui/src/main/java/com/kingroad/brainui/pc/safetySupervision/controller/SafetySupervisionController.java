@@ -34,7 +34,7 @@ public class SafetySupervisionController {
     private CacheUtil cache;
 
     @GetMapping("/count")
-    @ApiOperation("底部数据统计")
+    @ApiOperation("底部数据统计/大屏左侧安监车辆救援/大屏右侧土建养护数据")
     public JsonResult<CountDto> getSafetySupervision(){
         CountDto countDto = new CountDto();
         /*SafetySupervisionDto result;
@@ -55,7 +55,6 @@ public class SafetySupervisionController {
         countDto.setSafetySupervisionDto(result);
         countDto.setMaintainDto(result2);
         countDto.setElectromechanicalDto(result3);*/
-
 
         SafetySupervisionDto result = new SafetySupervisionDto(new StatisticsDto("481","98.3%","94.8%","95.9%"));
         MaintainDto result2 = new MaintainDto(new com.kingroad.brainui.pc.maintain.dto.StatisticsDto("86%","2936","826"),new PercentageDto("94.56","91.58","100","99.97","95.32","95.91"),new ClassDto("10","9","8","7","6","5"),new ClassDto("5","6","7","8","9","10"));
@@ -79,11 +78,11 @@ public class SafetySupervisionController {
     @ApiOperation("救援详细信息")
     public JsonResult<Map<String,List<RescueDetailPointDto>>> getResuceDetail(){
         /*Map<String, CacheRescueDetail> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheRescueDetail.class);
-        Map<String,List<RescueDetailDto>> result = new HashMap<>();
-        List<RescueDetailDto> accidentPoint = new ArrayList<>();
-        List<RescueDetailDto> troublePoint = new ArrayList<>();
+        Map<String,List<RescueDetailPointDto>> result = new HashMap<>();
+        List<RescueDetailPointDto> accidentPoint = new ArrayList<>();
+        List<RescueDetailPointDto> troublePoint = new ArrayList<>();
         if(cacheToMap.size()==0){
-            RescueDetailDto dto = new RescueDetailDto();
+            RescueDetailPointDto dto = new RescueDetailPointDto();
             accidentPoint.add(dto);
             troublePoint.add(dto);
             result.put("accidentPoint",accidentPoint);
@@ -107,7 +106,7 @@ public class SafetySupervisionController {
     @GetMapping("/rescueCar")
     @ApiOperation("救援车辆信息")
     public JsonResult<Map<String,RescueCarDto>> getRescueCar(String carNo){
-        Map<String, CacheRescueCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheRescueCar.class);
+        /*Map<String, CacheRescueCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheRescueCar.class);
         Map<String,RescueCarDto> result = new HashMap<>();
         if(cacheToMap.size()==0){
             return JsonResult.ok(result);
@@ -136,14 +135,17 @@ public class SafetySupervisionController {
             rescueCarDto.setAngle(v.getAngle());
             rescueCarDto.setStatus(v.getStatus());
             result.put(k,rescueCarDto);
-        });
+        });*/
 
-        /*Map<String,RescueCarDto> result = new HashMap<>();
+        Map<String,RescueCarDto> result = new HashMap<>();
         RescueCarDto rescueCarDto = new RescueCarDto("吉安管理中心","030000011","116.31995637051689","27.960477044132954","45","1");
         result.put("赣A12345",rescueCarDto);
-        result.put("赣B12345",rescueCarDto);*/
+        result.put("赣B12345",rescueCarDto);
         return JsonResult.ok(result);
     }
+
+
+
 
 
 }
