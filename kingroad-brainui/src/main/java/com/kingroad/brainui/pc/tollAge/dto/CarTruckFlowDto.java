@@ -17,4 +17,7 @@ public class CarTruckFlowDto {
     @ApiModelProperty("车流量")
     private int flow;
 
+    @ApiModelProperty("客货比")
+    private String proportion;
+
 }

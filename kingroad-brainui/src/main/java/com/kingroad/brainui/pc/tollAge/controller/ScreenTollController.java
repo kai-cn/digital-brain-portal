@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +45,7 @@ public class ScreenTollController {
 
     @GetMapping("/tollScreenData")
     @ApiOperation("收费站屏幕数据")
-    public JsonResult<List<TollScreenInfoDto>> selectTollClose() {
+    public JsonResult<List<TollScreenInfoDto>> selectScreenTollData() {
 
         //收费站信息
         Map<String, CacheTollInfo> tollInfoMap = RedisCacheConvertUtils.getCacheToMap(CacheTollInfo.class);
@@ -208,9 +209,15 @@ public class ScreenTollController {
             truckFlow += Integer.parseInt(flowMap.get(key).getTruckFlow());
             flow += Integer.parseInt(flowMap.get(key).getTruckFlow());
         }
+
         carTruckFlowDto.setCarFlow(carFlow);
         carTruckFlowDto.setTruckFlo(truckFlow);
         carTruckFlowDto.setFlow(flow);
+
+        DecimalFormat decimalFormat = new DecimalFormat("0.0");
+        String car = (decimalFormat.format((double) carFlow*10 / (double) flow));
+        String truck = (decimalFormat.format((double) truckFlow*10 / (double) flow));
+        carTruckFlowDto.setProportion(car+":"+truck);
 
         return carTruckFlowDto;
     }

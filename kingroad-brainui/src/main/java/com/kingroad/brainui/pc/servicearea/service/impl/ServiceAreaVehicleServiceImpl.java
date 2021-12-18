@@ -15,8 +15,6 @@ import com.kingroad.brainui.pc.servicearea.dto.VehicleInfoDto;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaVehicleService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -31,8 +29,6 @@ import java.util.stream.Collectors;
 @Service
 public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService {
 
-    @Autowired
-    private RedisTemplate<String, Object> redisTemplate;
 
     @Override
     public List<ServiceAreaVehicleDto> getServiceAreaVehicleList() {
@@ -67,37 +63,6 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
 
     @Override
     public ServiceAreaPopupVehicleDto getPopupVehicle(BaseRequestParam param) {
-        Map<String, Object> map = new HashMap<>();
-        ServiceAreaVehicle serviceAreaVehicle5 = new ServiceAreaVehicle();
-        serviceAreaVehicle5.setCrossCode("45L4456528290847000");
-        serviceAreaVehicle5.setIsSpecies("030");
-        serviceAreaVehicle5.setIncomeTime("2021-12-18 08:36:09");
-        serviceAreaVehicle5.setPlateCode("浙HA7815");
-        serviceAreaVehicle5.setPlateColor("1");
-        ServiceAreaVehicle serviceAreaVehicle1 = new ServiceAreaVehicle();
-        serviceAreaVehicle1.setCrossCode("45L4456528290847000");
-        serviceAreaVehicle1.setIsSpecies("011");
-        serviceAreaVehicle1.setIncomeTime("2021-12-18 08:36:09");
-        serviceAreaVehicle1.setPlateCode("辽MS0861");
-        serviceAreaVehicle1.setPlateColor("1");
-        ServiceAreaVehicle serviceAreaVehicle4 = new ServiceAreaVehicle();
-        serviceAreaVehicle4.setCrossCode("45L4456528290847000");
-        serviceAreaVehicle4.setIsSpecies("012");
-        serviceAreaVehicle4.setIncomeTime("2021-12-18 08:36:09");
-        serviceAreaVehicle4.setPlateCode("辽HM7153");
-        serviceAreaVehicle4.setPlateColor("1");
-        ServiceAreaVehicle serviceAreaVehicle2 = new ServiceAreaVehicle();
-        serviceAreaVehicle2.setCrossCode("45L4456528290847000");
-        serviceAreaVehicle2.setIsSpecies("031");
-        serviceAreaVehicle2.setIncomeTime("2021-12-18 08:36:09");
-        serviceAreaVehicle2.setPlateCode("赣CJ1783");
-        serviceAreaVehicle2.setPlateColor("1");
-        map.put("浙HA7815", serviceAreaVehicle5);
-        map.put("辽MS0861", serviceAreaVehicle1);
-        map.put("辽HM7153", serviceAreaVehicle4);
-        map.put("赣CJ1783", serviceAreaVehicle2);
-        redisTemplate.opsForHash().putAll(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + "45L4456528290847000", map);
-
         ServiceAreaPopupVehicleDto serviceAreaPopupVehicleDto = new ServiceAreaPopupVehicleDto();
         Map<String, ServiceAreaInfo> cacheBasicMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
         // 获取同一个服务区下的服务区业务唯一编码集合（上行和下行）
@@ -144,6 +109,41 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
         serviceAreaPopupVehicleDto.setScheduledTransportCount(scheduledTransportAtomic.get());
         serviceAreaPopupVehicleDto.setTotal(hazardousGoodsFreightAtomic.get() + charteredTransportAtomic.get() + scheduledTransportAtomic.get());
         serviceAreaPopupVehicleDto.setVehicleInfoDto(vehicleInfoList);
+        return serviceAreaPopupVehicleDto;
+    }
+
+    @Override
+    public ServiceAreaPopupVehicleDto getBigScreenVehicle() {
+        Map<String, ServiceAreaInfo> cacheBasicMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
+        AtomicInteger scheduledTransportAtomic = new AtomicInteger(0);
+        AtomicInteger charteredTransportAtomic = new AtomicInteger(0);
+        AtomicInteger hazardousGoodsFreightAtomic = new AtomicInteger(0);
+        Map<String, Object> map = new HashMap<>(16);
+        // 将所有车牌号信息存入map
+        cacheBasicMap.keySet().forEach(key ->{
+            JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key);
+            if(jsonObject == null || jsonObject.size() <= 0){
+                log.error("getVehicle, 两客一危数据不存在, key:{}", ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key);
+                return ;
+            }
+            map.putAll(jsonObject.getInnerMap());
+        });
+
+        // 循环车牌号的信息
+        map.keySet().forEach(key -> {
+            ServiceAreaVehicle serviceAreaVehicle = (ServiceAreaVehicle)map.get(key);
+            if(!BeanUtil.isEmpty(serviceAreaVehicle)){
+                // 计算车辆
+                this.type(serviceAreaVehicle.getIsSpecies(), scheduledTransportAtomic, charteredTransportAtomic, hazardousGoodsFreightAtomic);
+            }
+        });
+
+        // 组装数据
+        ServiceAreaPopupVehicleDto serviceAreaPopupVehicleDto = new ServiceAreaPopupVehicleDto();
+        serviceAreaPopupVehicleDto.setHazardousGoodsFreightCount(hazardousGoodsFreightAtomic.get());
+        serviceAreaPopupVehicleDto.setCharteredTransportCount(charteredTransportAtomic.get());
+        serviceAreaPopupVehicleDto.setScheduledTransportCount(scheduledTransportAtomic.get());
+        serviceAreaPopupVehicleDto.setTotal(hazardousGoodsFreightAtomic.get() + charteredTransportAtomic.get() + scheduledTransportAtomic.get());
         return serviceAreaPopupVehicleDto;
     }
 
