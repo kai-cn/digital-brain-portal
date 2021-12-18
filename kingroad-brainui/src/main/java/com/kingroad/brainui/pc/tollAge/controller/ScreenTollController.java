@@ -44,7 +44,7 @@ public class ScreenTollController {
 
     @GetMapping("/tollScreenData")
     @ApiOperation("收费站屏幕数据")
-    public JsonResult<List<TollScreenInfoDto>> selectTollClose() {
+    public JsonResult<List<TollScreenInfoDto>> selectScreenTollData() {
 
         //收费站信息
         Map<String, CacheTollInfo> tollInfoMap = RedisCacheConvertUtils.getCacheToMap(CacheTollInfo.class);
