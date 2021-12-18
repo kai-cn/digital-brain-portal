@@ -31,11 +31,11 @@ public class ServiceAreaRevenueDto extends BaseDto{
             if(4 <= this.cashYesterdayRank && this.cashYesterdayRank <= 10){
                 type = 2;
             }
-            if(this.cashYesterdayRank <= 11){
+            if(this.cashYesterdayRank >= 11){
                 type = 3;
             }
         }
-        return 0;
+        return type == null ? 0 : type;
     }
 
     public Integer setType(Integer type){

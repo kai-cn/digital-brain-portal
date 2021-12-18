@@ -36,34 +36,33 @@ public class WindowTollController {
 
         TollStableDto tollStableDto = new TollStableDto();
         tollStableDto.setCacheTollYesterdayFee(tollYesterdayFee);
-        tollStableDto.setCacheTollCarFlowWeek(tollCarFlowWeek);
+//        tollStableDto.setCacheTollCarFlowWeek(tollCarFlowWeek);
         tollStableDto.setLEFT_VIDEO_URL(cacheTollInfo.getLEFT_VIDEO_URL());
         tollStableDto.setRIGHT_VIDEO_URL(cacheTollInfo.getRIGHT_VIDEO_URL());
 
         //以下为测试数据
         CacheTollYesterdayFee tollYesterdayFee1 = new CacheTollYesterdayFee();
-        CacheTollCarFlowWeek tollCarFlowWeek1 = new CacheTollCarFlowWeek();
         tollYesterdayFee1.setYesterdayMoney("500000");
         tollYesterdayFee1.setYesterdayETCMoney("400000");
         tollYesterdayFee1.setYesterdayOtherMoney("100000");
-        List<DayFlowDto> carWeekFlow = new ArrayList<>();
-        List<DayFlowDto> truckWeekFlow = new ArrayList<>();
-        for (int i = 0; i < 7; i++) {
-            DayFlowDto dayFlowDto = new DayFlowDto();
-            dayFlowDto.setDay("2021.12." + 1 + i);
-            dayFlowDto.setFlow(1 + i + "0000");
-            carWeekFlow.add(dayFlowDto);
-            dayFlowDto.setDay("2021.12." + 1 + i);
-            dayFlowDto.setFlow(2 + i + "0000");
-            truckWeekFlow.add(dayFlowDto);
-        }
-        tollCarFlowWeek1.setCarWeekFlow(carWeekFlow);
-        tollCarFlowWeek1.setTruckWeekFlow(truckWeekFlow);
 
-        tollStableDto.setCacheTollCarFlowWeek(tollCarFlowWeek1);
+        String[] time = new String[7];
+        String[] carFlow = new String[7];
+        String[] truckFlow = new String[7];
+        for (int i = 0; i < 7; i++) {
+            time[i] = "2021.12." + 1 + i;
+            carFlow[i] = 2 + i + "0000";
+            truckFlow[i] = 1 + i + "0000";
+        }
+
+        tollStableDto.setTime(time);
+        tollStableDto.setCarFlow(carFlow);
+        tollStableDto.setTruckFlow(truckFlow);
+        tollStableDto.setTollName("拿山站");
+        tollStableDto.setOrgName("南昌西管理中心");
         tollStableDto.setCacheTollYesterdayFee(tollYesterdayFee1);
-        tollStableDto.setLEFT_VIDEO_URL("adaidnoqcoqhoq");
-        tollStableDto.setRIGHT_VIDEO_URL("adaedjeaicxac");
+        tollStableDto.setLEFT_VIDEO_URL("c0df1925aa21421f9266de21dd192609");
+        tollStableDto.setRIGHT_VIDEO_URL("2e79ee57226d4af8ad8b598ad32a1212");
 
         return JsonResult.ok(tollStableDto);
     }
@@ -101,34 +100,34 @@ public class WindowTollController {
 
 
         TollLaneDto tollLaneDto = new TollLaneDto();
-        tollLaneDto.setLANE_STATUS("0");
-        tollLaneDto.setLANE_TYPE("ETC车道");
-        tollLaneDto.setSHOW_LANE_CODE("001");
-        tollLaneDto.setLANE_FLOW("103");
+        tollLaneDto.setLaneStatus("0");
+        tollLaneDto.setLaneType("ETC车道");
+        tollLaneDto.setShowLaneCode("001");
+        tollLaneDto.setLaneFlow("103");
         lanes.add(tollLaneDto);
         TollLaneDto tollLaneDto1 = new TollLaneDto();
-        tollLaneDto1.setLANE_STATUS("0");
-        tollLaneDto1.setLANE_TYPE("MTC车道");
-        tollLaneDto1.setSHOW_LANE_CODE("002");
-        tollLaneDto1.setLANE_FLOW("135");
+        tollLaneDto1.setLaneStatus("0");
+        tollLaneDto1.setLaneType("MTC车道");
+        tollLaneDto1.setShowLaneCode("002");
+        tollLaneDto1.setLaneFlow("135");
         lanes.add(tollLaneDto1);
         TollLaneDto tollLaneDto2 = new TollLaneDto();
-        tollLaneDto2.setLANE_STATUS("0");
-        tollLaneDto2.setLANE_TYPE("ETC车道");
-        tollLaneDto2.setSHOW_LANE_CODE("101");
-        tollLaneDto2.setLANE_FLOW("163");
+        tollLaneDto2.setLaneStatus("0");
+        tollLaneDto2.setLaneType("ETC车道");
+        tollLaneDto2.setShowLaneCode("101");
+        tollLaneDto2.setLaneFlow("163");
         lanes.add(tollLaneDto2);
         TollLaneDto tollLaneDto3 = new TollLaneDto();
-        tollLaneDto3.setLANE_STATUS("0");
-        tollLaneDto3.setLANE_TYPE("ETC车道");
-        tollLaneDto3.setSHOW_LANE_CODE("102");
-        tollLaneDto3.setLANE_FLOW("123");
+        tollLaneDto3.setLaneStatus("0");
+        tollLaneDto3.setLaneType("ETC车道");
+        tollLaneDto3.setShowLaneCode("102");
+        tollLaneDto3.setLaneFlow("123");
         lanes.add(tollLaneDto3);
         TollLaneDto tollLaneDto4 = new TollLaneDto();
-        tollLaneDto4.setLANE_STATUS("0");
-        tollLaneDto4.setLANE_TYPE("混合车道");
-        tollLaneDto4.setSHOW_LANE_CODE("103");
-        tollLaneDto4.setLANE_FLOW("191");
+        tollLaneDto4.setLaneStatus("0");
+        tollLaneDto4.setLaneType("混合车道");
+        tollLaneDto4.setShowLaneCode("103");
+        tollLaneDto4.setLaneFlow("191");
         lanes.add(tollLaneDto4);
 
         int ETCLaneNumber = 0;
@@ -136,7 +135,7 @@ public class WindowTollController {
         int MTCLaneNumber = 0;
 
         for (TollLaneDto toll : lanes) {
-            String type = toll.getLANE_TYPE();
+            String type = toll.getLaneType();
             switch (type) {
                 case "ETC车道":
                     ETCLaneNumber++;
@@ -150,8 +149,8 @@ public class WindowTollController {
             }
         }
 
-        if (ydBdCacheMap.isEmpty()){
-            tollOftenFlushDataDto.setYDType("通畅");
+        if (ydBdCacheMap.isEmpty()) {
+            tollOftenFlushDataDto.setYDType("1");
             tollOftenFlushDataDto.setDirection("");
             tollOftenFlushDataDto.setDuration("");
             tollOftenFlushDataDto.setLength("");
@@ -168,9 +167,9 @@ public class WindowTollController {
         tollOftenFlushDataDto.setOutLaneOpenNumber(tollInfo.getOUT_LANE_OPEN_NUMBER());
         tollOftenFlushDataDto.setOutLaneCloseNumber(tollInfo.getOUT_LANE_CLOSE_NUMBER());
         tollOftenFlushDataDto.setLanesList(lanes);
-        tollOftenFlushDataDto.setETCLaneNumber(Integer.toString(ETCLaneNumber));
+        tollOftenFlushDataDto.setEtcLaneNumber(Integer.toString(ETCLaneNumber));
         tollOftenFlushDataDto.setMixtureLaneNumber(Integer.toString(mixtureLaneNumber));
-        tollOftenFlushDataDto.setMTCLaneNumber(Integer.toString(MTCLaneNumber));
+        tollOftenFlushDataDto.setMtcLaneNumber(Integer.toString(MTCLaneNumber));
         tollOftenFlushDataDto.setCacheTollInAndOutFlow(cacheTollInAndOutFlow);
         return JsonResult.ok(tollOftenFlushDataDto);
     }
