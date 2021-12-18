@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @ApiModel(description = "每月投资额")
-public class MonthInvestmentAmount {
+public class MonthInvestmentAmountDto {
 
     @ApiModelProperty("月份")
     private String month;

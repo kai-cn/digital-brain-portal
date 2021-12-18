@@ -12,11 +12,11 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @ApiModel(description = "大屏投资进度实体类")
-public class BigScreenInvestment {
+public class BigScreenInvestmentDto {
 
     @ApiModelProperty("总投资额")
-    private List<MonthInvestmentAmount> totalInvestmentAmount;
+    private String totalInvestmentAmount;
 
     @ApiModelProperty("每月投资额")
-    private List<MonthInvestmentAmount> monthInvestmentAmount;
+    private List<MonthInvestmentAmountDto> monthInvestmentAmountDto;
 }

@@ -1,11 +1,6 @@
 package com.kingroad.brainui.pc.safetySupervision.controller;
 
-import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
-import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheRescueCar;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheRescueDetail;
-import com.kingroad.brainui.pc.cacheEntity.business.inside.SafPointDto;
 import com.kingroad.brainui.pc.electromechanical.dto.BreakdownDto;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalDto;
 import com.kingroad.brainui.pc.maintain.dto.ClassDto;
@@ -14,7 +9,6 @@ import com.kingroad.brainui.pc.maintain.dto.PercentageDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.*;
 import com.kingroad.brainui.pc.tollAge.dto.TollFeeDto;
 import com.kingroad.brainui.resultutils.JsonResult;
-import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -34,7 +28,7 @@ public class SafetySupervisionController {
     private CacheUtil cache;
 
     @GetMapping("/count")
-    @ApiOperation("底部数据统计/大屏左侧安监车辆救援/大屏右侧土建养护数据")
+    @ApiOperation("pc底部数据统计/大屏左侧安监车辆救援/大屏右侧土建养护数据")
     public JsonResult<CountDto> getSafetySupervision(){
         CountDto countDto = new CountDto();
         /*SafetySupervisionDto result;
@@ -145,7 +139,65 @@ public class SafetySupervisionController {
     }
 
 
+    @GetMapping("/online")
+    @ApiOperation("大屏机电养护")
+    public JsonResult<BigScreenOnlineDto> getOnline(){
+
+        BigScreenOnlineDto result = new BigScreenOnlineDto();
+        result.setGantryOnlinRate("87.7%");
+        result.setLaneOnlinRate("72.4%");
+        result.setBoardOnlinRate("93.8%");
+        result.setVedioOnlinRate("68.5%");
+        return JsonResult.ok(result);
+    }
 
 
+    @GetMapping("/construct")
+    @ApiOperation("大屏建管工程")
+    public JsonResult<BigScreenConstructDto> getConstruct(){
+
+        BigScreenConstructDto result = new BigScreenConstructDto();
+        ConstructDetailDto constructDetailDto = new ConstructDetailDto("3","3","0");
+        result.setTotalMileage("1076");
+        result.setProposeNum(constructDetailDto);
+        result.setUnderConstruct(constructDetailDto);
+        return JsonResult.ok(result);
+    }
+
+
+    @GetMapping("/investment")
+    @ApiOperation("大屏投资进度")
+    public JsonResult<BigScreenInvestmentDto> getInvestment(){
+
+        List<MonthInvestmentAmountDto> list = new ArrayList<>();
+        MonthInvestmentAmountDto dto1 = new MonthInvestmentAmountDto("一月","90");
+        MonthInvestmentAmountDto dto2 = new MonthInvestmentAmountDto("二月","100");
+        MonthInvestmentAmountDto dto3 = new MonthInvestmentAmountDto("三月","20");
+        MonthInvestmentAmountDto dto4 = new MonthInvestmentAmountDto("四月","50");
+        MonthInvestmentAmountDto dto5 = new MonthInvestmentAmountDto("五月","80");
+        MonthInvestmentAmountDto dto6 = new MonthInvestmentAmountDto("六月","60");
+        MonthInvestmentAmountDto dto7 = new MonthInvestmentAmountDto("七月","90");
+        MonthInvestmentAmountDto dto8 = new MonthInvestmentAmountDto("八月","100");
+        MonthInvestmentAmountDto dto9 = new MonthInvestmentAmountDto("九月","20");
+        MonthInvestmentAmountDto dto10 = new MonthInvestmentAmountDto("十月","50");
+        MonthInvestmentAmountDto dto11 = new MonthInvestmentAmountDto("十一月","80");
+        MonthInvestmentAmountDto dto12 = new MonthInvestmentAmountDto("十二月","60");
+        list.add(dto1);
+        list.add(dto2);
+        list.add(dto3);
+        list.add(dto4);
+        list.add(dto5);
+        list.add(dto6);
+        list.add(dto7);
+        list.add(dto8);
+        list.add(dto9);
+        list.add(dto10);
+        list.add(dto11);
+        list.add(dto12);
+        BigScreenInvestmentDto result = new BigScreenInvestmentDto();
+        result.setTotalInvestmentAmount("296.6");
+        result.setMonthInvestmentAmountDto(list);
+        return JsonResult.ok(result);
+    }
 
 }

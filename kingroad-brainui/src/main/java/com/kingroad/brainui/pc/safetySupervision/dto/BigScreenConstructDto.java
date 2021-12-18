@@ -16,8 +16,8 @@ public class BigScreenConstructDto {
     private String totalMileage;
 
     @ApiModelProperty("拟建项目")
-    private ConstructDetailDto laneOnlinRate;
+    private ConstructDetailDto proposeNum;
 
     @ApiModelProperty("在建项目")
-    private ConstructDetailDto boardOnlinRate;
+    private ConstructDetailDto underConstruct;
 }
