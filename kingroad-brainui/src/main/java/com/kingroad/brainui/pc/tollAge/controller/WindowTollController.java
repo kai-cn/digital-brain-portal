@@ -36,34 +36,33 @@ public class WindowTollController {
 
         TollStableDto tollStableDto = new TollStableDto();
         tollStableDto.setCacheTollYesterdayFee(tollYesterdayFee);
-        tollStableDto.setCacheTollCarFlowWeek(tollCarFlowWeek);
+//        tollStableDto.setCacheTollCarFlowWeek(tollCarFlowWeek);
         tollStableDto.setLEFT_VIDEO_URL(cacheTollInfo.getLEFT_VIDEO_URL());
         tollStableDto.setRIGHT_VIDEO_URL(cacheTollInfo.getRIGHT_VIDEO_URL());
 
         //以下为测试数据
         CacheTollYesterdayFee tollYesterdayFee1 = new CacheTollYesterdayFee();
-        CacheTollCarFlowWeek tollCarFlowWeek1 = new CacheTollCarFlowWeek();
         tollYesterdayFee1.setYesterdayMoney("500000");
         tollYesterdayFee1.setYesterdayETCMoney("400000");
         tollYesterdayFee1.setYesterdayOtherMoney("100000");
-        List<DayFlowDto> carWeekFlow = new ArrayList<>();
-        List<DayFlowDto> truckWeekFlow = new ArrayList<>();
-        for (int i = 0; i < 7; i++) {
-            DayFlowDto dayFlowDto = new DayFlowDto();
-            dayFlowDto.setDay("2021.12." + 1 + i);
-            dayFlowDto.setFlow(1 + i + "0000");
-            carWeekFlow.add(dayFlowDto);
-            dayFlowDto.setDay("2021.12." + 1 + i);
-            dayFlowDto.setFlow(2 + i + "0000");
-            truckWeekFlow.add(dayFlowDto);
-        }
-        tollCarFlowWeek1.setCarWeekFlow(carWeekFlow);
-        tollCarFlowWeek1.setTruckWeekFlow(truckWeekFlow);
 
-        tollStableDto.setCacheTollCarFlowWeek(tollCarFlowWeek1);
+        String[] time = new String[7];
+        String[] carFlow = new String[7];
+        String[] truckFlow = new String[7];
+        for (int i = 0; i < 7; i++) {
+            time[i] = "2021.12." + 1 + i;
+            carFlow[i] = 2 + i + "0000";
+            truckFlow[i] = 1 + i + "0000";
+        }
+
+        tollStableDto.setTime(time);
+        tollStableDto.setCarFlow(carFlow);
+        tollStableDto.setTruckFlow(truckFlow);
+        tollStableDto.setTollName("拿山站");
+        tollStableDto.setOrgName("南昌西管理中心");
         tollStableDto.setCacheTollYesterdayFee(tollYesterdayFee1);
-        tollStableDto.setLEFT_VIDEO_URL("adaidnoqcoqhoq");
-        tollStableDto.setRIGHT_VIDEO_URL("adaedjeaicxac");
+        tollStableDto.setLEFT_VIDEO_URL("c0df1925aa21421f9266de21dd192609");
+        tollStableDto.setRIGHT_VIDEO_URL("2e79ee57226d4af8ad8b598ad32a1212");
 
         return JsonResult.ok(tollStableDto);
     }
@@ -150,8 +149,8 @@ public class WindowTollController {
             }
         }
 
-        if (ydBdCacheMap.isEmpty()){
-            tollOftenFlushDataDto.setYDType("通畅");
+        if (ydBdCacheMap.isEmpty()) {
+            tollOftenFlushDataDto.setYDType("1");
             tollOftenFlushDataDto.setDirection("");
             tollOftenFlushDataDto.setDuration("");
             tollOftenFlushDataDto.setLength("");
