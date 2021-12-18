@@ -42,8 +42,8 @@ public class ScreenTollController {
 //        return JsonResult.ok(result);
 //    }
 
-    @GetMapping("/tollClose")
-    @ApiOperation("收费站封闭")
+    @GetMapping("/tollScreenData")
+    @ApiOperation("收费站屏幕数据")
     public JsonResult<List<TollScreenInfoDto>> selectTollClose() {
 
         //收费站信息
@@ -108,25 +108,31 @@ public class ScreenTollController {
             TollCache tollCache = cacheToMap.get(key);
             String closeType = null;
             if (i < 280) {
-                closeType = "11";
+                closeType = "4";
             } else if (i < 285) {
-                closeType = "10";
+                closeType = "3";
             } else if (i < 291) {
-                closeType = "01";
+                closeType = "2";
+            } else {
+                closeType = "1";
             }
             String tollName = tollCache.getTollName();
-            for (String S : YDMap.keySet()) {
-                if (YDMap.get(S).getStationName().equals(tollName)) {
-                    tollScreenInfoDto.setTollYdBdCache(YDMap.get(S));
+            if (YDMap.size() == 0) {
+                tollScreenInfoDto.setYDType("1");
+            } else {
+                for (String S : YDMap.keySet()) {
+                    if (YDMap.get(S).getStationName().equals(tollName)) {
+                        tollScreenInfoDto.setYDType("2");
+                    } else {
+                        tollScreenInfoDto.setYDType("1");
+                    }
                 }
             }
-            CacheTollDayFlow cacheTollDayFlow = new CacheTollDayFlow();
-            cacheTollDayFlow.setCarFlow("20000");
-            cacheTollDayFlow.setTruckFlow("10000");
-            cacheTollDayFlow.setFlow("30000");
-            cacheTollDayFlow.setFlowRank("" + i);
-            tollScreenInfoDto.setCacheTollDayFlow(cacheTollDayFlow);
-            tollScreenInfoDto.setTollCache(tollCache);
+            tollScreenInfoDto.setTollFlowRank("" + i);
+            tollScreenInfoDto.setLongitude(tollCache.getLongitude());
+            tollScreenInfoDto.setLatitude(tollCache.getLatitude());
+            tollScreenInfoDto.setTollCode(tollCache.getTollCode());
+            tollScreenInfoDto.setTollName(tollCache.getTollName());
             tollScreenInfoDto.setCloseType(closeType);
             list.add(tollScreenInfoDto);
             i++;
