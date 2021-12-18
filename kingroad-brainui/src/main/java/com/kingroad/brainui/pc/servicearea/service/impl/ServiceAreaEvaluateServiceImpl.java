@@ -12,8 +12,6 @@ import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaTotalEvaluateDto;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaEvaluateService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
@@ -62,18 +60,19 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
             }
 
             if(!BeanUtil.isEmpty(serviceAreaEvaluate) && !BeanUtil.isEmpty(serviceAreaInfo)){
-                Integer satisfaction = null;
-                if(!StrUtil.isEmpty(serviceAreaEvaluate.getSatisfaction())){
-                    satisfaction = Integer.parseInt(serviceAreaEvaluate.getSatisfaction().substring(0, serviceAreaEvaluate.getSatisfaction().indexOf("%")));
-                }
                 serviceAreaEvaluateDto.setSatisfaction(serviceAreaEvaluate.getSatisfaction());
                 serviceAreaEvaluateDto.setComplainHandle(serviceAreaEvaluate.getComplainHandle());
                 serviceAreaEvaluateDto.setIdCard(serviceAreaInfo.getIdCard());
                 serviceAreaEvaluateDto.setServiceName(serviceAreaInfo.getServiceName());
-                serviceAreaEvaluateDto.setType(ServiceAreaEvaluateTypeEnum.getSatisfactionType(satisfaction));
                 serviceAreaEvaluateDto.setServiceCode(serviceAreaInfo.getServiceCode());
                 serviceAreaEvaluateDto.setLatitude(serviceAreaInfo.getLatitude());
                 serviceAreaEvaluateDto.setLongitude(serviceAreaInfo.getLongitude());
+
+                Double satisfaction = null;
+                if(!StrUtil.isEmpty(serviceAreaEvaluate.getSatisfaction())){
+                    satisfaction = Double.parseDouble(serviceAreaEvaluate.getSatisfaction().substring(0, serviceAreaEvaluate.getSatisfaction().indexOf("%")));
+                }
+                serviceAreaEvaluateDto.setType(ServiceAreaEvaluateTypeEnum.getSatisfactionType(satisfaction));
             }
             return serviceAreaEvaluateDto;
         }).collect(Collectors.toList());
