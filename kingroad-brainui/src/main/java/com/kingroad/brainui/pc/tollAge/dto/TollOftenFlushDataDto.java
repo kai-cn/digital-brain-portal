@@ -24,13 +24,13 @@ public class TollOftenFlushDataDto {
     private String outLaneCloseNumber;
 
     @ApiModelProperty("ETC车道数量")
-    private String ETCLaneNumber;
+    private String etcLaneNumber;
 
     @ApiModelProperty("混合车道数量")
     private String mixtureLaneNumber;
 
     @ApiModelProperty("MTC车道数量")
-    private String MTCLaneNumber;
+    private String mtcLaneNumber;
 
     @ApiModelProperty("所有车道信息")
     private List<TollLaneDto> lanesList;

@@ -30,7 +30,7 @@ public class TollScreenInfoDto {
     private String closeType;
 
     @ApiModelProperty("拥堵状态 1:通畅；2：拥堵")
-    private String YDType;
+    private String ydType;
 
     @ApiModelProperty("收费站车流量排名")
     private String tollFlowRank;

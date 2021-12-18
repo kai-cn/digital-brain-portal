@@ -9,14 +9,14 @@ import lombok.Data;
 public class TollLaneDto {
 
     @ApiModelProperty("车道状态")
-    private String LANE_STATUS;
+    private String laneStatus;
 
     @ApiModelProperty("车道显示编码")
-    private String SHOW_LANE_CODE;
+    private String showLaneCode;
 
     @ApiModelProperty("车道类型（中文）")
-    private String LANE_TYPE;
+    private String laneType;
 
     @ApiModelProperty("车道车流量")
-    private String LANE_FLOW;
+    private String laneFlow;
 }
