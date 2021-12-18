@@ -80,7 +80,9 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
         AtomicReference<Long> totalCash = new AtomicReference<>(0L);
         serviceAreaRevenueMap.keySet().forEach(key -> {
             ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.get(key);
-            totalCash.updateAndGet(v -> (v + serviceAreaRevenue.getCashYesterday()));
+            if(BeanUtil.isEmpty(serviceAreaRevenue)){
+                totalCash.updateAndGet(v -> (v + serviceAreaRevenue.getCashYesterday()));
+            }
         });
         serviceAreaTotalRevenue.setTotalRevenue(totalCash.get());
         return serviceAreaTotalRevenue;

@@ -51,8 +51,9 @@ public class ServiceAreaPcController {
     }
 
     @GetMapping("rightBoard")
-    @ApiOperation("首页_右侧信息板")
+    @ApiOperation("首页_右侧信息板/大屏右侧_服务区")
     public JsonResult<ServiceAreaRightBoardDto> rightBoard(){
         return JsonResult.ok(this.service.rightBoard());
     }
+
 }

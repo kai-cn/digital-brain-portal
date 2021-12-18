@@ -29,8 +29,6 @@ import java.util.stream.Collectors;
 @Service
 public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateService {
 
-    @Autowired
-    private RedisTemplate<String, Object> redisTemplate;
 
     @Override
     public List<ServiceAreaEvaluateDto> getServiceAreaEvaluateList() {
@@ -92,13 +90,15 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
 
         serviceAreaEvaluateMap.keySet().stream().filter(v -> !"statistics".equals(v)).forEach(key -> {
             ServiceAreaEvaluate serviceAreaEvaluate = serviceAreaEvaluateMap.get(key);
-            evaluate.setService((evaluate.getService() == null ? new Integer(0) : evaluate.getService()) + serviceAreaEvaluate.getService());
-            evaluate.setEnvironment((evaluate.getEnvironment() == null ? new Integer(0) : evaluate.getEnvironment()) + serviceAreaEvaluate.getEnvironment());
-            evaluate.setFacilities((evaluate.getFacilities() == null ? new Integer(0): evaluate.getFacilities()) + serviceAreaEvaluate.getFacilities());
-            evaluate.setFood((evaluate.getFood() == null ? new Integer(0) : evaluate.getFood()) + serviceAreaEvaluate.getFood());
-            evaluate.setManage((evaluate.getManage() == null ? new Integer(0) : evaluate.getManage()) + serviceAreaEvaluate.getManage());
-            evaluate.setOther((evaluate.getOther() == null ? new Integer(0) : evaluate.getOther()) + serviceAreaEvaluate.getOther());
-            evaluate.setPark((evaluate.getPark() == null ? new Integer(0) : evaluate.getPark()) + serviceAreaEvaluate.getPark());
+            if(!BeanUtil.isEmpty(serviceAreaEvaluate)){
+                evaluate.setService((evaluate.getService() == null ? new Integer(0) : evaluate.getService()) + serviceAreaEvaluate.getService());
+                evaluate.setEnvironment((evaluate.getEnvironment() == null ? new Integer(0) : evaluate.getEnvironment()) + serviceAreaEvaluate.getEnvironment());
+                evaluate.setFacilities((evaluate.getFacilities() == null ? new Integer(0): evaluate.getFacilities()) + serviceAreaEvaluate.getFacilities());
+                evaluate.setFood((evaluate.getFood() == null ? new Integer(0) : evaluate.getFood()) + serviceAreaEvaluate.getFood());
+                evaluate.setManage((evaluate.getManage() == null ? new Integer(0) : evaluate.getManage()) + serviceAreaEvaluate.getManage());
+                evaluate.setOther((evaluate.getOther() == null ? new Integer(0) : evaluate.getOther()) + serviceAreaEvaluate.getOther());
+                evaluate.setPark((evaluate.getPark() == null ? new Integer(0) : evaluate.getPark()) + serviceAreaEvaluate.getPark());
+            }
         });
         evaluate.setComplainHandle(serviceAreaEvaluateMap.get("statistics").getComplainHandle());
         evaluate.setSatisfaction(serviceAreaEvaluateMap.get("statistics").getSatisfaction());

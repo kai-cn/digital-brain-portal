@@ -22,4 +22,10 @@ public interface ServiceAreaVehicleService {
      * @return 两客一危
      */
     ServiceAreaPopupVehicleDto getPopupVehicle(BaseRequestParam param);
+
+    /**
+     * 大屏两客一危
+     * @return 两客一危
+     */
+    ServiceAreaPopupVehicleDto getBigScreenVehicle();
 }
