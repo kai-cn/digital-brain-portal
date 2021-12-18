@@ -83,6 +83,29 @@ public class RedisCacheConvertUtils {
 	}
 
 	/**
+	 * 获取主缓存MapList对象
+	 * 
+	 * @param <T>
+	 * @param clazz
+	 * @return
+	 */
+	public static <T> Map<String, List<T>> getCacheListToMap(Class<T> clazz) {
+		JSONObject jsonByHash = cacheUtil.getJsonByHash(getCacheDataCode(clazz));
+		if (jsonByHash == null) {
+			return Collections.emptyMap();
+		}
+		Set<String> keySet = jsonByHash.keySet();
+		Map<String, List<T>> resultMap = new HashMap<>();
+		for (String key : keySet) {
+			JSONArray jsonArray = jsonByHash.getJSONArray(key);
+			List<T> list = IntStream.range(0, jsonArray.size())
+					.mapToObj(i -> convertCacheObj(jsonArray.getJSONObject(i), clazz)).collect(Collectors.toList());
+			resultMap.put(key, list);
+		}
+		return resultMap;
+	}
+
+	/**
 	 * 通过key获取缓存对象
 	 * 
 	 * @param <T>
