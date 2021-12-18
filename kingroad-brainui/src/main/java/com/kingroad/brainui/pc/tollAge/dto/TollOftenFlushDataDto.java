@@ -38,7 +38,7 @@ public class TollOftenFlushDataDto {
     @ApiModelProperty("出入口车辆数量和排名")
     private CacheTollInAndOutFlow cacheTollInAndOutFlow;
 
-    @ApiModelProperty("拥堵状态")
+    @ApiModelProperty("拥堵状态：1：通畅；2：缓行；3：拥堵")
     private String YDType;
 
     @ApiModelProperty("方向")

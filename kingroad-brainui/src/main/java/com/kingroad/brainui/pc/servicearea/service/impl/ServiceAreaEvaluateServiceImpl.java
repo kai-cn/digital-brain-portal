@@ -11,6 +11,7 @@ import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaEvaluateDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaTotalEvaluateDto;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaEvaluateService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import com.kuiren.common.util.copy.BeanCopyUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -109,12 +110,13 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
     public ServiceAreaTotalEvaluateDto getPopupEvaluate(BaseRequestParam param) {
         ServiceAreaTotalEvaluateDto serviceAreaTotalEvaluateDto = new ServiceAreaTotalEvaluateDto();
         Map<String, ServiceAreaEvaluate> serviceAreaEvaluateMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaEvaluate.class);
-        ServiceAreaEvaluate serviceAreaTotalEvaluate = serviceAreaEvaluateMap.get(param.getServiceCode());
-        if(BeanUtil.isEmpty(serviceAreaTotalEvaluate)){
+        ServiceAreaEvaluate serviceAreaEvaluate = serviceAreaEvaluateMap.get(param.getServiceCode());
+        if(BeanUtil.isEmpty(serviceAreaEvaluate)){
             return serviceAreaTotalEvaluateDto;
         }
-        serviceAreaTotalEvaluateDto.setTotalComplaint(serviceAreaTotalEvaluate.getEnvironment() + serviceAreaTotalEvaluate.getService() + serviceAreaTotalEvaluate.getFacilities()
-                + serviceAreaTotalEvaluate.getFood() + serviceAreaTotalEvaluate.getManage() + serviceAreaTotalEvaluate.getOther() + serviceAreaTotalEvaluate.getPark());
+        BeanCopyUtil.copyProperties(serviceAreaEvaluate, serviceAreaTotalEvaluateDto);
+        serviceAreaTotalEvaluateDto.setTotalComplaint(serviceAreaEvaluate.getEnvironment() + serviceAreaEvaluate.getService() + serviceAreaEvaluate.getFacilities()
+                + serviceAreaEvaluate.getFood() + serviceAreaEvaluate.getManage() + serviceAreaEvaluate.getOther() + serviceAreaEvaluate.getPark());
         return serviceAreaTotalEvaluateDto;
     }
 }

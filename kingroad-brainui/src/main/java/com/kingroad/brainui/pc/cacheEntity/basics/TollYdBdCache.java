@@ -1,12 +1,11 @@
 package com.kingroad.brainui.pc.cacheEntity.basics;
 
+import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-
-import java.util.Map;
 
 /**
  * @Author: jiaokunpeng
@@ -19,7 +18,7 @@ public class TollYdBdCache {
 
     @ApiModelProperty("道路link状态详情")
     @RedisCacheField("linkStates")
-    private Map<String,String> linkStates;
+    private JSONObject linkStates;
 
     @ApiModelProperty("事件ID")
     @RedisCacheField("eventId")
