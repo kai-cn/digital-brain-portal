@@ -101,34 +101,34 @@ public class WindowTollController {
 
 
         TollLaneDto tollLaneDto = new TollLaneDto();
-        tollLaneDto.setLANE_STATUS("0");
-        tollLaneDto.setLANE_TYPE("ETC车道");
-        tollLaneDto.setSHOW_LANE_CODE("001");
-        tollLaneDto.setLANE_FLOW("103");
+        tollLaneDto.setLaneStatus("0");
+        tollLaneDto.setLaneType("ETC车道");
+        tollLaneDto.setShowLaneCode("001");
+        tollLaneDto.setLaneFlow("103");
         lanes.add(tollLaneDto);
         TollLaneDto tollLaneDto1 = new TollLaneDto();
-        tollLaneDto1.setLANE_STATUS("0");
-        tollLaneDto1.setLANE_TYPE("MTC车道");
-        tollLaneDto1.setSHOW_LANE_CODE("002");
-        tollLaneDto1.setLANE_FLOW("135");
+        tollLaneDto1.setLaneStatus("0");
+        tollLaneDto1.setLaneType("MTC车道");
+        tollLaneDto1.setShowLaneCode("002");
+        tollLaneDto1.setLaneFlow("135");
         lanes.add(tollLaneDto1);
         TollLaneDto tollLaneDto2 = new TollLaneDto();
-        tollLaneDto2.setLANE_STATUS("0");
-        tollLaneDto2.setLANE_TYPE("ETC车道");
-        tollLaneDto2.setSHOW_LANE_CODE("101");
-        tollLaneDto2.setLANE_FLOW("163");
+        tollLaneDto2.setLaneStatus("0");
+        tollLaneDto2.setLaneType("ETC车道");
+        tollLaneDto2.setShowLaneCode("101");
+        tollLaneDto2.setLaneFlow("163");
         lanes.add(tollLaneDto2);
         TollLaneDto tollLaneDto3 = new TollLaneDto();
-        tollLaneDto3.setLANE_STATUS("0");
-        tollLaneDto3.setLANE_TYPE("ETC车道");
-        tollLaneDto3.setSHOW_LANE_CODE("102");
-        tollLaneDto3.setLANE_FLOW("123");
+        tollLaneDto3.setLaneStatus("0");
+        tollLaneDto3.setLaneType("ETC车道");
+        tollLaneDto3.setShowLaneCode("102");
+        tollLaneDto3.setLaneFlow("123");
         lanes.add(tollLaneDto3);
         TollLaneDto tollLaneDto4 = new TollLaneDto();
-        tollLaneDto4.setLANE_STATUS("0");
-        tollLaneDto4.setLANE_TYPE("混合车道");
-        tollLaneDto4.setSHOW_LANE_CODE("103");
-        tollLaneDto4.setLANE_FLOW("191");
+        tollLaneDto4.setLaneStatus("0");
+        tollLaneDto4.setLaneType("混合车道");
+        tollLaneDto4.setShowLaneCode("103");
+        tollLaneDto4.setLaneFlow("191");
         lanes.add(tollLaneDto4);
 
         int ETCLaneNumber = 0;
@@ -136,7 +136,7 @@ public class WindowTollController {
         int MTCLaneNumber = 0;
 
         for (TollLaneDto toll : lanes) {
-            String type = toll.getLANE_TYPE();
+            String type = toll.getLaneType();
             switch (type) {
                 case "ETC车道":
                     ETCLaneNumber++;
@@ -168,9 +168,9 @@ public class WindowTollController {
         tollOftenFlushDataDto.setOutLaneOpenNumber(tollInfo.getOUT_LANE_OPEN_NUMBER());
         tollOftenFlushDataDto.setOutLaneCloseNumber(tollInfo.getOUT_LANE_CLOSE_NUMBER());
         tollOftenFlushDataDto.setLanesList(lanes);
-        tollOftenFlushDataDto.setETCLaneNumber(Integer.toString(ETCLaneNumber));
+        tollOftenFlushDataDto.setEtcLaneNumber(Integer.toString(ETCLaneNumber));
         tollOftenFlushDataDto.setMixtureLaneNumber(Integer.toString(mixtureLaneNumber));
-        tollOftenFlushDataDto.setMTCLaneNumber(Integer.toString(MTCLaneNumber));
+        tollOftenFlushDataDto.setMtcLaneNumber(Integer.toString(MTCLaneNumber));
         tollOftenFlushDataDto.setCacheTollInAndOutFlow(cacheTollInAndOutFlow);
         return JsonResult.ok(tollOftenFlushDataDto);
     }

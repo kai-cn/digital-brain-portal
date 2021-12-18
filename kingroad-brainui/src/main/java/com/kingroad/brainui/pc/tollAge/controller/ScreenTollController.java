@@ -119,13 +119,13 @@ public class ScreenTollController {
             }
             String tollName = tollCache.getTollName();
             if (YDMap.size() == 0) {
-                tollScreenInfoDto.setYDType("1");
+                tollScreenInfoDto.setYdType("1");
             } else {
                 for (String S : YDMap.keySet()) {
                     if (YDMap.get(S).getStationName().equals(tollName)) {
-                        tollScreenInfoDto.setYDType("2");
+                        tollScreenInfoDto.setYdType("2");
                     } else {
-                        tollScreenInfoDto.setYDType("1");
+                        tollScreenInfoDto.setYdType("1");
                     }
                 }
             }
