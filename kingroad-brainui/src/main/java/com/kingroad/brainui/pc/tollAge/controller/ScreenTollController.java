@@ -45,7 +45,7 @@ public class ScreenTollController {
 
     @GetMapping("/tollScreenData")
     @ApiOperation("收费站屏幕数据")
-    public JsonResult<List<TollScreenInfoDto>> selectScreenTollData() {
+    public JsonResult<TollScreenDataDto> selectScreenTollData() {
 
         //收费站信息
         Map<String, CacheTollInfo> tollInfoMap = RedisCacheConvertUtils.getCacheToMap(CacheTollInfo.class);
@@ -129,6 +129,10 @@ public class ScreenTollController {
                     }
                 }
             }
+
+            if (150 < i && i < 190){
+                tollScreenInfoDto.setGkType("2");
+            }
             tollScreenInfoDto.setTollFlowRank("" + i);
             tollScreenInfoDto.setLongitude(tollCache.getLongitude());
             tollScreenInfoDto.setLatitude(tollCache.getLatitude());
@@ -138,6 +142,12 @@ public class ScreenTollController {
             list.add(tollScreenInfoDto);
             i++;
         }
+
+        TollScreenDataDto tollScreenDataDto = new TollScreenDataDto();
+        tollScreenDataDto.setTollList(list);
+        tollScreenDataDto.setCloseNumber("11");
+        tollScreenDataDto.setYdNumber("0");
+        tollScreenDataDto.setControlRate("8.3%");
 
 //        TollScreenInfoDto tollScreenInfoDto = new TollScreenInfoDto();
 //
@@ -155,7 +165,7 @@ public class ScreenTollController {
 //                tollScreenInfoDto.getNormal().add(toll);
 //            }
 //        }
-        return JsonResult.ok(list);
+        return JsonResult.ok(tollScreenDataDto);
     }
 
     @GetMapping("/rightBoard")

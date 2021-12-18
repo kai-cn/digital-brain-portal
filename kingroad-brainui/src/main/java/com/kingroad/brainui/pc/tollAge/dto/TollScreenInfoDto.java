@@ -32,6 +32,9 @@ public class TollScreenInfoDto {
     @ApiModelProperty("拥堵状态 1:通畅；2：缓行；3：拥堵")
     private String ydType;
 
+    @ApiModelProperty("管控状态 1:正常；2：管控")
+    private String gkType;
+
     @ApiModelProperty("收费站车流量排名")
     private String tollFlowRank;
 
