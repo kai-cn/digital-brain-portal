@@ -1,6 +1,9 @@
 package com.kingroad.brainui.pc.bigScreen.controller;
 
+import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.pc.bigScreen.dto.*;
+import com.kingroad.brainui.pc.cacheEntity.basics.CacheDutyInfo;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaPopupVehicleDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaRightBoardDto;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaBigScreenService;
@@ -28,7 +31,6 @@ import java.util.List;
 @RestController
 @RequestMapping("bigScreen")
 public class BigScreenController {
-
     @Autowired
     private ServiceAreaService service;
 
@@ -46,6 +48,8 @@ public class BigScreenController {
     @GetMapping("/getPersonnelOnDuty")
     @ApiOperation("值班人员")
     public JsonResult<List<PersonnelDto>> getPersonnelOnDuty() {
+        CacheDutyInfo cache = RedisCacheConvertUtils.getCache(CacheDutyInfo.class);
+        System.out.println(cache);
         List<PersonnelDto> list = new ArrayList<>();
         list.add(new PersonnelDto("1","刘朝东","游科春","孔秋珍","1"));
         list.add(new PersonnelDto("2","周洪达","","邓丽","2"));
