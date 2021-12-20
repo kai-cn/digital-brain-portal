@@ -308,7 +308,9 @@ public class ScreenTollController {
         CacheTollFee cacheTollFee = new CacheTollFee();
         cacheTollFee.setYesterdayFee("12000000");
         cacheTollFee.setTollTop1("南昌西站");
+        cacheTollFee.setTollTop1Fee("4039221");
         cacheTollFee.setSectionTop1("景鹰鹰瑞段");
+        cacheTollFee.setSectionTop1Fee("4203921");
         cacheTollFee.setETCFee("300000000");
         cacheTollFee.setOtherFee("5000000");
         cacheTollFee.setUpOrDown("-2.6%");
