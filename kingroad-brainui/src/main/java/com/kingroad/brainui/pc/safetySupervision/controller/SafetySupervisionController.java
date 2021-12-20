@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 @Api(tags = "pc底部数据")
 @RestController
-@RequestMapping("pc/safetySupervision")
+@RequestMapping("pc")
 public class SafetySupervisionController {
 
     @GetMapping("/count")
