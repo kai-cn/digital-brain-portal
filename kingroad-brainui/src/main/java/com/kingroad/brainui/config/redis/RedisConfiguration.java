@@ -7,8 +7,6 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
-import com.alibaba.fastjson.support.spring.FastJsonRedisSerializer;
-
 @Configuration
 public class RedisConfiguration {
 
@@ -29,20 +27,5 @@ public class RedisConfiguration {
 //        template.preProcessConnection
 		return template;
 	}
-
-	@Bean("cacheTemplate")
-	public RedisTemplate<String, Object> getCacheTemplate(RedisConnectionFactory redisConnectionFactory) {
-		RedisTemplate<String, Object> template = new RedisTemplate<>();
-
-		StringRedisSerializer stringRedisSerializer = new StringRedisSerializer();
-		FastJsonRedisSerializer<Object> fastJsonRedisSerializer = new FastJsonRedisSerializer<>(Object.class);
-
-		template.setConnectionFactory(redisConnectionFactory);
-		template.setKeySerializer(stringRedisSerializer);
-		template.setHashKeySerializer(stringRedisSerializer);
-		template.setValueSerializer(fastJsonRedisSerializer);
-		template.setHashValueSerializer(fastJsonRedisSerializer);
-		template.afterPropertiesSet();
-		return template;
-	}
+	
 }

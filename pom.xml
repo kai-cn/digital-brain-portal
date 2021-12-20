@@ -35,6 +35,7 @@
 		<module>kingroad-brainui</module>
 		<module>kingroad-genCode</module>
 		<module>kingroad-x951-generator</module>
+		<module>kingroad-cache-api</module>
 	</modules>
 
 
