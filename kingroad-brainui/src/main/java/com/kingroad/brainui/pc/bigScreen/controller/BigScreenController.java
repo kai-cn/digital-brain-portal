@@ -1,17 +1,13 @@
 package com.kingroad.brainui.pc.bigScreen.controller;
 
-import com.kingroad.brainui.pc.bigScreen.dto.HighwayAssetsDto;
-import com.kingroad.brainui.pc.bigScreen.dto.PersonnelDto;
-import com.kingroad.brainui.pc.cacheEntity.business.inside.ConstructManageDto;
-import com.kingroad.brainui.pc.cacheEntity.business.inside.MonthInvestmentAmountDto;
-import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenConstructDto;
-import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenInvestmentDto;
-import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenOnlineDto;
+import com.kingroad.brainui.pc.bigScreen.dto.*;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaPopupVehicleDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaRightBoardDto;
+import com.kingroad.brainui.pc.servicearea.service.ServiceAreaBigScreenService;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaService;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaVehicleService;
 import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -50,6 +46,8 @@ public class BigScreenController {
     @GetMapping("/getPersonnelOnDuty")
     @ApiOperation("值班人员")
     public JsonResult<List<PersonnelDto>> getPersonnelOnDuty() {
+        CacheDutyInfo cache = RedisCacheConvertUtils.getCache(CacheDutyInfo.class);
+        System.out.println(cache);
         List<PersonnelDto> list = new ArrayList<>();
         list.add(new PersonnelDto("1","刘朝东","游科春","孔秋珍","1"));
         list.add(new PersonnelDto("2","周洪达","","邓丽","2"));
