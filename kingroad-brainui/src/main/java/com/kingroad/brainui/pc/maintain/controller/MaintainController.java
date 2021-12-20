@@ -1,6 +1,7 @@
 package com.kingroad.brainui.pc.maintain.controller;
 
 import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.pc.cacheEntity.business.CacheRescueDetail;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.*;
 import com.kingroad.brainui.pc.maintain.dto.MaintainDetailDto;
 import com.kingroad.brainui.pc.maintain.dto.MaintainDto;
@@ -9,6 +10,7 @@ import com.kingroad.brainui.pc.maintain.dto.PatrolRouteDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.RescueCarDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.RescueDetailDto;
 import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -49,7 +51,7 @@ public class MaintainController {
     @GetMapping("/safetySupervision/rescueDetail")
     @ApiOperation("安监救援详情")
     public JsonResult<List<RescueDetailDto>> getRescueDetail(){
-        /*List<RescueDetailDto> result = new ArrayList<>();
+        List<RescueDetailDto> result = new ArrayList<>();
         CacheRescueDetail cache = RedisCacheConvertUtils.getCache(CacheRescueDetail.class);
         List<SafPointDto> accidentPoint = cache.getAccidentPoint();
         for (SafPointDto dto : accidentPoint) {
@@ -72,9 +74,9 @@ public class MaintainController {
             rescueDetailDto.setLatitude(dto.getLatitude());
             rescueDetailDto.setStatus(dto.getStatus());
             result.add(rescueDetailDto);
-        }*/
+        }
 
-        List<RescueDetailDto> result = new ArrayList<>();
+        /*List<RescueDetailDto> result = new ArrayList<>();
         List<RescueDetailDto> accidentPoint = new ArrayList<>();
         List<RescueDetailDto> troublePoint = new ArrayList<>();
         RescueDetailDto dto = new RescueDetailDto("1","金抚","200R50046360791000","116.31995637051689","27.960477044132954","1");
@@ -83,7 +85,7 @@ public class MaintainController {
         accidentPoint.add(dto);
         troublePoint.add(dto2);
         result.addAll(accidentPoint);
-        result.addAll(troublePoint);
+        result.addAll(troublePoint);*/
         return JsonResult.ok(result);
     }
 
@@ -92,18 +94,12 @@ public class MaintainController {
     @ApiOperation("安监救援车辆")
     public JsonResult<List<RescueCarDto>> getRescueCar(){
         /*Map<String, CacheRescueCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheRescueCar.class);
-        List<RescueCarDto> result = new ArrayList<>();
-        for (String key:cacheToMap.keySet()) {
-            RescueCarDto rescueCarDto = new RescueCarDto();
-            rescueCarDto.setCarNo(key);
-            rescueCarDto.setOrgCode(cacheToMap.get(key).getOrgCode());
-            rescueCarDto.setOrgName(cacheToMap.get(key).getOrgName());
-            rescueCarDto.setLongitude(cacheToMap.get(key).getLongitude());
-            rescueCarDto.setLatitude(cacheToMap.get(key).getLatitude());
-            rescueCarDto.setAngle(cacheToMap.get(key).getAngle());
-            rescueCarDto.setStatus(cacheToMap.get(key).getStatus());
-            result.add(rescueCarDto);
-        }*/
+
+        List<RescueCarDto> result = cacheToMap.entrySet().stream().map(entry -> {
+            RescueCarDto dto = ReflectBeanUtil.copy(entry.getValue(), RescueCarDto.class);
+            dto.setCarNo(entry.getKey());
+            return dto;
+        }).collect(Collectors.toList());*/
 
         List<RescueCarDto> result = new ArrayList<>();
         RescueCarDto rescueCarDto = new RescueCarDto("赣A6666","金抚","200R50046360791000","116.31995637051689","27.960477044132954","45","1");
@@ -130,17 +126,11 @@ public class MaintainController {
     @ApiOperation("养护巡查车辆")
     public JsonResult<List<PatrolCarDto>> getPatrolCar(){
         /*Map<String, CacheMaintainCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheMaintainCar.class);
-        List<PatrolCarDto> result = new ArrayList<>();
-        cacheToMap.forEach((k,v) -> {
-            PatrolCarDto dto = new PatrolCarDto();
-            dto.setCarNo(k);
-            dto.setOrgCode(v.getOrgCode());
-            dto.setOrgName(v.getOrgName());
-            dto.setLongitude(v.getLongitude());
-            dto.setAngle(v.getAngle());
-            dto.setStatus(v.getStatus());
-            result.add(dto);
-        });*/
+        List<PatrolCarDto> result = cacheToMap.entrySet().stream().map(entry -> {
+            PatrolCarDto dto = ReflectBeanUtil.copy(entry.getValue(),PatrolCarDto.class);
+            dto.setCarNo(entry.getKey());
+            return dto;
+        }).collect(Collectors.toList());*/
 
         List<PatrolCarDto> result = new ArrayList<>();
         PatrolCarDto patrolCarDto = new PatrolCarDto("赣A9999","吉安管理中心","030000011","116.31995637051689","27.960477044132954","45","1");
@@ -188,18 +178,11 @@ public class MaintainController {
     @ApiOperation("机电巡查车辆")
     public JsonResult<List<com.kingroad.brainui.pc.electromechanical.dto.PatrolCarDto>> getElectromechanicalCar(){
         /*Map<String, CacheElectromechanicalCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheElectromechanicalCar.class);
-        List<PatrolCarDto> result = new ArrayList<>();
-        cacheToMap.forEach((k,v) -> {
-            PatrolCarDto patrolCarDto = new PatrolCarDto();
-            patrolCarDto.setCarNo(k);
-            patrolCarDto.setOrgName(v.getOrgName());
-            patrolCarDto.setOrgCode(v.getOrgCode());
-            patrolCarDto.setLongitude(v.getLongitude());
-            patrolCarDto.setLatitude(v.getLatitude());
-            patrolCarDto.setAngle(v.getAngle());
-            patrolCarDto.setStatus(v.getStatus());
-            result.add(patrolCarDto);
-        });*/
+        List<com.kingroad.brainui.pc.electromechanical.dto.PatrolCarDto> result = cacheToMap.entrySet().stream().map(entry -> {
+            com.kingroad.brainui.pc.electromechanical.dto.PatrolCarDto dto = ReflectBeanUtil.copy(entry.getValue(), com.kingroad.brainui.pc.electromechanical.dto.PatrolCarDto.class);
+            dto.setCarNo(entry.getKey());
+            return dto;
+        }).collect(Collectors.toList());*/
 
         List<com.kingroad.brainui.pc.electromechanical.dto.PatrolCarDto> result = new ArrayList<>();
         com.kingroad.brainui.pc.electromechanical.dto.PatrolCarDto patrolCarDto = new com.kingroad.brainui.pc.electromechanical.dto.PatrolCarDto("赣A9999","吉安管理中心","030000011","116.31995637051689","27.960477044132954","45","1");
