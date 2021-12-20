@@ -157,10 +157,14 @@ public class ScreenTollController {
         CarTruckFlowDto carTruckFlowDto = carTruckProportion();
         CongestTotalDto congestTotalDto = congestTotal();
         CloseTotalDto closeTotalDto = closeTotal();
+        NowCongestDto nowCongestDto = new NowCongestDto();
+        nowCongestDto.setYdNumber("4");
+        nowCongestDto.setYdDuration("460");
         TollRight tollRight = new TollRight();
         tollRight.setCarTruckFlowDto(carTruckFlowDto);
         tollRight.setCloseTotalDto(closeTotalDto);
         tollRight.setCongestTotalDto(congestTotalDto);
+        tollRight.setNowCongestDto(nowCongestDto);
         return JsonResult.ok(tollRight);
     }
 
