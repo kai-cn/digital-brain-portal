@@ -31,7 +31,7 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
 
     @Override
     public List<ServiceAreaEvaluateDto> getServiceAreaEvaluateList() {
-        // 获取服务器预警状态数据
+        // 获取服务器满意度数据
         Map<String, ServiceAreaEvaluate> stringServiceAreaEvaluateMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaEvaluate.class);
         if (MapUtil.isEmpty(stringServiceAreaEvaluateMap)){
             return Collections.emptyList();
