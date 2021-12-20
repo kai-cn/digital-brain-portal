@@ -10,6 +10,12 @@
 	<artifactId>kingroad-brainui</artifactId>
 
 	<dependencies>
+		<dependency>
+			<groupId>kingroad</groupId>
+			<artifactId>kingroad-cache-api</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+
 		<!-- google-guava -->
 		<dependency>
 			<groupId>com.google.guava</groupId>
@@ -94,6 +100,6 @@
 			<groupId>kingroad</groupId>
 			<artifactId>kingroad-sso-server</artifactId>
 		</dependency>
-		
+
 	</dependencies>
 </project>

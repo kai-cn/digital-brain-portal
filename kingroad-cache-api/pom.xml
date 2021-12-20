@@ -7,13 +7,13 @@
 		<artifactId>kingroad-digital-brain</artifactId>
 		<version>1.0.0</version>
 	</parent>
-	<groupId>kingroad-cache-api</groupId>
 	<artifactId>kingroad-cache-api</artifactId>
+
 	<dependencies>
 		<dependency>
-				<groupId>com.google.guava</groupId>
-				<artifactId>guava</artifactId>
-			</dependency>
+			<groupId>com.google.guava</groupId>
+			<artifactId>guava</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>com.fasterxml.jackson.core</groupId>
 			<artifactId>jackson-databind</artifactId>
