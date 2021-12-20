@@ -1,13 +1,17 @@
 package com.kingroad.brainui.pc.bigScreen.controller;
 
-import com.kingroad.brainui.pc.bigScreen.dto.*;
+import com.kingroad.brainui.pc.bigScreen.dto.HighwayAssetsDto;
+import com.kingroad.brainui.pc.bigScreen.dto.PersonnelDto;
+import com.kingroad.brainui.pc.cacheEntity.business.inside.ConstructManageDto;
+import com.kingroad.brainui.pc.cacheEntity.business.inside.MonthInvestmentAmountDto;
+import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenConstructDto;
+import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenInvestmentDto;
+import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenOnlineDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaPopupVehicleDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaRightBoardDto;
-import com.kingroad.brainui.pc.servicearea.service.ServiceAreaBigScreenService;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaService;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaVehicleService;
 import com.kingroad.brainui.resultutils.JsonResult;
-import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -64,6 +68,112 @@ public class BigScreenController {
     public JsonResult<ServiceAreaPopupVehicleDto> getBigScreenVehicle() {
         ServiceAreaPopupVehicleDto bigScreenVehicle = serviceAreaVehicleService.getBigScreenVehicle();
         return JsonResult.ok(bigScreenVehicle);
+    }
+
+    @GetMapping("/online")
+    @ApiOperation("大屏机电养护在线率")
+    public JsonResult<BigScreenOnlineDto> getOnline(){
+        /*Map<String, CacheEquipmentOnline> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheEquipmentOnline.class);
+        CacheEquipmentOnline cache = RedisCacheConvertUtils.getCache(CacheEquipmentOnline.class);
+        BigScreenOnlineDto result = new BigScreenOnlineDto();
+        if(cacheToMap.size()==0){
+            return JsonResult.ok(result);
+        }
+        result.setGantryOnlinRate(cache.getGantryOnlinRate());
+        result.setLaneOnlinRate(cache.getLaneOnlinRate());
+        result.setBoardOnlinRate(cache.getBoardOnlinRate());
+        result.setVedioOnlinRate(cache.getVedioOnlinRate());*/
+
+        BigScreenOnlineDto result = new BigScreenOnlineDto();
+        result.setGantryOnlinRate("87.7%");
+        result.setLaneOnlinRate("72.4%");
+        result.setBoardOnlinRate("93.8%");
+        result.setVedioOnlinRate("68.5%");
+        return JsonResult.ok(result);
+    }
+
+
+    @GetMapping("/construct")
+    @ApiOperation("大屏建管工程")
+    public JsonResult<BigScreenConstructDto> getConstruct(){
+        /*Map<String, CacheConstructManage> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheConstructManage.class);
+        CacheConstructManage cache = RedisCacheConvertUtils.getCache(CacheConstructManage.class);
+        BigScreenConstructDto result = new BigScreenConstructDto();
+        if(cacheToMap.size()==0){
+            ConstructManageDto dto = new ConstructManageDto();
+            result.setProposeNum(dto);
+            result.setUnderConstruct(dto);
+            return JsonResult.ok(result);
+        }
+        result.setTotalMileage(cache.getTotalMileage());
+        result.setProposeNum(cache.getProposeConstruct());
+        result.setUnderConstruct(cache.getUnderConstruct());*/
+
+        BigScreenConstructDto result = new BigScreenConstructDto();
+        ConstructManageDto constructDetailDto = new ConstructManageDto("3","3","0");
+        result.setTotalMileage("1076");
+        result.setProposeNum(constructDetailDto);
+        result.setUnderConstruct(constructDetailDto);
+        return JsonResult.ok(result);
+    }
+
+
+    @GetMapping("/investment")
+    @ApiOperation("大屏投资进度")
+    public JsonResult<BigScreenInvestmentDto> getInvestment(){
+        /*Map<String, CacheInvestmentProgress> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheInvestmentProgress.class);
+        CacheInvestmentProgress cache = RedisCacheConvertUtils.getCache(CacheInvestmentProgress.class);
+        BigScreenInvestmentDto result = new BigScreenInvestmentDto();
+        if(cacheToMap.size()==0){
+            List<MonthInvestmentAmountDto> list = new ArrayList<>();
+            MonthInvestmentAmountDto dto = new MonthInvestmentAmountDto();
+            list.add(dto);
+            list.add(dto);
+            list.add(dto);
+            list.add(dto);
+            list.add(dto);
+            list.add(dto);
+            list.add(dto);
+            list.add(dto);
+            list.add(dto);
+            list.add(dto);
+            list.add(dto);
+            list.add(dto);
+            result.setMonthInvestmentAmountDto(list);
+            return JsonResult.ok(result);
+        }
+        result.setTotalInvestmentAmount(cache.getTotalInvestmentAmount());
+        result.setMonthInvestmentAmountDto(cache.getMonthInvestmentAmount());*/
+
+        List<MonthInvestmentAmountDto> list = new ArrayList<>();
+        MonthInvestmentAmountDto dto1 = new MonthInvestmentAmountDto("一月","90");
+        MonthInvestmentAmountDto dto2 = new MonthInvestmentAmountDto("二月","100");
+        MonthInvestmentAmountDto dto3 = new MonthInvestmentAmountDto("三月","20");
+        MonthInvestmentAmountDto dto4 = new MonthInvestmentAmountDto("四月","50");
+        MonthInvestmentAmountDto dto5 = new MonthInvestmentAmountDto("五月","80");
+        MonthInvestmentAmountDto dto6 = new MonthInvestmentAmountDto("六月","60");
+        MonthInvestmentAmountDto dto7 = new MonthInvestmentAmountDto("七月","90");
+        MonthInvestmentAmountDto dto8 = new MonthInvestmentAmountDto("八月","100");
+        MonthInvestmentAmountDto dto9 = new MonthInvestmentAmountDto("九月","20");
+        MonthInvestmentAmountDto dto10 = new MonthInvestmentAmountDto("十月","50");
+        MonthInvestmentAmountDto dto11 = new MonthInvestmentAmountDto("十一月","80");
+        MonthInvestmentAmountDto dto12 = new MonthInvestmentAmountDto("十二月","60");
+        list.add(dto1);
+        list.add(dto2);
+        list.add(dto3);
+        list.add(dto4);
+        list.add(dto5);
+        list.add(dto6);
+        list.add(dto7);
+        list.add(dto8);
+        list.add(dto9);
+        list.add(dto10);
+        list.add(dto11);
+        list.add(dto12);
+        BigScreenInvestmentDto result = new BigScreenInvestmentDto();
+        result.setTotalInvestmentAmount("296.6");
+        result.setMonthInvestmentAmountDto(list);
+        return JsonResult.ok(result);
     }
 
 }

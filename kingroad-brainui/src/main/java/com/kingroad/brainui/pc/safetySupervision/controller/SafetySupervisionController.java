@@ -1,13 +1,14 @@
 package com.kingroad.brainui.pc.safetySupervision.controller;
 
-import com.kingroad.brainui.pc.cacheEntity.business.CacheRescueCar;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.*;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalDto;
 import com.kingroad.brainui.pc.maintain.dto.MaintainDto;
-import com.kingroad.brainui.pc.safetySupervision.dto.*;
+import com.kingroad.brainui.pc.safetySupervision.dto.CountDto;
+import com.kingroad.brainui.pc.safetySupervision.dto.RescueCarDto;
+import com.kingroad.brainui.pc.safetySupervision.dto.RescueDetailDto;
+import com.kingroad.brainui.pc.safetySupervision.dto.SafetySupervisionDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollFeeDto;
 import com.kingroad.brainui.resultutils.JsonResult;
-import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -17,7 +18,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 @Slf4j
 @Api(tags = "pc底部数据")
@@ -50,8 +50,10 @@ public class SafetySupervisionController {
 
         tollFeeDto.setYesterdayFee(cacheToll.getYesterdayFee());
         tollFeeDto.setTollTop1(cacheToll.getTollTop1());
+        tollFeeDto.setTollTop1Fee(cacheToll.getTollTop1Fee());
         tollFeeDto.setSectionTop1(cacheToll.getSectionTop1());
-        tollFeeDto.setETCFee(cacheToll.getETCFee());
+        tollFeeDto.setSectionTop1Fee(cacheToll.getSectionTop1Fee());
+        tollFeeDto.setEtcFee(cacheToll.getETCFee());
         tollFeeDto.setOtherFee(cacheToll.getOtherFee());
         tollFeeDto.setUpOrDown(cacheToll.getUpOrDown());
 
@@ -72,7 +74,7 @@ public class SafetySupervisionController {
         tollFeeDto.setSectionTop1("");
         tollFeeDto.setSectionTop1Fee("");
         tollFeeDto.setEtcFee("0");
-        tollFeeDto.setSectionTop1("0");
+        tollFeeDto.setOtherFee("0");
         tollFeeDto.setUpOrDown("0%");
 
         countDto.setSafetySupervisionDto(result);
@@ -127,7 +129,7 @@ public class SafetySupervisionController {
     @GetMapping("/rescueCar")
     @ApiOperation("安监救援车辆")
     public JsonResult<List<RescueCarDto>> getRescueCar(){
-        Map<String, CacheRescueCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheRescueCar.class);
+        /*Map<String, CacheRescueCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheRescueCar.class);
         List<RescueCarDto> result = new ArrayList<>();
         for (String key:cacheToMap.keySet()) {
             RescueCarDto rescueCarDto = new RescueCarDto();
@@ -139,119 +141,15 @@ public class SafetySupervisionController {
             rescueCarDto.setAngle(cacheToMap.get(key).getAngle());
             rescueCarDto.setStatus(cacheToMap.get(key).getStatus());
             result.add(rescueCarDto);
-        }
+        }*/
 
-        /*List<RescueCarDto> result = new ArrayList<>();
+        List<RescueCarDto> result = new ArrayList<>();
         RescueCarDto rescueCarDto = new RescueCarDto("赣A6666","金抚","200R50046360791000","116.31995637051689","27.960477044132954","45","1");
-        result.add(rescueCarDto);*/
+        result.add(rescueCarDto);
         return JsonResult.ok(result);
     }
 
 
-    @GetMapping("/online")
-    @ApiOperation("大屏机电养护在线率")
-    public JsonResult<BigScreenOnlineDto> getOnline(){
-        /*Map<String, CacheEquipmentOnline> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheEquipmentOnline.class);
-        CacheEquipmentOnline cache = RedisCacheConvertUtils.getCache(CacheEquipmentOnline.class);
-        BigScreenOnlineDto result = new BigScreenOnlineDto();
-        if(cacheToMap.size()==0){
-            return JsonResult.ok(result);
-        }
-        result.setGantryOnlinRate(cache.getGantryOnlinRate());
-        result.setLaneOnlinRate(cache.getLaneOnlinRate());
-        result.setBoardOnlinRate(cache.getBoardOnlinRate());
-        result.setVedioOnlinRate(cache.getVedioOnlinRate());*/
 
-        BigScreenOnlineDto result = new BigScreenOnlineDto();
-        result.setGantryOnlinRate("87.7%");
-        result.setLaneOnlinRate("72.4%");
-        result.setBoardOnlinRate("93.8%");
-        result.setVedioOnlinRate("68.5%");
-        return JsonResult.ok(result);
-    }
-
-
-    @GetMapping("/construct")
-    @ApiOperation("大屏建管工程")
-    public JsonResult<BigScreenConstructDto> getConstruct(){
-        /*Map<String, CacheConstructManage> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheConstructManage.class);
-        CacheConstructManage cache = RedisCacheConvertUtils.getCache(CacheConstructManage.class);
-        BigScreenConstructDto result = new BigScreenConstructDto();
-        if(cacheToMap.size()==0){
-            ConstructManageDto dto = new ConstructManageDto();
-            result.setProposeNum(dto);
-            result.setUnderConstruct(dto);
-            return JsonResult.ok(result);
-        }
-        result.setTotalMileage(cache.getTotalMileage());
-        result.setProposeNum(cache.getProposeConstruct());
-        result.setUnderConstruct(cache.getUnderConstruct());*/
-
-        BigScreenConstructDto result = new BigScreenConstructDto();
-        ConstructManageDto constructDetailDto = new ConstructManageDto("3","3","0");
-        result.setTotalMileage("1076");
-        result.setProposeNum(constructDetailDto);
-        result.setUnderConstruct(constructDetailDto);
-        return JsonResult.ok(result);
-    }
-
-
-    @GetMapping("/investment")
-    @ApiOperation("大屏投资进度")
-    public JsonResult<BigScreenInvestmentDto> getInvestment(){
-        /*Map<String, CacheInvestmentProgress> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheInvestmentProgress.class);
-        CacheInvestmentProgress cache = RedisCacheConvertUtils.getCache(CacheInvestmentProgress.class);
-        BigScreenInvestmentDto result = new BigScreenInvestmentDto();
-        if(cacheToMap.size()==0){
-            List<MonthInvestmentAmountDto> list = new ArrayList<>();
-            MonthInvestmentAmountDto dto = new MonthInvestmentAmountDto();
-            list.add(dto);
-            list.add(dto);
-            list.add(dto);
-            list.add(dto);
-            list.add(dto);
-            list.add(dto);
-            list.add(dto);
-            list.add(dto);
-            list.add(dto);
-            list.add(dto);
-            list.add(dto);
-            list.add(dto);
-            result.setMonthInvestmentAmountDto(list);
-            return JsonResult.ok(result);
-        }
-        result.setTotalInvestmentAmount(cache.getTotalInvestmentAmount());
-        result.setMonthInvestmentAmountDto(cache.getMonthInvestmentAmount());*/
-
-        List<MonthInvestmentAmountDto> list = new ArrayList<>();
-        MonthInvestmentAmountDto dto1 = new MonthInvestmentAmountDto("一月","90");
-        MonthInvestmentAmountDto dto2 = new MonthInvestmentAmountDto("二月","100");
-        MonthInvestmentAmountDto dto3 = new MonthInvestmentAmountDto("三月","20");
-        MonthInvestmentAmountDto dto4 = new MonthInvestmentAmountDto("四月","50");
-        MonthInvestmentAmountDto dto5 = new MonthInvestmentAmountDto("五月","80");
-        MonthInvestmentAmountDto dto6 = new MonthInvestmentAmountDto("六月","60");
-        MonthInvestmentAmountDto dto7 = new MonthInvestmentAmountDto("七月","90");
-        MonthInvestmentAmountDto dto8 = new MonthInvestmentAmountDto("八月","100");
-        MonthInvestmentAmountDto dto9 = new MonthInvestmentAmountDto("九月","20");
-        MonthInvestmentAmountDto dto10 = new MonthInvestmentAmountDto("十月","50");
-        MonthInvestmentAmountDto dto11 = new MonthInvestmentAmountDto("十一月","80");
-        MonthInvestmentAmountDto dto12 = new MonthInvestmentAmountDto("十二月","60");
-        list.add(dto1);
-        list.add(dto2);
-        list.add(dto3);
-        list.add(dto4);
-        list.add(dto5);
-        list.add(dto6);
-        list.add(dto7);
-        list.add(dto8);
-        list.add(dto9);
-        list.add(dto10);
-        list.add(dto11);
-        list.add(dto12);
-        BigScreenInvestmentDto result = new BigScreenInvestmentDto();
-        result.setTotalInvestmentAmount("296.6");
-        result.setMonthInvestmentAmountDto(list);
-        return JsonResult.ok(result);
-    }
 
 }
