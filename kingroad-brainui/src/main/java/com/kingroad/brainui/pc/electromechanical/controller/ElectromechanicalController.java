@@ -18,9 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @Slf4j
 @Api(tags = "机电业务")
@@ -30,8 +28,8 @@ public class ElectromechanicalController {
     @Autowired
     private CacheUtil cache;
 
-    @GetMapping("/count")
-    @ApiOperation("机电数据统计")
+//    @GetMapping("/count")
+//    @ApiOperation("机电数据统计")
     public JsonResult<ElectromechanicalDto> getElectromechanical(){
         CacheElectromechanical cache = RedisCacheConvertUtils.getCache(CacheElectromechanical.class);
 
@@ -49,85 +47,42 @@ public class ElectromechanicalController {
 
     @GetMapping("/detail")
     @ApiOperation("机电详细信息")
-    public JsonResult<Map<String,List<EleTroublePointDto>>> getElectromechanicalDetail(){
-        /*JSONObject json = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_ELECTROMECHANICAL_DETAIL);
-        if(json == null || json.isEmpty()){
-            Map<String,List<EleTroublePointDto>> result = new HashMap<>();
-            List<EleTroublePointDto> slight = new ArrayList<>();
-            List<EleTroublePointDto> general = new ArrayList<>();
-            List<EleTroublePointDto> serious = new ArrayList<>();
-            EleTroublePointDto pointDto = new EleTroublePointDto("0","0","0","0","0","0");
-            EleTroublePointDto pointDto2 = new EleTroublePointDto("1","0","0","0","0","0");
-            EleTroublePointDto pointDto3 = new EleTroublePointDto("2","0","0","0","0","0");
-            slight.add(pointDto);
-            general.add(pointDto2);
-            serious.add(pointDto3);
-            result.put("slightPoint",slight);
-            result.put("generalPoint",general);
-            result.put("seriousPoint",serious);
-            return JsonResult.ok(result);
-        }
-        Map<String,List<EleTroublePointDto>> result = new HashMap<>();
-        List<EleTroublePointDto> slightPoint = json.getJSONArray("slightPoint").toJavaList(EleTroublePointDto.class);
-        List<EleTroublePointDto> generalPoint = json.getJSONArray("generalPoint").toJavaList(EleTroublePointDto.class);
-        List<EleTroublePointDto> seriousPoint = json.getJSONArray("seriousPoint").toJavaList(EleTroublePointDto.class);
-        result.put("slightPoint",slightPoint);
-        result.put("generalPoint",generalPoint);
-        result.put("seriousPoint",seriousPoint);*/
+    public JsonResult<List<EleTroublePointDto>> getElectromechanicalDetail(){
+        /*CacheElectromechanicalDetail cache = RedisCacheConvertUtils.getCache(CacheElectromechanicalDetail.class);
+        List<EleTroublePointDto> result = cache.getPoint();*/
 
-        Map<String,List<EleTroublePointDto>> result = new HashMap<>();
-        List<EleTroublePointDto> pointList = new ArrayList<>();
+        List<EleTroublePointDto> result = new ArrayList<>();
         EleTroublePointDto pointDto = new EleTroublePointDto("0","吉安管理中心","030000011","116.31995637051689","27.960477044132954","1");
         EleTroublePointDto pointDto2 = new EleTroublePointDto("1","九江管理中心","030000011","116.31995637051689","27.960477044132954","1");
         EleTroublePointDto pointDto3 = new EleTroublePointDto("2","南昌管理中心","030000011","116.31995637051689","27.960477044132954","1");
-        pointList.add(pointDto);
-        pointList.add(pointDto2);
-        pointList.add(pointDto3);
-        result.put("point",pointList);
+        result.add(pointDto);
+        result.add(pointDto2);
+        result.add(pointDto3);
         return JsonResult.ok(result);
     }
 
     @GetMapping("/patrolCar")
     @ApiOperation("机电巡查车辆")
-    public JsonResult<Map<String,PatrolCarDto>> getElectromechanicalCar(String carNo){
+    public JsonResult<List<PatrolCarDto>> getElectromechanicalCar(){
         /*Map<String, CacheElectromechanicalCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheElectromechanicalCar.class);
-        if(cacheToMap.size()==0){
-            Map<String,PatrolCarDto> result = new HashMap<>();
-            PatrolCarDto patrolCarDto = new PatrolCarDto("0","0","0","0","0","0");
-            result.put("赣Axxxx",patrolCarDto);
-            return JsonResult.ok(result);
-        }
-        Map<String,PatrolCarDto> result = new HashMap<>();
-        if(!carNo.isEmpty()){
-            cacheToMap.forEach((k,v) -> {
-                if(carNo.equals(k)){
-                    PatrolCarDto patrolCarDto = new PatrolCarDto();
-                    patrolCarDto.setOrgName(v.getOrgName());
-                    patrolCarDto.setOrgCode(v.getOrgCode());
-                    patrolCarDto.setLongitude(v.getLongitude());
-                    patrolCarDto.setLatitude(v.getLatitude());
-                    patrolCarDto.setAngle(v.getAngle());
-                    patrolCarDto.setStatus(v.getStatus());
-                    result.put(k,patrolCarDto);
-                }
-            });
-            return JsonResult.ok(result);
-        }
+        List<PatrolCarDto> result = new ArrayList<>();
         cacheToMap.forEach((k,v) -> {
             PatrolCarDto patrolCarDto = new PatrolCarDto();
+            patrolCarDto.setCarNo(k);
             patrolCarDto.setOrgName(v.getOrgName());
             patrolCarDto.setOrgCode(v.getOrgCode());
             patrolCarDto.setLongitude(v.getLongitude());
             patrolCarDto.setLatitude(v.getLatitude());
             patrolCarDto.setAngle(v.getAngle());
             patrolCarDto.setStatus(v.getStatus());
-            result.put(k,patrolCarDto);
+            result.add(patrolCarDto);
         });*/
 
-        Map<String,PatrolCarDto> result = new HashMap<>();
-        PatrolCarDto patrolCarDto = new PatrolCarDto("吉安管理中心","030000011","116.31995637051689","27.960477044132954","45","1");
-        result.put("赣A12345",patrolCarDto);
-        result.put("赣B12345",patrolCarDto);
+        List<PatrolCarDto> result = new ArrayList<>();
+        PatrolCarDto patrolCarDto = new PatrolCarDto("赣A9999","吉安管理中心","030000011","116.31995637051689","27.960477044132954","45","1");
+        PatrolCarDto patrolCarDto2 = new PatrolCarDto("赣A8888","吉安管理中心","030000011","116.31995637051689","27.960477044132954","45","1");
+        result.add(patrolCarDto);
+        result.add(patrolCarDto2);
         return JsonResult.ok(result);
     }
 }
