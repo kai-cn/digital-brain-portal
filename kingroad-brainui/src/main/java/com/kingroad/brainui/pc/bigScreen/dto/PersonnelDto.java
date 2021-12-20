@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@ApiModel(description = "公路资产")
+@ApiModel(description = "值班人员")
 public class PersonnelDto {
 
     @ApiModelProperty("主键")
