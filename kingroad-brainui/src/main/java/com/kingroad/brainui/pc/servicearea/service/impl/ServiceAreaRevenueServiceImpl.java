@@ -60,6 +60,7 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
             serviceAreaRevenueDto.setCashYesterday(serviceAreaRevenue.getCashYesterday());
             serviceAreaRevenueDto.setServiceCode(serviceAreaInfo.getServiceCode());
             serviceAreaRevenueDto.setIdCard(serviceAreaInfo.getIdCard());
+            serviceAreaRevenueDto.setDirection(serviceAreaInfo.getDirection());
             serviceAreaRevenueDto.setServiceName(serviceAreaInfo.getServiceName());
             serviceAreaRevenueDto.setLatitude(serviceAreaInfo.getLatitude());
             serviceAreaRevenueDto.setLongitude(serviceAreaInfo.getLongitude());

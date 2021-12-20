@@ -31,6 +31,12 @@ public class BaseDto {
     private String serviceName;
 
     /**
+     * 方向 1 上行， 2下行
+     */
+    @ApiModelProperty("方向 1.上行， 2 下行")
+    private String direction;
+
+    /**
      * 经度
      */
     @ApiModelProperty("经度")

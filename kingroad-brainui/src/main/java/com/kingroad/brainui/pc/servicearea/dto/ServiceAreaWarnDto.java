@@ -10,13 +10,13 @@ import lombok.Data;
  * @date 2021/12/15
  */
 @Data
-@ApiModel(description = "路段信息实体类")
+@ApiModel(description = "服务区实体类")
 public class ServiceAreaWarnDto extends BaseDto {
 
     /**
      *  0:正常，1：封闭，2:拥堵预警，3:火灾预警
      */
     @ApiModelProperty("状态，-1: 异常数据或数据不存在 0:正常，1：封闭，2:拥堵预警，3:火灾预警")
-    private String status;
+    private Integer status;
 
 }

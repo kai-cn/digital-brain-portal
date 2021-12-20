@@ -14,7 +14,7 @@ public interface ServiceAreaService {
      * 获取服务区预警列表
      * @return 服务区预警集合
      */
-    List<ServiceAreaWarnDto> getServiceAreaWarnList();
+    ServiceAreaTotalWarnDto getServiceAreaWarnList();
 
     /**
      * 获取服务区营收列表
@@ -32,7 +32,7 @@ public interface ServiceAreaService {
      * 获取两客一危
      * @return 两客一危列表
      */
-    List<ServiceAreaVehicleDto> getServiceAreaVehicleList();
+    ServiceAreaTotalVehicleDto getServiceAreaVehicleList();
 
     /**
      * 获取服务区昨日总营收
@@ -53,9 +53,20 @@ public interface ServiceAreaService {
     ServiceAreaTotalEnergyDto getServiceAreaTotalEnergy();
 
     /**
+     * 主页显示 服务区能源列表 满意度及投诉列表 昨日营收列表 预警列表
+     * @return 服务区
+     */
+    List<ServiceAreaMainBoardDto> mainBoard();
+
+    /**
      * 右侧信息板数据
      * @return 信息板数据
      */
     ServiceAreaRightBoardDto rightBoard();
 
+    /**
+     * 左侧下拉服务区
+     * @return 预警以及两客一危的数量
+     */
+    ServiceAreaStatisticsDto getServiceAreaStatistics();
 }

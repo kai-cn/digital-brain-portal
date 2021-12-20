@@ -26,34 +26,23 @@ public class ServiceAreaPcController {
     @Autowired
     private ServiceAreaService service;
 
-    @GetMapping("getServiceAreaWarnList")
-    @ApiOperation("首页_列表_服务区预警")
-    public JsonResult<List<ServiceAreaWarnDto>> getServiceAreaWarnList(){
-        return JsonResult.ok(service.getServiceAreaWarnList());
+    @GetMapping("mainBoard")
+    @ApiOperation("首页_主页信息板")
+    public JsonResult<List<ServiceAreaMainBoardDto>> mainBoard(){
+        return JsonResult.ok(this.service.mainBoard());
     }
 
-    @GetMapping("getServiceAreaRevenueList")
-    @ApiOperation("首页_列表_服务区营收")
-    public JsonResult<List<ServiceAreaRevenueDto>> getServiceAreaRevenueList(){
-        return JsonResult.ok(service.getServiceAreaRevenueList());
-    }
-
-    @GetMapping("getServiceAreaEvaluateList")
-    @ApiOperation("首页_列表_服务区满意度及投诉")
-    public JsonResult<List<ServiceAreaEvaluateDto>> getServiceAreaEvaluateList(){
-        return JsonResult.ok(this.service.getServiceAreaEvaluateList());
-    }
-
-    @GetMapping("getServiceAreaVehicleList")
-    @ApiOperation("首页_列表_两客一危")
-    public JsonResult<List<ServiceAreaVehicleDto>> getServiceAreaVehicleList(){
-        return JsonResult.ok(this.service.getServiceAreaVehicleList());
-    }
 
     @GetMapping("rightBoard")
     @ApiOperation("首页_右侧信息板/大屏右侧_服务区")
     public JsonResult<ServiceAreaRightBoardDto> rightBoard(){
         return JsonResult.ok(this.service.rightBoard());
+    }
+
+    @GetMapping("serviceAreaStatistics")
+    @ApiOperation("首页_左侧下拉服务区")
+    public JsonResult<ServiceAreaStatisticsDto> getServiceAreaStatistics(){
+        return JsonResult.ok(this.service.getServiceAreaStatistics());
     }
 
 }

@@ -1,13 +1,23 @@
 package com.kingroad.brainui.pc.servicearea.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.enums.ServiceAreaEvaluateTypeEnum;
+import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaEvaluate;
+import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
+import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaRevenue;
 import com.kingroad.brainui.pc.servicearea.dto.*;
 import com.kingroad.brainui.pc.servicearea.service.*;
+import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import com.kuiren.common.util.copy.BeanCopyUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.util.*;
 
 /**
  * @author yf
@@ -30,7 +40,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
 
 
     @Override
-    public List<ServiceAreaWarnDto> getServiceAreaWarnList() {
+    public ServiceAreaTotalWarnDto getServiceAreaWarnList() {
         return this.serviceAreaWarnService.getServiceAreaWarnList();
     }
 
@@ -45,7 +55,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
     }
 
     @Override
-    public List<ServiceAreaVehicleDto> getServiceAreaVehicleList() {
+    public ServiceAreaTotalVehicleDto getServiceAreaVehicleList() {
         return this.serviceAreaVehicleService.getServiceAreaVehicleList();
     }
 
@@ -62,6 +72,85 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
     @Override
     public ServiceAreaTotalEnergyDto getServiceAreaTotalEnergy() {
         return this.serviceAreaEnergyService.getServiceAreaTotalEnergy();
+    }
+
+    @Override
+    public List<ServiceAreaMainBoardDto> mainBoard() {
+        // 获取服务区营收数据
+        Map<String, ServiceAreaRevenue> serviceAreaRevenueMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaRevenue.class);
+        // 获取服务器满意度数据
+        Map<String, ServiceAreaEvaluate> stringServiceAreaEvaluateMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaEvaluate.class);
+        // 获取服务器预警状态数据
+        JSONObject cacheJsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_STATUS);
+        // 查询服务区基础信息
+        Map<String, ServiceAreaInfo> serviceAreaInfoMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
+        if (MapUtil.isEmpty(serviceAreaInfoMap)){
+            return Collections.emptyList();
+        }
+
+        Map<String, List<ServiceAreaMainBoardDto>> map = new HashMap<>(16);
+        serviceAreaInfoMap.keySet().forEach(key -> {
+            List<ServiceAreaMainBoardDto> list = new ArrayList<>();
+            ServiceAreaMainBoardDto serviceAreaMainBoardDto = new ServiceAreaMainBoardDto();
+            // 基础信息实体类
+            ServiceAreaInfo serviceAreaInfo = serviceAreaInfoMap.get(key);
+            // 两客一危
+            JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key);
+            // 预警状态
+            Object statusObject = cacheJsonObject.get(key);
+            // 转成营收实体类
+            ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.get(serviceAreaInfo.getServiceCode());
+            // 满意度对象
+            ServiceAreaEvaluate serviceAreaEvaluate = stringServiceAreaEvaluateMap.get(serviceAreaInfo.getServiceCode());
+
+            serviceAreaMainBoardDto.setWarnStatus(statusObject == null ? -1 : Integer.parseInt(String.valueOf(statusObject)));
+            serviceAreaMainBoardDto.setVehicleStatus(jsonObject.size() > 0 ? 1 : 0);
+            serviceAreaMainBoardDto.setCashYesterdayRank(serviceAreaRevenue == null ? new Integer(0) : serviceAreaRevenue.getCashYesterdayRank());
+            serviceAreaMainBoardDto.setSatisfaction(serviceAreaEvaluate == null ? "" : serviceAreaEvaluate.getSatisfaction());
+            serviceAreaMainBoardDto.setServiceCode(serviceAreaInfo.getServiceCode());
+            serviceAreaMainBoardDto.setDirection(serviceAreaInfo.getDirection());
+            serviceAreaMainBoardDto.setIdCard(serviceAreaInfo.getIdCard());
+            serviceAreaMainBoardDto.setServiceName(serviceAreaInfo.getServiceName());
+            serviceAreaMainBoardDto.setLatitude(serviceAreaInfo.getLatitude());
+            serviceAreaMainBoardDto.setLongitude(serviceAreaInfo.getLongitude());
+            Double satisfaction = null;
+            if(serviceAreaEvaluate != null && !StrUtil.isEmpty(serviceAreaEvaluate.getSatisfaction()) ){
+                satisfaction = Double.parseDouble(serviceAreaEvaluate.getSatisfaction().substring(0, serviceAreaEvaluate.getSatisfaction().indexOf("%")));
+            }
+            serviceAreaMainBoardDto.setSatisfactionType(ServiceAreaEvaluateTypeEnum.getSatisfactionType(satisfaction));
+            list.add(serviceAreaMainBoardDto);
+
+            // 存放服务区对应的上下行数据
+            if(!map.containsKey(serviceAreaInfo.getServiceCode())){
+                map.put(serviceAreaInfo.getServiceCode(), list);
+            } else {
+                // 将同一个服务区编码的 数据放入map中
+                List<ServiceAreaMainBoardDto> serviceAreaMainBoardDtos = map.get(serviceAreaInfo.getServiceCode());
+                serviceAreaMainBoardDtos.add(serviceAreaMainBoardDto);
+                map.put(serviceAreaInfo.getServiceCode(),  serviceAreaMainBoardDtos);
+            }
+        });
+
+        // 获取
+        List<ServiceAreaMainBoardDto> serviceAreaMainBoardDtos = new ArrayList<>();
+        map.keySet().stream().map(map::get).forEach(serviceAreaMainBoardList -> {
+            ServiceAreaMainBoardDto serviceAreaMainBoardDto = new ServiceAreaMainBoardDto();
+            serviceAreaMainBoardList.forEach(v -> {
+                if ("1".equals(v.getDirection())) {
+                    BeanCopyUtil.copyProperties(v, serviceAreaMainBoardDto);
+                } else {
+                    if(v.getWarnStatus() > 0){
+                        serviceAreaMainBoardDto.setWarnStatus(v.getWarnStatus());
+                    }
+                    if(v.getVehicleStatus() > 0){
+                        serviceAreaMainBoardDto.setVehicleStatus(v.getVehicleStatus());
+                    }
+                }
+            });
+            serviceAreaMainBoardDtos.add(serviceAreaMainBoardDto);
+        });
+
+        return serviceAreaMainBoardDtos;
     }
 
     @Override
@@ -83,5 +172,19 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             serviceAreaRightBoard.setServiceAreaTotalEvaluate(serviceAreaEvaluate);
         }
         return serviceAreaRightBoard;
+    }
+
+    @Override
+    public ServiceAreaStatisticsDto getServiceAreaStatistics() {
+        ServiceAreaStatisticsDto serviceAreaStatisticsDto = new ServiceAreaStatisticsDto();
+        ServiceAreaTotalWarnDto serviceAreaWarnList = this.getServiceAreaWarnList();
+        if(!BeanUtil.isEmpty(serviceAreaWarnList)){
+            serviceAreaStatisticsDto.setServiceAreaTotalWarnDto(serviceAreaWarnList);
+        }
+        ServiceAreaTotalVehicleDto serviceAreaVehicleList = this.getServiceAreaVehicleList();
+        if(!BeanUtil.isEmpty(serviceAreaVehicleList)){
+            serviceAreaStatisticsDto.setServiceAreaTotalVehicleDto(serviceAreaVehicleList);
+        }
+        return serviceAreaStatisticsDto;
     }
 }

@@ -8,17 +8,16 @@ import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaVehicle;
-import com.kingroad.brainui.pc.servicearea.dto.BaseRequestParam;
-import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaPopupVehicleDto;
-import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaVehicleDto;
-import com.kingroad.brainui.pc.servicearea.dto.VehicleInfoDto;
+import com.kingroad.brainui.pc.servicearea.dto.*;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaVehicleService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import com.kuiren.common.util.copy.BeanCopyUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 /**
@@ -31,34 +30,67 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
 
 
     @Override
-    public List<ServiceAreaVehicleDto> getServiceAreaVehicleList() {
+    public ServiceAreaTotalVehicleDto getServiceAreaVehicleList() {
+        ServiceAreaTotalVehicleDto serviceAreaTotalVehicleDto = new ServiceAreaTotalVehicleDto();
         // 查询服务区基础信息
         Map<String, ServiceAreaInfo> serviceAreaInfoMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
         if (MapUtil.isEmpty(serviceAreaInfoMap)){
-            return Collections.emptyList();
+            return serviceAreaTotalVehicleDto;
         }
 
-        return serviceAreaInfoMap.keySet().stream().filter(v -> {
-            // 筛选上行数据
-            ServiceAreaInfo serviceAreaInfo = serviceAreaInfoMap.get(v);
-            if(BeanUtil.isEmpty(serviceAreaInfo)){
-                return false;
-            }
-            return "1".equals(serviceAreaInfo.getDirection());
-        }).map(key  -> {
+        // 存放服务区对应的上下行数据
+        Map<String, List<ServiceAreaVehicleDto>> map = new HashMap<>(16);
+        serviceAreaInfoMap.keySet().forEach(key -> {
             JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key);
+            List<ServiceAreaVehicleDto> list = new ArrayList<>();
+            ServiceAreaVehicleDto vehicleDto = new ServiceAreaVehicleDto();
             // 服务区信息
             ServiceAreaInfo serviceAreaInfo = serviceAreaInfoMap.get(key);
-            // 构建数据
-            ServiceAreaVehicleDto vehicleDto = new ServiceAreaVehicleDto();
-            vehicleDto.setStatus(jsonObject.size() > 0  ? 1 : 0);
-            vehicleDto.setServiceCode(serviceAreaInfo.getServiceCode());
-            vehicleDto.setServiceName(serviceAreaInfo.getServiceName());
-            vehicleDto.setIdCard(serviceAreaInfo.getIdCard());
-            vehicleDto.setLatitude(serviceAreaInfo.getLatitude());
-            vehicleDto.setLongitude(serviceAreaInfo.getLongitude());
-            return vehicleDto;
-        }).collect(Collectors.toList());
+            if(!BeanUtil.isEmpty(serviceAreaInfo)){
+                // 构建数据
+                vehicleDto.setStatus(jsonObject.size() > 0 ? 1 : 0);
+                vehicleDto.setServiceCode(serviceAreaInfo.getServiceCode());
+                vehicleDto.setServiceName(serviceAreaInfo.getServiceName());
+                vehicleDto.setIdCard(serviceAreaInfo.getIdCard());
+                vehicleDto.setDirection(serviceAreaInfo.getDirection());
+                vehicleDto.setLatitude(serviceAreaInfo.getLatitude());
+                vehicleDto.setLongitude(serviceAreaInfo.getLongitude());
+                list.add(vehicleDto);
+
+                // 存放服务区对应的上下行数据
+                if(!map.containsKey(serviceAreaInfo.getServiceCode())){
+                    map.put(serviceAreaInfo.getServiceCode(), list);
+                } else {
+                    map.get(serviceAreaInfo.getServiceCode()).add(vehicleDto);
+                }
+            }
+        });
+
+        // 获取集合数据
+        AtomicReference<Integer> vehicleAtomic = new AtomicReference<>(0);
+        List<ServiceAreaVehicleDto> serviceAreaVehicleDtoS = new ArrayList<>();
+        map.keySet().stream().map(map::get).forEach(serviceAreaVehicleList -> {
+            ServiceAreaVehicleDto serviceAreaVehicleDto = new ServiceAreaVehicleDto();
+            serviceAreaVehicleList.forEach(v -> {
+                if ("1".equals(v.getDirection())) {
+                    BeanCopyUtil.copyProperties(v, serviceAreaVehicleDto);
+                } else {
+                    if(v.getStatus() > 0){
+                        serviceAreaVehicleDto.setStatus(v.getStatus());
+                    }
+                }
+            });
+            serviceAreaVehicleDtoS.add(serviceAreaVehicleDto);
+            // 计算停放两客一危的数量
+            if(serviceAreaVehicleDto.getStatus() != 0){
+                vehicleAtomic.updateAndGet(v -> v + 1);
+            }
+        });
+
+        serviceAreaTotalVehicleDto.setServiceAreaVehicleDtoList(serviceAreaVehicleDtoS);
+        serviceAreaTotalVehicleDto.setVehicleCount(vehicleAtomic.get());
+        serviceAreaTotalVehicleDto.setVehicleTotalCount(serviceAreaInfoMap.size() / 2);
+        return serviceAreaTotalVehicleDto;
     }
 
     @Override

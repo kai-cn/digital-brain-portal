@@ -14,6 +14,6 @@ public interface ServiceAreaWarnService {
      * 获取服务区预警列表
      * @return 服务区预警集合
      */
-    List<ServiceAreaWarnDto> getServiceAreaWarnList();
+    ServiceAreaTotalWarnDto getServiceAreaWarnList();
 
 }

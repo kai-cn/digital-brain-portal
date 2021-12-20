@@ -14,7 +14,7 @@ public interface ServiceAreaVehicleService {
      * 获取两客一危
      * @return 两客一危列表
      */
-    List<ServiceAreaVehicleDto> getServiceAreaVehicleList();
+    ServiceAreaTotalVehicleDto getServiceAreaVehicleList();
 
     /**
      * 弹窗两客一危

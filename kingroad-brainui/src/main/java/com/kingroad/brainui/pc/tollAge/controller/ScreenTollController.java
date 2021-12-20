@@ -319,8 +319,10 @@ public class ScreenTollController {
         TollFeeDto tollFeeDto = new TollFeeDto();
         tollFeeDto.setYesterdayFee("0");
         tollFeeDto.setTollTop1("");
+        tollFeeDto.setTollTop1Fee("");
         tollFeeDto.setSectionTop1("");
-        tollFeeDto.setETCFee("0");
+        tollFeeDto.setSectionTop1Fee("");
+        tollFeeDto.setEtcFee("0");
         tollFeeDto.setSectionTop1("0");
         tollFeeDto.setUpOrDown("0%");
 
@@ -331,8 +333,10 @@ public class ScreenTollController {
         for (String key : tollFeeMap.keySet()) {
             tollFeeDto.setYesterdayFee(tollFeeMap.get(key).getYesterdayFee());
             tollFeeDto.setTollTop1(tollFeeMap.get(key).getTollTop1());
+            tollFeeDto.setTollTop1Fee(tollFeeMap.get(key).getTollTop1Fee());
             tollFeeDto.setSectionTop1(tollFeeMap.get(key).getSectionTop1());
-            tollFeeDto.setETCFee(tollFeeMap.get(key).getETCFee());
+            tollFeeDto.setSectionTop1Fee(tollFeeMap.get(key).getSectionTop1Fee());
+            tollFeeDto.setEtcFee(tollFeeMap.get(key).getETCFee());
             tollFeeDto.setOtherFee(tollFeeMap.get(key).getOtherFee());
             tollFeeDto.setUpOrDown(tollFeeMap.get(key).getUpOrDown());
         }

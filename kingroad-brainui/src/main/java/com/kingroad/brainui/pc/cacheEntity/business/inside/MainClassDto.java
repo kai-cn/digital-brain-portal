@@ -15,25 +15,25 @@ public class MainClassDto {
 
     @ApiModelProperty("一类")
     @RedisCacheField("A")
-    private String A;
+    private String a;
 
     @ApiModelProperty("二类")
     @RedisCacheField("B")
-    private String B;
+    private String b;
 
     @ApiModelProperty("三类")
     @RedisCacheField("C")
-    private String C;
+    private String c;
 
     @ApiModelProperty("四类")
     @RedisCacheField("D")
-    private String D;
+    private String d;
 
     @ApiModelProperty("五类")
     @RedisCacheField("E")
-    private String E;
+    private String e;
 
     @ApiModelProperty("未检测")
     @RedisCacheField("F")
-    private String F;
+    private String f;
 }

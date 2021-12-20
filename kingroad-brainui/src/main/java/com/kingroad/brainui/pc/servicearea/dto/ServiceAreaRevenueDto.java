@@ -35,7 +35,7 @@ public class ServiceAreaRevenueDto extends BaseDto{
                 type = 3;
             }
         }
-        return type == null ? 0 : type;
+        return type == null ? new Integer(0) : type;
     }
 
     public Integer setType(Integer type){

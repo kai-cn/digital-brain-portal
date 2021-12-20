@@ -1,11 +1,13 @@
 package com.kingroad.brainui.pc.safetySupervision.controller;
 
+import com.kingroad.brainui.pc.cacheEntity.business.CacheRescueCar;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.*;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalDto;
 import com.kingroad.brainui.pc.maintain.dto.MaintainDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.*;
 import com.kingroad.brainui.pc.tollAge.dto.TollFeeDto;
 import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -14,12 +16,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 @Slf4j
-@Api(tags = "安监业务")
+@Api(tags = "pc底部数据")
 @RestController
 @RequestMapping("pc/safetySupervision")
 public class SafetySupervisionController {
@@ -67,8 +68,10 @@ public class SafetySupervisionController {
         TollFeeDto tollFeeDto = new TollFeeDto();
         tollFeeDto.setYesterdayFee("0");
         tollFeeDto.setTollTop1("");
+        tollFeeDto.setTollTop1Fee("");
         tollFeeDto.setSectionTop1("");
-        tollFeeDto.setETCFee("0");
+        tollFeeDto.setSectionTop1Fee("");
+        tollFeeDto.setEtcFee("0");
         tollFeeDto.setSectionTop1("0");
         tollFeeDto.setUpOrDown("0%");
 
@@ -80,77 +83,67 @@ public class SafetySupervisionController {
     }
 
     @GetMapping("/rescueDetail")
-    @ApiOperation("救援详细信息")
-    public JsonResult<Map<String,List<SafPointDto>>> getRescueDetail(){
-        /*Map<String, CacheRescueDetail> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheRescueDetail.class);
+    @ApiOperation("安监救援详情")
+    public JsonResult<List<RescueDetailDto>> getRescueDetail(){
+        /*List<RescueDetailDto> result = new ArrayList<>();
         CacheRescueDetail cache = RedisCacheConvertUtils.getCache(CacheRescueDetail.class);
-        Map<String,List<SafPointDto>> result = new HashMap<>();
-        if(cacheToMap.size()==0){
-            List<SafPointDto> accidentPoint = new ArrayList<>();
-            List<SafPointDto> troublePoint = new ArrayList<>();
-            SafPointDto dto = new SafPointDto();
-            accidentPoint.add(dto);
-            troublePoint.add(dto);
-            result.put("accidentPoint",accidentPoint);
-            result.put("troublePoint",troublePoint);
-            return JsonResult.ok(result);
+        List<SafPointDto> accidentPoint = cache.getAccidentPoint();
+        for (SafPointDto dto : accidentPoint) {
+            RescueDetailDto rescueDetailDto = new RescueDetailDto();
+            rescueDetailDto.setType("1");
+            rescueDetailDto.setSectionCode(dto.getSectionCode());
+            rescueDetailDto.setSectionName(dto.getSectionName());
+            rescueDetailDto.setLongitude(dto.getLongitude());
+            rescueDetailDto.setLatitude(dto.getLatitude());
+            rescueDetailDto.setStatus(dto.getStatus());
+            result.add(rescueDetailDto);
         }
-        List<SafPointDto> accidentList = cache.getTroublePoint();
-        List<SafPointDto> troubleList = cache.getTroublePoint();
-        result.put("accidentPoint",accidentList);
-        result.put("troublePoint",troubleList);*/
+        List<SafPointDto> troublePoint = cache.getTroublePoint();
+        for (SafPointDto dto : troublePoint) {
+            RescueDetailDto rescueDetailDto = new RescueDetailDto();
+            rescueDetailDto.setType("2");
+            rescueDetailDto.setSectionCode(dto.getSectionCode());
+            rescueDetailDto.setSectionName(dto.getSectionName());
+            rescueDetailDto.setLongitude(dto.getLongitude());
+            rescueDetailDto.setLatitude(dto.getLatitude());
+            rescueDetailDto.setStatus(dto.getStatus());
+            result.add(rescueDetailDto);
+        }*/
 
-        Map<String,List<SafPointDto>> result = new HashMap<>();
-        List<SafPointDto> accidentPoint = new ArrayList<>();
-        List<SafPointDto> troublePoint = new ArrayList<>();
-        SafPointDto dto = new SafPointDto("金抚","200R50046360791000","116.31995637051689","27.960477044132954","1");
+        List<RescueDetailDto> result = new ArrayList<>();
+        List<RescueDetailDto> accidentPoint = new ArrayList<>();
+        List<RescueDetailDto> troublePoint = new ArrayList<>();
+        RescueDetailDto dto = new RescueDetailDto("1","金抚","200R50046360791000","116.31995637051689","27.960477044132954","1");
+        RescueDetailDto dto2 = new RescueDetailDto("2","金抚","200R50046360791000","116.31995637051689","27.960477044132954","1");
         accidentPoint.add(dto);
         accidentPoint.add(dto);
-        troublePoint.add(dto);
-        result.put("accidentPoint",accidentPoint);
-        result.put("troublePoint",troublePoint);
+        troublePoint.add(dto2);
+        result.addAll(accidentPoint);
+        result.addAll(troublePoint);
         return JsonResult.ok(result);
     }
 
 
     @GetMapping("/rescueCar")
-    @ApiOperation("救援车辆信息")
-    public JsonResult<Map<String,RescueCarDto>> getRescueCar(String carNo){
-        /*Map<String, CacheRescueCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheRescueCar.class);
-        Map<String,RescueCarDto> result = new HashMap<>();
-        if(cacheToMap.size()==0){
-            return JsonResult.ok(result);
-        }
-        if(carNo!=null){
-            cacheToMap.forEach((k,v) -> {
-                if(carNo.equals(k)){
-                    RescueCarDto rescueCarDto = new RescueCarDto();
-                    rescueCarDto.setOrgCode(v.getOrgCode());
-                    rescueCarDto.setOrgCode(v.getOrgCode());
-                    rescueCarDto.setLongitude(v.getLongitude());
-                    rescueCarDto.setLatitude(v.getLatitude());
-                    rescueCarDto.setAngle(v.getAngle());
-                    rescueCarDto.setStatus(v.getStatus());
-                    result.put(k,rescueCarDto);
-                }
-            });
-            return JsonResult.ok(result);
-        }
-        cacheToMap.forEach((k,v) -> {
+    @ApiOperation("安监救援车辆")
+    public JsonResult<List<RescueCarDto>> getRescueCar(){
+        Map<String, CacheRescueCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheRescueCar.class);
+        List<RescueCarDto> result = new ArrayList<>();
+        for (String key:cacheToMap.keySet()) {
             RescueCarDto rescueCarDto = new RescueCarDto();
-            rescueCarDto.setOrgCode(v.getOrgCode());
-            rescueCarDto.setOrgCode(v.getOrgCode());
-            rescueCarDto.setLongitude(v.getLongitude());
-            rescueCarDto.setLatitude(v.getLatitude());
-            rescueCarDto.setAngle(v.getAngle());
-            rescueCarDto.setStatus(v.getStatus());
-            result.put(k,rescueCarDto);
-        });*/
+            rescueCarDto.setCarNo(key);
+            rescueCarDto.setOrgCode(cacheToMap.get(key).getOrgCode());
+            rescueCarDto.setOrgName(cacheToMap.get(key).getOrgName());
+            rescueCarDto.setLongitude(cacheToMap.get(key).getLongitude());
+            rescueCarDto.setLatitude(cacheToMap.get(key).getLatitude());
+            rescueCarDto.setAngle(cacheToMap.get(key).getAngle());
+            rescueCarDto.setStatus(cacheToMap.get(key).getStatus());
+            result.add(rescueCarDto);
+        }
 
-        Map<String,RescueCarDto> result = new HashMap<>();
-        RescueCarDto rescueCarDto = new RescueCarDto("金抚","200R50046360791000","116.31995637051689","27.960477044132954","45","1");
-        result.put("赣A12345",rescueCarDto);
-        result.put("赣B12345",rescueCarDto);
+        /*List<RescueCarDto> result = new ArrayList<>();
+        RescueCarDto rescueCarDto = new RescueCarDto("赣A6666","金抚","200R50046360791000","116.31995637051689","27.960477044132954","45","1");
+        result.add(rescueCarDto);*/
         return JsonResult.ok(result);
     }
 

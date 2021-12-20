@@ -12,6 +12,9 @@ import lombok.NoArgsConstructor;
 @ApiModel(description = "救援车辆实体类")
 public class RescueCarDto {
 
+    @ApiModelProperty("车牌号")
+    private String carNo;
+
     @ApiModelProperty("机构名称")
     private String orgName;
 
