@@ -21,10 +21,10 @@ public class TollStableDto {
     private CacheTollYesterdayFee cacheTollYesterdayFee;
 
     @ApiModelProperty("左摄像头url")
-    private String LEFT_VIDEO_URL;
+    private String leftVideoUrl;
 
     @ApiModelProperty("右摄像头url")
-    private String RIGHT_VIDEO_URL;
+    private String rightVideoUrl;
 
     @ApiModelProperty("前七天时间")
     private String[] time;

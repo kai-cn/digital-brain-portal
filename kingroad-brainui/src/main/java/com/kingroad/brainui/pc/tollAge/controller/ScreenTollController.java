@@ -22,26 +22,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("pc/screenToll")
 public class ScreenTollController {
-
-//    @GetMapping("/tollsList")
-//    @ApiOperation("获取所有收费站")
-//    public JsonResult<List<ScreenTollDto>> sectionMonitorList() {
-//        Map<String, TollCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(TollCache.class);
-//        List<ScreenTollDto> result = new ArrayList<>();
-//        if (cacheToMap.isEmpty()) {
-//            return JsonResult.ok(result);
-//        }
-//
-//        for (String key : cacheToMap.keySet()) {
-//            ScreenTollDto screenTollDto = new ScreenTollDto();
-//            screenTollDto.setTollCode(key);
-//            screenTollDto.setTollName(cacheToMap.get(key).getTollName());
-//            screenTollDto.setLongitude(cacheToMap.get(key).getLongitude());
-//            screenTollDto.setLatitude(cacheToMap.get(key).getLatitude());
-//            result.add(screenTollDto);
-//        }
-//        return JsonResult.ok(result);
-//    }
+    
 
     @GetMapping("/tollScreenData")
     @ApiOperation("收费站屏幕数据")
@@ -176,10 +157,14 @@ public class ScreenTollController {
         CarTruckFlowDto carTruckFlowDto = carTruckProportion();
         CongestTotalDto congestTotalDto = congestTotal();
         CloseTotalDto closeTotalDto = closeTotal();
+        NowCongestDto nowCongestDto = new NowCongestDto();
+        nowCongestDto.setYdNumber("4");
+        nowCongestDto.setYdDuration("460");
         TollRight tollRight = new TollRight();
         tollRight.setCarTruckFlowDto(carTruckFlowDto);
         tollRight.setCloseTotalDto(closeTotalDto);
         tollRight.setCongestTotalDto(congestTotalDto);
+        tollRight.setNowCongestDto(nowCongestDto);
         return JsonResult.ok(tollRight);
     }
 
