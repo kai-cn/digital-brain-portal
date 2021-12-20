@@ -53,11 +53,9 @@ public enum ServiceAreaEvaluateTypeEnum {
 
 
     public static Integer getSatisfactionType(Double satisfaction) {
+        if(satisfaction == null){ return 0;}
         ServiceAreaEvaluateTypeEnum[] values = ServiceAreaEvaluateTypeEnum.values();
         for (ServiceAreaEvaluateTypeEnum evaluateTypeEnum : values) {
-            if(satisfaction.equals(evaluateTypeEnum.maxSatisfaction) && satisfaction == 100){
-                return evaluateTypeEnum.type;
-            }
             if(satisfaction < evaluateTypeEnum.maxSatisfaction && satisfaction >= evaluateTypeEnum.minSatisfaction){
                 return evaluateTypeEnum.type;
             }
