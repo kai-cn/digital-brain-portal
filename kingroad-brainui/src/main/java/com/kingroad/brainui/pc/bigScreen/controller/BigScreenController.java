@@ -1,10 +1,17 @@
 package com.kingroad.brainui.pc.bigScreen.controller;
 
 import com.kingroad.brainui.pc.bigScreen.dto.*;
+import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaPopupVehicleDto;
+import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaRightBoardDto;
+import com.kingroad.brainui.pc.servicearea.service.ServiceAreaBigScreenService;
+import com.kingroad.brainui.pc.servicearea.service.ServiceAreaService;
+import com.kingroad.brainui.pc.servicearea.service.ServiceAreaVehicleService;
 import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,6 +28,12 @@ import java.util.List;
 @RestController
 @RequestMapping("bigScreen")
 public class BigScreenController {
+
+    @Autowired
+    private ServiceAreaService service;
+
+    @Autowired
+    private ServiceAreaVehicleService serviceAreaVehicleService;
 
     @GetMapping("/getHighwayAssets")
     @ApiOperation("公路资产")
@@ -39,10 +52,18 @@ public class BigScreenController {
         return JsonResult.ok(list);
     }
 
-    @GetMapping("/getYdToday")
-    @ApiOperation("当日拥堵")
-    public JsonResult<YdDto> getYdToday() {
-        YdDto result = new YdDto("2872","12.3","20","10.8");
-        return JsonResult.ok(result);
+    @GetMapping("/getServiceOperate")
+    @ApiOperation("右侧服务区运营")
+    public JsonResult<ServiceAreaRightBoardDto> getServiceOperate() {
+        ServiceAreaRightBoardDto serviceAreaRightBoardDto = service.rightBoard();
+        return JsonResult.ok(serviceAreaRightBoardDto);
     }
+
+    @GetMapping("/getBigScreenVehicle")
+    @ApiOperation("左下两客一危")
+    public JsonResult<ServiceAreaPopupVehicleDto> getBigScreenVehicle() {
+        ServiceAreaPopupVehicleDto bigScreenVehicle = serviceAreaVehicleService.getBigScreenVehicle();
+        return JsonResult.ok(bigScreenVehicle);
+    }
+
 }
