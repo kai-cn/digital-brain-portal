@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.section.BoundaryCityFlowRankCache;
+import com.kingroad.brainui.pc.cacheEntity.section.SectionTodayFlowCache;
 import com.kingroad.brainui.pc.cacheEntity.section.inside.BoundaryCityInsideDto;
 import com.kingroad.brainui.pc.section.dto.*;
 import com.kingroad.brainui.resultutils.JsonResult;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @Author: jiaokunpeng
@@ -55,6 +57,8 @@ public class SectionController {
 
     public SectionResultDto todayFlowList() {
         SectionResultDto result = new SectionResultDto();
+
+        Map<String, SectionTodayFlowCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(SectionTodayFlowCache.class);
 
         /*JSONObject todayFlowCache = cache.getJsonByHash(ElectromechanicalConstantPC.SECTION_TODAY_FLOW_CACHE);
         if (todayFlowCache== null || todayFlowCache.isEmpty()){

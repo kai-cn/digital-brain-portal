@@ -3,6 +3,7 @@ package com.kingroad.brainui.pc.bigScreen.controller;
 import com.kingroad.brainui.pc.bigScreen.dto.HighwayAssetsDto;
 import com.kingroad.brainui.pc.bigScreen.dto.PersonnelDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.CacheDutyInfo;
+import com.kingroad.brainui.pc.cacheEntity.basics.RoadAsserCache;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheEquipmentOnline;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.ConstructManageDto;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.MonthInvestmentAmountDto;
@@ -47,10 +48,9 @@ public class BigScreenController {
 
     @GetMapping("/getHighwayAssets")
     @ApiOperation("公路资产")
-    public JsonResult<HighwayAssetsDto> getHighwayAssets() {
-        HighwayAssetsDto result = new HighwayAssetsDto("5292", "6234", "84.9", "4667", "177", "96", "288");
-
-        return JsonResult.ok(result);
+    public JsonResult<RoadAsserCache> getHighwayAssets() {
+        RoadAsserCache cache = RedisCacheConvertUtils.getCache(RoadAsserCache.class);
+        return JsonResult.ok(cache);
     }
 
     @GetMapping("/getPersonnelOnDuty")
