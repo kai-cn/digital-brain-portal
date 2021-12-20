@@ -15,6 +15,7 @@ import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import com.alibaba.druid.util.StringUtils;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
@@ -170,6 +171,8 @@ public class RedisCacheConvertUtils {
 		if (anno == null) {
 			return;
 		}
+		
+		String annoValue = StringUtils.isEmpty(anno.value()) ? field.getName() : anno.value();
 
 		// 根据注解中定义的字段类型处理数据
 		try {
@@ -180,18 +183,18 @@ public class RedisCacheConvertUtils {
 				if (converter == null) {
 					throw new BusinessException("缓存转换失败：不支持的数据类型 " + field.getType());
 				}
-				Object val = ObjectUtils.defaultIfNull(converter.convertJsonFileld(jsonObject, anno.value()),
+				Object val = ObjectUtils.defaultIfNull(converter.convertJsonFileld(jsonObject, annoValue),
 						field.get(cacheObject));
 				field.set(cacheObject, val);
 				break;
 			case OBJECT:
 				// 将缓存属性转换为对象
-				Object innerObject = convertCacheObj(jsonObject.getJSONObject(anno.value()), field.getType());
+				Object innerObject = convertCacheObj(jsonObject.getJSONObject(annoValue), field.getType());
 				field.set(cacheObject, innerObject);
 				break;
 			case LIST:
 				// 将缓存属性转换为LIST
-				JSONArray jsonArray = jsonObject.getJSONArray(anno.value());
+				JSONArray jsonArray = jsonObject.getJSONArray(annoValue);
 				Class<?> listInnerClass = getListInnerClass(field);
 				RedisCacheConverter<?> innerClassConverter = RedisCacheConverterFactory.getConverter(listInnerClass);
 				List<?> innerList = null;

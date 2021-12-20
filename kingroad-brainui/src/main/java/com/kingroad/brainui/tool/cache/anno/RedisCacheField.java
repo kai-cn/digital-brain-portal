@@ -21,7 +21,7 @@ public @interface RedisCacheField {
 	/**
 	 * 字段名称
 	 */
-	String value();
+	String value() default "";
 
 	/**
 	 * 字段类型
