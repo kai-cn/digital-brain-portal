@@ -35,6 +35,7 @@ public class ElectromechanicalController {
             ElectromechanicalDto result = new ElectromechanicalDto(new EleStatisticsDto(),new EleBreakdownDetailDto());
             return JsonResult.ok(result);
         }
+
         ElectromechanicalDto result = new ElectromechanicalDto();
         EleStatisticsDto statisticsDto = new EleStatisticsDto();
         EleBreakdownDetailDto breakdownDto = new EleBreakdownDetailDto();
