@@ -88,20 +88,20 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
             return evaluate;
         }
 
-        serviceAreaEvaluateMap.keySet().stream().filter(v -> !"statistics".equals(v)).forEach(key -> {
+        serviceAreaEvaluateMap.keySet().stream().filter(v -> !"statistics".equals(v) && !"complainHandle".equals(v) && !"satisfaction".equals(v)).forEach(key -> {
             ServiceAreaEvaluate serviceAreaEvaluate = serviceAreaEvaluateMap.get(key);
             if(!BeanUtil.isEmpty(serviceAreaEvaluate)){
-                evaluate.setService((evaluate.getService() == null ? new Integer(0) : evaluate.getService()) + serviceAreaEvaluate.getService());
-                evaluate.setEnvironment((evaluate.getEnvironment() == null ? new Integer(0) : evaluate.getEnvironment()) + serviceAreaEvaluate.getEnvironment());
-                evaluate.setFacilities((evaluate.getFacilities() == null ? new Integer(0): evaluate.getFacilities()) + serviceAreaEvaluate.getFacilities());
-                evaluate.setFood((evaluate.getFood() == null ? new Integer(0) : evaluate.getFood()) + serviceAreaEvaluate.getFood());
-                evaluate.setManage((evaluate.getManage() == null ? new Integer(0) : evaluate.getManage()) + serviceAreaEvaluate.getManage());
-                evaluate.setOther((evaluate.getOther() == null ? new Integer(0) : evaluate.getOther()) + serviceAreaEvaluate.getOther());
-                evaluate.setPark((evaluate.getPark() == null ? new Integer(0) : evaluate.getPark()) + serviceAreaEvaluate.getPark());
+                evaluate.setService((evaluate.getService() == null ? Integer.valueOf(0) : evaluate.getService()) + serviceAreaEvaluate.getService());
+                evaluate.setEnvironment((evaluate.getEnvironment() == null ? Integer.valueOf(0) : evaluate.getEnvironment()) + serviceAreaEvaluate.getEnvironment());
+                evaluate.setFacilities((evaluate.getFacilities() == null ? Integer.valueOf(0) : evaluate.getFacilities()) + serviceAreaEvaluate.getFacilities());
+                evaluate.setFood((evaluate.getFood() == null ? Integer.valueOf(0) : evaluate.getFood()) + serviceAreaEvaluate.getFood());
+                evaluate.setManage((evaluate.getManage() == null ? Integer.valueOf(0) : evaluate.getManage()) + serviceAreaEvaluate.getManage());
+                evaluate.setOther((evaluate.getOther() == null ? Integer.valueOf(0) : evaluate.getOther()) + serviceAreaEvaluate.getOther());
+                evaluate.setPark((evaluate.getPark() == null ? Integer.valueOf(0) : evaluate.getPark()) + serviceAreaEvaluate.getPark());
             }
         });
-        evaluate.setComplainHandle(serviceAreaEvaluateMap.get("statistics").getComplainHandle());
-        evaluate.setSatisfaction(serviceAreaEvaluateMap.get("statistics").getSatisfaction());
+        evaluate.setComplainHandle(serviceAreaEvaluateMap.get("complainHandle").getComplainHandle());
+        evaluate.setSatisfaction(serviceAreaEvaluateMap.get("satisfaction").getSatisfaction());
         evaluate.setTotalComplaint(evaluate.getEnvironment() + evaluate.getService() + evaluate.getFacilities() + evaluate.getFood() + evaluate.getManage() + evaluate.getOther() + evaluate.getPark());
         return evaluate;
     }

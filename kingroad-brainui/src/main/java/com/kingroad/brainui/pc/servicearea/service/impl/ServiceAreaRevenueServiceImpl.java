@@ -12,6 +12,7 @@ import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -78,11 +79,11 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
             return serviceAreaTotalRevenue;
         }
 
-        AtomicReference<Long> totalCash = new AtomicReference<>(0L);
+        AtomicReference<BigDecimal> totalCash = new AtomicReference<>();
         serviceAreaRevenueMap.keySet().forEach(key -> {
             ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.get(key);
             if(BeanUtil.isEmpty(serviceAreaRevenue)){
-                totalCash.updateAndGet(v -> (v + serviceAreaRevenue.getCashYesterday()));
+                totalCash.updateAndGet(v -> v.add(serviceAreaRevenue.getCashYesterday()));
             }
         });
         serviceAreaTotalRevenue.setTotalRevenue(totalCash.get());

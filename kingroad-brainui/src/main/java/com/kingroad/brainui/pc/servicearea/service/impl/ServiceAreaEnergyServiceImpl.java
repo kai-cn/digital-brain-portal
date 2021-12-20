@@ -37,10 +37,10 @@ public class ServiceAreaEnergyServiceImpl implements ServiceAreaEnergyService {
         serviceAreaEnergyMap.keySet().forEach(key -> {
             ServiceAreaEnergy serviceAreaEnergy = serviceAreaEnergyMap.get(key);
             if(!BeanUtil.isEmpty(serviceAreaEnergy)){
-                serviceAreaTotalEnergy.setTankAmount((serviceAreaTotalEnergy.getTankAmount() == null ? new Integer(0) : serviceAreaTotalEnergy.getTankAmount()) + serviceAreaEnergy.getTankAmount());
-                serviceAreaTotalEnergy.setChargPileAmount((serviceAreaTotalEnergy.getChargPileNum() == null ? new Integer(0) : serviceAreaTotalEnergy.getChargPileNum()) + serviceAreaEnergy.getChargPileNum());
-                serviceAreaTotalEnergy.setChargPileNum((serviceAreaTotalEnergy.getChargPileNum() == null ? new Integer(0) : serviceAreaTotalEnergy.getChargPileNum()) + serviceAreaEnergy.getChargPileNum());
-                serviceAreaTotalEnergy.setTankNum((serviceAreaTotalEnergy.getTankNum() == null ? new Integer(0) : serviceAreaTotalEnergy.getTankNum()) + serviceAreaEnergy.getTankNum());
+                serviceAreaTotalEnergy.setTankAmount((serviceAreaTotalEnergy.getTankAmount() == null ? Integer.valueOf(0) : serviceAreaTotalEnergy.getTankAmount()) + serviceAreaEnergy.getTankAmount());
+                serviceAreaTotalEnergy.setChargPileAmount((serviceAreaTotalEnergy.getChargPileNum() == null ? Integer.valueOf(0) : serviceAreaTotalEnergy.getChargPileNum()) + serviceAreaEnergy.getChargPileNum());
+                serviceAreaTotalEnergy.setChargPileNum((serviceAreaTotalEnergy.getChargPileNum() == null ? Integer.valueOf(0) : serviceAreaTotalEnergy.getChargPileNum()) + serviceAreaEnergy.getChargPileNum());
+                serviceAreaTotalEnergy.setTankNum((serviceAreaTotalEnergy.getTankNum() == null ? Integer.valueOf(0) : serviceAreaTotalEnergy.getTankNum()) + serviceAreaEnergy.getTankNum());
             }
         });
         return serviceAreaTotalEnergy;
@@ -63,10 +63,10 @@ public class ServiceAreaEnergyServiceImpl implements ServiceAreaEnergyService {
             if (serviceAreaEnergyMap.containsKey(key)){
                 ServiceAreaEnergy serviceAreaEnergy = serviceAreaEnergyMap.get(key);
                 if(!BeanUtil.isEmpty(serviceAreaEnergy)){
-                    energy.setTankAmount((energy.getTankAmount() == null ? new Integer(0) : serviceAreaEnergy.getTankAmount()) + serviceAreaEnergy.getTankAmount());
-                    energy.setChargPileAmount((energy.getChargPileNum() == null ? new Integer(0) : serviceAreaEnergy.getChargPileNum()) + serviceAreaEnergy.getChargPileNum());
-                    energy.setChargPileNum((energy.getChargPileNum() == null ? new Integer(0) : serviceAreaEnergy.getChargPileNum()) + serviceAreaEnergy.getChargPileNum());
-                    energy.setTankNum((energy.getTankNum() == null ? new Integer(0) : serviceAreaEnergy.getTankNum()) + serviceAreaEnergy.getTankNum());
+                    energy.setTankAmount((energy.getTankAmount() == null ? Integer.valueOf(0) : serviceAreaEnergy.getTankAmount()) + serviceAreaEnergy.getTankAmount());
+                    energy.setChargPileAmount((energy.getChargPileNum() == null ? Integer.valueOf(0) : serviceAreaEnergy.getChargPileNum()) + serviceAreaEnergy.getChargPileNum());
+                    energy.setChargPileNum((energy.getChargPileNum() == null ? Integer.valueOf(0) : serviceAreaEnergy.getChargPileNum()) + serviceAreaEnergy.getChargPileNum());
+                    energy.setTankNum((energy.getTankNum() == null ? Integer.valueOf(0) : serviceAreaEnergy.getTankNum()) + serviceAreaEnergy.getTankNum());
                 }
             }
         }

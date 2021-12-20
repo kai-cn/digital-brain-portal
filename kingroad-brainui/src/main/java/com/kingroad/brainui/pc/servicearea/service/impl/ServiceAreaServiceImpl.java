@@ -105,7 +105,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
 
             serviceAreaMainBoardDto.setWarnStatus(statusObject == null ? -1 : Integer.parseInt(String.valueOf(statusObject)));
             serviceAreaMainBoardDto.setVehicleStatus(jsonObject.size() > 0 ? 1 : 0);
-            serviceAreaMainBoardDto.setCashYesterdayRank(serviceAreaRevenue == null ? new Integer(0) : serviceAreaRevenue.getCashYesterdayRank());
+            serviceAreaMainBoardDto.setCashYesterdayRank((serviceAreaRevenue == null) ? Integer.valueOf(0) : serviceAreaRevenue.getCashYesterdayRank());
             serviceAreaMainBoardDto.setSatisfaction(serviceAreaEvaluate == null ? "" : serviceAreaEvaluate.getSatisfaction());
             serviceAreaMainBoardDto.setServiceCode(serviceAreaInfo.getServiceCode());
             serviceAreaMainBoardDto.setDirection(serviceAreaInfo.getDirection());

@@ -4,6 +4,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.math.BigDecimal;
+
 /**
  * 服务区昨日营收
  * @author yf
@@ -14,7 +16,7 @@ import lombok.Data;
 public class ServiceAreaRevenueDto extends BaseDto{
 
     @ApiModelProperty("昨日营业额")
-    private Long cashYesterday;
+    private BigDecimal cashYesterday;
 
     @ApiModelProperty("昨日营业额排名")
     private Integer cashYesterdayRank;
