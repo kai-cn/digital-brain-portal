@@ -37,8 +37,8 @@ public class WindowTollController {
         TollStableDto tollStableDto = new TollStableDto();
         tollStableDto.setCacheTollYesterdayFee(tollYesterdayFee);
 //        tollStableDto.setCacheTollCarFlowWeek(tollCarFlowWeek);
-        tollStableDto.setLEFT_VIDEO_URL(cacheTollInfo.getLEFT_VIDEO_URL());
-        tollStableDto.setRIGHT_VIDEO_URL(cacheTollInfo.getRIGHT_VIDEO_URL());
+        tollStableDto.setLeftVideoUrl(cacheTollInfo.getLEFT_VIDEO_URL());
+        tollStableDto.setRightVideoUrl(cacheTollInfo.getRIGHT_VIDEO_URL());
 
         //以下为测试数据
         CacheTollYesterdayFee tollYesterdayFee1 = new CacheTollYesterdayFee();
@@ -61,8 +61,8 @@ public class WindowTollController {
         tollStableDto.setTollName("拿山站");
         tollStableDto.setOrgName("南昌西管理中心");
         tollStableDto.setCacheTollYesterdayFee(tollYesterdayFee1);
-        tollStableDto.setLEFT_VIDEO_URL("c0df1925aa21421f9266de21dd192609");
-        tollStableDto.setRIGHT_VIDEO_URL("2e79ee57226d4af8ad8b598ad32a1212");
+        tollStableDto.setLeftVideoUrl("c0df1925aa21421f9266de21dd192609");
+        tollStableDto.setRightVideoUrl("2e79ee57226d4af8ad8b598ad32a1212");
 
         return JsonResult.ok(tollStableDto);
     }
@@ -150,7 +150,7 @@ public class WindowTollController {
         }
 
         if (ydBdCacheMap.isEmpty()) {
-            tollOftenFlushDataDto.setYDType("1");
+            tollOftenFlushDataDto.setYdType("1");
             tollOftenFlushDataDto.setDirection("");
             tollOftenFlushDataDto.setDuration("");
             tollOftenFlushDataDto.setLength("");
