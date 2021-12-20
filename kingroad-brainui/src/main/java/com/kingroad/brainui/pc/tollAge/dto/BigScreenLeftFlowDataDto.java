@@ -8,6 +8,9 @@ import lombok.Data;
 @ApiModel("大屏幕左侧车流量数据")
 public class BigScreenLeftFlowDataDto {
 
+    @ApiModelProperty("当日总车流量")
+    private String dayFlow;
+
     @ApiModelProperty("客货比")
     private String proportion;
 

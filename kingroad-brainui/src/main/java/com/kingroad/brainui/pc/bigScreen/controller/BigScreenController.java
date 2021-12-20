@@ -5,6 +5,7 @@ import com.kingroad.brainui.pc.bigScreen.dto.PersonnelDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.CacheDutyInfo;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.ConstructManageDto;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.MonthInvestmentAmountDto;
+import com.kingroad.brainui.pc.cacheEntity.servicearea.CacheAllCarFlow;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenConstructDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenInvestmentDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenOnlineDto;
@@ -46,7 +47,7 @@ public class BigScreenController {
     @GetMapping("/getHighwayAssets")
     @ApiOperation("公路资产")
     public JsonResult<HighwayAssetsDto> getHighwayAssets() {
-        HighwayAssetsDto result = new HighwayAssetsDto("5292","6234","84.9","4667","177","96","288");
+        HighwayAssetsDto result = new HighwayAssetsDto("5292", "6234", "84.9", "4667", "177", "96", "288");
 
         return JsonResult.ok(result);
     }
@@ -57,8 +58,8 @@ public class BigScreenController {
         CacheDutyInfo cache = RedisCacheConvertUtils.getCache(CacheDutyInfo.class);
         System.out.println(cache);
         List<PersonnelDto> list = new ArrayList<>();
-        list.add(new PersonnelDto("1","刘朝东","游科春","孔秋珍","1"));
-        list.add(new PersonnelDto("2","周洪达","","邓丽","2"));
+        list.add(new PersonnelDto("1", "刘朝东", "游科春", "孔秋珍", "1"));
+        list.add(new PersonnelDto("2", "周洪达", "", "邓丽", "2"));
         return JsonResult.ok(list);
     }
 
@@ -78,7 +79,7 @@ public class BigScreenController {
 
     @GetMapping("/online")
     @ApiOperation("大屏机电养护在线率")
-    public JsonResult<BigScreenOnlineDto> getOnline(){
+    public JsonResult<BigScreenOnlineDto> getOnline() {
         /*Map<String, CacheEquipmentOnline> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheEquipmentOnline.class);
         CacheEquipmentOnline cache = RedisCacheConvertUtils.getCache(CacheEquipmentOnline.class);
         BigScreenOnlineDto result = new BigScreenOnlineDto();
@@ -101,7 +102,7 @@ public class BigScreenController {
 
     @GetMapping("/construct")
     @ApiOperation("大屏建管工程")
-    public JsonResult<BigScreenConstructDto> getConstruct(){
+    public JsonResult<BigScreenConstructDto> getConstruct() {
         /*Map<String, CacheConstructManage> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheConstructManage.class);
         CacheConstructManage cache = RedisCacheConvertUtils.getCache(CacheConstructManage.class);
         BigScreenConstructDto result = new BigScreenConstructDto();
@@ -116,7 +117,7 @@ public class BigScreenController {
         result.setUnderConstruct(cache.getUnderConstruct());*/
 
         BigScreenConstructDto result = new BigScreenConstructDto();
-        ConstructManageDto constructDetailDto = new ConstructManageDto("3","3","0");
+        ConstructManageDto constructDetailDto = new ConstructManageDto("3", "3", "0");
         result.setTotalMileage("1076");
         result.setProposeNum(constructDetailDto);
         result.setUnderConstruct(constructDetailDto);
@@ -126,7 +127,7 @@ public class BigScreenController {
 
     @GetMapping("/investment")
     @ApiOperation("大屏投资进度")
-    public JsonResult<BigScreenInvestmentDto> getInvestment(){
+    public JsonResult<BigScreenInvestmentDto> getInvestment() {
         /*Map<String, CacheInvestmentProgress> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheInvestmentProgress.class);
         CacheInvestmentProgress cache = RedisCacheConvertUtils.getCache(CacheInvestmentProgress.class);
         BigScreenInvestmentDto result = new BigScreenInvestmentDto();
@@ -152,18 +153,18 @@ public class BigScreenController {
         result.setMonthInvestmentAmountDto(cache.getMonthInvestmentAmount());*/
 
         List<MonthInvestmentAmountDto> list = new ArrayList<>();
-        MonthInvestmentAmountDto dto1 = new MonthInvestmentAmountDto("一月","90");
-        MonthInvestmentAmountDto dto2 = new MonthInvestmentAmountDto("二月","100");
-        MonthInvestmentAmountDto dto3 = new MonthInvestmentAmountDto("三月","20");
-        MonthInvestmentAmountDto dto4 = new MonthInvestmentAmountDto("四月","50");
-        MonthInvestmentAmountDto dto5 = new MonthInvestmentAmountDto("五月","80");
-        MonthInvestmentAmountDto dto6 = new MonthInvestmentAmountDto("六月","60");
-        MonthInvestmentAmountDto dto7 = new MonthInvestmentAmountDto("七月","90");
-        MonthInvestmentAmountDto dto8 = new MonthInvestmentAmountDto("八月","100");
-        MonthInvestmentAmountDto dto9 = new MonthInvestmentAmountDto("九月","20");
-        MonthInvestmentAmountDto dto10 = new MonthInvestmentAmountDto("十月","50");
-        MonthInvestmentAmountDto dto11 = new MonthInvestmentAmountDto("十一月","80");
-        MonthInvestmentAmountDto dto12 = new MonthInvestmentAmountDto("十二月","60");
+        MonthInvestmentAmountDto dto1 = new MonthInvestmentAmountDto("一月", "90");
+        MonthInvestmentAmountDto dto2 = new MonthInvestmentAmountDto("二月", "100");
+        MonthInvestmentAmountDto dto3 = new MonthInvestmentAmountDto("三月", "20");
+        MonthInvestmentAmountDto dto4 = new MonthInvestmentAmountDto("四月", "50");
+        MonthInvestmentAmountDto dto5 = new MonthInvestmentAmountDto("五月", "80");
+        MonthInvestmentAmountDto dto6 = new MonthInvestmentAmountDto("六月", "60");
+        MonthInvestmentAmountDto dto7 = new MonthInvestmentAmountDto("七月", "90");
+        MonthInvestmentAmountDto dto8 = new MonthInvestmentAmountDto("八月", "100");
+        MonthInvestmentAmountDto dto9 = new MonthInvestmentAmountDto("九月", "20");
+        MonthInvestmentAmountDto dto10 = new MonthInvestmentAmountDto("十月", "50");
+        MonthInvestmentAmountDto dto11 = new MonthInvestmentAmountDto("十一月", "80");
+        MonthInvestmentAmountDto dto12 = new MonthInvestmentAmountDto("十二月", "60");
         list.add(dto1);
         list.add(dto2);
         list.add(dto3);
@@ -184,7 +185,7 @@ public class BigScreenController {
 
     @GetMapping("/leftFlowData")
     @ApiOperation("获取大屏左侧车流量数据")
-    public JsonResult<BigScreenLeftFlowDataDto> getBigScreenLeftFlowData(){
+    public JsonResult<BigScreenLeftFlowDataDto> getBigScreenLeftFlowData() {
 
 //        获取省界车流量缓存
 //        BoundaryCityFlowRankCache boundaryCityFlowRankCache = RedisCacheConvertUtils.getCache(BoundaryCityFlowRankCache.class);
@@ -198,18 +199,19 @@ public class BigScreenController {
 //        //获取收费站出入口车流量缓存
 //        Map<String, CacheTollInAndOutFlow> inAndOutFlowMap = RedisCacheConvertUtils.getCacheToMap(CacheTollInAndOutFlow.class);
 
-
+        CacheAllCarFlow cache = RedisCacheConvertUtils.getCache(CacheAllCarFlow.class);
 
         int carFlow = 2987776;
         int truckFlow = 1324335;
         int flow = 4312111;
         DecimalFormat decimalFormat = new DecimalFormat("0.0");
-        String car = (decimalFormat.format((double) carFlow*10 / (double) flow));
-        String truck = (decimalFormat.format((double) truckFlow*10 / (double) flow));
+        String car = (decimalFormat.format((double) carFlow * 10 / (double) flow));
+        String truck = (decimalFormat.format((double) truckFlow * 10 / (double) flow));
         BigScreenLeftFlowDataDto bigScreenLeftFlowDataDtoTest = new BigScreenLeftFlowDataDto();
+        bigScreenLeftFlowDataDtoTest.setDayFlow(cache.getCurPassFlow() + cache.getCurServFlow());
         bigScreenLeftFlowDataDtoTest.setCarFlow(String.valueOf(carFlow));
         bigScreenLeftFlowDataDtoTest.setTruckFlow(String.valueOf(truckFlow));
-        bigScreenLeftFlowDataDtoTest.setProportion(car+":"+truck);
+        bigScreenLeftFlowDataDtoTest.setProportion(car + ":" + truck);
         bigScreenLeftFlowDataDtoTest.setInProvince("234325");
         bigScreenLeftFlowDataDtoTest.setOutProvince("126854");
         bigScreenLeftFlowDataDtoTest.setEtcFlow("2608976");
