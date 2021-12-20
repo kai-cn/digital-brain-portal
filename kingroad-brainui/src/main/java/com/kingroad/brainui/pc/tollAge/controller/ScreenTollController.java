@@ -132,6 +132,8 @@ public class ScreenTollController {
 
             if (150 < i && i < 190){
                 tollScreenInfoDto.setGkType("2");
+            }else {
+                tollScreenInfoDto.setGkType("1");
             }
             tollScreenInfoDto.setTollFlowRank("" + i);
             tollScreenInfoDto.setLongitude(tollCache.getLongitude());
