@@ -19,9 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @Slf4j
 @Api(tags = "养护业务")
@@ -66,69 +64,43 @@ public class MaintainController {
 
     @GetMapping("/patrolCar")
     @ApiOperation("养护巡查车辆")
-    public JsonResult<Map<String,PatrolCarDto>> getPatrolCar(String carNo){
+    public JsonResult<List<PatrolCarDto>> getPatrolCar(){
         /*Map<String, CacheMaintainCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheMaintainCar.class);
-        if(cacheToMap.isEmpty()){
-            Map<String,PatrolCarDto> result = new HashMap<>();
-            PatrolCarDto patrolCarDto = new PatrolCarDto();
-            result.put("赣A12345",patrolCarDto);
-            result.put("赣A66666",patrolCarDto);
-            return JsonResult.ok(result);
-        }
-        Map<String,PatrolCarDto> result = new HashMap<>();
-        if(!carNo.isEmpty()){
-            cacheToMap.forEach((k,v) -> {
-                if(carNo.equals(k)){
-                    PatrolCarDto patrolCarDto = new PatrolCarDto();
-                    patrolCarDto.setOrgName(v.getOrgName());
-                    patrolCarDto.setOrgCode(v.getOrgCode());
-                    patrolCarDto.setLongitude(v.getLongitude());
-                    patrolCarDto.setLatitude(v.getLatitude());
-                    patrolCarDto.setAngle(v.getAngle());
-                    patrolCarDto.setStatus(v.getStatus());
-                    result.put(k,patrolCarDto);
-                }
-            });
-            return JsonResult.ok(result);
-        }
+        List<PatrolCarDto> result = new ArrayList<>();
         cacheToMap.forEach((k,v) -> {
             PatrolCarDto dto = new PatrolCarDto();
+            dto.setCarNo(k);
             dto.setOrgCode(v.getOrgCode());
             dto.setOrgName(v.getOrgName());
             dto.setLongitude(v.getLongitude());
             dto.setAngle(v.getAngle());
             dto.setStatus(v.getStatus());
-            result.put(k,dto);
+            result.add(dto);
         });*/
 
-        Map<String,PatrolCarDto> result = new HashMap<>();
-        PatrolCarDto patrolCarDto = new PatrolCarDto("吉安管理中心","030000011","116.31995637051689","27.960477044132954","45","1");
-        result.put("赣A12345",patrolCarDto);
-        result.put("赣B12345",patrolCarDto);
+        List<PatrolCarDto> result = new ArrayList<>();
+        PatrolCarDto patrolCarDto = new PatrolCarDto("赣A9999","吉安管理中心","030000011","116.31995637051689","27.960477044132954","45","1");
+        result.add(patrolCarDto);
         return JsonResult.ok(result);
     }
 
     @GetMapping("/patrolRoute")
     @ApiOperation("养护巡查路线")
-    public JsonResult<Map<String,String>> getPatrolRoute(){
+    public JsonResult<List<PatrolRouteDto>> getPatrolRoute(){
         /*JSONObject json = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN_ROUTE);
-        if(json == null || json.isEmpty()){
-            Map<String,String> result = new HashMap<>();
-            PatrolRouteDto patrolRouteDto = new PatrolRouteDto("0");
-            result.put("S46",patrolRouteDto.getRoadCode());
-            result.put("S47",patrolRouteDto.getRoadCode());
-            return JsonResult.ok(result);
-        }
-        Map<String,String> result = new HashMap<>();
+        List<PatrolRouteDto> result = new ArrayList<>();
         for (String key : json.keySet()) {
-            PatrolRouteDto route = json.getJSONObject(key).toJavaObject(PatrolRouteDto.class);
-            result.put("key",route.getRoadCode());
+            PatrolRouteDto patrolRouteDto = new PatrolRouteDto();
+            patrolRouteDto.setRoadCode(key);
+            patrolRouteDto.setStatus(json.getString(key));
+            result.add(patrolRouteDto);
         }*/
 
-        Map<String,String> result = new HashMap<>();
-        PatrolRouteDto patrolRouteDto = new PatrolRouteDto("1");
-        result.put("S46",patrolRouteDto.getRoadCode());
-        result.put("S47",patrolRouteDto.getRoadCode());
+        List<PatrolRouteDto> result = new ArrayList<>();
+        PatrolRouteDto patrolRouteDto = new PatrolRouteDto("200R50046360791000","0");
+        PatrolRouteDto patrolRouteDto2 = new PatrolRouteDto("200R50046360791001","1");
+        result.add(patrolRouteDto);
+        result.add(patrolRouteDto2);
         return JsonResult.ok(result);
     }
 }

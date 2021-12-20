@@ -12,6 +12,9 @@ import lombok.NoArgsConstructor;
 @ApiModel(description = "巡查路线")
 public class PatrolRouteDto {
 
-    @ApiModelProperty("路线代码  0:未巡查,1:已巡查")
+    @ApiModelProperty("路线代码")
     private String roadCode;
+
+    @ApiModelProperty("巡查状态  0:未巡查,1:已巡查")
+    private String status;
 }
