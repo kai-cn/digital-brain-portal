@@ -3,6 +3,7 @@ package com.kingroad.brainui.config.redis;
 import org.springframework.aop.support.AopUtils;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.context.ApplicationContext;
@@ -28,7 +29,9 @@ import java.util.concurrent.TimeUnit;
 
 @Service
 public class RedisService extends RedisCache implements ApplicationContextAware {
+	
     @Autowired
+    @Qualifier("resisTemplate")
     RedisTemplate<String, Object> template;
 
     public final RedisTemplate<String, Object> getTemplate() {
