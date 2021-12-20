@@ -3,6 +3,7 @@ package com.kingroad.brainui.pc.bigScreen.controller;
 import com.kingroad.brainui.pc.bigScreen.dto.HighwayAssetsDto;
 import com.kingroad.brainui.pc.bigScreen.dto.PersonnelDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.CacheDutyInfo;
+import com.kingroad.brainui.pc.cacheEntity.business.CacheEquipmentOnline;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.ConstructManageDto;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.MonthInvestmentAmountDto;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.CacheAllCarFlow;
@@ -80,22 +81,18 @@ public class BigScreenController {
     @GetMapping("/online")
     @ApiOperation("大屏机电养护在线率")
     public JsonResult<BigScreenOnlineDto> getOnline() {
-        /*Map<String, CacheEquipmentOnline> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheEquipmentOnline.class);
         CacheEquipmentOnline cache = RedisCacheConvertUtils.getCache(CacheEquipmentOnline.class);
         BigScreenOnlineDto result = new BigScreenOnlineDto();
-        if(cacheToMap.size()==0){
-            return JsonResult.ok(result);
-        }
         result.setGantryOnlinRate(cache.getGantryOnlinRate());
         result.setLaneOnlinRate(cache.getLaneOnlinRate());
         result.setBoardOnlinRate(cache.getBoardOnlinRate());
-        result.setVedioOnlinRate(cache.getVedioOnlinRate());*/
+        result.setVedioOnlinRate(cache.getVedioOnlinRate());
 
-        BigScreenOnlineDto result = new BigScreenOnlineDto();
+        /*BigScreenOnlineDto result = new BigScreenOnlineDto();
         result.setGantryOnlinRate("87.7%");
         result.setLaneOnlinRate("72.4%");
         result.setBoardOnlinRate("93.8%");
-        result.setVedioOnlinRate("68.5%");
+        result.setVedioOnlinRate("68.5%");*/
         return JsonResult.ok(result);
     }
 
@@ -103,15 +100,8 @@ public class BigScreenController {
     @GetMapping("/construct")
     @ApiOperation("大屏建管工程")
     public JsonResult<BigScreenConstructDto> getConstruct() {
-        /*Map<String, CacheConstructManage> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheConstructManage.class);
-        CacheConstructManage cache = RedisCacheConvertUtils.getCache(CacheConstructManage.class);
+        /*CacheConstructManage cache = RedisCacheConvertUtils.getCache(CacheConstructManage.class);
         BigScreenConstructDto result = new BigScreenConstructDto();
-        if(cacheToMap.size()==0){
-            ConstructManageDto dto = new ConstructManageDto();
-            result.setProposeNum(dto);
-            result.setUnderConstruct(dto);
-            return JsonResult.ok(result);
-        }
         result.setTotalMileage(cache.getTotalMileage());
         result.setProposeNum(cache.getProposeConstruct());
         result.setUnderConstruct(cache.getUnderConstruct());*/
@@ -128,10 +118,9 @@ public class BigScreenController {
     @GetMapping("/investment")
     @ApiOperation("大屏投资进度")
     public JsonResult<BigScreenInvestmentDto> getInvestment() {
-        /*Map<String, CacheInvestmentProgress> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheInvestmentProgress.class);
-        CacheInvestmentProgress cache = RedisCacheConvertUtils.getCache(CacheInvestmentProgress.class);
+        /*CacheInvestmentProgress cache = RedisCacheConvertUtils.getCache(CacheInvestmentProgress.class);
         BigScreenInvestmentDto result = new BigScreenInvestmentDto();
-        if(cacheToMap.size()==0){
+        if(BeanUtil.isEmpty(cache)){
             List<MonthInvestmentAmountDto> list = new ArrayList<>();
             MonthInvestmentAmountDto dto = new MonthInvestmentAmountDto();
             list.add(dto);
