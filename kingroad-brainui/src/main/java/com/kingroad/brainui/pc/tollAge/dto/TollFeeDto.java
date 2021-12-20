@@ -14,11 +14,17 @@ public class TollFeeDto {
     @ApiModelProperty("收费站收费第一")
     private String tollTop1;
 
+    @ApiModelProperty("收费站收费第一金额")
+    private String tollTop1Fee;
+
     @ApiModelProperty("路段收费第一")
     private String sectionTop1;
 
+    @ApiModelProperty("路段收费第一金额")
+    private String sectionTop1Fee;
+
     @ApiModelProperty("ETC收费")
-    private String ETCFee;
+    private String etcFee;
 
     @ApiModelProperty("其他收费")
     private String otherFee;

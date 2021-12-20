@@ -21,9 +21,17 @@ public class CacheTollFee {
     @RedisCacheField(value = "tollTop1",type = RedisCacheFieldTypeEnum.FIELD)
     private String tollTop1;
 
+    @ApiModelProperty("收费站收费第一金额")
+    @RedisCacheField(value = "tollTop1Fee",type = RedisCacheFieldTypeEnum.FIELD)
+    private String tollTop1Fee;
+
     @ApiModelProperty("路段收费第一")
     @RedisCacheField(value = "sectionTop1",type = RedisCacheFieldTypeEnum.FIELD)
     private String sectionTop1;
+
+    @ApiModelProperty("路段收费第一金额")
+    @RedisCacheField(value = "sectionTop1Fee",type = RedisCacheFieldTypeEnum.FIELD)
+    private String sectionTop1Fee;
 
     @ApiModelProperty("ETC收费")
     @RedisCacheField(value = "ETCFee",type = RedisCacheFieldTypeEnum.FIELD)

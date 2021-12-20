@@ -45,7 +45,7 @@ public class ScreenTollController {
 
     @GetMapping("/tollScreenData")
     @ApiOperation("收费站屏幕数据")
-    public JsonResult<List<TollScreenInfoDto>> selectScreenTollData() {
+    public JsonResult<TollScreenDataDto> selectScreenTollData() {
 
         //收费站信息
         Map<String, CacheTollInfo> tollInfoMap = RedisCacheConvertUtils.getCacheToMap(CacheTollInfo.class);
@@ -129,6 +129,10 @@ public class ScreenTollController {
                     }
                 }
             }
+
+            if (150 < i && i < 190){
+                tollScreenInfoDto.setGkType("2");
+            }
             tollScreenInfoDto.setTollFlowRank("" + i);
             tollScreenInfoDto.setLongitude(tollCache.getLongitude());
             tollScreenInfoDto.setLatitude(tollCache.getLatitude());
@@ -138,6 +142,12 @@ public class ScreenTollController {
             list.add(tollScreenInfoDto);
             i++;
         }
+
+        TollScreenDataDto tollScreenDataDto = new TollScreenDataDto();
+        tollScreenDataDto.setTollList(list);
+        tollScreenDataDto.setCloseNumber("11");
+        tollScreenDataDto.setYdNumber("0");
+        tollScreenDataDto.setControlRate("8.3%");
 
 //        TollScreenInfoDto tollScreenInfoDto = new TollScreenInfoDto();
 //
@@ -155,7 +165,7 @@ public class ScreenTollController {
 //                tollScreenInfoDto.getNormal().add(toll);
 //            }
 //        }
-        return JsonResult.ok(list);
+        return JsonResult.ok(tollScreenDataDto);
     }
 
     @GetMapping("/rightBoard")
@@ -298,7 +308,9 @@ public class ScreenTollController {
         CacheTollFee cacheTollFee = new CacheTollFee();
         cacheTollFee.setYesterdayFee("12000000");
         cacheTollFee.setTollTop1("南昌西站");
+        cacheTollFee.setTollTop1Fee("4039221");
         cacheTollFee.setSectionTop1("景鹰鹰瑞段");
+        cacheTollFee.setSectionTop1Fee("4203921");
         cacheTollFee.setETCFee("300000000");
         cacheTollFee.setOtherFee("5000000");
         cacheTollFee.setUpOrDown("-2.6%");
@@ -307,8 +319,10 @@ public class ScreenTollController {
         TollFeeDto tollFeeDto = new TollFeeDto();
         tollFeeDto.setYesterdayFee("0");
         tollFeeDto.setTollTop1("");
+        tollFeeDto.setTollTop1Fee("");
         tollFeeDto.setSectionTop1("");
-        tollFeeDto.setETCFee("0");
+        tollFeeDto.setSectionTop1Fee("");
+        tollFeeDto.setEtcFee("0");
         tollFeeDto.setSectionTop1("0");
         tollFeeDto.setUpOrDown("0%");
 
@@ -319,8 +333,10 @@ public class ScreenTollController {
         for (String key : tollFeeMap.keySet()) {
             tollFeeDto.setYesterdayFee(tollFeeMap.get(key).getYesterdayFee());
             tollFeeDto.setTollTop1(tollFeeMap.get(key).getTollTop1());
+            tollFeeDto.setTollTop1Fee(tollFeeMap.get(key).getTollTop1Fee());
             tollFeeDto.setSectionTop1(tollFeeMap.get(key).getSectionTop1());
-            tollFeeDto.setETCFee(tollFeeMap.get(key).getETCFee());
+            tollFeeDto.setSectionTop1Fee(tollFeeMap.get(key).getSectionTop1Fee());
+            tollFeeDto.setEtcFee(tollFeeMap.get(key).getETCFee());
             tollFeeDto.setOtherFee(tollFeeMap.get(key).getOtherFee());
             tollFeeDto.setUpOrDown(tollFeeMap.get(key).getUpOrDown());
         }

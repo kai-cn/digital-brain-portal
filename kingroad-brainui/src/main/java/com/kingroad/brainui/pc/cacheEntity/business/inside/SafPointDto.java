@@ -3,10 +3,14 @@ package com.kingroad.brainui.pc.cacheEntity.business.inside;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
-@ApiModel(description = "安监统计内部类")
+@AllArgsConstructor
+@NoArgsConstructor
+@ApiModel(description = "安监救援详情内部类 [事故点/故障点]")
 public class SafPointDto {
 
     @ApiModelProperty("路段名称")
@@ -25,7 +29,7 @@ public class SafPointDto {
     @RedisCacheField("latitude")
     private String latitude;
 
-    @ApiModelProperty("状态(0:未工作,1:工作中)")
+    @ApiModelProperty("状态 [0:未工作,1:工作中]")
     @RedisCacheField("status")
     private String status;
 }

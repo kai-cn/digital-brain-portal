@@ -29,8 +29,11 @@ public class TollScreenInfoDto {
     @ApiModelProperty("关闭类型（1：出入口关闭，2：入口关闭；3：出口关闭；4：正常）")
     private String closeType;
 
-    @ApiModelProperty("拥堵状态 1:通畅；2：拥堵")
+    @ApiModelProperty("拥堵状态 1:通畅；2：缓行；3：拥堵")
     private String ydType;
+
+    @ApiModelProperty("管控状态 1:正常；2：管控")
+    private String gkType;
 
     @ApiModelProperty("收费站车流量排名")
     private String tollFlowRank;

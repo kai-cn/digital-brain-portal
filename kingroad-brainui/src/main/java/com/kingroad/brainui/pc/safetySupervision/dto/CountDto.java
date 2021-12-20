@@ -21,6 +21,6 @@ public class CountDto {
     private ElectromechanicalDto electromechanicalDto;
 
     @ApiModelProperty("收费统计实体类")
-    private TollFeeDto TollFeeDto;
+    private TollFeeDto tollFeeDto;
 
 }

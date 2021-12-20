@@ -1,13 +1,12 @@
 package com.kingroad.brainui.pc.electromechanical.controller;
 
-import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
-import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheElectromechanical;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheElectromechanicalCar;
-import com.kingroad.brainui.pc.electromechanical.dto.*;
+import com.kingroad.brainui.pc.cacheEntity.business.inside.EleBreakdownDetailDto;
+import com.kingroad.brainui.pc.cacheEntity.business.inside.EleStatisticsDto;
+import com.kingroad.brainui.pc.cacheEntity.business.inside.EleTroublePointDto;
+import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalDto;
+import com.kingroad.brainui.pc.electromechanical.dto.PatrolCarDto;
 import com.kingroad.brainui.resultutils.JsonResult;
-import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -16,7 +15,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Api(tags = "机电业务")
@@ -57,43 +59,45 @@ public class ElectromechanicalController {
         result.setStatistics(statisticsDto);
         result.setBreakdownDetail(breakdownDto);*/
 
-        StatisticsDto statisticsDto = new StatisticsDto("97.7%","268","196");
-        BreakdownDto breakdownDto = new BreakdownDto("134","134","134");
+        EleStatisticsDto statisticsDto = new EleStatisticsDto("97.7%","268","196");
+        EleBreakdownDetailDto breakdownDto = new EleBreakdownDetailDto("134","134","134");
         ElectromechanicalDto result = new ElectromechanicalDto(statisticsDto,breakdownDto);
         return JsonResult.ok(result);
     }
 
     @GetMapping("/detail")
     @ApiOperation("机电详细信息")
-    public JsonResult<Map<String,List<PointDto>>> getElectromechanicalDetail(){
+    public JsonResult<Map<String,List<EleTroublePointDto>>> getElectromechanicalDetail(){
         /*JSONObject json = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_ELECTROMECHANICAL_DETAIL);
         if(json == null || json.isEmpty()){
-            Map<String,List<PointDto>> result = new HashMap<>();
-            List<PointDto> slight = new ArrayList<>();
-            List<PointDto> general = new ArrayList<>();
-            List<PointDto> serious = new ArrayList<>();
-            PointDto pointDto = new PointDto("0","0","0","0","0");
+            Map<String,List<EleTroublePointDto>> result = new HashMap<>();
+            List<EleTroublePointDto> slight = new ArrayList<>();
+            List<EleTroublePointDto> general = new ArrayList<>();
+            List<EleTroublePointDto> serious = new ArrayList<>();
+            EleTroublePointDto pointDto = new EleTroublePointDto("0","0","0","0","0","0");
+            EleTroublePointDto pointDto2 = new EleTroublePointDto("1","0","0","0","0","0");
+            EleTroublePointDto pointDto3 = new EleTroublePointDto("2","0","0","0","0","0");
             slight.add(pointDto);
-            general.add(pointDto);
-            serious.add(pointDto);
+            general.add(pointDto2);
+            serious.add(pointDto3);
             result.put("slightPoint",slight);
             result.put("generalPoint",general);
             result.put("seriousPoint",serious);
             return JsonResult.ok(result);
         }
-        Map<String,List<PointDto>> result = new HashMap<>();
-        List<PointDto> slightPoint = json.getJSONArray("slightPoint").toJavaList(PointDto.class);
-        List<PointDto> generalPoint = json.getJSONArray("generalPoint").toJavaList(PointDto.class);
-        List<PointDto> seriousPoint = json.getJSONArray("seriousPoint").toJavaList(PointDto.class);
+        Map<String,List<EleTroublePointDto>> result = new HashMap<>();
+        List<EleTroublePointDto> slightPoint = json.getJSONArray("slightPoint").toJavaList(EleTroublePointDto.class);
+        List<EleTroublePointDto> generalPoint = json.getJSONArray("generalPoint").toJavaList(EleTroublePointDto.class);
+        List<EleTroublePointDto> seriousPoint = json.getJSONArray("seriousPoint").toJavaList(EleTroublePointDto.class);
         result.put("slightPoint",slightPoint);
         result.put("generalPoint",generalPoint);
         result.put("seriousPoint",seriousPoint);*/
 
-        Map<String,List<PointDto>> result = new HashMap<>();
-        List<PointDto> pointList = new ArrayList<>();
-        PointDto pointDto = new PointDto("0","吉安管理中心","030000011","116.31995637051689","27.960477044132954","1");
-        PointDto pointDto2 = new PointDto("1","九江管理中心","030000011","116.31995637051689","27.960477044132954","1");
-        PointDto pointDto3 = new PointDto("2","南昌管理中心","030000011","116.31995637051689","27.960477044132954","1");
+        Map<String,List<EleTroublePointDto>> result = new HashMap<>();
+        List<EleTroublePointDto> pointList = new ArrayList<>();
+        EleTroublePointDto pointDto = new EleTroublePointDto("0","吉安管理中心","030000011","116.31995637051689","27.960477044132954","1");
+        EleTroublePointDto pointDto2 = new EleTroublePointDto("1","九江管理中心","030000011","116.31995637051689","27.960477044132954","1");
+        EleTroublePointDto pointDto3 = new EleTroublePointDto("2","南昌管理中心","030000011","116.31995637051689","27.960477044132954","1");
         pointList.add(pointDto);
         pointList.add(pointDto2);
         pointList.add(pointDto3);

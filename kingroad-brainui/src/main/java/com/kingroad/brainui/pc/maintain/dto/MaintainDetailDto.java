@@ -1,5 +1,6 @@
 package com.kingroad.brainui.pc.maintain.dto;
 
+import com.kingroad.brainui.pc.cacheEntity.business.inside.MaintenanceOperationDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -15,7 +16,7 @@ import java.util.List;
 public class MaintainDetailDto {
 
     @ApiModelProperty("维修作业点")
-    private List<OperationPoint> maintenanceOperation;
+    private List<MaintenanceOperationDto> maintenanceOperation;
 
 
 }

@@ -1,12 +1,13 @@
 package com.kingroad.brainui.pc.maintain.dto;
 
+import com.kingroad.brainui.pc.cacheEntity.business.inside.MainClassDto;
+import com.kingroad.brainui.pc.cacheEntity.business.inside.MainRoadDto;
+import com.kingroad.brainui.pc.cacheEntity.business.inside.MainStatisticsDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -15,14 +16,14 @@ import java.util.List;
 public class MaintainDto {
 
     @ApiModelProperty("统计字段")
-    private StatisticsDto statistics;
+    private MainStatisticsDto statistics;
 
     @ApiModelProperty("路面")
-    private PercentageDto road;
+    private MainRoadDto road;
 
     @ApiModelProperty("桥梁")
-    private ClassDto bridge;
+    private MainClassDto bridge;
 
     @ApiModelProperty("隧道")
-    private ClassDto tunnel;
+    private MainClassDto tunnel;
 }

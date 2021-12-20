@@ -1,5 +1,6 @@
 package com.kingroad.brainui.pc.electromechanical.dto;
 
+import com.kingroad.brainui.pc.cacheEntity.business.inside.EleTroublePointDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -15,7 +16,7 @@ import java.util.List;
 public class ElectromechanicalDetailDto {
 
     @ApiModelProperty("故障点")
-    private List<PointDto> pointDtoList;
+    private List<EleTroublePointDto> pointDtoList;
 
 
 }
