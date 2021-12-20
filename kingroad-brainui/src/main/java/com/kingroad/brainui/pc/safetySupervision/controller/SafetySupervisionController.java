@@ -1,6 +1,9 @@
 package com.kingroad.brainui.pc.safetySupervision.controller;
 
-import com.kingroad.brainui.pc.cacheEntity.business.inside.*;
+import com.kingroad.brainui.pc.cacheEntity.business.CacheElectromechanical;
+import com.kingroad.brainui.pc.cacheEntity.business.CacheMaintain;
+import com.kingroad.brainui.pc.cacheEntity.business.CacheSafetySupervision;
+import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollFee;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalDto;
 import com.kingroad.brainui.pc.maintain.dto.MaintainDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.CountDto;
@@ -9,6 +12,7 @@ import com.kingroad.brainui.pc.safetySupervision.dto.RescueDetailDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.SafetySupervisionDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollFeeDto;
 import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -28,7 +32,7 @@ public class SafetySupervisionController {
     @GetMapping("/count")
     @ApiOperation("pc底部数据统计/大屏左侧安监车辆救援/大屏右侧土建养护数据")
     public JsonResult<CountDto> getSafetySupervision(){
-        /*CountDto countDto = new CountDto();
+        CountDto countDto = new CountDto();
         SafetySupervisionDto result = new SafetySupervisionDto();
         MaintainDto result2 = new MaintainDto();
         ElectromechanicalDto result3 = new ElectromechanicalDto();
@@ -60,10 +64,10 @@ public class SafetySupervisionController {
         countDto.setSafetySupervisionDto(result);
         countDto.setMaintainDto(result2);
         countDto.setElectromechanicalDto(result3);
-        countDto.setTollFeeDto(tollFeeDto);*/
+        countDto.setTollFeeDto(tollFeeDto);
 
 
-        CountDto countDto = new CountDto();
+        /*CountDto countDto = new CountDto();
         SafetySupervisionDto result = new SafetySupervisionDto(new SafStatisticsDto("481","98.3%","94.8%","95.9%"));
         MaintainDto result2 = new MaintainDto(new MainStatisticsDto("86%","2936","826"),new MainRoadDto("94.56","91.58","100","99.97","95.32","95.91"),new MainClassDto("10","9","8","7","6","5"),new MainClassDto("5","6","7","8","9","10"));
         ElectromechanicalDto result3 = new ElectromechanicalDto(new EleStatisticsDto("97.7%","268","196"),new EleBreakdownDetailDto("134","134","134"));
@@ -80,7 +84,7 @@ public class SafetySupervisionController {
         countDto.setSafetySupervisionDto(result);
         countDto.setMaintainDto(result2);
         countDto.setElectromechanicalDto(result3);
-        countDto.setTollFeeDto(tollFeeDto);
+        countDto.setTollFeeDto(tollFeeDto);*/
         return JsonResult.ok(countDto);
     }
 

@@ -17,7 +17,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Api(tags = "机电业务")
@@ -30,32 +33,13 @@ public class ElectromechanicalController {
     @GetMapping("/count")
     @ApiOperation("机电数据统计")
     public JsonResult<ElectromechanicalDto> getElectromechanical(){
-        Map<String, CacheElectromechanical> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheElectromechanical.class);
-        if(cacheToMap.size()==0){
-            ElectromechanicalDto result = new ElectromechanicalDto(new EleStatisticsDto(),new EleBreakdownDetailDto());
-            return JsonResult.ok(result);
-        }
+        CacheElectromechanical cache = RedisCacheConvertUtils.getCache(CacheElectromechanical.class);
 
         ElectromechanicalDto result = new ElectromechanicalDto();
-        EleStatisticsDto statisticsDto = new EleStatisticsDto();
-        EleBreakdownDetailDto breakdownDto = new EleBreakdownDetailDto();
-        cacheToMap.forEach((k,v) -> {
-            Set<String> keys = cacheToMap.keySet();
-            keys.forEach((key) -> {
-                if("statistics".equals(key)){
-                    statisticsDto.setOnlineEquipment(cacheToMap.get(k).getStatistics().getOnlineEquipment());
-                    statisticsDto.setBreakdownCount(cacheToMap.get(k).getStatistics().getBreakdownCount());
-                    statisticsDto.setMaintainCount(cacheToMap.get(k).getStatistics().getMaintainCount());
-                }
-                if("breakdownDetail".equals(key)){
-                    breakdownDto.setSlightCount(cacheToMap.get(k).getBreakdownDetail().getSlightCount());
-                    breakdownDto.setGeneralCount(cacheToMap.get(k).getBreakdownDetail().getGeneralCount());
-                    breakdownDto.setSeriousCount(cacheToMap.get(k).getBreakdownDetail().getSeriousCount());
-                }
-            });
-        });
-        result.setStatistics(statisticsDto);
-        result.setBreakdownDetail(breakdownDto);
+        EleStatisticsDto statistics = cache.getStatistics();
+        EleBreakdownDetailDto breakdownDetail = cache.getBreakdownDetail();
+        result.setStatistics(statistics);
+        result.setBreakdownDetail(breakdownDetail);
 
         /*EleStatisticsDto statisticsDto = new EleStatisticsDto("97.7%","268","196");
         EleBreakdownDetailDto breakdownDto = new EleBreakdownDetailDto("134","134","134");
