@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 @Slf4j
-@Api(tags = "安监业务")
+@Api(tags = "pc底部数据")
 @RestController
 @RequestMapping("pc/safetySupervision")
 public class SafetySupervisionController {
@@ -67,8 +67,10 @@ public class SafetySupervisionController {
         TollFeeDto tollFeeDto = new TollFeeDto();
         tollFeeDto.setYesterdayFee("0");
         tollFeeDto.setTollTop1("");
+        tollFeeDto.setTollTop1Fee("");
         tollFeeDto.setSectionTop1("");
-        tollFeeDto.setETCFee("0");
+        tollFeeDto.setSectionTop1Fee("");
+        tollFeeDto.setEtcFee("0");
         tollFeeDto.setSectionTop1("0");
         tollFeeDto.setUpOrDown("0%");
 
