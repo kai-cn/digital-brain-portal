@@ -22,7 +22,7 @@ public class CacheTollYDStatistic {
 
     @ApiModelProperty("本次拥堵开始时间")
     @RedisCacheField(value = "startTime",type = RedisCacheFieldTypeEnum.FIELD)
-    private Timestamp startTime;
+    private Date startTime;
 
     @ApiModelProperty("本次拥堵结束时间")
     @RedisCacheField(value = "endTime",type = RedisCacheFieldTypeEnum.FIELD)
