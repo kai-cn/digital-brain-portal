@@ -1,7 +1,7 @@
 package com.kingroad.brainui.pc.maintain.controller;
 
 import com.kingroad.brainui.commons.CacheUtil;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheRescueDetail;
+import com.kingroad.brainui.pc.cacheEntity.business.CacheRescueCar;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.*;
 import com.kingroad.brainui.pc.maintain.dto.MaintainDetailDto;
 import com.kingroad.brainui.pc.maintain.dto.MaintainDto;
@@ -11,6 +11,7 @@ import com.kingroad.brainui.pc.safetySupervision.dto.RescueCarDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.RescueDetailDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import com.kingroad.brainui.utils.ReflectBeanUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +22,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Api(tags = "pc底部详情")
@@ -51,7 +54,7 @@ public class MaintainController {
     @GetMapping("/safetySupervision/rescueDetail")
     @ApiOperation("安监救援详情")
     public JsonResult<List<RescueDetailDto>> getRescueDetail(){
-        List<RescueDetailDto> result = new ArrayList<>();
+        /*List<RescueDetailDto> result = new ArrayList<>();
         CacheRescueDetail cache = RedisCacheConvertUtils.getCache(CacheRescueDetail.class);
         List<SafPointDto> accidentPoint = cache.getAccidentPoint();
         for (SafPointDto dto : accidentPoint) {
@@ -74,9 +77,9 @@ public class MaintainController {
             rescueDetailDto.setLatitude(dto.getLatitude());
             rescueDetailDto.setStatus(dto.getStatus());
             result.add(rescueDetailDto);
-        }
+        }*/
 
-        /*List<RescueDetailDto> result = new ArrayList<>();
+        List<RescueDetailDto> result = new ArrayList<>();
         List<RescueDetailDto> accidentPoint = new ArrayList<>();
         List<RescueDetailDto> troublePoint = new ArrayList<>();
         RescueDetailDto dto = new RescueDetailDto("1","金抚","200R50046360791000","116.31995637051689","27.960477044132954","1");
@@ -85,7 +88,7 @@ public class MaintainController {
         accidentPoint.add(dto);
         troublePoint.add(dto2);
         result.addAll(accidentPoint);
-        result.addAll(troublePoint);*/
+        result.addAll(troublePoint);
         return JsonResult.ok(result);
     }
 
@@ -93,17 +96,17 @@ public class MaintainController {
     @GetMapping("/safetySupervision/rescueCar")
     @ApiOperation("安监救援车辆")
     public JsonResult<List<RescueCarDto>> getRescueCar(){
-        /*Map<String, CacheRescueCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheRescueCar.class);
+        Map<String, CacheRescueCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheRescueCar.class);
 
         List<RescueCarDto> result = cacheToMap.entrySet().stream().map(entry -> {
             RescueCarDto dto = ReflectBeanUtil.copy(entry.getValue(), RescueCarDto.class);
             dto.setCarNo(entry.getKey());
             return dto;
-        }).collect(Collectors.toList());*/
+        }).collect(Collectors.toList());
 
-        List<RescueCarDto> result = new ArrayList<>();
+        /*List<RescueCarDto> result = new ArrayList<>();
         RescueCarDto rescueCarDto = new RescueCarDto("赣A6666","金抚","200R50046360791000","116.31995637051689","27.960477044132954","45","1");
-        result.add(rescueCarDto);
+        result.add(rescueCarDto);*/
         return JsonResult.ok(result);
     }
 
