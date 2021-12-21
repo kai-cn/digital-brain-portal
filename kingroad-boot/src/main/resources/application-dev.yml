@@ -28,10 +28,23 @@ spring:
     # 合并多个DruidDataSource的监控数据
     #useGlobalDataSourceStat: true
   redis:
-    database: 1
-    host: 36.200.1.150
+    database: 3
+    host: 36.200.0.127
+    hostName: 36.200.0.127
     port: 6379
-    password: lwxxh@2021pwd
+    password: admin@2021pwd
+    timeout: 5000
+    jedis:
+      pool:
+        max-active: 8
+        max-wait: -1
+        max-idle: 8
+        min-idle: 0
+  redis2:
+    database: 1
+    hostName: 36.200.0.127
+    port: 6379
+    password: admin@2021pwd
     timeout: 5000
     jedis:
       pool:

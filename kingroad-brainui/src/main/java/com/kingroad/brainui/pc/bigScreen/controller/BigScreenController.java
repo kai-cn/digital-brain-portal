@@ -1,8 +1,8 @@
 package com.kingroad.brainui.pc.bigScreen.controller;
 
-import com.kingroad.brainui.pc.bigScreen.dto.PersonnelDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.CacheDutyInfo;
 import com.kingroad.brainui.pc.cacheEntity.basics.RoadAsserCache;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.DutyInfoDto;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheConstructManage;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheEquipmentOnline;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheInvestmentProgress;
@@ -26,7 +26,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.text.DecimalFormat;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -54,13 +53,12 @@ public class BigScreenController {
 
     @GetMapping("/getPersonnelOnDuty")
     @ApiOperation("值班人员")
-    public JsonResult<List<PersonnelDto>> getPersonnelOnDuty() {
+    public JsonResult<List<DutyInfoDto>> getPersonnelOnDuty() {
         CacheDutyInfo cache = RedisCacheConvertUtils.getCache(CacheDutyInfo.class);
-        System.out.println(cache);
-        List<PersonnelDto> list = new ArrayList<>();
-        list.add(new PersonnelDto("1", "刘朝东", "游科春", "孔秋珍", "1"));
-        list.add(new PersonnelDto("2", "周洪达", "", "邓丽", "2"));
-        return JsonResult.ok(list);
+        List<DutyInfoDto> jt = cache.getJt();
+        List<DutyInfoDto> lw = cache.getLw();
+        jt.addAll(lw);
+        return JsonResult.ok(jt);
     }
 
     @GetMapping("/getServiceOperate")
