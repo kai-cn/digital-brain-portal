@@ -375,7 +375,12 @@ public class PcVideoCloudController {
                 dto.setTopId(topId);
                 dto.setRightId(rightId);
                 //获取设备名称
-                String videoName =  cache.getStringByHashCache(ElectromechanicalConstant.MONITOR_RESOURCE_CACHE, dto.getDeviceId());
+                JSONObject jsonByHashCache = cache.getJsonByHashCache(ElectromechanicalConstant.MONITOR_RESOURCE_CACHE, dto.getDeviceId());
+                String videoName = jsonByHashCache.getString("name");
+                String cameraType = jsonByHashCache.getString("cameraType");
+                String status = jsonByHashCache.getString("status");
+                dto.setCameraType(cameraType);
+                dto.setStatus(status);
                 if(ObjectUtils.isNotEmpty(videoName)){
                     dto.setName(subVideoName(videoName));
                 }else {
