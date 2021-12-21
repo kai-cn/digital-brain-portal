@@ -154,7 +154,7 @@ public class BigScreenController {
     }
 
     @GetMapping("/leftFlowData")
-    @ApiOperation("获取大屏左侧车流量数据")
+    @ApiOperation("全路网当日车流量")
     public JsonResult<BigScreenLeftFlowDataDto> getBigScreenLeftFlowData() {
 
 //        获取省界车流量缓存

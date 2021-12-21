@@ -15,5 +15,5 @@ public class CongestTotalDto {
     private int congestLengthCount;
 
     @ApiModelProperty("拥堵总时长")
-    private int congestTime;
+    private String congestTime;
 }

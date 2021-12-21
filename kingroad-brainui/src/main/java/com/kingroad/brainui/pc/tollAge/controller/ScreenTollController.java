@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +23,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("pc/screenToll")
 public class ScreenTollController {
-    
+
 
     @GetMapping("/tollScreenData")
     @ApiOperation("收费站屏幕数据")
@@ -111,9 +112,9 @@ public class ScreenTollController {
                 }
             }
 
-            if (150 < i && i < 190){
+            if (150 < i && i < 190) {
                 tollScreenInfoDto.setGkType("2");
-            }else {
+            } else {
                 tollScreenInfoDto.setGkType("1");
             }
             tollScreenInfoDto.setTollFlowRank("" + i);
@@ -212,47 +213,44 @@ public class ScreenTollController {
         carTruckFlowDto.setFlow(flow);
 
         DecimalFormat decimalFormat = new DecimalFormat("0.0");
-        String car = (decimalFormat.format((double) carFlow*10 / (double) flow));
-        String truck = (decimalFormat.format((double) truckFlow*10 / (double) flow));
-        carTruckFlowDto.setProportion(car+":"+truck);
+        String car = (decimalFormat.format((double) carFlow * 10 / (double) flow));
+        String truck = (decimalFormat.format((double) truckFlow * 10 / (double) flow));
+        carTruckFlowDto.setProportion(car + ":" + truck);
 
         return carTruckFlowDto;
     }
 
-    //    @GetMapping("/congestTotal")
-    //@ApiOperation("拥堵统计")
+
+        @GetMapping("/congestTotal")
+    @ApiOperation("拥堵统计")
     public CongestTotalDto congestTotal() {
-        Map<String, CacheTollYDStatistic> ydStatisticMap = RedisCacheConvertUtils.getCacheToMap(CacheTollYDStatistic.class);
-
-        CacheTollYDStatistic cacheTollYDStatistic = new CacheTollYDStatistic();
-        cacheTollYDStatistic.setCloseDuration("80");
-        cacheTollYDStatistic.setCongestLength("1000");
-        ydStatisticMap.put("G1234567", cacheTollYDStatistic);
-
-        CacheTollYDStatistic cacheTollYDStatistic1 = new CacheTollYDStatistic();
-        cacheTollYDStatistic1.setCloseDuration("40");
-        cacheTollYDStatistic1.setCongestLength("400");
-        ydStatisticMap.put("G1234568", cacheTollYDStatistic1);
+        Map<String, List<CacheTollYDStatistic>> ydStatisticMap = RedisCacheConvertUtils.getCacheListToMap(CacheTollYDStatistic.class);
 
         CongestTotalDto congestTotalDto = new CongestTotalDto();
         congestTotalDto.setCongestCount(0);
         congestTotalDto.setCongestLengthCount(0);
-        congestTotalDto.setCongestTime(0);
-        if (ydStatisticMap.isEmpty()) {
+        congestTotalDto.setCongestTime("0");
+        if (ydStatisticMap.size() == 0) {
             return congestTotalDto;
         }
 
         int congestLengthCount = 0;
-        int congestTime = 0;
+        BigDecimal congestTime = null;
         for (String key : ydStatisticMap.keySet()) {
-            if (Integer.parseInt(ydStatisticMap.get(key).getCongestLength()) > 500) {
-                congestLengthCount++;
+            for (CacheTollYDStatistic yd : ydStatisticMap.get(key)) {
+                if (yd.getCongestLength().compareTo(new BigDecimal("0.5")) == 1) {
+                    congestLengthCount++;
+                }
+                break;
             }
-            congestTime += Integer.parseInt(ydStatisticMap.get(key).getCloseDuration());
+            for (CacheTollYDStatistic yd : ydStatisticMap.get(key)) {
+                congestTime.add(yd.getCloseDuration());
+            }
+
         }
         congestTotalDto.setCongestCount(ydStatisticMap.size());
         congestTotalDto.setCongestLengthCount(congestLengthCount);
-        congestTotalDto.setCongestTime(congestTime);
+        congestTotalDto.setCongestTime(congestTime.toString());
         return congestTotalDto;
     }
 
@@ -287,46 +285,20 @@ public class ScreenTollController {
     }
 
 
-    @GetMapping("/tollBusiness")
-    @ApiOperation("收费业务")
+//    @GetMapping("/tollBusiness")
+//    @ApiOperation("收费业务")
     public JsonResult<TollFeeDto> tollBusiness() {
-        Map<String, CacheTollFee> tollFeeMap = RedisCacheConvertUtils.getCacheToMap(CacheTollFee.class);
-
-        CacheTollFee cacheTollFee = new CacheTollFee();
-        cacheTollFee.setYesterdayFee("12000000");
-        cacheTollFee.setTollTop1("南昌西站");
-        cacheTollFee.setTollTop1Fee("4039221");
-        cacheTollFee.setSectionTop1("景鹰鹰瑞段");
-        cacheTollFee.setSectionTop1Fee("4203921");
-        cacheTollFee.setETCFee("300000000");
-        cacheTollFee.setOtherFee("5000000");
-        cacheTollFee.setUpOrDown("-2.6%");
-        tollFeeMap.put("statistics", cacheTollFee);
+        CacheTollFee cache = RedisCacheConvertUtils.getCache(CacheTollFee.class);
 
         TollFeeDto tollFeeDto = new TollFeeDto();
-        tollFeeDto.setYesterdayFee("0");
-        tollFeeDto.setTollTop1("");
-        tollFeeDto.setTollTop1Fee("");
-        tollFeeDto.setSectionTop1("");
-        tollFeeDto.setSectionTop1Fee("");
-        tollFeeDto.setEtcFee("0");
-        tollFeeDto.setSectionTop1("0");
-        tollFeeDto.setUpOrDown("0%");
-
-        if (tollFeeMap.isEmpty()) {
-            return JsonResult.ok(tollFeeDto);
-        }
-
-        for (String key : tollFeeMap.keySet()) {
-            tollFeeDto.setYesterdayFee(tollFeeMap.get(key).getYesterdayFee());
-            tollFeeDto.setTollTop1(tollFeeMap.get(key).getTollTop1());
-            tollFeeDto.setTollTop1Fee(tollFeeMap.get(key).getTollTop1Fee());
-            tollFeeDto.setSectionTop1(tollFeeMap.get(key).getSectionTop1());
-            tollFeeDto.setSectionTop1Fee(tollFeeMap.get(key).getSectionTop1Fee());
-            tollFeeDto.setEtcFee(tollFeeMap.get(key).getETCFee());
-            tollFeeDto.setOtherFee(tollFeeMap.get(key).getOtherFee());
-            tollFeeDto.setUpOrDown(tollFeeMap.get(key).getUpOrDown());
-        }
+        tollFeeDto.setYesterdayFee(cache.getYesterdayFee().toString());
+        tollFeeDto.setTollTop1(cache.getTollTop1());
+        tollFeeDto.setTollTop1Fee(cache.getTollTop1Fee().toString());
+        tollFeeDto.setSectionTop1(cache.getSectionTop1());
+        tollFeeDto.setSectionTop1Fee(cache.getSectionTop1Fee().toString());
+        tollFeeDto.setEtcFee(cache.getEtcFee().toString());
+        tollFeeDto.setOtherFee(cache.getOtherFee().toString());
+        tollFeeDto.setUpOrDown(cache.getUpOrDown().toString());
 
         return JsonResult.ok(tollFeeDto);
     }

@@ -41,10 +41,10 @@ public class WindowTollController {
         tollStableDto.setRightVideoUrl(cacheTollInfo.getRIGHT_VIDEO_URL());
 
         //以下为测试数据
-        CacheTollYesterdayFee tollYesterdayFee1 = new CacheTollYesterdayFee();
-        tollYesterdayFee1.setYesterdayMoney("500000");
-        tollYesterdayFee1.setYesterdayETCMoney("400000");
-        tollYesterdayFee1.setYesterdayOtherMoney("100000");
+//        CacheTollYesterdayFee tollYesterdayFee1 = new CacheTollYesterdayFee();
+//        tollYesterdayFee1.setYesterdayMoney("500000");
+//        tollYesterdayFee1.setYesterdayETCMoney("400000");
+//        tollYesterdayFee1.setYesterdayOtherMoney("100000");
 
         String[] time = new String[7];
         String[] carFlow = new String[7];
@@ -60,7 +60,7 @@ public class WindowTollController {
         tollStableDto.setTruckFlow(truckFlow);
         tollStableDto.setTollName("拿山站");
         tollStableDto.setOrgName("南昌西管理中心");
-        tollStableDto.setCacheTollYesterdayFee(tollYesterdayFee1);
+//        tollStableDto.setCacheTollYesterdayFee(tollYesterdayFee1);
         tollStableDto.setLeftVideoUrl("c0df1925aa21421f9266de21dd192609");
         tollStableDto.setRightVideoUrl("2e79ee57226d4af8ad8b598ad32a1212");
 
