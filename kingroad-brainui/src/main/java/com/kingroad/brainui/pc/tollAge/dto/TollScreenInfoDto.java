@@ -32,7 +32,7 @@ public class TollScreenInfoDto {
     @ApiModelProperty("拥堵状态 1:通畅；2：缓行；3：拥堵")
     private String ydType;
 
-    @ApiModelProperty("管控状态 1:正常；2：管控")
+    @ApiModelProperty("管控状态 1:正常；2：0~30%;3:30%~60%;4:60%以上")
     private String gkType;
 
     @ApiModelProperty("收费站车流量排名")

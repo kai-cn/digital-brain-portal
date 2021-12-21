@@ -112,9 +112,13 @@ public class ScreenTollController {
                 }
             }
 
-            if (150 < i && i < 190) {
+            if (150 < i && i < 170) {
                 tollScreenInfoDto.setGkType("2");
-            } else {
+            } else if (170 < i && i < 180){
+                tollScreenInfoDto.setGkType("3");
+            }else if (180 < i && i < 190){
+                tollScreenInfoDto.setGkType("4");
+            }else {
                 tollScreenInfoDto.setGkType("1");
             }
             tollScreenInfoDto.setTollFlowRank("" + i);
@@ -220,12 +224,16 @@ public class ScreenTollController {
         return carTruckFlowDto;
     }
 
-
-        @GetMapping("/congestTotal")
-    @ApiOperation("拥堵统计")
+    /**
+     * 从CACHE_TOLL_YD_STATISTIC缓存中拿到当日拥堵统计信息
+     * 处理数据之后返回CongestTotalDto实体类
+     */
+//    @GetMapping("/congestTotal")
+//    @ApiOperation("拥堵统计")
     public CongestTotalDto congestTotal() {
         Map<String, List<CacheTollYDStatistic>> ydStatisticMap = RedisCacheConvertUtils.getCacheListToMap(CacheTollYDStatistic.class);
 
+        //初始化CongestTotalDto对象，并赋默认值，缓存中没有数据则返回赋有默认值的对象
         CongestTotalDto congestTotalDto = new CongestTotalDto();
         congestTotalDto.setCongestCount(0);
         congestTotalDto.setCongestLengthCount(0);
@@ -234,17 +242,21 @@ public class ScreenTollController {
             return congestTotalDto;
         }
 
+        //缓存中拿到的数据的每个收费站是一个list集合，如果某个收费站当日发生两次拥堵则size为2，
+        // 拥堵长度取最长，拥堵时间则相加
         int congestLengthCount = 0;
         BigDecimal congestTime = new BigDecimal("0.0");
         for (String key : ydStatisticMap.keySet()) {
+            //遍历每个收费站的list，如果有某次拥堵事件拥堵长度超过0.5km则++后break
             for (CacheTollYDStatistic yd : ydStatisticMap.get(key)) {
                 if (yd.getCongestLength().compareTo(new BigDecimal("0.5")) == 1) {
                     congestLengthCount++;
                 }
                 break;
             }
+            //拥堵时间每次事件的时间累加
             for (CacheTollYDStatistic yd : ydStatisticMap.get(key)) {
-                congestTime.add(yd.getCloseDuration());
+                congestTime = congestTime.add(yd.getCloseDuration());
             }
 
         }
@@ -285,8 +297,8 @@ public class ScreenTollController {
     }
 
 
-//    @GetMapping("/tollBusiness")
-//    @ApiOperation("收费业务")
+    @GetMapping("/tollBusiness")
+    @ApiOperation("收费业务")
     public JsonResult<TollFeeDto> tollBusiness() {
         CacheTollFee cache = RedisCacheConvertUtils.getCache(CacheTollFee.class);
 
