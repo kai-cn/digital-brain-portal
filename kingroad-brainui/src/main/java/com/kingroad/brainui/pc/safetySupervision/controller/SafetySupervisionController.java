@@ -35,7 +35,7 @@ public class SafetySupervisionController {
         CacheSafetySupervision cache = RedisCacheConvertUtils.getCache(CacheSafetySupervision.class);
         CacheMaintain cache2 = RedisCacheConvertUtils.getCache(CacheMaintain.class);
         CacheElectromechanical cache3 = RedisCacheConvertUtils.getCache(CacheElectromechanical.class);
-        CacheTollFee cacheToll = RedisCacheConvertUtils.getCache(CacheTollFee.class);
+        CacheTollFee cache4 = RedisCacheConvertUtils.getCache(CacheTollFee.class);
 
         result.setStatistics(cache.getStatistics());
 
@@ -47,14 +47,14 @@ public class SafetySupervisionController {
         result3.setStatistics(cache3.getStatistics());
         result3.setBreakdownDetail(cache3.getBreakdownDetail());
 
-        tollFeeDto.setYesterdayFee(cacheToll.getYesterdayFee());
-        tollFeeDto.setTollTop1(cacheToll.getTollTop1());
-        tollFeeDto.setTollTop1Fee(cacheToll.getTollTop1Fee());
-        tollFeeDto.setSectionTop1(cacheToll.getSectionTop1());
-        tollFeeDto.setSectionTop1Fee(cacheToll.getSectionTop1Fee());
-        tollFeeDto.setEtcFee(cacheToll.getETCFee());
-        tollFeeDto.setOtherFee(cacheToll.getOtherFee());
-        tollFeeDto.setUpOrDown(cacheToll.getUpOrDown());
+        tollFeeDto.setYesterdayFee(cache4.getYesterdayFee().toString());
+        tollFeeDto.setTollTop1(cache4.getTollTop1());
+        tollFeeDto.setTollTop1Fee(cache4.getTollTop1Fee().toString());
+        tollFeeDto.setSectionTop1(cache4.getSectionTop1());
+        tollFeeDto.setSectionTop1Fee(cache4.getSectionTop1Fee().toString());
+        tollFeeDto.setEtcFee(cache4.getEtcFee().toString());
+        tollFeeDto.setOtherFee(cache4.getOtherFee().toString());
+        tollFeeDto.setUpOrDown(cache4.getUpOrDown().toString());
 
         countDto.setSafetySupervisionDto(result);
         countDto.setMaintainDto(result2);
