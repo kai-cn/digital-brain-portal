@@ -1,4 +1,4 @@
-package com.fxkj.entity;
+package com.fxkj.entity.vo;
 
 import lombok.Data;
 

@@ -1,12 +1,11 @@
 package com.kingroad.brainui.pc.bigScreen.controller;
 
-import com.kingroad.brainui.pc.bigScreen.dto.HighwayAssetsDto;
 import com.kingroad.brainui.pc.bigScreen.dto.PersonnelDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.CacheDutyInfo;
 import com.kingroad.brainui.pc.cacheEntity.basics.RoadAsserCache;
+import com.kingroad.brainui.pc.cacheEntity.business.CacheConstructManage;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheEquipmentOnline;
-import com.kingroad.brainui.pc.cacheEntity.business.inside.ConstructManageDto;
-import com.kingroad.brainui.pc.cacheEntity.business.inside.MonthInvestmentAmountDto;
+import com.kingroad.brainui.pc.cacheEntity.business.CacheInvestmentProgress;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.CacheAllCarFlow;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenConstructDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenInvestmentDto;
@@ -100,17 +99,17 @@ public class BigScreenController {
     @GetMapping("/construct")
     @ApiOperation("大屏建管工程")
     public JsonResult<BigScreenConstructDto> getConstruct() {
-        /*CacheConstructManage cache = RedisCacheConvertUtils.getCache(CacheConstructManage.class);
+        CacheConstructManage cache = RedisCacheConvertUtils.getCache(CacheConstructManage.class);
         BigScreenConstructDto result = new BigScreenConstructDto();
         result.setTotalMileage(cache.getTotalMileage());
         result.setProposeNum(cache.getProposeConstruct());
-        result.setUnderConstruct(cache.getUnderConstruct());*/
+        result.setUnderConstruct(cache.getUnderConstruct());
 
-        BigScreenConstructDto result = new BigScreenConstructDto();
+        /*BigScreenConstructDto result = new BigScreenConstructDto();
         ConstructManageDto constructDetailDto = new ConstructManageDto("3", "3", "0");
         result.setTotalMileage("1076");
         result.setProposeNum(constructDetailDto);
-        result.setUnderConstruct(constructDetailDto);
+        result.setUnderConstruct(constructDetailDto);*/
         return JsonResult.ok(result);
     }
 
@@ -118,30 +117,12 @@ public class BigScreenController {
     @GetMapping("/investment")
     @ApiOperation("大屏投资进度")
     public JsonResult<BigScreenInvestmentDto> getInvestment() {
-        /*CacheInvestmentProgress cache = RedisCacheConvertUtils.getCache(CacheInvestmentProgress.class);
+        CacheInvestmentProgress cache = RedisCacheConvertUtils.getCache(CacheInvestmentProgress.class);
         BigScreenInvestmentDto result = new BigScreenInvestmentDto();
-        if(BeanUtil.isEmpty(cache)){
-            List<MonthInvestmentAmountDto> list = new ArrayList<>();
-            MonthInvestmentAmountDto dto = new MonthInvestmentAmountDto();
-            list.add(dto);
-            list.add(dto);
-            list.add(dto);
-            list.add(dto);
-            list.add(dto);
-            list.add(dto);
-            list.add(dto);
-            list.add(dto);
-            list.add(dto);
-            list.add(dto);
-            list.add(dto);
-            list.add(dto);
-            result.setMonthInvestmentAmountDto(list);
-            return JsonResult.ok(result);
-        }
         result.setTotalInvestmentAmount(cache.getTotalInvestmentAmount());
-        result.setMonthInvestmentAmountDto(cache.getMonthInvestmentAmount());*/
+        result.setMonthInvestmentAmountDto(cache.getMonthInvestmentAmount());
 
-        List<MonthInvestmentAmountDto> list = new ArrayList<>();
+        /*List<MonthInvestmentAmountDto> list = new ArrayList<>();
         MonthInvestmentAmountDto dto1 = new MonthInvestmentAmountDto("一月", "90");
         MonthInvestmentAmountDto dto2 = new MonthInvestmentAmountDto("二月", "100");
         MonthInvestmentAmountDto dto3 = new MonthInvestmentAmountDto("三月", "20");
@@ -168,7 +149,7 @@ public class BigScreenController {
         list.add(dto12);
         BigScreenInvestmentDto result = new BigScreenInvestmentDto();
         result.setTotalInvestmentAmount("296.6");
-        result.setMonthInvestmentAmountDto(list);
+        result.setMonthInvestmentAmountDto(list);*/
         return JsonResult.ok(result);
     }
 
