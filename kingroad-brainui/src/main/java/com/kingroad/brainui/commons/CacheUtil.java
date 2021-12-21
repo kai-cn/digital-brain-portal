@@ -3,6 +3,7 @@ package com.kingroad.brainui.commons;
 import java.util.List;
 import java.util.Map;
 
+import com.alibaba.fastjson.JSON;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
@@ -49,7 +50,7 @@ public class CacheUtil {
 		case "com.alibaba.fastjson.JSONObject":
 			return new JSONObjectImpl((JSONObject)obj);
 		default:
-			return JSONObjectImpl.parseObject(obj.toString());
+			return JSONObjectImpl.parseObject(JSON.toJSONString(obj));
 		}
 	}
 	

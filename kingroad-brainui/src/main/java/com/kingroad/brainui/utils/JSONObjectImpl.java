@@ -80,7 +80,7 @@ public class JSONObjectImpl extends JSONObject {
 	
 	public static JSONObject parseObject(String text) {
 		try {
-			return new JSONObjectImpl(parseObject(text));
+			return new JSONObjectImpl(JSON.parseObject(text));
 		}catch(Exception e) {
 			e.printStackTrace();
 		}
