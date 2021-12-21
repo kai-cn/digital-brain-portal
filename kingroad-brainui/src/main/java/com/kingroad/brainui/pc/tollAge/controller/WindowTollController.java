@@ -73,13 +73,14 @@ public class WindowTollController {
     public JsonResult<TollOftenFlushDataDto> getTollOftenFlushData(String tollCode) {
         TollOftenFlushDataDto tollOftenFlushDataDto = new TollOftenFlushDataDto();
 
-        CacheTollInfo tollInfo = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollInfo.class);
+//        CacheTollInfo tollInfo = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollInfo.class);
         CacheTollLaneStatus cacheByKey = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollLaneStatus.class);
 //        List<TollLaneDto> lanes = cacheByKey.getTollCode();
         List<TollLaneDto> lanes = new ArrayList<>();
         CacheTollInAndOutFlow carFlow = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollInAndOutFlow.class);
         Map<String, TollYdBdCache> ydBdCacheMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
 
+        CacheTollInfo tollInfo = new CacheTollInfo();
         //以下为测试数据
         tollInfo.setSECTION_NAME("吉安");
         tollInfo.setTOLLGATE_CODE("G1517360310040");
