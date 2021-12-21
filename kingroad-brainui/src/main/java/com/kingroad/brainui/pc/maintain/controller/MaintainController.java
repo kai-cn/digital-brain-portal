@@ -44,22 +44,14 @@ public class MaintainController {
         for (SafPointDto dto : accidentPoint) {
             RescueDetailDto rescueDetailDto = new RescueDetailDto();
             rescueDetailDto.setType("1");
-            rescueDetailDto.setSectionCode(dto.getSectionCode());
-            rescueDetailDto.setSectionName(dto.getSectionName());
-            rescueDetailDto.setLongitude(dto.getLongitude());
-            rescueDetailDto.setLatitude(dto.getLatitude());
-            rescueDetailDto.setStatus(dto.getStatus());
+            ReflectBeanUtil.copy(dto,rescueDetailDto);
             result.add(rescueDetailDto);
         }
         List<SafPointDto> troublePoint = cache.getTroublePoint();
         for (SafPointDto dto : troublePoint) {
             RescueDetailDto rescueDetailDto = new RescueDetailDto();
             rescueDetailDto.setType("2");
-            rescueDetailDto.setSectionCode(dto.getSectionCode());
-            rescueDetailDto.setSectionName(dto.getSectionName());
-            rescueDetailDto.setLongitude(dto.getLongitude());
-            rescueDetailDto.setLatitude(dto.getLatitude());
-            rescueDetailDto.setStatus(dto.getStatus());
+            ReflectBeanUtil.copy(dto,rescueDetailDto);
             result.add(rescueDetailDto);
         }
 
