@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -30,21 +31,24 @@ public class WindowTollController {
     @ApiOperation("获取固定的数据")
     public JsonResult<TollStableDto> stableData(String tollCode) {
 
-        CacheTollYesterdayFee tollYesterdayFee = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollYesterdayFee.class);
+//        CacheTollYesterdayFee tollYesterdayFee = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollYesterdayFee.class);
         CacheTollCarFlowWeek tollCarFlowWeek = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollCarFlowWeek.class);
         CacheTollInfo cacheTollInfo = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollInfo.class);
 
+
+        //以下为测试数据
+        CacheTollYesterdayFee tollYesterdayFee1 = new CacheTollYesterdayFee();
+        tollYesterdayFee1.setYesterdayMoney(new BigDecimal("500000"));
+        tollYesterdayFee1.setYesterdayETCMoney(new BigDecimal("400000"));
+        tollYesterdayFee1.setYesterdayOtherMoney(new BigDecimal("100000"));
+
         TollStableDto tollStableDto = new TollStableDto();
-        tollStableDto.setCacheTollYesterdayFee(tollYesterdayFee);
+        tollStableDto.setCacheTollYesterdayFee(tollYesterdayFee1);
 //        tollStableDto.setCacheTollCarFlowWeek(tollCarFlowWeek);
         tollStableDto.setLeftVideoUrl(cacheTollInfo.getLEFT_VIDEO_URL());
         tollStableDto.setRightVideoUrl(cacheTollInfo.getRIGHT_VIDEO_URL());
 
-        //以下为测试数据
-//        CacheTollYesterdayFee tollYesterdayFee1 = new CacheTollYesterdayFee();
-//        tollYesterdayFee1.setYesterdayMoney("500000");
-//        tollYesterdayFee1.setYesterdayETCMoney("400000");
-//        tollYesterdayFee1.setYesterdayOtherMoney("100000");
+
 
         String[] time = new String[7];
         String[] carFlow = new String[7];
@@ -110,28 +114,28 @@ public class WindowTollController {
         TollLaneDto tollLaneDto1 = new TollLaneDto();
         tollLaneDto1.setLaneStatus("0");
         tollLaneDto1.setLaneType("MTC车道");
-        tollLaneDto.setType("3");
+        tollLaneDto1.setType("3");
         tollLaneDto1.setShowLaneCode("002");
         tollLaneDto1.setLaneFlow("135");
         lanes.add(tollLaneDto1);
         TollLaneDto tollLaneDto2 = new TollLaneDto();
         tollLaneDto2.setLaneStatus("0");
         tollLaneDto2.setLaneType("ETC车道");
-        tollLaneDto.setType("1");
+        tollLaneDto2.setType("1");
         tollLaneDto2.setShowLaneCode("101");
         tollLaneDto2.setLaneFlow("163");
         lanes.add(tollLaneDto2);
         TollLaneDto tollLaneDto3 = new TollLaneDto();
         tollLaneDto3.setLaneStatus("0");
         tollLaneDto3.setLaneType("ETC车道");
-        tollLaneDto.setType("1");
+        tollLaneDto3.setType("1");
         tollLaneDto3.setShowLaneCode("102");
         tollLaneDto3.setLaneFlow("123");
         lanes.add(tollLaneDto3);
         TollLaneDto tollLaneDto4 = new TollLaneDto();
         tollLaneDto4.setLaneStatus("0");
         tollLaneDto4.setLaneType("混合车道");
-        tollLaneDto.setType("2");
+        tollLaneDto4.setType("2");
         tollLaneDto4.setShowLaneCode("103");
         tollLaneDto4.setLaneFlow("191");
         lanes.add(tollLaneDto4);
