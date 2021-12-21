@@ -235,7 +235,7 @@ public class ScreenTollController {
         }
 
         int congestLengthCount = 0;
-        BigDecimal congestTime = null;
+        BigDecimal congestTime = new BigDecimal("0.0");
         for (String key : ydStatisticMap.keySet()) {
             for (CacheTollYDStatistic yd : ydStatisticMap.get(key)) {
                 if (yd.getCongestLength().compareTo(new BigDecimal("0.5")) == 1) {
