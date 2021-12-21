@@ -40,28 +40,30 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
 
         // 存放服务区对应的上下行数据
         Map<String, List<ServiceAreaVehicleDto>> map = new HashMap<>(16);
-        serviceAreaInfoMap.keySet().forEach(key -> {
+        serviceAreaInfoMap.forEach((key, value) -> {
             JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key);
             List<ServiceAreaVehicleDto> list = new ArrayList<>();
             ServiceAreaVehicleDto vehicleDto = new ServiceAreaVehicleDto();
             // 服务区信息
-            ServiceAreaInfo serviceAreaInfo = serviceAreaInfoMap.get(key);
-            if(!BeanUtil.isEmpty(serviceAreaInfo)){
+            if(!BeanUtil.isEmpty(value)){
                 // 构建数据
                 vehicleDto.setStatus(jsonObject.size() > 0 ? 1 : 0);
-                vehicleDto.setServiceCode(serviceAreaInfo.getServiceCode());
-                vehicleDto.setServiceName(serviceAreaInfo.getServiceName());
-                vehicleDto.setIdCard(serviceAreaInfo.getIdCard());
-                vehicleDto.setDirection(serviceAreaInfo.getDirection());
-                vehicleDto.setLatitude(serviceAreaInfo.getLatitude());
-                vehicleDto.setLongitude(serviceAreaInfo.getLongitude());
+                vehicleDto.setServiceCode(value.getServiceCode());
+                vehicleDto.setServiceName(value.getServiceName());
+                vehicleDto.setIdCard(value.getIdCard());
+                vehicleDto.setDirection(value.getDirection());
+                vehicleDto.setLatitude(value.getLatitude());
+                vehicleDto.setLongitude(value.getLongitude());
                 list.add(vehicleDto);
 
                 // 存放服务区对应的上下行数据
-                if(!map.containsKey(serviceAreaInfo.getServiceCode())){
-                    map.put(serviceAreaInfo.getServiceCode(), list);
+                if(!map.containsKey(value.getServiceCode())){
+                    map.put(value.getServiceCode(), list);
                 } else {
-                    map.get(serviceAreaInfo.getServiceCode()).add(vehicleDto);
+                    // 将同一个服务区编码的 数据放入map中
+                    List<ServiceAreaVehicleDto> serviceAreaMainBoardDtos = map.get(vehicleDto.getServiceCode());
+                    serviceAreaMainBoardDtos.add(vehicleDto);
+                    map.put(value.getServiceCode(), serviceAreaMainBoardDtos);
                 }
             }
         });
@@ -108,7 +110,6 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
         keyList.forEach(key -> {
             JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key);
             if(jsonObject == null || jsonObject.size() <= 0){
-                log.error("getPopupVehicle, 两客一危数据不存在, key:{}", ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key);
                 return ;
             }
             totalMap.putAll(jsonObject.getInnerMap());

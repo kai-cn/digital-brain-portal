@@ -6,6 +6,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.math.BigDecimal;
+
 /**
  * 服务区能源
  * @author yf
@@ -26,10 +28,10 @@ public class ServiceAreaEnergy {
 
     @ApiModelProperty("充电量")
     @RedisCacheField(value = "chargPileAmount")
-    private Integer chargPileAmount;
+    private BigDecimal chargPileAmount;
 
     @ApiModelProperty("加油量")
     @RedisCacheField(value = "tankAmount")
-    private Integer tankAmount;
+    private BigDecimal tankAmount;
 
 }

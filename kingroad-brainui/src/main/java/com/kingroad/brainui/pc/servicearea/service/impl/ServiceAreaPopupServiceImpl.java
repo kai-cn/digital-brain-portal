@@ -2,6 +2,7 @@ package com.kingroad.brainui.pc.servicearea.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.*;
@@ -120,7 +121,7 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
     }
 
     @Override
-    public Set<String> getPopupCentre(PopupCentreParam param) {
+        public Set<String> getPopupCentre(PopupCentreParam param) {
         Map<String, ServiceAreaInfo> cacheBasicMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
         if(MapUtil.isEmpty(cacheBasicMap)){
             log.error("method: getPopupCentre(), 服务区数据不存在");
@@ -160,8 +161,10 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
         keyList.forEach(key -> {
             ServiceAreaInfo serviceAreaInfo = cacheBasicMap.get(key);
             String outMonitorResource = serviceAreaInfo.getOutMonitorResource();
-            List<String> collect = Arrays.stream(outMonitorResource.split(",")).collect(Collectors.toList());
-            list.addAll(collect);
+            if(!StrUtil.isEmpty(outMonitorResource)){
+                List<String> collect = Arrays.stream(outMonitorResource.split(",")).collect(Collectors.toList());
+                list.addAll(collect);
+            }
         });
         return list;
     }
@@ -174,8 +177,10 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
         keyList.forEach(key -> {
             ServiceAreaInfo serviceAreaInfo = cacheBasicMap.get(key);
             String inMonitorResource = serviceAreaInfo.getInMonitorResource();
-            List<String> collect = Arrays.stream(inMonitorResource.split(",")).collect(Collectors.toList());
-            list.addAll(collect);
+            if(!StrUtil.isEmpty(inMonitorResource)){
+                List<String> collect = Arrays.stream(inMonitorResource.split(",")).collect(Collectors.toList());
+                list.addAll(collect);
+            }
         });
         return list;
 
@@ -189,8 +194,10 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
         keyList.forEach(key -> {
             ServiceAreaInfo serviceAreaInfo = cacheBasicMap.get(key);
             String inSquareMonitorResource = serviceAreaInfo.getInSquareMonitorResource();
-            List<String> collect = Arrays.stream(inSquareMonitorResource.split(",")).collect(Collectors.toList());
-            list.addAll(collect);
+            if(!StrUtil.isEmpty(inSquareMonitorResource)){
+                List<String> collect = Arrays.stream(inSquareMonitorResource.split(",")).collect(Collectors.toList());
+                list.addAll(collect);
+            }
         });
         return list;
     }
@@ -203,8 +210,10 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
         keyList.forEach(key -> {
             ServiceAreaInfo serviceAreaInfo = cacheBasicMap.get(key);
             String outSquareMonitorResource = serviceAreaInfo.getOutSquareMonitorResource();
-            List<String> collect = Arrays.stream(outSquareMonitorResource.split(",")).collect(Collectors.toList());
-            list.addAll(collect);
+            if(!StrUtil.isEmpty(outSquareMonitorResource)){
+                List<String> collect = Arrays.stream(outSquareMonitorResource.split(",")).collect(Collectors.toList());
+                list.addAll(collect);
+            }
         });
         return list;
     }

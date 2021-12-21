@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
+import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaMainBoardDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaTotalWarnDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaWarnDto;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaWarnService;
@@ -44,26 +45,28 @@ public class ServiceAreaWarnServiceImpl implements ServiceAreaWarnService {
         }
         // 存放服务区对应的上下行数据
         Map<String, List<ServiceAreaWarnDto>> map = new HashMap<>(16);
-        serviceAreaInfoMap.keySet().forEach(key -> {
+        serviceAreaInfoMap.forEach((key, value) -> {
             List<ServiceAreaWarnDto> list = new ArrayList<>();
             ServiceAreaWarnDto serviceAreaWarnDto = new ServiceAreaWarnDto();
-            ServiceAreaInfo serviceAreaInfo = serviceAreaInfoMap.get(key);
-            if(!BeanUtil.isEmpty(serviceAreaInfo)){
-                Object statusObject = cacheJsonObject.get(key);
+            if(!BeanUtil.isEmpty(value)){
+                Object statusObject = cacheJsonObject.get(value.getServiceCode());
                 serviceAreaWarnDto.setStatus(statusObject == null ? -1 : Integer.parseInt(String.valueOf(statusObject)));
-                serviceAreaWarnDto.setServiceCode(serviceAreaInfo.getServiceCode());
-                serviceAreaWarnDto.setIdCard(serviceAreaInfo.getIdCard());
-                serviceAreaWarnDto.setDirection(serviceAreaInfo.getDirection());
-                serviceAreaWarnDto.setServiceName(serviceAreaInfo.getServiceName());
-                serviceAreaWarnDto.setLatitude(serviceAreaInfo.getLatitude());
-                serviceAreaWarnDto.setLongitude(serviceAreaInfo.getLongitude());
+                serviceAreaWarnDto.setServiceCode(value.getServiceCode());
+                serviceAreaWarnDto.setIdCard(value.getIdCard());
+                serviceAreaWarnDto.setDirection(value.getDirection());
+                serviceAreaWarnDto.setServiceName(value.getServiceName());
+                serviceAreaWarnDto.setLatitude(value.getLatitude());
+                serviceAreaWarnDto.setLongitude(value.getLongitude());
                 list.add(serviceAreaWarnDto);
 
                 // 存放服务区对应的上下行数据
-                if(!map.containsKey(serviceAreaInfo.getServiceCode())){
-                    map.put(serviceAreaInfo.getServiceCode(), list);
+                if(!map.containsKey(value.getServiceCode())){
+                    map.put(value.getServiceCode(), list);
                 } else {
-                    map.get(serviceAreaInfo.getServiceCode()).add(serviceAreaWarnDto);
+                    // 将同一个服务区编码的 数据放入map中
+                    List<ServiceAreaWarnDto> serviceAreaMainBoardDtos = map.get(serviceAreaWarnDto.getServiceCode());
+                    serviceAreaMainBoardDtos.add(serviceAreaWarnDto);
+                    map.put(value.getServiceCode(),  serviceAreaMainBoardDtos);
                 }
             }
         });

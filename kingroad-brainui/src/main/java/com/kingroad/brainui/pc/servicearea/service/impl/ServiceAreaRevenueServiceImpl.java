@@ -41,20 +41,14 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
         if (MapUtil.isEmpty(serviceAreaInfoMap)){
             return Collections.emptyList();
         }
-        return serviceAreaInfoMap.keySet().stream().filter(v -> {
+        return serviceAreaInfoMap.values().stream().filter(serviceAreaInfo -> {
             // 筛选上行数据
-            ServiceAreaInfo serviceAreaInfo = serviceAreaInfoMap.get(v);
-            if(BeanUtil.isEmpty(serviceAreaInfo)){
-                return false;
-            }
-            return "1".equals(serviceAreaInfo.getDirection());
-        }).map(key -> {
+            return !BeanUtil.isEmpty(serviceAreaInfo) && "1".equals(serviceAreaInfo.getDirection());
+        }).map(serviceAreaInfo -> {
             ServiceAreaRevenueDto serviceAreaRevenueDto = new ServiceAreaRevenueDto();
-            // 基础信息实体类
-            ServiceAreaInfo serviceAreaInfo = serviceAreaInfoMap.get(key);
             // 转成营收实体类
-            ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.get(key);
-            if(BeanUtil.isEmpty(serviceAreaRevenue)){
+            ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.get(serviceAreaInfo.getServiceCode());
+            if (BeanUtil.isEmpty(serviceAreaRevenue)) {
                 return serviceAreaRevenueDto;
             }
             serviceAreaRevenueDto.setCashYesterdayRank(serviceAreaRevenue.getCashYesterdayRank());
@@ -80,10 +74,9 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
         }
 
         AtomicReference<BigDecimal> totalCash = new AtomicReference<>();
-        serviceAreaRevenueMap.keySet().forEach(key -> {
-            ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.get(key);
-            if(BeanUtil.isEmpty(serviceAreaRevenue)){
-                totalCash.updateAndGet(v -> v.add(serviceAreaRevenue.getCashYesterday()));
+        serviceAreaRevenueMap.forEach((key, value) -> {
+            if(BeanUtil.isEmpty(value)){
+                totalCash.updateAndGet(v -> v.add(value.getCashYesterday()));
             }
         });
         serviceAreaTotalRevenue.setTotalRevenue(totalCash.get());

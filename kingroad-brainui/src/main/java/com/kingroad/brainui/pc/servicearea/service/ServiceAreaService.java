@@ -56,7 +56,7 @@ public interface ServiceAreaService {
      * 主页显示 服务区能源列表 满意度及投诉列表 昨日营收列表 预警列表
      * @return 服务区
      */
-    List<ServiceAreaMainBoardDto> mainBoard();
+    ServiceAreaMainBoardVo mainBoard();
 
     /**
      * 右侧信息板数据

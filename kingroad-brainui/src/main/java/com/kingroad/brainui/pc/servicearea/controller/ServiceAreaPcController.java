@@ -28,7 +28,7 @@ public class ServiceAreaPcController {
 
     @GetMapping("mainBoard")
     @ApiOperation("首页_主页信息板")
-    public JsonResult<List<ServiceAreaMainBoardDto>> mainBoard(){
+    public JsonResult<ServiceAreaMainBoardVo> mainBoard(){
         return JsonResult.ok(this.service.mainBoard());
     }
 
@@ -39,10 +39,10 @@ public class ServiceAreaPcController {
         return JsonResult.ok(this.service.rightBoard());
     }
 
-    @GetMapping("serviceAreaStatistics")
-    @ApiOperation("首页_左侧下拉服务区")
-    public JsonResult<ServiceAreaStatisticsDto> getServiceAreaStatistics(){
-        return JsonResult.ok(this.service.getServiceAreaStatistics());
-    }
+//    @GetMapping("serviceAreaStatistics")
+//    @ApiOperation("首页_左侧下拉服务区")
+//    public JsonResult<ServiceAreaStatisticsDto> getServiceAreaStatistics(){
+//        return JsonResult.ok(this.service.getServiceAreaStatistics());
+//    }
 
 }

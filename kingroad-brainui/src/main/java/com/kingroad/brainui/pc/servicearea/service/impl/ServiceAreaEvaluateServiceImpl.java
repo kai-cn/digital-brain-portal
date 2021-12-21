@@ -43,24 +43,18 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
             return Collections.emptyList();
         }
 
-        return serviceAreaInfoMap.keySet().stream().filter(v -> {
+        return serviceAreaInfoMap.values().stream().filter(serviceAreaInfo -> {
             // 筛选上行数据
-            ServiceAreaInfo serviceAreaInfo = serviceAreaInfoMap.get(v);
-            if(BeanUtil.isEmpty(serviceAreaInfo)){
-                return false;
-            }
-            return "1".equals(serviceAreaInfo.getDirection());
-        }).map(key -> {
+            return !BeanUtil.isEmpty(serviceAreaInfo) && "1".equals(serviceAreaInfo.getDirection());
+        }).map(serviceAreaInfo -> {
             ServiceAreaEvaluateDto serviceAreaEvaluateDto = new ServiceAreaEvaluateDto();
-            // 基础信息实体类
-            ServiceAreaInfo serviceAreaInfo = serviceAreaInfoMap.get(key);
             // 满意度对象
-            ServiceAreaEvaluate serviceAreaEvaluate = stringServiceAreaEvaluateMap.get(key);
-            if(BeanUtil.isEmpty(serviceAreaEvaluate)){
+            ServiceAreaEvaluate serviceAreaEvaluate = stringServiceAreaEvaluateMap.get(serviceAreaInfo.getServiceCode());
+            if (BeanUtil.isEmpty(serviceAreaEvaluate)) {
                 return serviceAreaEvaluateDto;
             }
 
-            if(!BeanUtil.isEmpty(serviceAreaEvaluate) && !BeanUtil.isEmpty(serviceAreaInfo)){
+            if (!BeanUtil.isEmpty(serviceAreaEvaluate) && !BeanUtil.isEmpty(serviceAreaInfo)) {
                 serviceAreaEvaluateDto.setSatisfaction(serviceAreaEvaluate.getSatisfaction());
                 serviceAreaEvaluateDto.setComplainHandle(serviceAreaEvaluate.getComplainHandle());
                 serviceAreaEvaluateDto.setIdCard(serviceAreaInfo.getIdCard());
@@ -70,7 +64,7 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
                 serviceAreaEvaluateDto.setLongitude(serviceAreaInfo.getLongitude());
 
                 Double satisfaction = null;
-                if(!StrUtil.isEmpty(serviceAreaEvaluate.getSatisfaction())){
+                if (!StrUtil.isEmpty(serviceAreaEvaluate.getSatisfaction())) {
                     satisfaction = Double.parseDouble(serviceAreaEvaluate.getSatisfaction().substring(0, serviceAreaEvaluate.getSatisfaction().indexOf("%")));
                 }
                 serviceAreaEvaluateDto.setType(ServiceAreaEvaluateTypeEnum.getSatisfactionType(satisfaction));
@@ -87,9 +81,9 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
             log.error("method:getServiceAreaTotalEvaluate(), 满意度数据不存在");
             return evaluate;
         }
-
-        serviceAreaEvaluateMap.keySet().stream().filter(v -> !"statistics".equals(v) && !"complainHandle".equals(v) && !"satisfaction".equals(v)).forEach(key -> {
-            ServiceAreaEvaluate serviceAreaEvaluate = serviceAreaEvaluateMap.get(key);
+        serviceAreaEvaluateMap.entrySet().stream()
+                .filter(v -> !"statistics".equals(v.getKey()) && !"complainHandle".equals(v.getKey()) && !"satisfaction".equals(v.getKey())).forEach(entity -> {
+            ServiceAreaEvaluate serviceAreaEvaluate = entity.getValue();
             if(!BeanUtil.isEmpty(serviceAreaEvaluate)){
                 evaluate.setService((evaluate.getService() == null ? Integer.valueOf(0) : evaluate.getService()) + serviceAreaEvaluate.getService());
                 evaluate.setEnvironment((evaluate.getEnvironment() == null ? Integer.valueOf(0) : evaluate.getEnvironment()) + serviceAreaEvaluate.getEnvironment());
