@@ -1,7 +1,9 @@
 package com.kingroad.brainui.config.redis;
 
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -63,8 +65,10 @@ public class RedisConfiguration {
         //om.enableDefaultTyping(ObjectMapper.DefaultTyping.NON_FINAL);
         jacksonSeial.setObjectMapper(om);*/
 		ObjectMapper om = new ObjectMapper();
-		om.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-		om.registerModule(new JavaTimeModule());
+        om.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        om.registerModule(new JavaTimeModule());
+        om.registerModule(new SimpleModule());
+        om.activateDefaultTyping(om.getPolymorphicTypeValidator(), ObjectMapper.DefaultTyping.NON_FINAL, JsonTypeInfo.As.PROPERTY);
 		// 值采用json序列化
 		// template.setValueSerializer(jacksonSeial);
 		template.setValueSerializer(new GenericJackson2JsonRedisSerializer(om));
@@ -103,8 +107,10 @@ public class RedisConfiguration {
         jacksonSeial.setObjectMapper(om);*/
 
 		ObjectMapper om = new ObjectMapper();
-		om.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-		om.registerModule(new JavaTimeModule());
+        om.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        om.registerModule(new JavaTimeModule());
+        om.registerModule(new SimpleModule());
+        om.activateDefaultTyping(om.getPolymorphicTypeValidator(), ObjectMapper.DefaultTyping.NON_FINAL, JsonTypeInfo.As.PROPERTY);
 		// 值采用json序列化
 		// template.setValueSerializer(jacksonSeial);
 		template.setValueSerializer(new GenericJackson2JsonRedisSerializer(om));
