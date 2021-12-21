@@ -73,9 +73,9 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
             return serviceAreaTotalRevenue;
         }
 
-        AtomicReference<BigDecimal> totalCash = new AtomicReference<>();
+        AtomicReference<BigDecimal> totalCash = new AtomicReference<>(new BigDecimal("0.00"));
         serviceAreaRevenueMap.forEach((key, value) -> {
-            if(BeanUtil.isEmpty(value)){
+            if(!BeanUtil.isEmpty(value)){
                 totalCash.updateAndGet(v -> v.add(value.getCashYesterday()));
             }
         });

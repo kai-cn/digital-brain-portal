@@ -81,7 +81,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         // 获取服务区营收数据
         Map<String, ServiceAreaRevenue> serviceAreaRevenueMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaRevenue.class);
         // 获取服务器满意度数据
-        Map<String, ServiceAreaEvaluate> stringServiceAreaEvaluateMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaEvaluate.class);
+        JSONObject evaluateJsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_EVALUATE);
         // 获取服务器预警状态数据
         JSONObject cacheJsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_STATUS);
         // 查询服务区基础信息
@@ -101,7 +101,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             // 转成营收实体类
             ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.get(value.getServiceCode());
             // 满意度对象
-            ServiceAreaEvaluate serviceAreaEvaluate = stringServiceAreaEvaluateMap.get(value.getServiceCode());
+            ServiceAreaEvaluate serviceAreaEvaluate = evaluateJsonObject.getObject(value.getServiceCode(), ServiceAreaEvaluate.class);
 
             serviceAreaMainBoardDto.setWarnStatus(statusObject == null ? 0 : Integer.parseInt(String.valueOf(statusObject)));
             serviceAreaMainBoardDto.setVehicleStatus(jsonObject.size() > 0 ? 1 : 0);

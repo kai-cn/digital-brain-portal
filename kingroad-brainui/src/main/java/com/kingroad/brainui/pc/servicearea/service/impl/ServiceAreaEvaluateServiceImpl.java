@@ -3,6 +3,9 @@ package com.kingroad.brainui.pc.servicearea.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONObject;
+import com.fxkj.entity.ServiceEvaluateDo;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.enums.ServiceAreaEvaluateTypeEnum;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaEvaluate;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
@@ -32,8 +35,8 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
     @Override
     public List<ServiceAreaEvaluateDto> getServiceAreaEvaluateList() {
         // 获取服务器满意度数据
-        Map<String, ServiceAreaEvaluate> stringServiceAreaEvaluateMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaEvaluate.class);
-        if (MapUtil.isEmpty(stringServiceAreaEvaluateMap)){
+        JSONObject evaluateJsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_EVALUATE);
+        if (MapUtil.isEmpty(evaluateJsonObject)){
             return Collections.emptyList();
         }
 
@@ -49,7 +52,7 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
         }).map(serviceAreaInfo -> {
             ServiceAreaEvaluateDto serviceAreaEvaluateDto = new ServiceAreaEvaluateDto();
             // 满意度对象
-            ServiceAreaEvaluate serviceAreaEvaluate = stringServiceAreaEvaluateMap.get(serviceAreaInfo.getServiceCode());
+            ServiceAreaEvaluate serviceAreaEvaluate = evaluateJsonObject.getObject(serviceAreaInfo.getServiceCode(), ServiceAreaEvaluate.class);
             if (BeanUtil.isEmpty(serviceAreaEvaluate)) {
                 return serviceAreaEvaluateDto;
             }
@@ -76,14 +79,15 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
     @Override
     public ServiceAreaTotalEvaluateDto getServiceAreaTotalEvaluate() {
         ServiceAreaTotalEvaluateDto evaluate = new ServiceAreaTotalEvaluateDto();
-        Map<String, ServiceAreaEvaluate> serviceAreaEvaluateMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaEvaluate.class);
+        JSONObject evaluateJsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_EVALUATE);
+        Map<String, Object> serviceAreaEvaluateMap = evaluateJsonObject.getInnerMap();
         if(MapUtil.isEmpty(serviceAreaEvaluateMap)){
             log.error("method:getServiceAreaTotalEvaluate(), 满意度数据不存在");
             return evaluate;
         }
         serviceAreaEvaluateMap.entrySet().stream()
-                .filter(v -> !"statistics".equals(v.getKey()) && !"complainHandle".equals(v.getKey()) && !"satisfaction".equals(v.getKey())).forEach(entity -> {
-            ServiceAreaEvaluate serviceAreaEvaluate = entity.getValue();
+                .filter(v -> !"complainHandle".equals(v.getKey()) && !"satisfaction".equals(v.getKey())).forEach(entity -> {
+            ServiceEvaluateDo serviceAreaEvaluate = (ServiceEvaluateDo)entity.getValue();
             if(!BeanUtil.isEmpty(serviceAreaEvaluate)){
                 evaluate.setService((evaluate.getService() == null ? Integer.valueOf(0) : evaluate.getService()) + serviceAreaEvaluate.getService());
                 evaluate.setEnvironment((evaluate.getEnvironment() == null ? Integer.valueOf(0) : evaluate.getEnvironment()) + serviceAreaEvaluate.getEnvironment());
@@ -94,8 +98,8 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
                 evaluate.setPark((evaluate.getPark() == null ? Integer.valueOf(0) : evaluate.getPark()) + serviceAreaEvaluate.getPark());
             }
         });
-        evaluate.setComplainHandle(serviceAreaEvaluateMap.get("complainHandle").getComplainHandle());
-        evaluate.setSatisfaction(serviceAreaEvaluateMap.get("satisfaction").getSatisfaction());
+        evaluate.setComplainHandle(String.valueOf(serviceAreaEvaluateMap.get("complainHandle")));
+        evaluate.setSatisfaction(String.valueOf(serviceAreaEvaluateMap.get("satisfaction")));
         evaluate.setTotalComplaint(evaluate.getEnvironment() + evaluate.getService() + evaluate.getFacilities() + evaluate.getFood() + evaluate.getManage() + evaluate.getOther() + evaluate.getPark());
         return evaluate;
     }
@@ -103,14 +107,13 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
     @Override
     public ServiceAreaTotalEvaluateDto getPopupEvaluate(BaseRequestParam param) {
         ServiceAreaTotalEvaluateDto serviceAreaTotalEvaluateDto = new ServiceAreaTotalEvaluateDto();
-        Map<String, ServiceAreaEvaluate> serviceAreaEvaluateMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaEvaluate.class);
-        ServiceAreaEvaluate serviceAreaEvaluate = serviceAreaEvaluateMap.get(param.getServiceCode());
-        if(BeanUtil.isEmpty(serviceAreaEvaluate)){
-            return serviceAreaTotalEvaluateDto;
+        JSONObject evaluateJsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_EVALUATE);
+        ServiceEvaluateDo serviceAreaEvaluate = (ServiceEvaluateDo)evaluateJsonObject.getInnerMap().get(param.getServiceCode());
+        if(serviceAreaEvaluate != null){
+           BeanCopyUtil.copyProperties(serviceAreaEvaluate, serviceAreaTotalEvaluateDto);
+           serviceAreaTotalEvaluateDto.setTotalComplaint(serviceAreaEvaluate.getEnvironment() + serviceAreaEvaluate.getService() + serviceAreaEvaluate.getFacilities()
+                   + serviceAreaEvaluate.getFood() + serviceAreaEvaluate.getManage() + serviceAreaEvaluate.getOther() + serviceAreaEvaluate.getPark());
         }
-        BeanCopyUtil.copyProperties(serviceAreaEvaluate, serviceAreaTotalEvaluateDto);
-        serviceAreaTotalEvaluateDto.setTotalComplaint(serviceAreaEvaluate.getEnvironment() + serviceAreaEvaluate.getService() + serviceAreaEvaluate.getFacilities()
-                + serviceAreaEvaluate.getFood() + serviceAreaEvaluate.getManage() + serviceAreaEvaluate.getOther() + serviceAreaEvaluate.getPark());
         return serviceAreaTotalEvaluateDto;
     }
 }
