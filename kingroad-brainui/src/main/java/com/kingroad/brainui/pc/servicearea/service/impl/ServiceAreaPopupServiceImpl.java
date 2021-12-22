@@ -1,6 +1,7 @@
 package com.kingroad.brainui.pc.servicearea.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
@@ -74,8 +75,9 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
         }).collect(Collectors.toList());
 
         // 从redis中获取数据
+        String yearMonthDay = DateUtil.format(new Date(), "yyyyMMdd");
         ServiceAreaPopupTrafficFlowDto serviceAreaPopupTrafficFlowDto = new ServiceAreaPopupTrafficFlowDto();
-        JSONObject trafficFlowObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_DAY_CAR_FLOW);
+        JSONObject trafficFlowObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_UNLATERAL_DAY_CAR_FLOW + yearMonthDay);
         JSONObject rankingObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_DAY_CAR_FLOW_RANK);
         if(trafficFlowObject == null || rankingObject == null){
             log.warn("trafficFlow or ranking is not data");

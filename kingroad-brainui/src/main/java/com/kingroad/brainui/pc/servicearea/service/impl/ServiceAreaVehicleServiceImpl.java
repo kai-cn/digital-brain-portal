@@ -40,9 +40,8 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
 
         // 存放服务区对应的上下行数据
         Map<String, List<ServiceAreaVehicleDto>> map = new HashMap<>(16);
-        String yearMonthDay = DateUtil.format(new Date(), "yyyyMMdd");
         serviceAreaInfoMap.forEach((key, value) -> {
-            JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key + yearMonthDay);
+            JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key);
             List<ServiceAreaVehicleDto> list = new ArrayList<>();
             ServiceAreaVehicleDto vehicleDto = new ServiceAreaVehicleDto();
             // 服务区信息
@@ -108,9 +107,8 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
         }).collect(Collectors.toList());
 
         Map<String, Object> totalMap = new HashMap<>(16);
-        String yearMonthDay = DateUtil.format(new Date(), "yyyyMMdd");
         keyList.forEach(key -> {
-            JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key + yearMonthDay);
+            JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key);
             if(jsonObject == null || jsonObject.size() <= 0){
                 return ;
             }
@@ -157,9 +155,8 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
         AtomicInteger hazardousGoodsFreightAtomic = new AtomicInteger(0);
         Map<String, Object> map = new HashMap<>(16);
         // 将所有车牌号信息存入map
-        String yearMonthDay = DateUtil.format(new Date(), "yyyyMMdd");
         cacheBasicMap.keySet().forEach(key ->{
-            JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key + yearMonthDay);
+            JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key);
             if(jsonObject == null || jsonObject.size() <= 0){
                 return ;
             }

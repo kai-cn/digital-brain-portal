@@ -90,13 +90,12 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         if (MapUtil.isEmpty(serviceAreaInfoMap)){
             return serviceAreaMainBoardVo;
         }
-        String yearMonthDay = DateUtil.format(new Date(), "yyyyMMdd");
         Map<String, List<ServiceAreaMainBoardDto>> map = new HashMap<>(16);
         serviceAreaInfoMap.forEach((key, value) -> {
             List<ServiceAreaMainBoardDto> list = new ArrayList<>();
             ServiceAreaMainBoardDto serviceAreaMainBoardDto = new ServiceAreaMainBoardDto();
             // 两客一危
-            JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key + yearMonthDay);
+            JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key);
             // 预警状态
             Object statusObject = cacheJsonObject.get(value.getServiceCode());
             // 转成营收实体类
