@@ -376,6 +376,9 @@ public class PcVideoCloudController {
                 dto.setRightId(rightId);
                 //获取设备名称
                 JSONObject jsonByHashCache = cache.getJsonByHashCache(ElectromechanicalConstant.MONITOR_RESOURCE_CACHE, dto.getDeviceId());
+                if (jsonByHashCache == null || jsonByHashCache.isEmpty()){
+                    continue;
+                }
                 String videoName = jsonByHashCache.getString("name");
                 String cameraType = jsonByHashCache.getString("cameraType");
                 String status = jsonByHashCache.getString("status");
