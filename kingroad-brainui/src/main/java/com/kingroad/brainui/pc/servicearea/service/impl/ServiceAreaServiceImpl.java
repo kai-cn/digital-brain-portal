@@ -1,6 +1,7 @@
 package com.kingroad.brainui.pc.servicearea.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
@@ -89,13 +90,13 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         if (MapUtil.isEmpty(serviceAreaInfoMap)){
             return serviceAreaMainBoardVo;
         }
-
+        String yearMonthDay = DateUtil.format(new Date(), "yyyyMMdd");
         Map<String, List<ServiceAreaMainBoardDto>> map = new HashMap<>(16);
         serviceAreaInfoMap.forEach((key, value) -> {
             List<ServiceAreaMainBoardDto> list = new ArrayList<>();
             ServiceAreaMainBoardDto serviceAreaMainBoardDto = new ServiceAreaMainBoardDto();
             // 两客一危
-            JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key);
+            JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key + yearMonthDay);
             // 预警状态
             Object statusObject = cacheJsonObject.get(value.getServiceCode());
             // 转成营收实体类

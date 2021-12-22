@@ -1,6 +1,7 @@
 package com.kingroad.brainui.pc.servicearea.dto;
 
 
+import cn.hutool.core.util.StrUtil;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -21,4 +22,7 @@ public class VehicleInfoDto {
 
     @ApiModelProperty("滞留时间")
     private Long residenceTime;
+
+    @ApiModelProperty("车辆类型：1：班车客运  2：包车客运 3:危险品货运")
+    private Integer type;
 }
