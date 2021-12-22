@@ -284,9 +284,12 @@ public class PcVideoCloudController {
         if(tunnelDetailDto.getLevel()==null){tunnelDetailDto.setLevel("");}
         if(tunnelDetailDto.getLevelDate()==null){
             tunnelDetailDto.setLevelDate("");
-        }else{
-            tunnelDetailDto.setLevelDate(DateUtils.parseDateToStr("yyyy年MM月dd日", new Date(Long.valueOf(tunnelDetailDto.getLevelDate()))));
+        }else {
+            tunnelDetailDto.setLevelDate(tunnelDetailDto.getLevelDate().substring(0,10));
         }
+        /*else{
+            tunnelDetailDto.setLevelDate(DateUtils.parseDateToStr("yyyy年MM月dd日", new Date(Long.valueOf(tunnelDetailDto.getLevelDate()))));
+        }*/
 
 
         dataDto.setTunnelData(tunnelDetailDto);

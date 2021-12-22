@@ -2,6 +2,7 @@ package com.kingroad.brainui.web.realTimeTraffic.dto;
 
 import java.util.List;
 
+import com.kingroad.brainui.pc.cacheEntity.section.LocationPlatformCache;
 import com.kingroad.brainui.web.locationPlatform.dto.EquipmentDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -17,7 +18,7 @@ public class RealTimeTrafficStaticDto {
 	private int positionCarNum;
 
 	@ApiModelProperty("定位车辆列表")
-	private List<EquipmentDto> positionCarList;
+	private List<LocationPlatformCache> positionCarList;
 
 	@ApiModelProperty("交通管制数量")
 	private int trafficControlNum;

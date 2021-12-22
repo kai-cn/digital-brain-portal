@@ -3,7 +3,9 @@ package com.kingroad.brainui.pc.cacheEntity.section.inside;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
  * @Author: jiaokunpeng
@@ -12,6 +14,8 @@ import lombok.Data;
  * @version: 1.0
  */
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 @ApiModel(description = "昨日第一内部类")
 public class FirstInsideDto {
     @ApiModelProperty("总数")
