@@ -7,6 +7,7 @@ import com.kingroad.brainui.pc.cacheEntity.business.CacheConstructManage;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheEquipmentOnline;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheInvestmentProgress;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.CacheAllCarFlow;
+import com.kingroad.brainui.pc.cacheEntity.toll.CacheScreenAllCarFlow;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenConstructDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenInvestmentDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenOnlineDto;
@@ -155,24 +156,34 @@ public class BigScreenController {
     @ApiOperation("全路网当日车流量")
     public JsonResult<BigScreenLeftFlowDataDto> getBigScreenLeftFlowData() {
 
-//        获取省界车流量缓存
-//        BoundaryCityFlowRankCache boundaryCityFlowRankCache = RedisCacheConvertUtils.getCache(BoundaryCityFlowRankCache.class);
-//        List<BoundaryCityInsideDto> boundaryFlowList = boundaryCityFlowRankCache.getBoundaryFlowList();
-//        int flowIn = boundaryFlowList.stream().mapToInt(dto -> Integer.parseInt(dto.getFlowIn())).sum();
-//        int flowOut = boundaryFlowList.stream().mapToInt(dto -> Integer.parseInt(dto.getFlowOut())).sum();
-////
-//        RedisCacheConvertUtils.getCacheWithSuffix(() ->BoundaryCityFlowRankCache.class,"123");
-//        //获取收费站客车货车车流量缓存
-//        Map<String, CacheTollDayFlow> carFlowMap = RedisCacheConvertUtils.getCacheToMap(CacheTollDayFlow.class);
-//        //获取收费站出入口车流量缓存
-//        Map<String, CacheTollInAndOutFlow> inAndOutFlowMap = RedisCacheConvertUtils.getCacheToMap(CacheTollInAndOutFlow.class);
+//        CacheScreenAllCarFlow cache = RedisCacheConvertUtils.getCache(CacheScreenAllCarFlow.class);
+//
+//        double carFlow = Double.parseDouble(cache.getCarFlow());
+//        double truckFlow = Double.parseDouble(cache.getTruckFlow());
+//        double flow = carFlow + truckFlow;
+//        DecimalFormat decimalFormat = new DecimalFormat("0.0");
+//        String car = (decimalFormat.format(carFlow * 10 / flow));
+//        String truck = (decimalFormat.format(truckFlow * 10 / flow));
+//
+//
+//        BigScreenLeftFlowDataDto bigScreenLeftFlowDataDto = new BigScreenLeftFlowDataDto();
+//        bigScreenLeftFlowDataDto.setCarFlow(cache.getCarFlow());
+//        bigScreenLeftFlowDataDto.setDayFlow(cache.getCarFlow() + cache.getTruckFlow());
+//        bigScreenLeftFlowDataDto.setEtcFlow(cache.getEtcFlow());
+//        bigScreenLeftFlowDataDto.setInProvince(cache.getInJxFlow());
+//        bigScreenLeftFlowDataDto.setMtcFlow(cache.getMtcFlow());
+//        bigScreenLeftFlowDataDto.setOutProvince(cache.getOutJxFlow());
+//        bigScreenLeftFlowDataDto.setProportion(car + ":" + truck);
+//        bigScreenLeftFlowDataDto.setTollInFlow(cache.getTollInFlow());
+//        bigScreenLeftFlowDataDto.setTollOutFlow(cache.getTollOutFlow());
+//        bigScreenLeftFlowDataDto.setTruckFlow(cache.getTruckFlow());
 
         CacheAllCarFlow cache = RedisCacheConvertUtils.getCache(CacheAllCarFlow.class);
-
         int carFlow = 2987776;
         int truckFlow = 1324335;
         int flow = 4312111;
         DecimalFormat decimalFormat = new DecimalFormat("0.0");
+
         String car = (decimalFormat.format((double) carFlow * 10 / (double) flow));
         String truck = (decimalFormat.format((double) truckFlow * 10 / (double) flow));
         BigScreenLeftFlowDataDto bigScreenLeftFlowDataDtoTest = new BigScreenLeftFlowDataDto();
@@ -182,11 +193,10 @@ public class BigScreenController {
         bigScreenLeftFlowDataDtoTest.setProportion(car + ":" + truck);
         bigScreenLeftFlowDataDtoTest.setInProvince("234325");
         bigScreenLeftFlowDataDtoTest.setOutProvince("126854");
+        bigScreenLeftFlowDataDtoTest.setTollInFlow("453214");
+        bigScreenLeftFlowDataDtoTest.setTollOutFlow("345356");
         bigScreenLeftFlowDataDtoTest.setEtcFlow("2608976");
         bigScreenLeftFlowDataDtoTest.setMtcFlow("1632423");
-        bigScreenLeftFlowDataDtoTest.setTollInFlow("3908276");
-        bigScreenLeftFlowDataDtoTest.setTollOutFlow("2342544");
-
         return JsonResult.ok(bigScreenLeftFlowDataDtoTest);
     }
 

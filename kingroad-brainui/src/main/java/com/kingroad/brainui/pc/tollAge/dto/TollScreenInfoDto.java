@@ -26,7 +26,7 @@ public class TollScreenInfoDto {
     @ApiModelProperty("收费站名称")
     private String tollName;
 
-    @ApiModelProperty("关闭类型（1：出入口关闭，2：入口关闭；3：出口关闭；4：正常）")
+    @ApiModelProperty("关闭类型（00：出入口关闭，01：入口关闭；10：出口关闭；11：正常）")
     private String closeType;
 
     @ApiModelProperty("拥堵状态 1:通畅；2：缓行；3：拥堵")
