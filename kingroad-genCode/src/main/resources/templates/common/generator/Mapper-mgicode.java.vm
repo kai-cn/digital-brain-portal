@@ -1,0 +1,78 @@
+package ${package}.mapper;
+
+import com.kuiren.common.mybatis.mapper.BaseMapper;
+import com.kuiren.common.page.Page;
+import ${package}.domain.${className};
+import org.apache.ibatis.annotations.*;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * ${comments}
+ *
+ * @author ${author}
+ * @date ${datetime}
+ */
+
+@Mapper
+@Component(value = "${classname}Mapper")
+public interface ${className}Mapper extends BaseMapper<${className}> {
+
+    public default Map<String, String> getPropColsMap() {
+        return ${className}.Fields.propColsMap;
+    }
+
+    String tableName = ${className}.Fields.tableName;
+    String PkName = ${className}.Fields.PkName;
+    String PkColName = ${className}.Fields.PkColName;
+
+    String whereStr = "<where> 1= 1 "
+        #foreach($column in $columns)
+                + " <if test='page.meta.$column.attrname != null and page.meta.$column.attrname.trim() != \"\"'>and #if($column.attrType==
+            "Integer" || $column.columnName == $pk.columnName) a.$column.columnName = #{page.meta.$column.attrname} #end  #if($column.attrType==
+            "String" && $column.columnName != $pk.columnName) a.$column.columnName like concat('%',#{page.meta.$column.attrname},'%') #end #if($column.attrType==
+            "Date" ) a.$column.columnName between #{page.meta.$column.attrname} and DATE_ADD(#{page.meta.$column.attrname},INTERVAL 1 DAY) #end  </if>"
+        #end
+            + " </where> ";
+    String innerTableNames = " select  a.*  from " + tableName + "  a ";
+    String countTableNames = " select count(*) from " + tableName + "  a ";
+    String pageStr = " <if test='page.orderStr !=null'> order by #{page.orderStr} </if>"
+            + " <if test='page.needPage ==true '>  limit #{page.startRow}, #{page.pageSize}  </if> ";
+
+    // 所有的列名
+    String allColumnName = "#foreach($column in $columns)#if( $column.columnName != $pk.columnName),#end $column.columnName#end";
+    // 实体关联的所有属性名
+    String allFieldsNameWithEntity = "#foreach($column in $columns)#if( $column.columnName != $pk.columnName),#end#{e.$column.attrname}#end";
+    // 所有属性名
+    String allFieldsName = " #foreach($column in $columns)#if( $column.columnName != $pk.columnName),#end#{$column.attrname}#end";
+    // 所有列名属性名关联对
+    String setColumnFeildsPair = "#foreach($column in $columns)#if( $column.columnName != $pk.columnName),#end$column.columnName = #{$column.attrname}#end";
+
+    @Select({"<script> ", innerTableNames, whereStr, pageStr, "</script>"})
+    @Results({
+        #foreach($column in $columns)
+                @Result(property = "$column.attrname", column = "$column.columnName"),
+        #end
+    })
+    List<${className}> findByPage(@Param("page") Page<${className}> page);
+
+    @Select({"<script>", countTableNames, whereStr, "</script>"})
+    int countByPage(@Param("page") Page<${className}> page);
+
+    @Insert({"<script>",
+            "insert into ", tableName, " (" + allColumnName + " ) values ",
+            "<foreach collection='eList' item='e' index='index' open='(' separator = '),(' close=')' > ", allFieldsNameWithEntity, "</foreach>",
+            "</script>"})
+    int insertDataList(@Param("eList") List<${className}> eList);
+
+    @Update({"update ", tableName, "set " + setColumnFeildsPair, " where id = #{id}"
+    })
+    int update(${className} e);
+
+    @Delete({"delete from ", tableName, " where id = #{id}"})
+    int deleteById(String id);
+
+}
+

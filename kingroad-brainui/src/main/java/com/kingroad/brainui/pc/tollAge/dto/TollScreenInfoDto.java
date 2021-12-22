@@ -1,0 +1,41 @@
+package com.kingroad.brainui.pc.tollAge.dto;
+
+
+import com.kingroad.brainui.pc.cacheEntity.basics.TollYdBdCache;
+import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollDayFlow;
+import com.kingroad.brainui.pc.cacheEntity.toll.TollCache;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import io.swagger.annotations.ApiOperation;
+import lombok.Data;
+
+@Data
+@ApiModel(description = "收费站屏幕信息")
+public class TollScreenInfoDto {
+
+
+    @ApiModelProperty("经度")
+    private String longitude;
+
+    @ApiModelProperty("纬度")
+    private String latitude;
+
+    @ApiModelProperty("收费站编码")
+    private String tollCode;
+
+    @ApiModelProperty("收费站名称")
+    private String tollName;
+
+    @ApiModelProperty("关闭类型（1：出入口关闭，2：入口关闭；3：出口关闭；4：正常）")
+    private String closeType;
+
+    @ApiModelProperty("拥堵状态 1:通畅；2：缓行；3：拥堵")
+    private String ydType;
+
+    @ApiModelProperty("管控状态 1:正常；2：0~30%;3:30%~60%;4:60%以上")
+    private String gkType;
+
+    @ApiModelProperty("收费站车流量排名")
+    private String tollFlowRank;
+
+}

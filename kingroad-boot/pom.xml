@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<artifactId>kingroad-digital-brain</artifactId>
+		<groupId>kingroad</groupId>
+		<version>1.0.0</version>
+	</parent>
+	<artifactId>digital-brain</artifactId>
+	<dependencies>
+		<!--引入子模块 -->
+		<dependency>
+			<groupId>kingroad</groupId>
+			<artifactId>kingroad-brain-bkmgt</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>kingroad</groupId>
+			<artifactId>kingroad-brainui</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>kingroad</groupId>
+			<artifactId>kingroad-x951-generator</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+
+		<!-- spring单元测试框架 -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+		</dependency>
+		<!-- 锦路日志框架 -->
+		<dependency>
+			<groupId>kingroad</groupId>
+			<artifactId>kingroad-logger</artifactId>
+		</dependency>
+		<!-- mybatis类型转换处理器 -->
+		<dependency>
+			<groupId>org.mybatis</groupId>
+			<artifactId>mybatis-typehandlers-jsr310</artifactId>
+			<version>1.0.2</version>
+		</dependency>
+	</dependencies>
+
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+				<version>${spring.boot.version}</version>
+				<executions>
+					<execution>
+						<goals>
+							<goal>repackage</goal><!--可以把依赖的包都打包到生成的Jar包中 -->
+						</goals>
+					</execution>
+				</executions>
+				<configuration>
+					<includeSystemScope>true</includeSystemScope>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+</project>

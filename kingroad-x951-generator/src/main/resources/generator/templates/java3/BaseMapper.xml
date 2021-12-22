@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 
+ * ${tableComment}Mapper XML
+ * @author Yan <510857289@qq.com>
+ * @date ${date?string('yyyy年MM月dd日')}
+ * @version X951代码生成器-Java基础模板3.0
+ -->
+<mapper namespace="${packageName}.mapper.${entityClassName}Mapper">
+
+</mapper>

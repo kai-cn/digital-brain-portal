@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>kingroad</groupId>
+		<artifactId>kingroad-digital-brain</artifactId>
+		<version>1.0.0</version>
+	</parent>
+	<artifactId>kingroad-brain-bkmgt</artifactId>
+
+
+	<dependencies>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-configuration-processor</artifactId>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-undertow</artifactId>
+		</dependency>
+		<!-- druid 连接池 -->
+		<dependency>
+			<groupId>com.alibaba</groupId>
+			<artifactId>druid-spring-boot-starter</artifactId>
+		</dependency>
+		<!-- knife4j-spring-boot-starter SwaggerApi文档 -->
+		<dependency>
+			<groupId>com.github.xiaoymin</groupId>
+			<artifactId>knife4j-spring-boot-starter</artifactId>
+		</dependency>
+		<!-- google-guava -->
+		<dependency>
+			<groupId>com.google.guava</groupId>
+			<artifactId>guava</artifactId>
+		</dependency>
+
+		<!-- 锦路框架依赖 -->
+		<!-- Hibernate start 这里必须加上，默认的版本过高，原来的代码不支持jpa新的标准 -->
+		<dependency>
+			<groupId>org.hibernate</groupId>
+			<artifactId>hibernate-core</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>kingroad</groupId>
+			<artifactId>kingroad-uums</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>kingroad</groupId>
+			<artifactId>kingroad-exception</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>kingroad</groupId>
+			<artifactId>kingroad-logger</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>kingroad</groupId>
+			<artifactId>kingroad-sso-server</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>kingroad</groupId>
+			<artifactId>kingroad-todeal</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>kingroad</groupId>
+			<artifactId>kingroad-msg</artifactId>
+		</dependency>
+	</dependencies>
+
+
+</project>

@@ -1,0 +1,106 @@
+package com.kingroad.brainui.constant;
+/**
+ * PC端数字大脑redis用HASH常量池
+ * @author jiaokunpeng
+ * @date 2021年12月15日
+ */
+public interface ElectromechanicalConstantPC {
+	/**
+	 * hash缓存key名称常量
+	 */
+
+
+	/**收费站基础信息*/
+	static final String TOLL_CACHE = "TOLL_CACHE";
+
+	/**收费站基础信息*/
+	static final String CACHE_TOLLAGE_INFO = "CACHE_TOLLAGE_INFO";
+
+	/**收费站当日客车货车流量信息*/
+	static final String CACHE_TOLLAGE_DAY_FLOW = "CACHE_TOLLAGE_DAY_FLOW";
+
+	/**收费站当日客车货车流量信息*/
+	static final String CACHE_TOLLAGE_YD_TOATL = "CACHE_TOLLAGE_YD_TOATL";
+
+	/**收费站当日客车货车流量信息*/
+	static final String CACHE_TOLLAGE_CLOSE_TOTAL = "CACHE_TOLLAGE_CLOSE_TOTAL";
+
+	/**收费站当日客车货车流量信息*/
+	static final String CACHE_TOLL_CLOSE_STATISTIC = "CACHE_TOLL_CLOSE_STATISTIC";
+
+	/**收费站当日客车货车流量信息*/
+	static final String CACHE_TOLL_FEE = "CACHE_TOLL_FEE";
+
+	/**路段信息*/
+	static final String SECTION_CACHE = "SECTION_CACHE";
+
+	/**路段当日流量*/
+	static final String SECTION_TODAY_FLOW_CACHE = "SECTION_TODAY_FLOW_CACHE";
+
+	/**路段当日事故量*/
+	static final String SECTION_TODAY_ACCIDENT_CACHE = "SECTION_TODAY_ACCIDENT_CACHE";
+
+	/**路段昨日收费*/
+	static final String SECTION_YESTERDAY_FEES_CACHE = "SECTION_YESTERDAY_FEES_CACHE";
+
+	/**路段昨日第一数据*/
+	static final String SECTION_YESTERDAY_FIRST_CACHE = "SECTION_YESTERDAY_FIRST_CACHE";
+
+	/**省界、地市流量排名*/
+	static final String TOP_FLOW_CACHE = "TOP_FLOW_CACHE";
+
+	/**道路监控点资源信息*/
+	static final String MONITOR_RESOURCE_LANE = "MONITOR_RESOURCE_LANE";
+
+	/**安监数据统计*/
+	static final String CACHE_SAFETY_SUPERVISION = "CACHE_SAFETY_SUPERVISION";
+
+	/**救援详细信息*/
+	static final String CACHE_RESCUE_DETAIL = "CACHE_RESCUE_DETAIL";
+
+	/**救援车辆信息*/
+	static final String CACHE_RESCUE_CAR = "CACHE_RESCUE_CAR";
+
+	/**养护数据统计*/
+	static final String CACHE_MAINTAIN = "CACHE_MAINTAIN";
+
+	/**养护详细信息*/
+	static final String CACHE_MAINTAIN_DETAIL = "CACHE_MAINTAIN_DETAIL";
+
+	/**养护巡查车辆*/
+	static final String CACHE_MAINTAIN_CAR = "CACHE_MAINTAIN_CAR";
+
+	/**养护巡查路线*/
+	static final String CACHE_MAINTAIN_ROUTE = "CACHE_MAINTAIN_ROUTE";
+
+	/**机电数据统计*/
+	static final String CACHE_ELECTROMECHANICAL = "CACHE_ELECTROMECHANICAL";
+
+	/**机电详细信息*/
+	static final String CACHE_ELECTROMECHANICAL_DETAIL = "CACHE_ELECTROMECHANICAL_DETAIL";
+
+	/**机电巡查车辆*/
+	static final String CACHE_ELECTROMECHANICAL_CAR = "CACHE_ELECTROMECHANICAL_CAR";
+
+	/**服务区预警状态*/
+	static final String CACHE_SERVICE_STATUS = "CACHE_SERVICE_STATUS";
+
+	/**服务区信息*/
+	static final String SERVICE_AREA_CACHE = "SERVICE_AREA_CACHE";
+
+	/**服务区收银*/
+	static final String CACHE_SERVICE_CASH_YESTERDAY_WEEK = "CACHE_SERVICE_CASH_YESTERDAY_WEEK";
+
+	/**服务区满意度及投诉*/
+	static final String CACHE_SERVICE_EVALUATE = "CACHE_SERVICE_EVALUATE";
+
+	/**服务区能源*/
+	static final String CACHE_SERVICE_ENERGY = "CACHE_SERVICE_ENERGY";
+
+	/**两客一危*/
+	static final String CACHE_SERVICE_AB_VEHICLE = "CACHE_SERVICE_AB_VEHICLE_";
+
+	static final String CACHE_SERVICE_DAY_CAR_FLOW = "CACHE_SERVICE_DAY_CAR_FLOW";
+
+	static final String CACHE_SERVICE_DAY_CAR_FLOW_RANK = "CACHE_SERVICE_DAY_CAR_FLOW_RANK";
+}

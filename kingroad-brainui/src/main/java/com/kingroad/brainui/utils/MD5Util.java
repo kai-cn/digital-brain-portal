@@ -1,0 +1,31 @@
+package com.kingroad.brainui.utils;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+
+import org.springframework.util.Base64Utils;
+
+/**
+ * MD5工具类
+ * @author waltfe
+ * @create 2021年4月8日
+ */
+public class MD5Util {
+
+	public static String encryptHex(String param) throws NoSuchAlgorithmException {
+		MessageDigest md = MessageDigest.getInstance("MD5");
+		StringBuilder sb = new StringBuilder();
+		for (byte item : md.digest(param.getBytes(StandardCharsets.UTF_8))) {
+			sb.append(Integer.toHexString((item & 0xFF) | 0x100).substring(1, 3));
+		}
+		return sb.toString();
+	}
+	
+	public static String encryptBase64(String param) throws NoSuchAlgorithmException {
+		MessageDigest md = MessageDigest.getInstance("MD5");
+		byte[] bytes = md.digest(param.getBytes(StandardCharsets.UTF_8));
+		return Base64Utils.encodeToString(bytes);
+	}
+
+}

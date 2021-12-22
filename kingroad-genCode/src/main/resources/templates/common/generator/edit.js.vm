@@ -1,0 +1,40 @@
+var ${className}View = function () {
+	// js对应的后台主类
+	var mainService = "${classname}";
+	var getByIdMethod = "get${className}ById";
+	var id = urlp("id");
+	return {
+		init: function () {
+			this.initForm();
+			this.initEvent();
+		},
+
+		initEvent: function () {
+			$("#btnClose").click(function () {
+				parent.${className}Obj.closeWin();
+			});
+		},
+
+		// 初始化编辑页面
+		initForm: function () {
+			var m = this;
+			var url = getUrlEx(mainService, getByIdMethod, {"id": id});
+			//alert(url);
+			$.get(url, function (d1) {
+				var d = d1.data;
+				// 给各个控件赋值
+				//$("#state").text(dictName(window.allstates, d.state) || "");
+				#foreach ($column in $columns)
+					$("#$column.attrname").text(d.$column.attrname|| "");
+				#end
+			});
+
+		}
+	}
+}
+
+// 页面加载完成之后，执行初始化事件
+$(function () {
+	window.${className}ViewObj = ${className}View();
+	window.${className}ViewObj.init();
+});

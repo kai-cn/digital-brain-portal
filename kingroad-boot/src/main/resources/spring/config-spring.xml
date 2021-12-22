@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans default-lazy-init="true"
+       xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:aop="http://www.springframework.org/schema/aop"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:tx="http://www.springframework.org/schema/tx" xmlns:p="http://www.springframework.org/schema/p"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+     http://www.springframework.org/schema/beans/spring-beans.xsd
+     http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop.xsd
+     http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+     http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx.xsd">
+
+    <description>主配置</description>
+    <aop:aspectj-autoproxy/>
+    <context:annotation-config/>
+    <!--    <context:component-scan base-package="com.mgicode"/>-->
+    <!-- 注意: 这里不能用import来组织其他辅助配置文件。 因为import要求WEB资源一定是以目录的方式存在的，这样会导致无法支持非解压方式的EAR/WAR部署。 -->
+    <!--    <bean id="applicationContextFactory" class="com.kuiren.spring.context.ApplicationContextFactory" lazy-init="false"/>-->
+    <!--    <bean id="ctplSpringInit" class="cn.ctpl.db.spring.SpringInit" lazy-init="false"/>-->
+    <!--    <bean id="mgicodeSpringInit" class="com.kuiren.common.spring.SpringInit" lazy-init="false"/>-->
+
+    <!-- 属性配置 -->
+    <!--    <bean class="com.kuiren.spring.config.NestedPropertyPlaceholderConfigurer">-->
+    <!--        <property name="order" value="-2147483648"/>&lt;!&ndash; 最高优先级 &ndash;&gt;-->
+    <!--        <property name="preLocations" value="classpath*:config.properties"/>-->
+    <!--        <property name="locationPaths"-->
+    <!--                  value="classpath*:dbConfig/config-mysql.properties,classpath*:/META-INF/config/*.properties,classpath*:config-security.properties, classpath*:config-authentication.properties"/>-->
+    <!--&lt;!&ndash;        classpath*:dbConfig/config-${mgicode.dbType}.properties&ndash;&gt;-->
+    <!--    </bean>-->
+    <!--    <bean id="dataSource" class="com.mchange.v2.c3p0.ComboPooledDataSource" primary="true">-->
+    <!--        &lt;!&ndash; 指定连接数据库的驱动 &ndash;&gt;-->
+    <!--        <property name="driverClass" value="${mgicode.dataSource.jdbc.driver}"/>-->
+    <!--        &lt;!&ndash; 指定连接数据库的URL &ndash;&gt;-->
+    <!--        <property name="jdbcUrl" value="${mgicode.dataSource.jdbc.url}"/>-->
+    <!--        &lt;!&ndash; 指定连接数据库的用户名 &ndash;&gt;-->
+    <!--        <property name="user" value="${mgicode.dataSource.jdbc.user}"/>-->
+    <!--        &lt;!&ndash; 指定连接数据库的密码 &ndash;&gt;-->
+    <!--        <property name="password" value="${mgicode.dataSource.jdbc.password}"/>-->
+    <!--        &lt;!&ndash; 指定连接池中保留的最大连接数. Default:15 &ndash;&gt;-->
+    <!--        <property name="maxPoolSize" value="100"/>-->
+    <!--        &lt;!&ndash; 指定连接池中保留的最小连接数 &ndash;&gt;-->
+    <!--        <property name="minPoolSize" value="2"/>-->
+    <!--        &lt;!&ndash; 指定连接池的初始化连接数 取值应在minPoolSize 与 maxPoolSize 之间.Default:3 &ndash;&gt;-->
+    <!--        <property name="initialPoolSize" value="20"/>-->
+    <!--        &lt;!&ndash; 最大空闲时间,60秒内未使用则连接被丢弃。若为0则永不丢弃。 Default:0 &ndash;&gt;-->
+    <!--        <property name="maxIdleTime" value="600"/>-->
+    <!--        &lt;!&ndash; 当连接池中的连接耗尽的时候c3p0一次同时获取的连接数. Default:3 &ndash;&gt;-->
+    <!--        <property name="acquireIncrement" value="5"/>-->
+    <!--        &lt;!&ndash; JDBC的标准,用以控制数据源内加载的PreparedStatements数量。 但由于预缓存的statements属于单个connection而不是整个连接池所以设置这个参数需要考虑到多方面的因数.如果maxStatements与maxStatementsPerConnection均为0,则缓存被关闭。Default:0 &ndash;&gt;-->
+    <!--        <property name="maxStatements" value="5"/>-->
+    <!--        &lt;!&ndash; 每60秒检查所有连接池中的空闲连接.Default:0 &ndash;&gt;-->
+    <!--        <property name="idleConnectionTestPeriod" value="60"/>-->
+    <!--    </bean>-->
+
+    <!-- 读取JDBC的配置-->
+    <!--    <bean id="propertyConfigurer" class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">-->
+    <!--        <property name="locations" >-->
+    <!--            <list>-->
+    <!--                <value>classpath:config.properties</value>-->
+    <!--                <value>classpath*:/META-INF/config/*.properties</value>-->
+    <!--            </list>-->
+    <!--      </property>-->
+    <!--    </bean>-->
+    <!--    &lt;!&ndash; 配置数据源，从上面配置文件读取&ndash;&gt;-->
+    <!--    <bean id="dataSource" class="com.alibaba.druid.pool.DruidDataSource" init-method="init" destroy-method="close">-->
+    <!--        <property name="driverClassName" value="com.mysql.jdbc.Driver" />-->
+    <!--        <property name="url" value="${mgicode.dataSource.jdbc.url}" />-->
+    <!--        <property name="username" value="${mgicode.dataSource.jdbc.user}" />-->
+    <!--        <property name="password" value="${mgicode.dataSource.jdbc.password}" />-->
+
+    <!--==============DRUID连接池相关配置==================-->
+
+    <!--        &lt;!&ndash;初始化时建立物理连接的个数&ndash;&gt;-->
+    <!--        <property name="initialSize" value="2"/>-->
+    <!--        &lt;!&ndash;最小连接池数量&ndash;&gt;-->
+    <!--        <property name="minIdle" value="10"/>-->
+    <!--        &lt;!&ndash;最大连接池数量&ndash;&gt;-->
+    <!--        <property name="maxActive" value="100"/>-->
+    <!--        &lt;!&ndash;连接时最大等待时间,单位毫秒&ndash;&gt;-->
+    <!--        <property name="maxWait" value="60000"/>-->
+    <!--        &lt;!&ndash;配置间隔多久才进行一次检测,检测需要关闭的空闲连接,单位是毫秒&ndash;&gt;-->
+    <!--        <property name="timeBetweenEvictionRunsMillis" value="60000"/>-->
+    <!--        &lt;!&ndash;配置一个连接在池中最小生存的时间,单位是毫秒&ndash;&gt;-->
+    <!--        <property name="minEvictableIdleTimeMillis" value="300000"/>-->
+    <!--        &lt;!&ndash;用来检测连接是否有效的SQL,要求是一个查询语句&ndash;&gt;-->
+    <!--        <property name="validationQuery" value="SELECT 1 FROM DUAL"/>-->
+    <!--        &lt;!&ndash;申请连接时执行 validationQuery 检测连接是否有效,做了这个配置会降低性能&ndash;&gt;-->
+    <!--        <property name="testOnBorrow" value="true"/>-->
+    <!--        &lt;!&ndash;归还连接时执行 validationQuery 检测连接是否有效,做了这个配置会降低性能&ndash;&gt;-->
+    <!--        <property name="testOnReturn" value="true"/>-->
+    <!--        &lt;!&ndash;建议配置为true,不影响性能,并且保证安全性;申请连接的时候检测,如果空闲时间大于-->
+    <!--            timeBetweenEvictionRunsMillis,执行 validationQuery 检测连接是否有效&ndash;&gt;-->
+    <!--        <property name="testWhileIdle" value="true"/>-->
+    <!--        &lt;!&ndash;是否缓存preparedStatement,也就是 PSCache&ndash;&gt;-->
+    <!--        <property name="poolPreparedStatements" value="true"/>-->
+    <!--        &lt;!&ndash;指定每个连接上 PSCache 的大小&ndash;&gt;-->
+    <!--        <property name="maxOpenPreparedStatements" value="20"/>-->
+    <!--        &lt;!&ndash; 打开清除废弃连接功能 &ndash;&gt;-->
+    <!--        <property name = "removeAbandoned" value = "true"/>-->
+    <!--        &lt;!&ndash;清除废弃连接的超时时间&ndash;&gt;-->
+    <!--        <property name="removeAbandonedTimeout" value="1800"/>-->
+    <!--        &lt;!&ndash; 关闭 清除 连接时输出错误日志 &ndash;&gt;-->
+    <!--        <property name = "logAbandoned" value = "true"/>-->
+    <!--        &lt;!&ndash;配置监控统计拦截的filters,属性类型是字符串,通过别名的方式配置扩展插件,-->
+    <!--        	常用的插件有:监控统计用的STAT;日志用的log4j;防御SQL注入的wall&ndash;&gt;-->
+    <!--        <property name="filters" value="stat,wall,log4j"/>-->
+    <!--        &lt;!&ndash;通过 connectProperties 属性来打开mergeSql功能；慢SQL记录&ndash;&gt;-->
+    <!--        <property name="connectionProperties" value="druid.stat.merggSql=ture;druid.stat.slowSqlMillis=5000"/>-->
+    <!--        &lt;!&ndash;合并多个DruidDataSource的监控数据&ndash;&gt;-->
+    <!--        <property name="useGlobalDataSourceStat" value="true"/>-->
+    <!--    </bean>-->
+
+    <!-- 配置sessionFactory -->
+    <!--    <bean id="sessionFactory" class="org.springframework.orm.hibernate5.LocalSessionFactoryBean">-->
+    <!--        &lt;!&ndash;        <property name="configLocation" value="classpath:hibernate.cfg.xml"></property>&ndash;&gt;-->
+    <!--        <property name="dataSource" ref="dataSource"/>-->
+    <!--        <property name="hibernateProperties">-->
+    <!--            <props>-->
+    <!--                <prop key="hibernate.dialect">${hibernate.dialect}</prop>-->
+    <!--              &lt;!&ndash;   <prop key="hibernate.hbm2ddl.auto">update</prop>&ndash;&gt;-->
+    <!--                <prop key="hibernate.show_sql">false</prop>-->
+    <!--                <prop key="hibernate.format_sql">false</prop>-->
+    <!--            </props>-->
+    <!--        </property>-->
+    <!--        <property name="packagesToScan" value="com"/>-->
+    <!--    </bean>-->
+
+    <!--    <bean id="jdbcTemplate02" class="org.springframework.jdbc.core.JdbcTemplate" primary="false">-->
+    <!--        <property name="dataSource" ref="dataSource02"/>-->
+    <!--    </bean>-->
+    <!--    <bean id="jdbcTemplate" class="org.springframework.jdbc.core.JdbcTemplate" primary="true">-->
+    <!--        <property name="dataSource" ref="dataSource"/>-->
+    <!--    </bean>-->
+<!--    <bean id="transactionManager" class="org.springframework.orm.hibernate5.HibernateTransactionManager">-->
+<!--        <property name="sessionFactory" ref="sessionFactory"/>-->
+<!--    </bean>-->
+
+    <tx:annotation-driven transaction-manager="transactionManager"/>
+
+
+    <!--使用 Configuration 方式进行配置-->
+    <!--    <bean id="mybatisConfig" class="tk.mybatis.mapper.session.Configuration">-->
+    <!--        &lt;!&ndash; 配置通用 Mapper，有三种属性注入方式 &ndash;&gt;-->
+    <!--        <property name="mapperProperties">-->
+    <!--            <value>-->
+    <!--                notEmpty=true-->
+    <!--                mapUnderscoreToCamelCase=true-->
+    <!--                mappers=com.kuiren.common.mybatis.mapper.BaseMapper-->
+    <!--                identity=MYSQL-->
+    <!--            </value>-->
+    <!--        </property>-->
+    <!--    </bean>-->
+
+    <!--    <bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">-->
+    <!--        <property name="dataSource" ref="dataSource"/>-->
+    <!--        <property name="configuration" ref="mybatisConfig"/>-->
+    <!--    </bean>-->
+
+    <!--    &lt;!&ndash; 不需要考虑下面这个，注意这里是 org 的 &ndash;&gt;-->
+    <!--    <bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">-->
+    <!--        <property name="basePackage" value="com.mgicode.examples.mapper"/>-->
+    <!--        <property name="sqlSessionFactoryBeanName" value="sqlSessionFactory"/>-->
+    <!--    </bean>-->
+
+
+</beans>

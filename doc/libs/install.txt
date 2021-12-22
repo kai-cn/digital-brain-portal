@@ -1,0 +1,16 @@
+
+mvn install:install-file  -DgroupId=jp.sourceforge.qrcode -DartifactId=qrcode  -Dversion=1.0 -Dpackaging=jar -Dfile=QrCode.jar
+
+mvn install:install-file  -DgroupId=jacob -DartifactId=jacob  -Dversion=1.18 -Dpackaging=jar -Dfile=jacob.jar
+
+mvn install:install-file  -DgroupId=com.github.ipfs -DartifactId=java-ipfs-api  -Dversion=v1.2.2 -Dpackaging=jar -Dfile=java-ipfs-api-v1.2.2.jar
+mvn install:install-file  -DgroupId=ojdbc6 -DartifactId=ojdbc6  -Dversion=1.0 -Dpackaging=jar -Dfile=ojdbc6.jar
+mvn install:install-file  -DgroupId=net.sf.json-lib -DartifactId=json-lib  -Dversion=2.4 -Dpackaging=jar -Dfile=json-lib-2.4-jdk15.jar
+
+
+<!-- https://mvnrepository.com/artifact/org.apache.tomcat.embed/tomcat-embed-jasper -->
+<dependency>
+    <groupId>org.apache.tomcat.embed</groupId>
+    <artifactId>tomcat-embed-jasper</artifactId>
+    <version>9.0.24</version>
+</dependency>
