@@ -8,7 +8,7 @@ import lombok.Data;
  * @date 2021-12-15 15:50
  */
 @Data
-public class DutyInfoEntity {
+public class BrainDutyInfoEntity {
     /**
      * 主键id
      */
