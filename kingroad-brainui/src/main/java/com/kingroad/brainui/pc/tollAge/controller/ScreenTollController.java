@@ -1,6 +1,7 @@
 package com.kingroad.brainui.pc.tollAge.controller;
 
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.pc.cacheEntity.basics.TollStateCache;
 import com.kingroad.brainui.pc.cacheEntity.basics.TollYdBdCache;
 import com.kingroad.brainui.pc.cacheEntity.toll.*;
 import com.kingroad.brainui.pc.tollAge.dto.*;
@@ -38,7 +39,7 @@ public class ScreenTollController {
         //收费站具体信息
         Map<String, CacheTollInfo> tollInfoMap = RedisCacheConvertUtils.getCacheToMap(CacheTollInfo.class);
         //收费站基础信息（有了）
-        Map<String, TollCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(TollCache.class);
+        Map<String, TollStateCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(TollStateCache.class);
         //收费站拥堵信息
         Map<String, TollYdBdCache> YDMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
         //收费站流量
@@ -46,13 +47,15 @@ public class ScreenTollController {
 
         List<TollScreenInfoDto> list = new ArrayList<>();
         int i = 1;
+        int closeCount = 0;
         for (String key : cacheToMap.keySet()) {
             TollScreenInfoDto tollScreenInfoDto = new TollScreenInfoDto();
-            TollCache tollCache = cacheToMap.get(key);
+            TollStateCache tollCache = cacheToMap.get(key);
 
-            if (tollageCloseMap.get(key) != null){
+            if (tollageCloseMap.get(key) != null) {
                 tollScreenInfoDto.setCloseType(tollageCloseMap.get(key).getCloseType());
-            }else {
+                closeCount += tollageCloseMap.get(key).getCloseType().equals("11") ? 0 : 1;
+            } else {
                 tollScreenInfoDto.setCloseType("11");
             }
 
@@ -71,11 +74,11 @@ public class ScreenTollController {
 
             if (150 < i && i < 170) {
                 tollScreenInfoDto.setGkType("2");
-            } else if (170 < i && i < 180){
+            } else if (170 < i && i < 180) {
                 tollScreenInfoDto.setGkType("3");
-            }else if (180 < i && i < 190){
+            } else if (180 < i && i < 190) {
                 tollScreenInfoDto.setGkType("4");
-            }else {
+            } else {
                 tollScreenInfoDto.setGkType("1");
             }
             tollScreenInfoDto.setTollFlowRank("" + i);
@@ -90,26 +93,10 @@ public class ScreenTollController {
 
         TollScreenDataDto tollScreenDataDto = new TollScreenDataDto();
         tollScreenDataDto.setTollList(list);
-        tollScreenDataDto.setCloseNumber("11");
+        tollScreenDataDto.setCloseNumber(String.valueOf(closeCount));
         tollScreenDataDto.setYdNumber("0");
-        tollScreenDataDto.setControlRate(String.valueOf((double)tollLaneMap.size()/ (double) ElectromechanicalConstantPC.TOLL_LANE_NUMBER));
+        tollScreenDataDto.setControlRate(new DecimalFormat("0.00").format((double) tollLaneMap.size() * 100 / (double) ElectromechanicalConstantPC.TOLL_LANE_NUMBER) + "%");
 
-//        TollScreenInfoDto tollScreenInfoDto = new TollScreenInfoDto();
-//
-//        for (String key : tollInfoMap.keySet()) {
-//            CacheTollInfo info = tollInfoMap.get(key);
-//
-//            TollCache toll = cacheToMap.get(key);
-//            if (info.getIN_LANE_OPEN_NUMBER().equals("0") && info.getOUT_LANE_OPEN_NUMBER().equals("0")){
-//                tollScreenInfoDto.getInAndOutClose().add(toll);
-//            }else if (!info.getIN_LANE_OPEN_NUMBER().equals("0") && info.getOUT_LANE_OPEN_NUMBER().equals("0")){
-//                tollScreenInfoDto.getOutClose().add(toll);
-//            }else if (info.getIN_LANE_OPEN_NUMBER().equals("0") && !info.getOUT_LANE_OPEN_NUMBER().equals("0")){
-//                tollScreenInfoDto.getInClose().add(toll);
-//            }else {
-//                tollScreenInfoDto.getNormal().add(toll);
-//            }
-//        }
         return JsonResult.ok(tollScreenDataDto);
     }
 
@@ -228,14 +215,6 @@ public class ScreenTollController {
     public CloseTotalDto closeTotal() {
 
         Map<String, CacheTollageCloseTotal> closeStatisticMap = RedisCacheConvertUtils.getCacheToMap(CacheTollageCloseTotal.class);
-
-        CacheTollageCloseTotal cacheTollageCloseTotal = new CacheTollageCloseTotal();
-        CacheTollageCloseTotal cacheTollageCloseTotal1 = new CacheTollageCloseTotal();
-
-        cacheTollageCloseTotal.setCloseTime("20");
-        cacheTollageCloseTotal1.setCloseTime("220");
-        closeStatisticMap.put("G1234567", cacheTollageCloseTotal);
-        closeStatisticMap.put("G1234568", cacheTollageCloseTotal1);
 
         CloseTotalDto closeTotalDto = new CloseTotalDto();
         closeTotalDto.setCloseCount(0);
