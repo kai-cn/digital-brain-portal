@@ -241,6 +241,9 @@ public class PhoneCarFlowController {
 	}
 
 	private List<BigDecimal> getFlows(JSONObject json, List<String> time, int nowIndex, CarDayFlowLineEnum line) {
+		if (json == null){
+			return null;
+		}
 		LocalDateTime now = LocalDateTime.now();
 		return IntStream.range(0, time.size()).mapToObj(index -> {
 			if(line == CarDayFlowLineEnum.DAY && index > nowIndex) {
