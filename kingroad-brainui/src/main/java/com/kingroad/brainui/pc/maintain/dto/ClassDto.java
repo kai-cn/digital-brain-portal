@@ -13,20 +13,20 @@ import lombok.NoArgsConstructor;
 public class ClassDto {
 
     @ApiModelProperty("一类")
-    private String A;
+    private String a;
 
     @ApiModelProperty("二类")
-    private String B;
+    private String b;
 
     @ApiModelProperty("三类")
-    private String C;
+    private String c;
 
     @ApiModelProperty("四类")
-    private String D;
-
-    @ApiModelProperty("五类")
-    private String E;
+    private String d;
 
     @ApiModelProperty("未检测")
-    private String F;
+    private String e;
+
+    @ApiModelProperty("总数")
+    private String f;
 }
