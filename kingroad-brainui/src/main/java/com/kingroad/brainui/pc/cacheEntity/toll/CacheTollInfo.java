@@ -17,65 +17,65 @@ public class CacheTollInfo {
 
     @ApiModelProperty("所属路段名称")
     @RedisCacheField(value = "SECTION_NAME", type = RedisCacheFieldTypeEnum.FIELD)
-    private String SECTION_NAME;
+    private String sectionName;
 
     @ApiModelProperty("收费站编号")
     @RedisCacheField(value = "TOLLGATE_CODE", type = RedisCacheFieldTypeEnum.FIELD)
-    private String TOLLGATE_CODE;
+    private String tollgateCode;
 
     @ApiModelProperty("右摄像头类型")
     @RedisCacheField(value = "RIGHT_VIDEO_TYPE", type = RedisCacheFieldTypeEnum.FIELD)
-    private String RIGHT_VIDEO_TYPE;
+    private String rightVideoType;
 
     @ApiModelProperty("所属路段编码")
     @RedisCacheField(value = "STATION_CODE", type = RedisCacheFieldTypeEnum.FIELD)
-    private String STATION_CODE;
+    private String stationCode;
 
     @ApiModelProperty("车道数量")
     @RedisCacheField(value = "LANECOUNT", type = RedisCacheFieldTypeEnum.FIELD)
-    private String LANECOUNT;
+    private String laneCount;
 
     @ApiModelProperty("出口车道关闭数量")
     @RedisCacheField(value = "OUT_LANE_CLOSE_NUMBER", type = RedisCacheFieldTypeEnum.FIELD)
-    private String OUT_LANE_CLOSE_NUMBER;
+    private String outLaneCloseNumber;
 
     @ApiModelProperty("入口车道开启数量")
     @RedisCacheField(value = "IN_LANE_OPEN_NUMBER", type = RedisCacheFieldTypeEnum.FIELD)
-    private String IN_LANE_OPEN_NUMBER;
+    private String inLaneOpenNumber;
 
     @ApiModelProperty("出口车道开启数量")
     @RedisCacheField(value = "OUT_LANE_OPEN_NUMBER", type = RedisCacheFieldTypeEnum.FIELD)
-    private String OUT_LANE_OPEN_NUMBER;
+    private String outLaneOpenNumber;
 
     @ApiModelProperty("左摄像头url")
     @RedisCacheField(value = "LEFT_VIDEO_URL", type = RedisCacheFieldTypeEnum.FIELD)
-    private String LEFT_VIDEO_URL;
+    private String leftVideoUrl;
 
     @ApiModelProperty("收费站名称")
     @RedisCacheField(value = "TOLLGATE_NAME", type = RedisCacheFieldTypeEnum.FIELD)
-    private String TOLLGATE_NAME;
+    private String tollgateName;
 
     @ApiModelProperty("右摄像头url")
     @RedisCacheField(value = "RIGHT_VIDEO_URL", type = RedisCacheFieldTypeEnum.FIELD)
-    private String RIGHT_VIDEO_URL;
+    private String rightVideoUrl;
 
     @ApiModelProperty("左摄像头类型")
     @RedisCacheField(value = "LEFT_VIDEO_TYPE", type = RedisCacheFieldTypeEnum.FIELD)
-    private String LEFT_VIDEO_TYPE;
+    private String leftVideoType;
 
     @ApiModelProperty("入口车道关闭数量")
     @RedisCacheField(value = "IN_LANE_CLOSE_NUMBER", type = RedisCacheFieldTypeEnum.FIELD)
-    private String IN_LANE_CLOSE_NUMBER;
+    private String inLaneCloseNumber;
 
     @ApiModelProperty("所属管理中心机构编码")
     @RedisCacheField(value = "ORGCODE", type = RedisCacheFieldTypeEnum.FIELD)
-    private String ORGCODE;
+    private String orgCode;
 
     @ApiModelProperty("管理中心名称")
     @RedisCacheField(value = "ORGNAME", type = RedisCacheFieldTypeEnum.FIELD)
-    private String ORGNAME;
+    private String orgName;
 
     @ApiModelProperty("封闭持续时间")
     @RedisCacheField(value = "DURATION", type = RedisCacheFieldTypeEnum.FIELD)
-    private String DURATION;
+    private String duration;
 }
