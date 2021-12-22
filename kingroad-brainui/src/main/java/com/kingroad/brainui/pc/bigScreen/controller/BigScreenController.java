@@ -1,5 +1,6 @@
 package com.kingroad.brainui.pc.bigScreen.controller;
 
+import com.kingroad.brainui.pc.bigScreen.dto.YdDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.CacheDutyInfo;
 import com.kingroad.brainui.pc.cacheEntity.basics.RoadAsserCache;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.DutyInfoDto;
@@ -8,6 +9,7 @@ import com.kingroad.brainui.pc.cacheEntity.business.CacheEquipmentOnline;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheInvestmentProgress;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.CacheAllCarFlow;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheScreenAllCarFlow;
+import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollYDStatistic;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenConstructDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenInvestmentDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenOnlineDto;
@@ -28,6 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.text.DecimalFormat;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @Author: jiaokunpeng
@@ -200,5 +203,20 @@ public class BigScreenController {
         return JsonResult.ok(bigScreenLeftFlowDataDtoTest);
     }
 
-
+    @GetMapping("/getYd")
+    @ApiOperation("当日拥堵")
+    public JsonResult<YdDto> getYd() {
+        YdDto result = new YdDto();
+        Double sum = 0.0;
+        Map<String, List<CacheTollYDStatistic>> cacheListToMap = RedisCacheConvertUtils.getCacheListToMap(CacheTollYDStatistic.class);
+        for (String key:cacheListToMap.keySet()) {
+            List<CacheTollYDStatistic> cacheTollYDStatistics = cacheListToMap.get(key);
+            sum += cacheTollYDStatistics.stream().mapToDouble(dto -> dto.getCloseDuration().doubleValue()).sum();
+        }
+        result.setTollYdNum(cacheListToMap.size()+"");
+        result.setTollYdTime((sum/60.0)+"");
+        result.setSectionYdLong("2872");
+        result.setSectionYdTime("12.3");
+        return JsonResult.ok(result);
+    }
 }
