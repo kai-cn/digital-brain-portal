@@ -40,8 +40,9 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
 
         // 存放服务区对应的上下行数据
         Map<String, List<ServiceAreaVehicleDto>> map = new HashMap<>(16);
+        String yearMonthDay = DateUtil.format(new Date(), "yyyyMMdd");
         serviceAreaInfoMap.forEach((key, value) -> {
-            JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key);
+            JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key + yearMonthDay);
             List<ServiceAreaVehicleDto> list = new ArrayList<>();
             ServiceAreaVehicleDto vehicleDto = new ServiceAreaVehicleDto();
             // 服务区信息
@@ -107,8 +108,9 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
         }).collect(Collectors.toList());
 
         Map<String, Object> totalMap = new HashMap<>(16);
+        String yearMonthDay = DateUtil.format(new Date(), "yyyyMMdd");
         keyList.forEach(key -> {
-            JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key);
+            JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key + yearMonthDay);
             if(jsonObject == null || jsonObject.size() <= 0){
                 return ;
             }
@@ -122,15 +124,17 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
         totalMap.keySet().forEach(key -> {
             ServiceAreaVehicle serviceAreaVehicle = (ServiceAreaVehicle)totalMap.get(key);
             if(!BeanUtil.isEmpty(serviceAreaVehicle)){
+                AtomicInteger type = new AtomicInteger(0);
                 // 计算车辆
-                this.type(serviceAreaVehicle.getIsSpecies(), scheduledTransportAtomic, charteredTransportAtomic, hazardousGoodsFreightAtomic);
+                this.type(type, serviceAreaVehicle.getIsSpecies(), scheduledTransportAtomic, charteredTransportAtomic, hazardousGoodsFreightAtomic);
 
                 // 驶入时间
                 Date incomeDate = DateUtil.parse(serviceAreaVehicle.getIncomeTime());
                 long betweenDay = DateUtil.between(incomeDate, DateUtil.date(), DateUnit.MINUTE);
                 VehicleInfoDto vehicleInfoDto = new VehicleInfoDto();
+                vehicleInfoDto.setType(type.get());
                 vehicleInfoDto.setLicencePlate(key);
-                vehicleInfoDto.setIncomeTime(serviceAreaVehicle.getIncomeTime());
+                vehicleInfoDto.setIncomeTime(serviceAreaVehicle.getIncomeTime().replaceAll("-", "."));
                 vehicleInfoDto.setResidenceTime(betweenDay);
                 vehicleInfoList.add(vehicleInfoDto);
             }
@@ -153,10 +157,10 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
         AtomicInteger hazardousGoodsFreightAtomic = new AtomicInteger(0);
         Map<String, Object> map = new HashMap<>(16);
         // 将所有车牌号信息存入map
+        String yearMonthDay = DateUtil.format(new Date(), "yyyyMMdd");
         cacheBasicMap.keySet().forEach(key ->{
-            JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key);
+            JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key + yearMonthDay);
             if(jsonObject == null || jsonObject.size() <= 0){
-                log.error("getVehicle, 两客一危数据不存在, key:{}", ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key);
                 return ;
             }
             map.putAll(jsonObject.getInnerMap());
@@ -167,7 +171,7 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
             ServiceAreaVehicle serviceAreaVehicle = (ServiceAreaVehicle)map.get(key);
             if(!BeanUtil.isEmpty(serviceAreaVehicle)){
                 // 计算车辆
-                this.type(serviceAreaVehicle.getIsSpecies(), scheduledTransportAtomic, charteredTransportAtomic, hazardousGoodsFreightAtomic);
+                this.type(null, serviceAreaVehicle.getIsSpecies(), scheduledTransportAtomic, charteredTransportAtomic, hazardousGoodsFreightAtomic);
             }
         });
 
@@ -180,20 +184,29 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
         return serviceAreaPopupVehicleDto;
     }
 
-    private void type(String isSpecies, AtomicInteger scheduledTransportAtomic, AtomicInteger charteredTransportAtomic, AtomicInteger hazardousGoodsFreightAtomic) {
+    private void type(AtomicInteger type, String isSpecies, AtomicInteger scheduledTransportAtomic, AtomicInteger charteredTransportAtomic, AtomicInteger hazardousGoodsFreightAtomic) {
         switch (isSpecies){
             // 班车客运
             case "011":
+                if(type != null){
+                    type.addAndGet(1);
+                }
                 scheduledTransportAtomic.incrementAndGet();
                 break;
             // 包车客运
             case "012":
+                if(type != null){
+                    type.addAndGet(2);
+                }
                 charteredTransportAtomic.incrementAndGet();
                 break;
             // 危险货物运输
             case "030":
             case "031":
             case "032":
+                if(type != null){
+                    type.addAndGet(3);
+                }
                 hazardousGoodsFreightAtomic.incrementAndGet();
                 break;
             default:

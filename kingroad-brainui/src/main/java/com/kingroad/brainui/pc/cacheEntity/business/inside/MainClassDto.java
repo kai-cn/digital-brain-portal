@@ -29,11 +29,11 @@ public class MainClassDto {
     @RedisCacheField("D")
     private String d;
 
-    @ApiModelProperty("五类")
+    @ApiModelProperty("未检测")
     @RedisCacheField("E")
     private String e;
 
-    @ApiModelProperty("未检测")
+    @ApiModelProperty("总数")
     @RedisCacheField("F")
     private String f;
 }

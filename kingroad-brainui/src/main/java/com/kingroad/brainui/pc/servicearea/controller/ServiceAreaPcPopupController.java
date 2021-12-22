@@ -34,7 +34,7 @@ public class ServiceAreaPcPopupController {
     @GetMapping("getPopupLeft")
     @ApiOperation("弹窗左侧面板")
     public JsonResult<ServiceAreaPopupLeftDto> getPopupLeft(@Validated BaseRequestParam param){
-        if(StrUtil.isEmpty(param.getServiceCode())){
+        if (StrUtil.isEmpty(param.getServiceCode())) {
             return JsonResult.error("请求参数不存在");
         }
         return JsonResult.ok(this.service.getPopupLeft(param));

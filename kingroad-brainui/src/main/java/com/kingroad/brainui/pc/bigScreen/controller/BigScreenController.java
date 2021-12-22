@@ -1,6 +1,5 @@
 package com.kingroad.brainui.pc.bigScreen.controller;
 
-import com.kingroad.brainui.pc.bigScreen.dto.YdDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.CacheDutyInfo;
 import com.kingroad.brainui.pc.cacheEntity.basics.RoadAsserCache;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.DutyInfoDto;
@@ -8,7 +7,7 @@ import com.kingroad.brainui.pc.cacheEntity.business.CacheConstructManage;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheEquipmentOnline;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheInvestmentProgress;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.CacheAllCarFlow;
-import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollYDStatistic;
+import com.kingroad.brainui.pc.cacheEntity.toll.CacheScreenAllCarFlow;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenConstructDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenInvestmentDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenOnlineDto;
@@ -29,7 +28,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.text.DecimalFormat;
 import java.util.List;
-import java.util.Map;
 
 /**
  * @Author: jiaokunpeng
@@ -158,24 +156,34 @@ public class BigScreenController {
     @ApiOperation("全路网当日车流量")
     public JsonResult<BigScreenLeftFlowDataDto> getBigScreenLeftFlowData() {
 
-//        获取省界车流量缓存
-//        BoundaryCityFlowRankCache boundaryCityFlowRankCache = RedisCacheConvertUtils.getCache(BoundaryCityFlowRankCache.class);
-//        List<BoundaryCityInsideDto> boundaryFlowList = boundaryCityFlowRankCache.getBoundaryFlowList();
-//        int flowIn = boundaryFlowList.stream().mapToInt(dto -> Integer.parseInt(dto.getFlowIn())).sum();
-//        int flowOut = boundaryFlowList.stream().mapToInt(dto -> Integer.parseInt(dto.getFlowOut())).sum();
-////
-//        RedisCacheConvertUtils.getCacheWithSuffix(() ->BoundaryCityFlowRankCache.class,"123");
-//        //获取收费站客车货车车流量缓存
-//        Map<String, CacheTollDayFlow> carFlowMap = RedisCacheConvertUtils.getCacheToMap(CacheTollDayFlow.class);
-//        //获取收费站出入口车流量缓存
-//        Map<String, CacheTollInAndOutFlow> inAndOutFlowMap = RedisCacheConvertUtils.getCacheToMap(CacheTollInAndOutFlow.class);
+//        CacheScreenAllCarFlow cache = RedisCacheConvertUtils.getCache(CacheScreenAllCarFlow.class);
+//
+//        double carFlow = Double.parseDouble(cache.getCarFlow());
+//        double truckFlow = Double.parseDouble(cache.getTruckFlow());
+//        double flow = carFlow + truckFlow;
+//        DecimalFormat decimalFormat = new DecimalFormat("0.0");
+//        String car = (decimalFormat.format(carFlow * 10 / flow));
+//        String truck = (decimalFormat.format(truckFlow * 10 / flow));
+//
+//
+//        BigScreenLeftFlowDataDto bigScreenLeftFlowDataDto = new BigScreenLeftFlowDataDto();
+//        bigScreenLeftFlowDataDto.setCarFlow(cache.getCarFlow());
+//        bigScreenLeftFlowDataDto.setDayFlow(cache.getCarFlow() + cache.getTruckFlow());
+//        bigScreenLeftFlowDataDto.setEtcFlow(cache.getEtcFlow());
+//        bigScreenLeftFlowDataDto.setInProvince(cache.getInJxFlow());
+//        bigScreenLeftFlowDataDto.setMtcFlow(cache.getMtcFlow());
+//        bigScreenLeftFlowDataDto.setOutProvince(cache.getOutJxFlow());
+//        bigScreenLeftFlowDataDto.setProportion(car + ":" + truck);
+//        bigScreenLeftFlowDataDto.setTollInFlow(cache.getTollInFlow());
+//        bigScreenLeftFlowDataDto.setTollOutFlow(cache.getTollOutFlow());
+//        bigScreenLeftFlowDataDto.setTruckFlow(cache.getTruckFlow());
 
         CacheAllCarFlow cache = RedisCacheConvertUtils.getCache(CacheAllCarFlow.class);
-
         int carFlow = 2987776;
         int truckFlow = 1324335;
         int flow = 4312111;
         DecimalFormat decimalFormat = new DecimalFormat("0.0");
+
         String car = (decimalFormat.format((double) carFlow * 10 / (double) flow));
         String truck = (decimalFormat.format((double) truckFlow * 10 / (double) flow));
         BigScreenLeftFlowDataDto bigScreenLeftFlowDataDtoTest = new BigScreenLeftFlowDataDto();
@@ -185,29 +193,12 @@ public class BigScreenController {
         bigScreenLeftFlowDataDtoTest.setProportion(car + ":" + truck);
         bigScreenLeftFlowDataDtoTest.setInProvince("234325");
         bigScreenLeftFlowDataDtoTest.setOutProvince("126854");
+        bigScreenLeftFlowDataDtoTest.setTollInFlow("453214");
+        bigScreenLeftFlowDataDtoTest.setTollOutFlow("345356");
         bigScreenLeftFlowDataDtoTest.setEtcFlow("2608976");
         bigScreenLeftFlowDataDtoTest.setMtcFlow("1632423");
-        bigScreenLeftFlowDataDtoTest.setTollInFlow("3908276");
-        bigScreenLeftFlowDataDtoTest.setTollOutFlow("2342544");
-
         return JsonResult.ok(bigScreenLeftFlowDataDtoTest);
     }
 
-    @GetMapping("/getYd")
-    @ApiOperation("当日拥堵")
-    public JsonResult<YdDto> getYd() {
-        YdDto result = new YdDto();
-        Double sum = 0.0;
-        Map<String, List<CacheTollYDStatistic>> cacheListToMap = RedisCacheConvertUtils.getCacheListToMap(CacheTollYDStatistic.class);
-        for (String key:cacheListToMap.keySet()) {
-            List<CacheTollYDStatistic> cacheTollYDStatistics = cacheListToMap.get(key);
-            sum += cacheTollYDStatistics.stream().mapToDouble(dto -> dto.getCloseDuration().doubleValue()).sum();
-        }
-        result.setTollYdNum(cacheListToMap.size()+"");
-        result.setTollYdTime((sum/60.0)+"");
-        result.setSectionYdLong("2872");
-        result.setSectionYdTime("12.3");
-        return JsonResult.ok(result);
-    }
 
 }
