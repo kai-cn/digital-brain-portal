@@ -1,6 +1,6 @@
 package com.kingroad.brainui.pc.tollAge.dto;
 
-import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollInAndOutFlow;
+import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollInAndOutFlowRank;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -35,10 +35,19 @@ public class TollOftenFlushDataDto {
     @ApiModelProperty("所有车道信息")
     private List<TollLaneDto> lanesList;
 
-    @ApiModelProperty("出入口车辆数量和排名")
-    private CacheTollInAndOutFlow cacheTollInAndOutFlow;
+    @ApiModelProperty("入口车流量")
+    private String inFlow;
 
-    @ApiModelProperty("拥堵状态：1：通畅；2：缓行；3：拥堵")
+    @ApiModelProperty("出口车流量")
+    private String outFlow;
+
+    @ApiModelProperty("入口车流量排名")
+    private String inFlowRank;
+
+    @ApiModelProperty("出口车流量排名")
+    private String outFlowRank;
+
+    @ApiModelProperty("拥堵状态：1：通畅；2：缓行；3：拥堵;4:严重拥堵")
     private String ydType;
 
     @ApiModelProperty("方向")

@@ -13,4 +13,7 @@ public class NowCongestDto {
 
     @ApiModelProperty("拥堵时长(单位为分钟)")
     private String ydDuration;
+
+    @ApiModelProperty("拥堵等级：1:轻微；2：一般；3：严重；4：特别严重；5：重大")
+    private String ydType;
 }
