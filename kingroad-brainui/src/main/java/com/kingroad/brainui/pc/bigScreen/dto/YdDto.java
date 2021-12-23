@@ -23,10 +23,16 @@ public class YdDto {
     @ApiModelProperty("路段拥堵总时间/h")
     private String sectionYdTime;
 
+    @ApiModelProperty("路段拥堵百分比")
+    private String sectionPercentage;
+
     @ApiModelProperty("收费站拥堵总数/个")
     private String tollYdNum;
 
     @ApiModelProperty("收费站拥堵总时间/小时")
     private String tollYdTime;
+
+    @ApiModelProperty("收费站拥堵百分比")
+    private String tollPercentage;
 
 }
