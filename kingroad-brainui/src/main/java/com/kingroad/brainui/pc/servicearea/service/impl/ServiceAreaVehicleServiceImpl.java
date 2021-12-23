@@ -8,6 +8,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaVehicle;
+import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
 import com.kingroad.brainui.pc.servicearea.dto.*;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaVehicleService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
@@ -74,7 +75,7 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
         map.keySet().stream().map(map::get).forEach(serviceAreaVehicleList -> {
             ServiceAreaVehicleDto serviceAreaVehicleDto = new ServiceAreaVehicleDto();
             serviceAreaVehicleList.forEach(v -> {
-                if ("1".equals(v.getDirection())) {
+                if (ServiceAreaConstant.PARAM_1.equals(v.getDirection())) {
                     BeanCopyUtil.copyProperties(v, serviceAreaVehicleDto);
                 } else {
                     if(v.getStatus() > 0){
@@ -106,22 +107,21 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
                     param.getServiceCode().equals(serviceAreaInfo.getServiceCode());
         }).collect(Collectors.toList());
 
-        Map<String, Object> totalMap = new HashMap<>(16);
+        Map<String, ServiceAreaVehicle> totalMap = new HashMap<>(16);
         keyList.forEach(key -> {
-            JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key);
-            if(jsonObject == null || jsonObject.size() <= 0){
+            Map<String, ServiceAreaVehicle> cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCacheToMap(ServiceAreaVehicle.class), key);
+            if(cacheWithSuffix.size() <= 0){
                 return ;
             }
-            totalMap.putAll(jsonObject.getInnerMap());
+            totalMap.putAll(cacheWithSuffix);
         });
 
         List<VehicleInfoDto> vehicleInfoList = new ArrayList<>();
         AtomicInteger scheduledTransportAtomic = new AtomicInteger(0);
         AtomicInteger charteredTransportAtomic = new AtomicInteger(0);
         AtomicInteger hazardousGoodsFreightAtomic = new AtomicInteger(0);
-        totalMap.keySet().forEach(key -> {
-            ServiceAreaVehicle serviceAreaVehicle = (ServiceAreaVehicle)totalMap.get(key);
-            if(!BeanUtil.isEmpty(serviceAreaVehicle)){
+        totalMap.forEach((key, serviceAreaVehicle) -> {
+            if (!BeanUtil.isEmpty(serviceAreaVehicle)) {
                 AtomicInteger type = new AtomicInteger(0);
                 // 计算车辆
                 this.type(type, serviceAreaVehicle.getIsSpecies(), scheduledTransportAtomic, charteredTransportAtomic, hazardousGoodsFreightAtomic);

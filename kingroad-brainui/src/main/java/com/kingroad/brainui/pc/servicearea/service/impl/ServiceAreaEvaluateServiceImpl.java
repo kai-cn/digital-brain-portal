@@ -9,6 +9,7 @@ import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.enums.ServiceAreaEvaluateTypeEnum;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaEvaluate;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
+import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
 import com.kingroad.brainui.pc.servicearea.dto.BaseRequestParam;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaEvaluateDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaTotalEvaluateDto;
@@ -86,7 +87,7 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
             return evaluate;
         }
         serviceAreaEvaluateMap.entrySet().stream()
-                .filter(v -> !"complainHandle".equals(v.getKey()) && !"satisfaction".equals(v.getKey())).forEach(entity -> {
+                .filter(v -> !ServiceAreaConstant.COMPLAIN_HANDLE.equals(v.getKey()) && !ServiceAreaConstant.SATISFACTION.equals(v.getKey())).forEach(entity -> {
             ServiceEvaluateDo serviceAreaEvaluate = (ServiceEvaluateDo)entity.getValue();
             if(!BeanUtil.isEmpty(serviceAreaEvaluate)){
                 evaluate.setService((evaluate.getService() == null ? Integer.valueOf(0) : evaluate.getService()) + serviceAreaEvaluate.getService());
