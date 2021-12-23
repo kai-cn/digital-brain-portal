@@ -141,12 +141,13 @@ public class MaintainController {
 
     @GetMapping("/electromechanical/detail")
     @ApiOperation("机电详细信息")
-    public JsonResult<List<List<ElectromechanicalDetailDto>>> getElectromechanicalDetail(){
+    public JsonResult<List<ElectromechanicalDetailDto>> getElectromechanicalDetail(){
         Map<String, List<CacheElectromechanicalDetail>> cacheListToMap = RedisCacheConvertUtils.getCacheListToMap(CacheElectromechanicalDetail.class);
-        List<List<ElectromechanicalDetailDto>> result = cacheListToMap.entrySet().stream().map(entry -> {
-            List<ElectromechanicalDetailDto> eleList = ReflectBeanUtil.copyList(entry.getValue(), ElectromechanicalDetailDto.class);
-            return eleList;
-        }).collect(Collectors.toList());
+        List<ElectromechanicalDetailDto> result = new ArrayList<>();
+        for (String key : cacheListToMap.keySet()) {
+            List<ElectromechanicalDetailDto> list = ReflectBeanUtil.copyList(cacheListToMap.get(key), ElectromechanicalDetailDto.class);
+            result.addAll(list);
+        }
 
         /*List<EleTroublePointDto> result = new ArrayList<>();
         EleTroublePointDto pointDto = new EleTroublePointDto("0","吉安管理中心","030000011","116.31995637051689","27.960477044132954","1");
