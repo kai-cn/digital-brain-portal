@@ -9,21 +9,13 @@ import lombok.Data;
 
 @Data
 @ApiModel(description = "收费站出入口流量")
-@RedisCacheData("CACHE_TOLL_INANDOUT_FLOW")
-public class CacheTollInAndOutFlow {
+@RedisCacheData("CACHE_TOLL_INANDOUT_FLOW_RANK")
+public class CacheTollInAndOutFlowRank {
 
-    @ApiModelProperty("入口车流量")
-    @RedisCacheField(value = "inCarFlow",type = RedisCacheFieldTypeEnum.FIELD)
-    private String inCarFlow;
 
     @ApiModelProperty("入口车排名")
     @RedisCacheField(value = "inCarFlowRank",type = RedisCacheFieldTypeEnum.FIELD)
     private String inCarFlowRank;
-
-
-    @ApiModelProperty("出口车流量")
-    @RedisCacheField(value = "outCarFlow",type = RedisCacheFieldTypeEnum.FIELD)
-    private String outCarFlow;
 
 
     @ApiModelProperty("出口车排名")

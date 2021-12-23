@@ -1,7 +1,11 @@
 package com.kingroad.brainui.pc.tollAge.dto;
 
+import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
 
+@Data
+@ApiModel(description = "收费站信息")
 public class TollDto {
 
     @ApiModelProperty("所属路段名称")

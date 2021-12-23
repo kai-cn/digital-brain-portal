@@ -7,6 +7,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 @ApiModel(description = "收费站固定数据")
 public class TollStableDto {
@@ -27,11 +29,11 @@ public class TollStableDto {
     private String rightVideoUrl;
 
     @ApiModelProperty("前七天时间")
-    private String[] time;
+    private List<String> time;
 
     @ApiModelProperty("前七天客车流量")
-    private String[] carFlow;
+    private List<String> carFlow;
 
     @ApiModelProperty("前七天货车流量")
-    private String[] truckFlow;
+    private List<String> truckFlow;
 }
