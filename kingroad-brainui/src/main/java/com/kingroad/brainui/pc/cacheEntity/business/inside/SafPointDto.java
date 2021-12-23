@@ -1,6 +1,7 @@
 package com.kingroad.brainui.pc.cacheEntity.business.inside;
 
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
+import com.kingroad.brainui.tool.cache.enums.RedisCacheFieldTypeEnum;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -32,4 +33,8 @@ public class SafPointDto {
     @ApiModelProperty("状态 [0:未工作,1:工作中]")
     @RedisCacheField("status")
     private String status;
+
+    @ApiModelProperty("救援详细信息")
+    @RedisCacheField(value = "detail", type = RedisCacheFieldTypeEnum.OBJECT)
+    private DetailDto detail;
 }
