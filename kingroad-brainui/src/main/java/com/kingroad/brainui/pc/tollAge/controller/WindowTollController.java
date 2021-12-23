@@ -49,6 +49,7 @@ public class WindowTollController {
         List<DayFlowDto> carWeekFlow = tollCarFlowWeek.getCarWeekFlow();
         List<DayFlowDto> truckWeekFlow = tollCarFlowWeek.getTruckWeekFlow();
 
+        //缓存中的数据结构和前端需要返回的数据结构不一致，所以需要重新组装数据并返回
         List<String> time = new ArrayList<>();
         List<String> carFlow = new ArrayList<>();
         List<String> truckFlow = new ArrayList<>();
@@ -95,6 +96,7 @@ public class WindowTollController {
         int MTCNumber = 0;
         for (TollLaneDto t : lanes) {
             t.setLaneFlow(String.valueOf(laneMap.get(t.getShowLaneCode())));
+            //由于缓存中没有数字类型的车道类型，所以需要人工判断并设置数字类型的车道类型
             switch (t.getLaneType()) {
                 case "ETC车道":
                     t.setType("1");
@@ -125,6 +127,7 @@ public class WindowTollController {
         tollOftenFlushDataDto.setOutFlow(tollDayFlowDto.getOutCarFlow());
         tollOftenFlushDataDto.setInFlowRank(carFlowRank.getInCarFlowRank());
         tollOftenFlushDataDto.setOutFlowRank(carFlowRank.getOutCarFlowRank());
+        //设置拥堵类型，根据缓存中的拥堵指数进行判断
         if (ydBdCacheMap.size() != 0) {
             for (String key : ydBdCacheMap.keySet()) {
                 if (ydBdCacheMap.get(key).getStationName().equals(tollInfo.getTollgateName())) {

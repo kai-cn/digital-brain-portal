@@ -51,7 +51,7 @@ public class ScreenTollController {
         for (String key : cacheToMap.keySet()) {
             TollScreenInfoDto tollScreenInfoDto = new TollScreenInfoDto();
             TollStateCache tollCache = cacheToMap.get(key);
-
+            //“11”为正常，正常关闭个数加0，其余加1
             if (tollageCloseMap.get(key) != null) {
                 tollScreenInfoDto.setCloseType(tollageCloseMap.get(key).getCloseType());
                 closeCount += tollageCloseMap.get(key).getCloseType().equals("11") ? 0 : 1;
@@ -101,10 +101,12 @@ public class ScreenTollController {
         tollScreenDataDto.setTollList(list);
         tollScreenDataDto.setCloseNumber(String.valueOf(closeCount));
         tollScreenDataDto.setYdNumber(String.valueOf(YDMap.size()));
+        //计算车道管控率，以百分比形式返回
         tollScreenDataDto.setControlRate(new DecimalFormat("0.00").format((double) tollLaneMap.size() * 100 / (double) ElectromechanicalConstantPC.TOLL_LANE_NUMBER) + "%");
 
         return JsonResult.ok(tollScreenDataDto);
     }
+
 
     @GetMapping("/rightBoard")
     @ApiOperation("收费站右侧面板")
@@ -116,12 +118,14 @@ public class ScreenTollController {
         //收费站拥堵信息(有了)
         Map<String, TollYdBdCache> YDMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
         NowCongestDto nowCongestDto = new NowCongestDto();
+        //计算实时拥堵数据
         double time = 0;
         double len = 0;
         for (String key : YDMap.keySet()) {
             time += Double.parseDouble(YDMap.get(key).getDuration());
             len += Double.parseDouble(YDMap.get(key).getCongestLength());
         }
+        //计算拥堵等级，按照拥堵长度进行计算
         if (len / YDMap.size() > 0.05 && len / YDMap.size() < 0.1) {
             nowCongestDto.setYdType("1");
         } else if (len / YDMap.size() > 0.1 && len / YDMap.size() < 0.2) {
@@ -152,26 +156,12 @@ public class ScreenTollController {
         //获取每个收费站的客货车车流量，遍历计算总车流量之后算出客货比
         Map<String, CacheTollDayFlow> flowMap = RedisCacheConvertUtils.getCacheToMap(CacheTollDayFlow.class);
 
-        CacheTollDayFlow cacheTollDayFlow = new CacheTollDayFlow();
-        cacheTollDayFlow.setCarFlow("15000");
-        cacheTollDayFlow.setTruckFlow("25000");
-        cacheTollDayFlow.setFlow("40000");
-        cacheTollDayFlow.setFlowRank("237");
-        flowMap.put("G1234567", cacheTollDayFlow);
-
-        CacheTollDayFlow cacheTollDayFlow1 = new CacheTollDayFlow();
-        cacheTollDayFlow1.setCarFlow("22000");
-        cacheTollDayFlow1.setTruckFlow("29000");
-        cacheTollDayFlow1.setFlow("51000");
-        cacheTollDayFlow1.setFlowRank("137");
-        flowMap.put("G1234568", cacheTollDayFlow1);
-
-
+        //缓存中没有数据则返回默认值
         CarTruckFlowDto carTruckFlowDto = new CarTruckFlowDto();
         carTruckFlowDto.setCarFlow(0);
         carTruckFlowDto.setTruckFlo(0);
         carTruckFlowDto.setFlow(0);
-        if (flowMap.isEmpty()) {
+        if (flowMap.size() == 0) {
             return carTruckFlowDto;
         }
 
@@ -189,6 +179,7 @@ public class ScreenTollController {
         carTruckFlowDto.setTruckFlo(truckFlow);
         carTruckFlowDto.setFlow(flow);
 
+        //计算客货比，以比例形式返回
         DecimalFormat decimalFormat = new DecimalFormat("0.0");
         String car = (decimalFormat.format((double) carFlow * 10 / (double) flow));
         String truck = (decimalFormat.format((double) truckFlow * 10 / (double) flow));
@@ -245,6 +236,7 @@ public class ScreenTollController {
         //从缓存中拿到每个收费站的封闭信息，遍历计算收费站的封闭情况
         Map<String, CacheTollageCloseTotal> closeStatisticMap = RedisCacheConvertUtils.getCacheToMap(CacheTollageCloseTotal.class);
 
+        //如果缓存中没有数据则返回默认值
         CloseTotalDto closeTotalDto = new CloseTotalDto();
         closeTotalDto.setCloseCount(0);
         closeTotalDto.setCloseTime(0);
@@ -252,6 +244,8 @@ public class ScreenTollController {
             return closeTotalDto;
         }
 
+        //缓存中只有收费站此时是否封闭，所以需要看收费站封闭时间，封闭时间不为0则该收费站今天封闭过
+        //计算所有收费站封闭总时长，并判断封闭时长不为0则封闭个数++
         int congestTime = 0;
         int closeCount = 0;
         for (String key : closeStatisticMap.keySet()) {
@@ -266,22 +260,22 @@ public class ScreenTollController {
     }
 
 
-    @GetMapping("/tollBusiness")
-    @ApiOperation("收费业务")
-    public JsonResult<TollFeeDto> tollBusiness() {
-        CacheTollFee cache = RedisCacheConvertUtils.getCache(CacheTollFee.class);
-
-        TollFeeDto tollFeeDto = new TollFeeDto();
-        tollFeeDto.setYesterdayFee(cache.getYesterdayFee().toString());
-        tollFeeDto.setTollTop1(cache.getTollTop1());
-        tollFeeDto.setTollTop1Fee(cache.getTollTop1Fee().toString());
-        tollFeeDto.setSectionTop1(cache.getSectionTop1());
-        tollFeeDto.setSectionTop1Fee(cache.getSectionTop1Fee().toString());
-        tollFeeDto.setEtcFee(cache.getEtcFee().toString());
-        tollFeeDto.setOtherFee(cache.getOtherFee().toString());
-        tollFeeDto.setUpOrDown(cache.getUpOrDown().toString());
-
-        return JsonResult.ok(tollFeeDto);
-    }
+//    @GetMapping("/tollBusiness")
+//    @ApiOperation("收费业务")
+//    public JsonResult<TollFeeDto> tollBusiness() {
+//        CacheTollFee cache = RedisCacheConvertUtils.getCache(CacheTollFee.class);
+//
+//        TollFeeDto tollFeeDto = new TollFeeDto();
+//        tollFeeDto.setYesterdayFee(cache.getYesterdayFee().toString());
+//        tollFeeDto.setTollTop1(cache.getTollTop1());
+//        tollFeeDto.setTollTop1Fee(cache.getTollTop1Fee().toString());
+//        tollFeeDto.setSectionTop1(cache.getSectionTop1());
+//        tollFeeDto.setSectionTop1Fee(cache.getSectionTop1Fee().toString());
+//        tollFeeDto.setEtcFee(cache.getEtcFee().toString());
+//        tollFeeDto.setOtherFee(cache.getOtherFee().toString());
+//        tollFeeDto.setUpOrDown(cache.getUpOrDown().toString());
+//
+//        return JsonResult.ok(tollFeeDto);
+//    }
 
 }
