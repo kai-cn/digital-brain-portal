@@ -2,6 +2,8 @@ package com.kingroad.brainui.web.realTimeTraffic.controller;
 
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.pc.cacheEntity.section.LocationPlatformCache;
+import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.GPSUtil;
 import com.kingroad.brainui.web.locationPlatform.dto.EquipmentDto;
 import io.swagger.annotations.Api;
@@ -87,7 +89,7 @@ public class RealTimeTrafficController {
 		List<TrafficRoadTollDto> tollStationsCongestionList = getBdTollStationsCongestionNum();
 
 		/** 定位车辆列表 */
-		List<EquipmentDto> positionCarList = new ArrayList<>();
+		List<LocationPlatformCache> positionCarList = new ArrayList<>();
 
 		RealTimeTrafficStaticDto result = new RealTimeTrafficStaticDto();
 		if (dto.getType().contains("7")){
@@ -120,11 +122,11 @@ public class RealTimeTrafficController {
 	 *
 	 * @return
 	 */
-	private List<EquipmentDto> positionCarList() {
-		JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.LOCATION_PLATFORM_EQUIPMENT);
-		List<EquipmentDto> result = new ArrayList<>();
-		for (String key:json.keySet()) {
-			EquipmentDto equipmentDto = json.getJSONObject(key).toJavaObject(EquipmentDto.class);
+	private List<LocationPlatformCache> positionCarList() {
+		Map<String, LocationPlatformCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(LocationPlatformCache.class);
+		List<LocationPlatformCache> result = new ArrayList<>();
+		for (String key:cacheToMap.keySet()) {
+			LocationPlatformCache equipmentDto = cacheToMap.get(key);
 			if (equipmentDto.getLat() != 0 && equipmentDto.getLng() != 0){
 				double[] now = GPSUtil.gcj02_To_Gps84(equipmentDto.getLat(), equipmentDto.getLng());
 				equipmentDto.setLatitude(String.valueOf(now[0]));

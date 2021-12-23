@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.map.MapUtil;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaRevenue;
+import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
 import com.kingroad.brainui.pc.servicearea.dto.BaseRequestParam;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaRevenueDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaTotalRevenueDto;
@@ -43,7 +44,7 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
         }
         return serviceAreaInfoMap.values().stream().filter(serviceAreaInfo -> {
             // 筛选上行数据
-            return !BeanUtil.isEmpty(serviceAreaInfo) && "1".equals(serviceAreaInfo.getDirection());
+            return !BeanUtil.isEmpty(serviceAreaInfo) && ServiceAreaConstant.PARAM_1.equals(serviceAreaInfo.getDirection());
         }).map(serviceAreaInfo -> {
             ServiceAreaRevenueDto serviceAreaRevenueDto = new ServiceAreaRevenueDto();
             // 转成营收实体类

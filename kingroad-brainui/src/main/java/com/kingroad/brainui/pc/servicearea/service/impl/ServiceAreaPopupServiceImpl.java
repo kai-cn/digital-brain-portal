@@ -7,6 +7,7 @@ import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.*;
+import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
 import com.kingroad.brainui.pc.servicearea.dto.*;
 import com.kingroad.brainui.pc.servicearea.service.*;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
@@ -75,7 +76,7 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
         }).collect(Collectors.toList());
 
         // 从redis中获取数据
-        String yearMonthDay = DateUtil.format(new Date(), "yyyyMMdd");
+        String yearMonthDay = DateUtil.format(new Date(), ServiceAreaConstant.YYYY_MM_DD);
         ServiceAreaPopupTrafficFlowDto serviceAreaPopupTrafficFlowDto = new ServiceAreaPopupTrafficFlowDto();
         JSONObject trafficFlowObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_UNLATERAL_DAY_CAR_FLOW + yearMonthDay);
         JSONObject rankingObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_DAY_CAR_FLOW_RANK);

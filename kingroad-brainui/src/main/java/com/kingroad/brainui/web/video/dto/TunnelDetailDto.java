@@ -26,7 +26,7 @@ public class TunnelDetailDto {
 	@ApiModelProperty("评定等级[1:一类,2:二类,3:三类,4:四类,5:五类,为空未检测]")
 	private String level;
 
-	@ApiModelProperty("评定时间[yyyy年MM月dd日]")
+	@ApiModelProperty("评定时间[yyyy-MM-dd]")
 	private String levelDate;
 
 }

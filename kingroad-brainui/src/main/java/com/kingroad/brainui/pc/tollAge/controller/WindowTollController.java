@@ -34,21 +34,14 @@ public class WindowTollController {
         CacheTollYesterdayFee tollYesterdayFee = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollYesterdayFee.class);
         CacheTollCarFlowWeek tollCarFlowWeek = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollCarFlowWeek.class);
         CacheTollInfo cacheTollInfo = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollInfo.class);
-
+        TollCache cacheByKey = RedisCacheConvertUtils.getCacheByKey(tollCode, TollCache.class);
 
         //以下为测试数据
-        CacheTollYesterdayFee tollYesterdayFee1 = new CacheTollYesterdayFee();
-        tollYesterdayFee1.setYesterdayMoney(new BigDecimal("500000"));
-        tollYesterdayFee1.setYesterdayETCMoney(new BigDecimal("400000"));
-        tollYesterdayFee1.setYesterdayOtherMoney(new BigDecimal("100000"));
-
         TollStableDto tollStableDto = new TollStableDto();
-        tollStableDto.setCacheTollYesterdayFee(tollYesterdayFee1);
+        tollStableDto.setCacheTollYesterdayFee(tollYesterdayFee);
 //        tollStableDto.setCacheTollCarFlowWeek(tollCarFlowWeek);
-        tollStableDto.setLeftVideoUrl(cacheTollInfo.getLEFT_VIDEO_URL());
-        tollStableDto.setRightVideoUrl(cacheTollInfo.getRIGHT_VIDEO_URL());
-
-
+        tollStableDto.setLeftVideoUrl(cacheTollInfo.getLeftVideoUrl());
+        tollStableDto.setRightVideoUrl(cacheTollInfo.getRightVideoUrl());
 
         String[] time = new String[7];
         String[] carFlow = new String[7];
@@ -62,8 +55,8 @@ public class WindowTollController {
         tollStableDto.setTime(time);
         tollStableDto.setCarFlow(carFlow);
         tollStableDto.setTruckFlow(truckFlow);
-        tollStableDto.setTollName("拿山站");
-        tollStableDto.setOrgName("南昌西管理中心");
+        tollStableDto.setTollName(cacheByKey.getTollName());
+        tollStableDto.setOrgName(cacheByKey.getOrgName());
 //        tollStableDto.setCacheTollYesterdayFee(tollYesterdayFee1);
         tollStableDto.setLeftVideoUrl("c0df1925aa21421f9266de21dd192609");
         tollStableDto.setRightVideoUrl("2e79ee57226d4af8ad8b598ad32a1212");
@@ -86,22 +79,22 @@ public class WindowTollController {
 
         CacheTollInfo tollInfo = new CacheTollInfo();
         //以下为测试数据
-        tollInfo.setSECTION_NAME("吉安");
-        tollInfo.setTOLLGATE_CODE("G1517360310040");
-        tollInfo.setRIGHT_VIDEO_TYPE("1");
-        tollInfo.setSTATION_CODE("3611804");
-        tollInfo.setLANECOUNT("5");
-        tollInfo.setOUT_LANE_CLOSE_NUMBER("0");
-        tollInfo.setIN_LANE_OPEN_NUMBER("2");
-        tollInfo.setOUT_LANE_OPEN_NUMBER("3");
-        tollInfo.setLEFT_VIDEO_URL("c0df1925aa21421f9266de21dd192609");
-        tollInfo.setTOLLGATE_NAME("");
-        tollInfo.setRIGHT_VIDEO_URL("2e79ee57226d4af8ad8b598ad32a1212");
-        tollInfo.setLEFT_VIDEO_TYPE("1");
-        tollInfo.setIN_LANE_CLOSE_NUMBER("0");
-        tollInfo.setORGCODE("020110016");
-        tollInfo.setORGNAME("南昌东管理中心");
-        tollInfo.setDURATION("");
+        tollInfo.setSectionName("吉安");
+        tollInfo.setTollgateName("G1517360310040");
+        tollInfo.setRightVideoType("1");
+        tollInfo.setStationCode("3611804");
+        tollInfo.setLaneCount("5");
+        tollInfo.setOutLaneCloseNumber("0");
+        tollInfo.setInLaneOpenNumber("2");
+        tollInfo.setOutLaneOpenNumber("3");
+        tollInfo.setLeftVideoUrl("c0df1925aa21421f9266de21dd192609");
+        tollInfo.setTollgateName("");
+        tollInfo.setRightVideoType("2e79ee57226d4af8ad8b598ad32a1212");
+        tollInfo.setLeftVideoType("1");
+        tollInfo.setInLaneCloseNumber("0");
+        tollInfo.setOrgCode("020110016");
+        tollInfo.setOrgName("南昌东管理中心");
+        tollInfo.setDuration("");
 
 
         TollLaneDto tollLaneDto = new TollLaneDto();
@@ -172,10 +165,10 @@ public class WindowTollController {
         cacheTollInAndOutFlow.setInCarFlowRank("135");
         cacheTollInAndOutFlow.setOutCarFlowRank("246");
 
-        tollOftenFlushDataDto.setInLaneOpenNumber(tollInfo.getIN_LANE_OPEN_NUMBER());
-        tollOftenFlushDataDto.setInLaneCloseNumber(tollInfo.getIN_LANE_CLOSE_NUMBER());
-        tollOftenFlushDataDto.setOutLaneOpenNumber(tollInfo.getOUT_LANE_OPEN_NUMBER());
-        tollOftenFlushDataDto.setOutLaneCloseNumber(tollInfo.getOUT_LANE_CLOSE_NUMBER());
+        tollOftenFlushDataDto.setInLaneOpenNumber(tollInfo.getInLaneOpenNumber());
+        tollOftenFlushDataDto.setInLaneCloseNumber(tollInfo.getInLaneCloseNumber());
+        tollOftenFlushDataDto.setOutLaneOpenNumber(tollInfo.getOutLaneOpenNumber());
+        tollOftenFlushDataDto.setOutLaneCloseNumber(tollInfo.getOutLaneCloseNumber());
         tollOftenFlushDataDto.setLanesList(lanes);
         tollOftenFlushDataDto.setEtcLaneNumber(Integer.toString(ETCLaneNumber));
         tollOftenFlushDataDto.setMixtureLaneNumber(Integer.toString(mixtureLaneNumber));
