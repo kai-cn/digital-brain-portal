@@ -12,7 +12,7 @@ import java.util.List;
 
 @Data
 @ApiModel(description = "收费站信息")
-@RedisCacheData("CACHE_TOLL_INFO")
+@RedisCacheData("CACHE_TOLLAGE_INFO")
 public class CacheTollInfo {
 
     @ApiModelProperty("所属路段名称")
@@ -32,7 +32,7 @@ public class CacheTollInfo {
     private String stationCode;
 
     @ApiModelProperty("车道数量")
-    @RedisCacheField(value = "LANECOUNT", type = RedisCacheFieldTypeEnum.FIELD)
+    @RedisCacheField(value = "LANCOUNT", type = RedisCacheFieldTypeEnum.FIELD)
     private String laneCount;
 
     @ApiModelProperty("出口车道关闭数量")
@@ -68,11 +68,11 @@ public class CacheTollInfo {
     private String inLaneCloseNumber;
 
     @ApiModelProperty("所属管理中心机构编码")
-    @RedisCacheField(value = "ORGCODE", type = RedisCacheFieldTypeEnum.FIELD)
-    private String orgCode;
+    @RedisCacheField(value = "SECTION_CODE", type = RedisCacheFieldTypeEnum.FIELD)
+    private String sectionCode;
 
     @ApiModelProperty("管理中心名称")
-    @RedisCacheField(value = "ORGNAME", type = RedisCacheFieldTypeEnum.FIELD)
+    @RedisCacheField(value = "SECTION_NAME", type = RedisCacheFieldTypeEnum.FIELD)
     private String orgName;
 
     @ApiModelProperty("封闭持续时间")
