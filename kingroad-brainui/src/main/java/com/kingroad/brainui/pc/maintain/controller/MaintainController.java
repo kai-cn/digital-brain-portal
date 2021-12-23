@@ -4,8 +4,8 @@ import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.business.*;
-import com.kingroad.brainui.pc.cacheEntity.business.inside.EleTroublePointDto;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.SafPointDto;
+import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalDetailDto;
 import com.kingroad.brainui.pc.maintain.dto.MaintainDetailDto;
 import com.kingroad.brainui.pc.maintain.dto.PatrolCarDto;
 import com.kingroad.brainui.pc.maintain.dto.PatrolRouteDto;
@@ -88,10 +88,12 @@ public class MaintainController {
 
     @GetMapping("/maintain/detail")
     @ApiOperation("养护详细信息")
-    public JsonResult<MaintainDetailDto> getMaintainDetail(){
-        CacheMaintainDetail cache = RedisCacheConvertUtils.getCache(CacheMaintainDetail.class);
-        MaintainDetailDto result = new MaintainDetailDto();
-        result.setMaintenanceOperation(cache.getMaintenanceOperation());
+    public JsonResult<List<MaintainDetailDto>> getMaintainDetail(){
+        Map<String, CacheMaintainDetail> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheMaintainDetail.class);
+        List<MaintainDetailDto> result = cacheToMap.entrySet().stream().map(entry -> {
+            MaintainDetailDto dto = ReflectBeanUtil.copy(entry.getValue(),MaintainDetailDto.class);
+            return dto;
+        }).collect(Collectors.toList());
 
         /*MaintainDetailDto result = new MaintainDetailDto();
         List<MaintenanceOperationDto> pointList = new ArrayList<>();
@@ -139,9 +141,12 @@ public class MaintainController {
 
     @GetMapping("/electromechanical/detail")
     @ApiOperation("机电详细信息")
-    public JsonResult<List<EleTroublePointDto>> getElectromechanicalDetail(){
-        CacheElectromechanicalDetail cache = RedisCacheConvertUtils.getCache(CacheElectromechanicalDetail.class);
-        List<EleTroublePointDto> result = cache.getPoint();
+    public JsonResult<List<List<ElectromechanicalDetailDto>>> getElectromechanicalDetail(){
+        Map<String, List<CacheElectromechanicalDetail>> cacheListToMap = RedisCacheConvertUtils.getCacheListToMap(CacheElectromechanicalDetail.class);
+        List<List<ElectromechanicalDetailDto>> result = cacheListToMap.entrySet().stream().map(entry -> {
+            List<ElectromechanicalDetailDto> eleList = ReflectBeanUtil.copyList(entry.getValue(), ElectromechanicalDetailDto.class);
+            return eleList;
+        }).collect(Collectors.toList());
 
         /*List<EleTroublePointDto> result = new ArrayList<>();
         EleTroublePointDto pointDto = new EleTroublePointDto("0","吉安管理中心","030000011","116.31995637051689","27.960477044132954","1");

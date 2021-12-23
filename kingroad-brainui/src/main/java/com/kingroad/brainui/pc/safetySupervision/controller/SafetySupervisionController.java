@@ -11,6 +11,7 @@ import com.kingroad.brainui.pc.safetySupervision.dto.SafetySupervisionDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollFeeDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import com.kingroad.brainui.utils.ReflectBeanUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -37,7 +38,7 @@ public class SafetySupervisionController {
         CacheElectromechanical cache3 = RedisCacheConvertUtils.getCache(CacheElectromechanical.class);
         CacheTollFee cache4 = RedisCacheConvertUtils.getCache(CacheTollFee.class);
 
-        result.setStatistics(cache.getStatistics());
+        ReflectBeanUtil.copy(cache,SafetySupervisionDto.class);
 
         result2.setStatistics(cache2.getStatistics());
         result2.setRoad(cache2.getRoad());
