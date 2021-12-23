@@ -15,12 +15,6 @@ public class PatrolCarDto {
     @ApiModelProperty("车牌号")
     private String carNo;
 
-    @ApiModelProperty("机构名称")
-    private String orgName;
-
-    @ApiModelProperty("机构编码")
-    private String orgCode;
-
     @ApiModelProperty("经度")
     private String longitude;
 

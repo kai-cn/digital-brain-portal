@@ -8,23 +8,15 @@ import lombok.Data;
 
 @Data
 @ApiModel(description = "机电巡查车辆")
-@RedisCacheData("CACHE_ELECTROMECHANICAL_CAR")
+@RedisCacheData("LOCATION_PLATFORM_CACHE")
 public class CacheElectromechanicalCar {
 
-    @ApiModelProperty("机构名称")
-    @RedisCacheField("orgName")
-    private String orgName;
-
-    @ApiModelProperty("机构编码")
-    @RedisCacheField("orgCode")
-    private String orgCode;
-
     @ApiModelProperty("经度")
-    @RedisCacheField("longitude")
+    @RedisCacheField("lng")
     private String longitude;
 
     @ApiModelProperty("纬度")
-    @RedisCacheField("latitude")
+    @RedisCacheField("lat")
     private String latitude;
 
     @ApiModelProperty("角度")
@@ -32,6 +24,6 @@ public class CacheElectromechanicalCar {
     private String angle;
 
     @ApiModelProperty("状态 [0:未工作 1:工作中]")
-    @RedisCacheField("status")
+    @RedisCacheField("isZx")
     private String status;
 }
