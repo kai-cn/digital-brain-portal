@@ -38,7 +38,7 @@ public class SafetySupervisionController {
         CacheElectromechanical cache3 = RedisCacheConvertUtils.getCache(CacheElectromechanical.class);
         CacheTollFee cache4 = RedisCacheConvertUtils.getCache(CacheTollFee.class);
 
-        ReflectBeanUtil.copy(cache,SafetySupervisionDto.class);
+        ReflectBeanUtil.copy(cache,result);
 
         result2.setStatistics(cache2.getStatistics());
         result2.setRoad(cache2.getRoad());
