@@ -2,6 +2,9 @@ package com.kingroad.brainui.web.realTimeTraffic.controller;
 
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.pc.cacheEntity.business.CacheRescueDetail;
+import com.kingroad.brainui.pc.cacheEntity.business.inside.DetailDto;
+import com.kingroad.brainui.pc.cacheEntity.business.inside.SafPointDto;
 import com.kingroad.brainui.pc.cacheEntity.section.LocationPlatformCache;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.GPSUtil;
@@ -56,22 +59,21 @@ public class RealTimeTrafficController {
 	public JsonResult<RealTimeTrafficStaticDto> getRealTimeTiafficStatic(@Validated TrafficControlTypeQueryDto dto) {
 
 		/** 交通管制列表 */
-		JSONObject gdConJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_GD_CON);
-		List<ConGdInfoDto> trafficControlList;
-		trafficControlList = getTrafficControlNumNew(Arrays.asList("1", "2", "3", "4", "5", "6"), gdConJson);
-
+		/*JSONObject gdConJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_GD_CON);*/
+		List<ConGdInfoDto> trafficControlList = getCacheRescueDetail();
+		/*trafficControlList = getTrafficControlNumNew(Arrays.asList("1", "2", "3", "4", "5", "6"), gdConJson);*/
 
 		List<CongestionInfoDto> roadCongestionList = null;
 		List<AlarmDataDto> roadCongestingAlarmList = null;
 		if ("2".equals(dto.getDataFrom())){
-			JSONObject bdYdJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_BD_YD);
+			JSONObject bdYdJson = this.cache.getJsonByHash(ElectromechanicalConstant.CACHE_BD_YD);
 			/** 百度-拥堵路段路线列表 */
 			roadCongestionList = getBdRoadCongestionNum(bdYdJson);
 
 			/** 百度-拥堵路段信息列表 */
 			roadCongestingAlarmList = getBdRoadCongestionAlarmList(bdYdJson);
 		}else {
-			JSONObject gdYdJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_GD_YD);
+			JSONObject gdYdJson = this.cache.getJsonByHash(ElectromechanicalConstant.CACHE_GD_YD);
 			/** 高德-拥堵路段路线列表 */
 			roadCongestionList = getRoadCongestionNum(gdYdJson);
 
@@ -106,7 +108,7 @@ public class RealTimeTrafficController {
 		result.setRoadCongestingAlarmList(roadCongestingAlarmList);
 		result.setTollStationsCongestionList(tollStationsCongestionList);
 		result.setTollStationsCongestionNum(tollStationsCongestionList.size());
-		initTrafficData(result, trafficControlList, dto.getType());
+		/*initTrafficData(result, trafficControlList, dto.getType());*/
 		int appCount = result.getFaultNum() + result.getConNum() + result.getControlNum() + result.getBadWeterNum() + result.getNoteNum();
 		if("phone".equals(dto.getCall())) {
 			result.setTrafficControlNum(appCount);
@@ -115,6 +117,26 @@ public class RealTimeTrafficController {
 		}
 
 		return JsonResult.ok(result);
+	}
+
+	/**
+	 * 事故列表
+	 *
+	 * @return
+	 */
+	private List<ConGdInfoDto> getCacheRescueDetail(){
+		List<ConGdInfoDto> list = new ArrayList<>();
+		CacheRescueDetail cache = RedisCacheConvertUtils.getCache(CacheRescueDetail.class);
+		List<SafPointDto> accidentPoint = cache.getAccidentPoint();
+		List<SafPointDto> collect = accidentPoint.stream().filter(dto -> dto.getLatitude() != null).collect(Collectors.toList());
+		/*for (SafPointDto dto:collect) {
+			DetailDto detail = dto.getDetail();
+			ConGdInfoDto result = new ConGdInfoDto();
+			result.setCategory("5");
+			result.setLatitude(detail.getLatitude());
+		}*/
+
+		return Collections.emptyList();
 	}
 
 	/**

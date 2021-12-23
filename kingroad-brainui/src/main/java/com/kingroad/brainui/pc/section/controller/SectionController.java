@@ -146,49 +146,23 @@ public class SectionController {
     @GetMapping("/rightBoard")
     @ApiOperation("路段_右侧板块/大屏左-省界地市")
     public JsonResult<SectionRightDto> rightBoard() {
-        /*SectionRightDto result = new SectionRightDto();
-
-        SectionYesterdayFirstCache cache = RedisCacheConvertUtils.getCache(SectionYesterdayFirstCache.class);
-        BoundaryCityFlowRankCache cache1 = RedisCacheConvertUtils.getCache(BoundaryCityFlowRankCache.class);
-        result.setFlow(cache.getFlow());
-        result.setAccident(cache.getAccident());
-        result.setFee(cache.getFee());
-        result.setBoundaryFlowList(cache1.getBoundaryFlowList());
-        result.setCityFlowList(cache1.getCityFlowList());*/
-        FirstInsideDto flow = new FirstInsideDto("99999","9999","200R50046360791000","金抚");
-        FirstInsideDto fees = new FirstInsideDto("88888","8888","200R50046360791001","金抚1");
-        FirstInsideDto accident = new FirstInsideDto("77777","8888","200R50046360791002","金抚2");
-        List<BoundaryCityInsideDto> boundaryFlowList = new ArrayList<>();
-        BoundaryCityInsideDto a0 = new BoundaryCityInsideDto("赣-浙省界","27777","13333","14444","1");
-        BoundaryCityInsideDto a1 = new BoundaryCityInsideDto("赣-皖省界","26666","12222","14444","2");
-        BoundaryCityInsideDto a2 = new BoundaryCityInsideDto("赣-鄂省界","25555","12222","13333","3");
-        BoundaryCityInsideDto a3 = new BoundaryCityInsideDto("赣-湘省界","24444","11111","13333","4");
-        BoundaryCityInsideDto a4 = new BoundaryCityInsideDto("赣-粤省界","23333","11111","12222","5");
-        BoundaryCityInsideDto a5 = new BoundaryCityInsideDto("赣-闽省界","22222","11111","11111","6");
-        boundaryFlowList.add(a0);boundaryFlowList.add(a1);boundaryFlowList.add(a2);
-        boundaryFlowList.add(a3);boundaryFlowList.add(a4);boundaryFlowList.add(a5);
-
-        List<BoundaryCityInsideDto> cityFlowList = new ArrayList<>();
-        BoundaryCityInsideDto b0 = new BoundaryCityInsideDto("南昌","27777","13333","14444","1");
-        BoundaryCityInsideDto b1 = new BoundaryCityInsideDto("九江","26666","12222","14444","2");
-        BoundaryCityInsideDto b2 = new BoundaryCityInsideDto("上饶","25555","12222","13333","3");
-        BoundaryCityInsideDto b3 = new BoundaryCityInsideDto("抚州","24444","11111","13333","4");
-        BoundaryCityInsideDto b4 = new BoundaryCityInsideDto("宜春","23333","11111","12222","5");
-        BoundaryCityInsideDto b5 = new BoundaryCityInsideDto("吉安","22222","11111","11111","6");
-        BoundaryCityInsideDto b6 = new BoundaryCityInsideDto("赣州","22222","11111","11111","7");
-        BoundaryCityInsideDto b7 = new BoundaryCityInsideDto("景德镇","22222","11111","11111","8");
-        BoundaryCityInsideDto b8 = new BoundaryCityInsideDto("萍乡","22222","11111","11111","9");
-        BoundaryCityInsideDto b9 = new BoundaryCityInsideDto("新余","22222","11111","11111","10");
-        BoundaryCityInsideDto b10 = new BoundaryCityInsideDto("鹰潭","22222","11111","11111","11");
-        cityFlowList.add(b0);cityFlowList.add(b1);cityFlowList.add(b2);cityFlowList.add(b3);cityFlowList.add(b4);cityFlowList.add(b5);
-        cityFlowList.add(b6);cityFlowList.add(b7);cityFlowList.add(b8);cityFlowList.add(b9);cityFlowList.add(b10);
-
         SectionRightDto result = new SectionRightDto();
-        result.setFlow(flow);
-        result.setFee(fees);
-        result.setAccident(accident);
-        result.setBoundaryFlowList(boundaryFlowList);
-        result.setCityFlowList(cityFlowList);
+
+        SectionYesterdayFirstFlowCache firstFlowCache = RedisCacheConvertUtils.getCache(SectionYesterdayFirstFlowCache.class);
+        SectionYesterdayFirstCache firstCache = RedisCacheConvertUtils.getCache(SectionYesterdayFirstCache.class);
+        BoundaryCityFlowRankCache bcCache = RedisCacheConvertUtils.getCache(BoundaryCityFlowRankCache.class);
+        FirstInsideDto firstInsideDto = new FirstInsideDto();
+        firstInsideDto.setFirstNum(firstFlowCache.getFirstNum());
+        firstInsideDto.setTotal(firstFlowCache.getTotal());
+        firstInsideDto.setSectionCode(firstFlowCache.getSectionCode());
+        firstInsideDto.setSectionName(firstFlowCache.getSectionName());
+        result.setFlow(firstInsideDto);
+        result.setAccident(firstCache.getAccident());
+        result.setFee(firstCache.getFee());
+        List<BoundaryCityInsideDto> collect = bcCache.getBoundaryFlowList().stream().sorted(Comparator.comparing(x -> Integer.valueOf(x.getRank()))).collect(Collectors.toList());
+        result.setBoundaryFlowList(collect);
+        List<BoundaryCityInsideDto> collect2 = bcCache.getCityFlowList().stream().sorted(Comparator.comparing(x -> Integer.valueOf(x.getRank()))).collect(Collectors.toList());
+        result.setCityFlowList(collect2);
 
         return JsonResult.ok(result);
     }

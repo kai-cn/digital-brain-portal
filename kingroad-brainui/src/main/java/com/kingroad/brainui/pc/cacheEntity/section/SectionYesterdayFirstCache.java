@@ -17,10 +17,6 @@ import lombok.Data;
 @RedisCacheData("SECTION_YESTERDAY_FIRST_CACHE")
 public class SectionYesterdayFirstCache {
 
-    @ApiModelProperty("流量")
-    @RedisCacheField(value = "flow", type = RedisCacheFieldTypeEnum.OBJECT)
-    private FirstInsideDto flow;
-
     @ApiModelProperty("收费")
     @RedisCacheField(value = "fee", type = RedisCacheFieldTypeEnum.OBJECT)
     private FirstInsideDto fee;

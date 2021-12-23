@@ -26,11 +26,11 @@ public class FirstInsideDto {
     @RedisCacheField("firstNum")
     private String firstNum;
 
-    @ApiModelProperty("收费站编码")
+    @ApiModelProperty("路段编码")
     @RedisCacheField("sectionCode")
     private String sectionCode;
 
-    @ApiModelProperty("收费站名称")
+    @ApiModelProperty("路段名称")
     @RedisCacheField("sectionName")
     private String sectionName;
 }
