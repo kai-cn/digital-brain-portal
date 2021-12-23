@@ -32,4 +32,8 @@ public class BDTollYdStatisEntity {
 	
 	//本次拥堵总共时长(单位: 千米)
 	private BigDecimal closeDuration;
+
+	private String start;
+
+	private String end;
 }
