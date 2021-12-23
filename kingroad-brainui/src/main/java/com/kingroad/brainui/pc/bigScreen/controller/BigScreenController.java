@@ -7,6 +7,7 @@ import com.kingroad.brainui.pc.cacheEntity.basics.inside.DutyInfoDto;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheConstructManage;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheEquipmentOnline;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheInvestmentProgress;
+import com.kingroad.brainui.pc.cacheEntity.section.SectionYdStatistic;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.CacheAllCarFlow;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheScreenAllCarFlow;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollYDStatistic;
@@ -209,14 +210,17 @@ public class BigScreenController {
         YdDto result = new YdDto();
         Double sum = 0.0;
         Map<String, List<CacheTollYDStatistic>> cacheListToMap = RedisCacheConvertUtils.getCacheListToMap(CacheTollYDStatistic.class);
+        SectionYdStatistic sectionYdStatistic = RedisCacheConvertUtils.getCache(SectionYdStatistic.class);
         for (String key:cacheListToMap.keySet()) {
             List<CacheTollYDStatistic> cacheTollYDStatistics = cacheListToMap.get(key);
             sum += cacheTollYDStatistics.stream().mapToDouble(dto -> dto.getCloseDuration().doubleValue()).sum();
         }
         result.setTollYdNum(cacheListToMap.size()+"");
         result.setTollYdTime((sum/60.0)+"");
-        result.setSectionYdLong("2872");
-        result.setSectionYdTime("12.3");
+        result.setTollPercentage((cacheListToMap.size()*100/288)+"");
+        result.setSectionYdLong(sectionYdStatistic.getCongestLength());
+        result.setSectionYdTime(sectionYdStatistic.getCongestDuration());
+        result.setSectionPercentage(sectionYdStatistic.getPoint());
         return JsonResult.ok(result);
     }
 }

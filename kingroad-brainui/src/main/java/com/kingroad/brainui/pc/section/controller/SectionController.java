@@ -20,8 +20,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * @Author: jiaokunpeng
@@ -58,7 +60,7 @@ public class SectionController {
 
     public SectionResultDto todayFlowList() {
         SectionResultDto result = new SectionResultDto();
-        /*List<SectionInfoDto> list = new ArrayList<>();
+        List<SectionInfoDto> list = new ArrayList<>();
         Map<String, SectionCache> sectionMap = RedisCacheConvertUtils.getCacheToMap(SectionCache.class);
         Map<String, SectionTodayFlowCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(SectionTodayFlowCache.class);
         for (String key:cacheToMap.keySet()) {
@@ -78,19 +80,10 @@ public class SectionController {
             }
             list.add(sectionInfoDto);
         }
-        result.setSectionInfoList(list);
-        result.setUpdateTime(list.get(0).getUpdateTime());*/
 
-        SectionInfoDto a1 = new SectionInfoDto("200R50046360791002","金抚","030000006","抚吉高速","8888","1","12:00");
-        SectionInfoDto a2= new SectionInfoDto("200R50046360791003","金抚1","030000007","抚吉高速1","7777","2","12:00");
-        SectionInfoDto a3 = new SectionInfoDto("200R50046360791004","金抚2","030000008","抚吉高速2","6666","3","12:00");
-
-        List<SectionInfoDto> sectionInfoDtoList = new ArrayList<>();
-        sectionInfoDtoList.add(a1);
-        sectionInfoDtoList.add(a2);
-        sectionInfoDtoList.add(a3);
-        result.setSectionInfoList(sectionInfoDtoList);
-        result.setUpdateTime(sectionInfoDtoList.get(0).getUpdateTime());
+        List<SectionInfoDto> collect = list.stream().sorted(Comparator.comparing(x -> Integer.valueOf(x.getRank()))).collect(Collectors.toList());
+        result.setSectionInfoList(collect);
+        result.setUpdateTime(list.get(0).getUpdateTime());
         return result;
     }
 
@@ -113,23 +106,13 @@ public class SectionController {
                     sectionInfoDto.setSectionName(sectionCache.getSectionName());
                     sectionInfoDto.setOrgCode(sectionCache.getOrgCode());
                     sectionInfoDto.setOrgName(sectionCache.getOrgName());
+                    list.add(sectionInfoDto);
                 }
             }
-            list.add(sectionInfoDto);
         }
-        result.setSectionInfoList(list);
+        List<SectionInfoDto> collect = list.stream().sorted(Comparator.comparing(x -> Integer.valueOf(x.getRank()))).collect(Collectors.toList());
+        result.setSectionInfoList(collect);
         result.setUpdateTime(list.get(0).getUpdateTime());
-
-        /*SectionInfoDto a1 = new SectionInfoDto("200R50046360791002","金抚","030000006","抚吉高速","30","1","12:00");
-        SectionInfoDto a2= new SectionInfoDto("200R50046360791003","金抚1","030000007","抚吉高速1","20","2","12:00");
-        SectionInfoDto a3 = new SectionInfoDto("200R50046360791004","金抚2","030000008","抚吉高速2","10","3","12:00");
-
-        List<SectionInfoDto> sectionInfoDtoList = new ArrayList<>();
-        sectionInfoDtoList.add(a1);
-        sectionInfoDtoList.add(a2);
-        sectionInfoDtoList.add(a3);
-        result.setSectionInfoList(sectionInfoDtoList);
-        result.setUpdateTime(sectionInfoDtoList.get(0).getUpdateTime());*/
         return result;
     }
 
@@ -155,17 +138,8 @@ public class SectionController {
             }
             list.add(sectionInfoDto);
         }
-        result.setSectionInfoList(list);
-
-        /*SectionInfoDto a1 = new SectionInfoDto("200R50046360791002","金抚","030000006","抚吉高速","99999","1","");
-        SectionInfoDto a2= new SectionInfoDto("200R50046360791003","金抚1","030000007","抚吉高速1","88888","2","");
-        SectionInfoDto a3 = new SectionInfoDto("200R50046360791004","金抚2","030000008","抚吉高速2","77777","3","");
-
-        List<SectionInfoDto> sectionInfoDtoList = new ArrayList<>();
-        sectionInfoDtoList.add(a1);
-        sectionInfoDtoList.add(a2);
-        sectionInfoDtoList.add(a3);
-        result.setSectionInfoList(sectionInfoDtoList);*/
+        List<SectionInfoDto> collect = list.stream().sorted(Comparator.comparing(x -> Integer.valueOf(x.getRank()))).collect(Collectors.toList());
+        result.setSectionInfoList(collect);
         return result;
     }
 
