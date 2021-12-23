@@ -115,37 +115,21 @@ public class ScreenTollController {
         CongestTotalDto congestTotalDto = congestTotal();
         CloseTotalDto closeTotalDto = closeTotal();
 
-        //收费站拥堵信息(有了)
-        Map<String, TollYdBdCache> YDMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
-        NowCongestDto nowCongestDto = new NowCongestDto();
-        //计算实时拥堵数据
-        double time = 0;
-        double len = 0;
-        for (String key : YDMap.keySet()) {
-            time += Double.parseDouble(YDMap.get(key).getDuration());
-            len += Double.parseDouble(YDMap.get(key).getCongestLength());
+        Map<String, CacheTollYdTime> tollYdTimeMap = RedisCacheConvertUtils.getCacheToMap(CacheTollYdTime.class);
+        List<SubCongestDto> subCongestDtos = new ArrayList<>();
+        for (int i = 0; i < 48; i++) {
+            SubCongestDto subCongestDto = new SubCongestDto();
+            subCongestDto.setYdDuration(tollYdTimeMap.get(String.valueOf(i)).getTotalDuration());
+            subCongestDto.setYdNumber(tollYdTimeMap.get(String.valueOf(i)).getTollCount());
+            subCongestDto.setYdType(tollYdTimeMap.get(String.valueOf(i)).getStatus());
+            subCongestDtos.add(subCongestDto);
         }
-        //计算拥堵等级，按照拥堵长度进行计算
-        if (len / YDMap.size() > 0.05 && len / YDMap.size() < 0.1) {
-            nowCongestDto.setYdType("1");
-        } else if (len / YDMap.size() > 0.1 && len / YDMap.size() < 0.2) {
-            nowCongestDto.setYdType("2");
-        }
-        if (len / YDMap.size() > 0.2 && len / YDMap.size() < 0.3) {
-            nowCongestDto.setYdType("3");
-        }
-        if (len / YDMap.size() > 0.3 && len / YDMap.size() < 0.5) {
-            nowCongestDto.setYdType("4");
-        } else if (len / YDMap.size() > 0.5) {
-            nowCongestDto.setYdType("5");
-        }
-        nowCongestDto.setYdNumber(String.valueOf(YDMap.size()));
-        nowCongestDto.setYdDuration(String.valueOf(time));
+
         TollRight tollRight = new TollRight();
         tollRight.setCarTruckFlowDto(carTruckFlowDto);
         tollRight.setCloseTotalDto(closeTotalDto);
         tollRight.setCongestTotalDto(congestTotalDto);
-        tollRight.setNowCongestDto(nowCongestDto);
+        tollRight.setSubCongestDto(subCongestDtos);
         return JsonResult.ok(tollRight);
     }
 
@@ -258,8 +242,6 @@ public class ScreenTollController {
                     closeCount++;
                 }
             }
-
-
         }
         closeTotalDto.setCloseCount(closeCount);
         closeTotalDto.setCloseTime(congestTime);

@@ -5,8 +5,8 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 @Data
-@ApiModel(description = "实时拥堵信息实体类")
-public class NowCongestDto {
+@ApiModel(description = "分段拥堵信息实体类")
+public class SubCongestDto {
 
     @ApiModelProperty("拥堵数量")
     private String ydNumber;
@@ -14,6 +14,6 @@ public class NowCongestDto {
     @ApiModelProperty("拥堵时长(单位为分钟)")
     private String ydDuration;
 
-    @ApiModelProperty("拥堵等级：1:轻微；2：一般；3：严重；4：特别严重；5：重大")
+    @ApiModelProperty("拥堵等级：5:轻微；4：一般；3：严重；2：特别严重；1：重大")
     private String ydType;
 }
