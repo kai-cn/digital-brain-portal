@@ -249,10 +249,17 @@ public class ScreenTollController {
         int congestTime = 0;
         int closeCount = 0;
         for (String key : closeStatisticMap.keySet()) {
-            congestTime += Integer.parseInt(closeStatisticMap.get(key).getCloseTime());
-            if (Integer.parseInt(closeStatisticMap.get(key).getCloseTime()) != 0) {
-                closeCount++;
+            if (closeStatisticMap.get(key).getCloseTime() == null) {
+                congestTime += 0;
+                closeCount += 0;
+            } else {
+                congestTime += Integer.parseInt(closeStatisticMap.get(key).getCloseTime());
+                if (Integer.parseInt(closeStatisticMap.get(key).getCloseTime()) != 0) {
+                    closeCount++;
+                }
             }
+
+
         }
         closeTotalDto.setCloseCount(closeCount);
         closeTotalDto.setCloseTime(congestTime);
