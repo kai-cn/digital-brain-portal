@@ -84,7 +84,8 @@ public class WindowTollController {
         //获取收费站拥堵信息
         Map<String, TollYdBdCache> ydBdCacheMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
         //获取收费站当日出入口车流量
-        JSONObject dayFlow = cacheUtil.getJsonByHash("CACHE_TOLL_ACTUAL_INANDOUT_FLOW_" + new SimpleDateFormat("yyyyMMdd").format(new Date()));
+        JSONObject dayFlow = cacheUtil.getJsonByHashCache("CACHE_TOLL_ACTUAL_INANDOUT_FLOW_" + new SimpleDateFormat("yyyyMMdd").format(new Date()), tollCode);
+
         TollDayFlowDto tollDayFlowDto = dayFlow.toJavaObject(TollDayFlowDto.class);
 
 
@@ -122,9 +123,19 @@ public class WindowTollController {
         tollOftenFlushDataDto.setOutLaneCloseNumber(tollInfo.getOutLaneCloseNumber());
         tollOftenFlushDataDto.setEtcLaneNumber(String.valueOf(ETCNumber));
         tollOftenFlushDataDto.setMixtureLaneNumber(String.valueOf(mixNumber));
-        tollOftenFlushDataDto.setEtcLaneNumber(String.valueOf(MTCNumber));
-        tollOftenFlushDataDto.setInFlow(tollDayFlowDto.getInCarFlow());
-        tollOftenFlushDataDto.setOutFlow(tollDayFlowDto.getOutCarFlow());
+        tollOftenFlushDataDto.setMtcLaneNumber(String.valueOf(MTCNumber));
+        if (tollDayFlowDto.getInCarFlow() == null) {
+            tollOftenFlushDataDto.setInFlow("0");
+        }else {
+            tollOftenFlushDataDto.setInFlow(tollDayFlowDto.getInCarFlow());
+        }
+
+        if (tollDayFlowDto.getOutCarFlow() == null) {
+            tollOftenFlushDataDto.setOutFlow("0");
+        }else {
+            tollOftenFlushDataDto.setOutFlow(tollDayFlowDto.getOutCarFlow());
+        }
+
         tollOftenFlushDataDto.setInFlowRank(carFlowRank.getInCarFlowRank());
         tollOftenFlushDataDto.setOutFlowRank(carFlowRank.getOutCarFlowRank());
         //设置拥堵类型，根据缓存中的拥堵指数进行判断

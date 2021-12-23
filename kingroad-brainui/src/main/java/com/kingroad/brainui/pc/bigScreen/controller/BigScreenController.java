@@ -1,5 +1,7 @@
 package com.kingroad.brainui.pc.bigScreen.controller;
 
+import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.pc.bigScreen.dto.YdDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.CacheDutyInfo;
 import com.kingroad.brainui.pc.cacheEntity.basics.RoadAsserCache;
@@ -30,6 +32,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -45,6 +49,9 @@ public class BigScreenController {
 
     @Autowired
     private ServiceAreaService service;
+
+    @Autowired
+    private CacheUtil cacheUtil;
 
     @Autowired
     private ServiceAreaVehicleService serviceAreaVehicleService;
@@ -160,48 +167,29 @@ public class BigScreenController {
     @ApiOperation("全路网当日车流量")
     public JsonResult<BigScreenLeftFlowDataDto> getBigScreenLeftFlowData() {
 
-//        CacheScreenAllCarFlow cache = RedisCacheConvertUtils.getCache(CacheScreenAllCarFlow.class);
-//
-//        double carFlow = Double.parseDouble(cache.getCarFlow());
-//        double truckFlow = Double.parseDouble(cache.getTruckFlow());
-//        double flow = carFlow + truckFlow;
-//        DecimalFormat decimalFormat = new DecimalFormat("0.0");
-//        String car = (decimalFormat.format(carFlow * 10 / flow));
-//        String truck = (decimalFormat.format(truckFlow * 10 / flow));
-//
-//
-//        BigScreenLeftFlowDataDto bigScreenLeftFlowDataDto = new BigScreenLeftFlowDataDto();
-//        bigScreenLeftFlowDataDto.setCarFlow(cache.getCarFlow());
-//        bigScreenLeftFlowDataDto.setDayFlow(cache.getCarFlow() + cache.getTruckFlow());
-//        bigScreenLeftFlowDataDto.setEtcFlow(cache.getEtcFlow());
-//        bigScreenLeftFlowDataDto.setInProvince(cache.getInJxFlow());
-//        bigScreenLeftFlowDataDto.setMtcFlow(cache.getMtcFlow());
-//        bigScreenLeftFlowDataDto.setOutProvince(cache.getOutJxFlow());
-//        bigScreenLeftFlowDataDto.setProportion(car + ":" + truck);
-//        bigScreenLeftFlowDataDto.setTollInFlow(cache.getTollInFlow());
-//        bigScreenLeftFlowDataDto.setTollOutFlow(cache.getTollOutFlow());
-//        bigScreenLeftFlowDataDto.setTruckFlow(cache.getTruckFlow());
+        JSONObject jsonByHash = cacheUtil.getJsonByHash("CACHE_PC_SCREEN_CAR_FLOW_" + new SimpleDateFormat("yyyyMMdd").format(new Date()));
+        CacheScreenAllCarFlow cache = jsonByHash.toJavaObject(CacheScreenAllCarFlow.class);
 
-        CacheAllCarFlow cache = RedisCacheConvertUtils.getCache(CacheAllCarFlow.class);
-        int carFlow = 2987776;
-        int truckFlow = 1324335;
-        int flow = 4312111;
+        double carFlow = Double.parseDouble(cache.getCarFlow());
+        double truckFlow = Double.parseDouble(cache.getTruckFlow());
+        double flow = carFlow + truckFlow;
         DecimalFormat decimalFormat = new DecimalFormat("0.0");
+        String car = (decimalFormat.format(carFlow * 10 / flow));
+        String truck = (decimalFormat.format(truckFlow * 10 / flow));
 
-        String car = (decimalFormat.format((double) carFlow * 10 / (double) flow));
-        String truck = (decimalFormat.format((double) truckFlow * 10 / (double) flow));
-        BigScreenLeftFlowDataDto bigScreenLeftFlowDataDtoTest = new BigScreenLeftFlowDataDto();
-        bigScreenLeftFlowDataDtoTest.setDayFlow(cache.getCurPassFlow() + cache.getCurServFlow());
-        bigScreenLeftFlowDataDtoTest.setCarFlow(String.valueOf(carFlow));
-        bigScreenLeftFlowDataDtoTest.setTruckFlow(String.valueOf(truckFlow));
-        bigScreenLeftFlowDataDtoTest.setProportion(car + ":" + truck);
-        bigScreenLeftFlowDataDtoTest.setInProvince("234325");
-        bigScreenLeftFlowDataDtoTest.setOutProvince("126854");
-        bigScreenLeftFlowDataDtoTest.setTollInFlow("453214");
-        bigScreenLeftFlowDataDtoTest.setTollOutFlow("345356");
-        bigScreenLeftFlowDataDtoTest.setEtcFlow("2608976");
-        bigScreenLeftFlowDataDtoTest.setMtcFlow("1632423");
-        return JsonResult.ok(bigScreenLeftFlowDataDtoTest);
+
+        BigScreenLeftFlowDataDto bigScreenLeftFlowDataDto = new BigScreenLeftFlowDataDto();
+        bigScreenLeftFlowDataDto.setCarFlow(cache.getCarFlow());
+        bigScreenLeftFlowDataDto.setDayFlow(String.valueOf(Integer.parseInt(cache.getCarFlow()) + Integer.parseInt(cache.getTruckFlow())));
+        bigScreenLeftFlowDataDto.setEtcFlow(cache.getEtcFlow());
+        bigScreenLeftFlowDataDto.setInProvince(cache.getInJxFlow());
+        bigScreenLeftFlowDataDto.setMtcFlow(cache.getMtcFlow());
+        bigScreenLeftFlowDataDto.setOutProvince(cache.getOutJxFlow());
+        bigScreenLeftFlowDataDto.setProportion(car + ":" + truck);
+        bigScreenLeftFlowDataDto.setTollInFlow(cache.getTollInFlow());
+        bigScreenLeftFlowDataDto.setTollOutFlow(cache.getTollOutFlow());
+        bigScreenLeftFlowDataDto.setTruckFlow(cache.getTruckFlow());
+        return JsonResult.ok(bigScreenLeftFlowDataDto);
     }
 
     @GetMapping("/getYd")
@@ -211,13 +199,13 @@ public class BigScreenController {
         Double sum = 0.0;
         Map<String, List<CacheTollYDStatistic>> cacheListToMap = RedisCacheConvertUtils.getCacheListToMap(CacheTollYDStatistic.class);
         SectionYdStatistic sectionYdStatistic = RedisCacheConvertUtils.getCache(SectionYdStatistic.class);
-        for (String key:cacheListToMap.keySet()) {
+        for (String key : cacheListToMap.keySet()) {
             List<CacheTollYDStatistic> cacheTollYDStatistics = cacheListToMap.get(key);
             sum += cacheTollYDStatistics.stream().mapToDouble(dto -> dto.getCloseDuration().doubleValue()).sum();
         }
-        result.setTollYdNum(cacheListToMap.size()+"");
-        result.setTollYdTime((sum/60.0)+"");
-        result.setTollPercentage((cacheListToMap.size()*100/288)+"");
+        result.setTollYdNum(cacheListToMap.size() + "");
+        result.setTollYdTime((sum / 60.0) + "");
+        result.setTollPercentage((cacheListToMap.size() * 100 / 288) + "");
         result.setSectionYdLong(sectionYdStatistic.getCongestLength());
         result.setSectionYdTime(sectionYdStatistic.getCongestDuration());
         result.setSectionPercentage(sectionYdStatistic.getPoint());
