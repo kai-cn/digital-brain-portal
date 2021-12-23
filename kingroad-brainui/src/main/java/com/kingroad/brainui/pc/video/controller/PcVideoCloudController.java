@@ -1,5 +1,6 @@
 package com.kingroad.brainui.pc.video.controller;
 
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
@@ -147,6 +148,13 @@ public class PcVideoCloudController {
             dto.setLongitude(jsonData.getJSONObject(key).getString(longitudeKey));
             dto.setOrgName(jsonData.getJSONObject(key).getString(orgNameKey));
             dto.setLenType(jsonData.getJSONObject(key).getString("lenType"));
+            dto.setGrayStatus(2);
+            // 判断没有监控图标置灰
+            String leftMonitorResource = jsonData.getJSONObject(key).getString("leftMonitorResource");
+            String rightMonitorResource = jsonData.getJSONObject(key).getString("rightMonitorResource");
+            if(StrUtil.isEmpty(leftMonitorResource) && StrUtil.isEmpty(rightMonitorResource)){
+                dto.setGrayStatus(1);
+            }
             return dto;
         }).collect(Collectors.toList());
         return list;

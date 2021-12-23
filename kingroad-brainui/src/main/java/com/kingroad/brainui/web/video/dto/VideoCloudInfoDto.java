@@ -34,4 +34,7 @@ public class VideoCloudInfoDto {
 
 	@ApiModelProperty("新增字段：监控资源状态[0:离线,1:在线]")
 	private String status;
+
+	@ApiModelProperty("置灰状态 1：是 2: 否")
+	private Integer grayStatus;
 }
