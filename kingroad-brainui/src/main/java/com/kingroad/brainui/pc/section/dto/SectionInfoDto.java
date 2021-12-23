@@ -37,6 +37,9 @@ public class SectionInfoDto {
     @ApiModelProperty("排名")
     private String rank = "";
 
+    @ApiModelProperty("等级[1,2,3,4]流量[500,1000,2000]事故[1,3,5]收费[5w,50w,100w]")
+    private String level = "";
+
     @ApiModelProperty("更新时间")
     private String updateTime = "";
 }

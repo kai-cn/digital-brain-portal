@@ -14,6 +14,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -36,6 +37,33 @@ import java.util.stream.Collectors;
 public class SectionController {
     @Autowired
     private CacheUtil cache;
+
+    @Value("${section.flow.one}")
+    Integer flowOne;
+
+    @Value("${section.flow.tow}")
+    Integer flowTow;
+
+    @Value("${section.flow.three}")
+    Integer flowThree;
+
+    @Value("${section.accident.one}")
+    Integer accidentOne;
+
+    @Value("${section.accident.tow}")
+    Integer accidentTow;
+
+    @Value("${section.accident.three}")
+    Integer accidentThree;
+
+    @Value("${section.fees.one}")
+    Integer feesOne;
+
+    @Value("${section.fees.tow}")
+    Integer feesTow;
+
+    @Value("${section.fees.three}")
+    Integer feesThree;
 
     @GetMapping("/infoList")
     @ApiOperation("路段_当日流量（画点数据未定）")
@@ -66,7 +94,11 @@ public class SectionController {
         for (String key:cacheToMap.keySet()) {
             SectionInfoDto sectionInfoDto = new SectionInfoDto();
             SectionTodayFlowCache cacheDto = cacheToMap.get(key);
-            sectionInfoDto.setNum(cacheDto.getNum());
+            String num = cacheDto.getNum();
+            Integer integer = Integer.valueOf(num);
+            sectionInfoDto.setNum(num);
+            String level = integer<=flowOne?"1":integer<=flowTow?"2":integer<flowThree?"3":"4";
+            sectionInfoDto.setLevel(level);
             sectionInfoDto.setRank(cacheDto.getRank());
             sectionInfoDto.setUpdateTime(cacheDto.getUpdateTime());
             sectionInfoDto.setSectionCode(key);
@@ -96,7 +128,11 @@ public class SectionController {
         for (String key:cacheToMap.keySet()) {
             SectionInfoDto sectionInfoDto = new SectionInfoDto();
             SectionTodayAccidentCache cacheDto = cacheToMap.get(key);
-            sectionInfoDto.setNum(cacheDto.getNum());
+            String num = cacheDto.getNum();
+            Integer integer = Integer.valueOf(num);
+            sectionInfoDto.setNum(num);
+            String level = integer<=accidentOne?"1":integer<=accidentTow?"2":integer<accidentThree?"3":"4";
+            sectionInfoDto.setLevel(level);
             sectionInfoDto.setRank(cacheDto.getRank());
             sectionInfoDto.setUpdateTime(cacheDto.getUpdateTime());
             sectionInfoDto.setSectionCode(key);
@@ -125,7 +161,11 @@ public class SectionController {
         for (String key:cacheToMap.keySet()) {
             SectionInfoDto sectionInfoDto = new SectionInfoDto();
             SectionYesterdayFeeCache cacheDto = cacheToMap.get(key);
-            sectionInfoDto.setNum(cacheDto.getNum());
+            String num = cacheDto.getNum();
+            Integer integer = Integer.valueOf(num);
+            sectionInfoDto.setNum(num);
+            String level = integer<=feesOne?"1":integer<=feesTow?"2":integer<feesThree?"3":"4";
+            sectionInfoDto.setLevel(level);
             sectionInfoDto.setRank(cacheDto.getRank());
             sectionInfoDto.setSectionCode(key);
             for (String sectionKey:sectionMap.keySet()) {
