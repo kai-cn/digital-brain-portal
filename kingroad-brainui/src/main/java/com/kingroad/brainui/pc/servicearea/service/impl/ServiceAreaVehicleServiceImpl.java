@@ -153,19 +153,18 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
         AtomicInteger scheduledTransportAtomic = new AtomicInteger(0);
         AtomicInteger charteredTransportAtomic = new AtomicInteger(0);
         AtomicInteger hazardousGoodsFreightAtomic = new AtomicInteger(0);
-        Map<String, Object> map = new HashMap<>(16);
+        Map<String, ServiceAreaVehicle> map = new HashMap<>(16);
         // 将所有车牌号信息存入map
         cacheBasicMap.keySet().forEach(key ->{
-            JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + key);
-            if(jsonObject == null || jsonObject.size() <= 0){
+            Map<String, ServiceAreaVehicle> cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCacheToMap(ServiceAreaVehicle.class), key);
+            if(cacheWithSuffix.size() <= 0){
                 return ;
             }
-            map.putAll(jsonObject.getInnerMap());
+            map.putAll(cacheWithSuffix);
         });
 
         // 循环车牌号的信息
-        map.keySet().forEach(key -> {
-            ServiceAreaVehicle serviceAreaVehicle = (ServiceAreaVehicle)map.get(key);
+        map.forEach((key, serviceAreaVehicle) -> {
             if(!BeanUtil.isEmpty(serviceAreaVehicle)){
                 // 计算车辆
                 this.type(null, serviceAreaVehicle.getIsSpecies(), scheduledTransportAtomic, charteredTransportAtomic, hazardousGoodsFreightAtomic);

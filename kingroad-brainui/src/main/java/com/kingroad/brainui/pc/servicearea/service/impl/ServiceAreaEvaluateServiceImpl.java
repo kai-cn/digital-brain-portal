@@ -90,18 +90,23 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
                 .filter(v -> !ServiceAreaConstant.COMPLAIN_HANDLE.equals(v.getKey()) && !ServiceAreaConstant.SATISFACTION.equals(v.getKey())).forEach(entity -> {
             ServiceEvaluateDo serviceAreaEvaluate = (ServiceEvaluateDo)entity.getValue();
             if(!BeanUtil.isEmpty(serviceAreaEvaluate)){
-                evaluate.setService((evaluate.getService() == null ? Integer.valueOf(0) : evaluate.getService()) + serviceAreaEvaluate.getService());
-                evaluate.setEnvironment((evaluate.getEnvironment() == null ? Integer.valueOf(0) : evaluate.getEnvironment()) + serviceAreaEvaluate.getEnvironment());
-                evaluate.setFacilities((evaluate.getFacilities() == null ? Integer.valueOf(0) : evaluate.getFacilities()) + serviceAreaEvaluate.getFacilities());
-                evaluate.setFood((evaluate.getFood() == null ? Integer.valueOf(0) : evaluate.getFood()) + serviceAreaEvaluate.getFood());
-                evaluate.setManage((evaluate.getManage() == null ? Integer.valueOf(0) : evaluate.getManage()) + serviceAreaEvaluate.getManage());
-                evaluate.setOther((evaluate.getOther() == null ? Integer.valueOf(0) : evaluate.getOther()) + serviceAreaEvaluate.getOther());
-                evaluate.setPark((evaluate.getPark() == null ? Integer.valueOf(0) : evaluate.getPark()) + serviceAreaEvaluate.getPark());
+                this.fillEvaluate(evaluate);
+                evaluate.setService(evaluate.getService() + serviceAreaEvaluate.getService());
+                evaluate.setEnvironment(evaluate.getEnvironment() + serviceAreaEvaluate.getEnvironment());
+                evaluate.setFacilities(evaluate.getFacilities() + serviceAreaEvaluate.getFacilities());
+                evaluate.setFood(evaluate.getFood() + serviceAreaEvaluate.getFood());
+                evaluate.setManage(evaluate.getManage() + serviceAreaEvaluate.getManage());
+                evaluate.setOther(evaluate.getOther() + serviceAreaEvaluate.getOther());
+                evaluate.setPark(evaluate.getPark() + serviceAreaEvaluate.getPark());
             }
         });
+
+        if(BeanUtil.isEmpty(evaluate)){
+            this.fillEvaluate(evaluate);
+        }
+        evaluate.setTotalComplaint(evaluate.getEnvironment() + evaluate.getService() + evaluate.getFacilities() + evaluate.getFood() + evaluate.getManage() + evaluate.getOther() + evaluate.getPark());
         evaluate.setComplainHandle(String.valueOf(serviceAreaEvaluateMap.get("complainHandle")));
         evaluate.setSatisfaction(String.valueOf(serviceAreaEvaluateMap.get("satisfaction")));
-        evaluate.setTotalComplaint(evaluate.getEnvironment() + evaluate.getService() + evaluate.getFacilities() + evaluate.getFood() + evaluate.getManage() + evaluate.getOther() + evaluate.getPark());
         return evaluate;
     }
 
@@ -116,5 +121,19 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
                    + serviceAreaEvaluate.getFood() + serviceAreaEvaluate.getManage() + serviceAreaEvaluate.getOther() + serviceAreaEvaluate.getPark());
         }
         return serviceAreaTotalEvaluateDto;
+    }
+
+    /**
+     * 填充信息
+     * @param evaluate 满意度
+     */
+    private void fillEvaluate(ServiceAreaEvaluate evaluate){
+        evaluate.setService(evaluate.getService() == null ? Integer.valueOf(0) : evaluate.getService());
+        evaluate.setEnvironment(evaluate.getEnvironment() == null ? Integer.valueOf(0) : evaluate.getEnvironment());
+        evaluate.setFacilities(evaluate.getFacilities() == null ? Integer.valueOf(0) : evaluate.getFacilities());
+        evaluate.setFood(evaluate.getFood() == null ? Integer.valueOf(0) : evaluate.getFood());
+        evaluate.setManage(evaluate.getManage() == null ? Integer.valueOf(0) : evaluate.getManage());
+        evaluate.setOther(evaluate.getOther() == null ? Integer.valueOf(0) : evaluate.getOther());
+        evaluate.setPark(evaluate.getPark() == null ? Integer.valueOf(0) : evaluate.getPark());
     }
 }
