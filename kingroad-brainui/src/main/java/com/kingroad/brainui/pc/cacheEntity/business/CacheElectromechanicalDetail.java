@@ -25,11 +25,11 @@ public class CacheElectromechanicalDetail {
     private String orgName;
 
     @ApiModelProperty("设备id")
-    @RedisCacheField(value = "orgId", type = RedisCacheFieldTypeEnum.FIELD)
+    @RedisCacheField(value = "deviceId", type = RedisCacheFieldTypeEnum.FIELD)
     private String deviceId;
 
     @ApiModelProperty("设备名称")
-    @RedisCacheField(value = "orgName", type = RedisCacheFieldTypeEnum.FIELD)
+    @RedisCacheField(value = "deviceName", type = RedisCacheFieldTypeEnum.FIELD)
     private String deviceName;
 
     @ApiModelProperty("路段名称")

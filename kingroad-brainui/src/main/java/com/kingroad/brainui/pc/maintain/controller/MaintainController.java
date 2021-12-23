@@ -5,11 +5,8 @@ import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.business.*;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.SafPointDto;
-import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalDetailDto;
-import com.kingroad.brainui.pc.maintain.dto.MaintainDetailDto;
-import com.kingroad.brainui.pc.maintain.dto.MaintainPointDto;
-import com.kingroad.brainui.pc.maintain.dto.PatrolCarDto;
-import com.kingroad.brainui.pc.maintain.dto.PatrolRouteDto;
+import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalPointDto;
+import com.kingroad.brainui.pc.maintain.dto.*;
 import com.kingroad.brainui.pc.safetySupervision.dto.RescueCarDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.RescueDetailDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.RescueDto;
@@ -197,26 +194,44 @@ public class MaintainController {
     @GetMapping("/electromechanical/detail")
     @ApiOperation("机电详细信息")
     public JsonResult<List<ElectromechanicalDetailDto>> getElectromechanicalDetail(){
-
-        Map<String, List<CacheElectromechanicalDetail>> cacheListToMap = RedisCacheConvertUtils.getCacheListToMap(CacheElectromechanicalDetail.class);
         List<ElectromechanicalDetailDto> result = new ArrayList<>();
-        for (String key : cacheListToMap.keySet()) {
-            List<ElectromechanicalDetailDto> list = ReflectBeanUtil.copyList(cacheListToMap.get(key), ElectromechanicalDetailDto.class);
-            result.addAll(list);
-        }
 
-        /*List<EleTroublePointDto> result = new ArrayList<>();
-        EleTroublePointDto pointDto = new EleTroublePointDto("0","吉安管理中心","030000011","116.31995637051689","27.960477044132954","1");
-        EleTroublePointDto pointDto2 = new EleTroublePointDto("1","九江管理中心","030000011","116.31995637051689","27.960477044132954","1");
-        EleTroublePointDto pointDto3 = new EleTroublePointDto("2","南昌管理中心","030000011","116.31995637051689","27.960477044132954","1");
-        result.add(pointDto);
-        result.add(pointDto2);
-        result.add(pointDto3);*/
+        //故障点
+        Map<String, List<CacheElectromechanicalDetail>> cacheListToMap = RedisCacheConvertUtils.getCacheListToMap(CacheElectromechanicalDetail.class);
+        List<ElectromechanicalPointDto> pointList = new ArrayList<>();
+        for (String key : cacheListToMap.keySet()) {
+            List<ElectromechanicalPointDto> list = ReflectBeanUtil.copyList(cacheListToMap.get(key), ElectromechanicalPointDto.class);
+            pointList.addAll(list);
+        }
+        //车辆
+        Map<String, CacheElectromechanicalCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheElectromechanicalCar.class);
+        List<com.kingroad.brainui.pc.electromechanical.dto.PatrolCarDto> carList = cacheToMap.entrySet().stream().map(entry -> {
+            com.kingroad.brainui.pc.electromechanical.dto.PatrolCarDto dto = ReflectBeanUtil.copy(entry.getValue(), com.kingroad.brainui.pc.electromechanical.dto.PatrolCarDto.class);
+            dto.setCarNo(entry.getKey());
+            return dto;
+        }).collect(Collectors.toList());
+
+        List<ElectromechanicalDetailDto> list1 = ReflectBeanUtil.copyList(pointList, ElectromechanicalDetailDto.class);
+        for (ElectromechanicalDetailDto dto : list1) {
+            if("1".equals(dto.getLevel())){
+                dto.setType("2");//轻微
+            }else if("2".equals(dto.getLevel())){
+                dto.setType("3");//一般
+            }else{
+                dto.setType("4");//严重
+            }
+        }
+        List<ElectromechanicalDetailDto> list2 = ReflectBeanUtil.copyList(carList, ElectromechanicalDetailDto.class);
+        for (ElectromechanicalDetailDto dto : list2) {
+            dto.setType("0");
+        }
+        result.addAll(list1);
+        result.addAll(list2);
         return JsonResult.ok(result);
     }
 
-    @GetMapping("/electromechanical/patrolCar")
-    @ApiOperation("机电巡查车辆")
+//    @GetMapping("/electromechanical/patrolCar")
+//    @ApiOperation("机电巡查车辆")
     public JsonResult<List<com.kingroad.brainui.pc.electromechanical.dto.PatrolCarDto>> getElectromechanicalCar(){
         Map<String, CacheElectromechanicalCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheElectromechanicalCar.class);
         List<com.kingroad.brainui.pc.electromechanical.dto.PatrolCarDto> result = cacheToMap.entrySet().stream().map(entry -> {

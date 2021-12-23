@@ -1,4 +1,4 @@
-package com.kingroad.brainui.pc.electromechanical.dto;
+package com.kingroad.brainui.pc.maintain.dto;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@ApiModel(description = "故障点详情实体类")
+@ApiModel(description = "机电详情")
 public class ElectromechanicalDetailDto {
 
     @ApiModelProperty("管理中心编码")
@@ -24,7 +24,7 @@ public class ElectromechanicalDetailDto {
     @ApiModelProperty("设备名称")
     private String deviceName;
 
-    @ApiModelProperty("故障级别  [0:正常,1:轻微,2:一般,3:严重] ")
+    @ApiModelProperty("故障级别  [1:轻微,2:一般,3:严重] ")
     private String level;
 
     @ApiModelProperty("路段名称")
@@ -42,4 +42,12 @@ public class ElectromechanicalDetailDto {
     @ApiModelProperty("状态 [0:未工作 1:工作中]")
     private String status;
 
+    @ApiModelProperty("车牌号")
+    private String carNo;
+
+    @ApiModelProperty("角度")
+    private String angle;
+
+    @ApiModelProperty("类型 0:车辆 2:轻微故障 3:一般故障 4:严重故障 ")
+    private String type;
 }
