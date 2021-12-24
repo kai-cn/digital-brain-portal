@@ -307,6 +307,8 @@ public class PcVideoCloudController {
 
         //右侧数据
         //无
+        List<VideoTypeEnum> enumList = VideoTypeEnum.getByType(ElectromechanicalConstant.VIDEO_TUNNEL);
+        dataDto.setRightData(createVideoRightData(null, enumList));
 
         //摄像头详情数据
         for(VideoCloudTopDto dto : dataDto.getTopData()){

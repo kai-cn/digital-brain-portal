@@ -10,9 +10,13 @@ public enum VideoTypeEnum {
     square("squareMonitorResource", "广场监控",ElectromechanicalConstant.VIDEO_TOLL),
     lane("laneMonitorResource", "车道抓拍",ElectromechanicalConstant.VIDEO_TOLL),
     IN("inMonitorResource", "入口治超", ElectromechanicalConstant.VIDEO_TOLL),
-    OUTSIDE("outSquareMonitorResource", "外场视频", ElectromechanicalConstant.VIDEO_SERVICE),
-    INSIDE("inSquareMonitorResource", "内场视频", ElectromechanicalConstant.VIDEO_SERVICE),
-    CROSS("inMonitorResource,outMonitorResource", "卡口抓拍", ElectromechanicalConstant.VIDEO_SERVICE)
+    DK("dk", "洞口", ElectromechanicalConstant.VIDEO_TUNNEL),
+    DN("dn", "洞内", ElectromechanicalConstant.VIDEO_TUNNEL),
+    PDF("pdf", "配电房", ElectromechanicalConstant.VIDEO_TUNNEL),
+    OUTSIDE("outSquareMonitorResource", "外场", ElectromechanicalConstant.VIDEO_SERVICE),
+    INSIDE("inSquareMonitorResource", "内场", ElectromechanicalConstant.VIDEO_SERVICE),
+    CROSS("inMonitorResource,outMonitorResource", "出入口", ElectromechanicalConstant.VIDEO_SERVICE),
+    JYZ("jyz", "加油站", ElectromechanicalConstant.VIDEO_SERVICE)
     ;
 
     private String typeKey;

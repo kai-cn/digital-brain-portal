@@ -44,7 +44,7 @@ public class DetailDto {
 
     @ApiModelProperty("所属中心")
     @RedisCacheField("CompName")
-    private String CompName;
+    private String compName;
 
     @ApiModelProperty("上报时间")
     @RedisCacheField("created")

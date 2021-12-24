@@ -8,6 +8,7 @@ import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.exception.BusinessException;
 import com.kingroad.brainui.exception.ResultDataNotFoundException;
+import com.kingroad.brainui.pc.video.dto.VideoListByLngLat;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.utils.GPSUtil;
 import com.kingroad.brainui.utils.HikvisionUtils;
@@ -52,6 +53,20 @@ public class PcVideoController {
 
 	@Value("${tunnel.url}")
 	private String tunnelUrl;
+
+	@GetMapping("getVideoListByLngLat")
+	@ApiOperation("根据经纬度集合获取摄像头列表")
+	public JsonResult<List<CameraResultDto>> getVideoListByLngLat(@Validated VideoListByLngLat dto) {
+		String[] params = dto.getParams();
+		List<LngLatDto> list = new ArrayList<>();
+		for (int i=0; i<params.length; i+=2){
+			LngLatDto lngLatDto = new LngLatDto();
+			lngLatDto.setLongitude(params[i]);
+			lngLatDto.setLatitude(params[i+1]);
+			list.add(lngLatDto);
+		}
+		return JsonResult.ok(cameraQueryService.batch(list));
+	}
 
 	@GetMapping("videoData")
 	@ApiOperation("详情_收费站视频信息")
