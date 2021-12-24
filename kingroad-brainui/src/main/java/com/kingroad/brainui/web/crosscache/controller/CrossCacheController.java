@@ -1319,7 +1319,11 @@ public class CrossCacheController {
 				if (source.name().equals("inOutMonitorResource")){
 					String inMonitorResource = jsonObject.getString("inMonitorResource");
 					String outMonitorResource = jsonObject.getString("outMonitorResource");
-					camarStrs = inMonitorResource.isEmpty()?outMonitorResource:inMonitorResource+","+outMonitorResource;
+					if (inMonitorResource==null && outMonitorResource==null){
+						camarStrs = "";
+					}else {
+						camarStrs = inMonitorResource==null?outMonitorResource:inMonitorResource+","+outMonitorResource;
+					}
 				}else {
 					camarStrs = jsonObject.getString(source.name());
 				}
