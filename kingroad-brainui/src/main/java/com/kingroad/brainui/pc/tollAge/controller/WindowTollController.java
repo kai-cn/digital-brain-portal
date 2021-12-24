@@ -16,10 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Slf4j
 @Api(tags = "收费站弹窗")
@@ -84,8 +81,8 @@ public class WindowTollController {
         //获取收费站拥堵信息
         Map<String, TollYdBdCache> ydBdCacheMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
         //获取收费站当日出入口车流量
-        JSONObject dayFlow = cacheUtil.getJsonByHashCache("CACHE_TOLL_ACTUAL_INANDOUT_FLOW_" + new SimpleDateFormat("yyyyMMdd").format(new Date()), tollCode);
 
+        JSONObject dayFlow = cacheUtil.getJsonByHash("CACHE_TOLL_ACTUAL_INANDOUT_FLOW" + new SimpleDateFormat("yyyyMMdd").format(new Date()) + ":CACHE_TOLL_ACTUAL_INANDOUT_FLOW_" + tollCode);
         TollDayFlowDto tollDayFlowDto = dayFlow.toJavaObject(TollDayFlowDto.class);
 
 
@@ -117,25 +114,15 @@ public class WindowTollController {
         }
 
         tollOftenFlushDataDto.setLanesList(lanes);
-        tollOftenFlushDataDto.setInLaneOpenNumber(tollInfo.getInLaneOpenNumber());
-        tollOftenFlushDataDto.setInLaneCloseNumber(tollInfo.getInLaneCloseNumber());
-        tollOftenFlushDataDto.setOutLaneOpenNumber(tollInfo.getOutLaneOpenNumber());
-        tollOftenFlushDataDto.setOutLaneCloseNumber(tollInfo.getOutLaneCloseNumber());
-        tollOftenFlushDataDto.setEtcLaneNumber(String.valueOf(ETCNumber));
-        tollOftenFlushDataDto.setMixtureLaneNumber(String.valueOf(mixNumber));
-        tollOftenFlushDataDto.setMtcLaneNumber(String.valueOf(MTCNumber));
-        if (tollDayFlowDto.getInCarFlow() == null) {
-            tollOftenFlushDataDto.setInFlow("0");
-        }else {
-            tollOftenFlushDataDto.setInFlow(tollDayFlowDto.getInCarFlow());
-        }
-
-        if (tollDayFlowDto.getOutCarFlow() == null) {
-            tollOftenFlushDataDto.setOutFlow("0");
-        }else {
-            tollOftenFlushDataDto.setOutFlow(tollDayFlowDto.getOutCarFlow());
-        }
-
+        tollOftenFlushDataDto.setInLaneOpenNumber(Integer.parseInt(tollInfo.getInLaneOpenNumber()));
+        tollOftenFlushDataDto.setInLaneCloseNumber(Integer.parseInt(tollInfo.getInLaneCloseNumber()));
+        tollOftenFlushDataDto.setOutLaneOpenNumber(Integer.parseInt(tollInfo.getOutLaneOpenNumber()));
+        tollOftenFlushDataDto.setOutLaneCloseNumber(Integer.parseInt(tollInfo.getOutLaneCloseNumber()));
+        tollOftenFlushDataDto.setEtcLaneNumber(ETCNumber);
+        tollOftenFlushDataDto.setMixtureLaneNumber(mixNumber);
+        tollOftenFlushDataDto.setMtcLaneNumber(MTCNumber);
+        tollOftenFlushDataDto.setInFlow(tollDayFlowDto.getInCarFlow());
+        tollOftenFlushDataDto.setOutFlow(tollDayFlowDto.getOutCarFlow());
         tollOftenFlushDataDto.setInFlowRank(carFlowRank.getInCarFlowRank());
         tollOftenFlushDataDto.setOutFlowRank(carFlowRank.getOutCarFlowRank());
         //设置拥堵类型，根据缓存中的拥堵指数进行判断
