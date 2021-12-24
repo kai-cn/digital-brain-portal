@@ -140,6 +140,12 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             ServiceAreaMainBoardDto serviceAreaMainBoardDto = new ServiceAreaMainBoardDto();
             serviceAreaMainBoardList.forEach(v -> {
                 if (ServiceAreaConstant.PARAM_1.equals(v.getDirection())) {
+                    if(serviceAreaMainBoardDto.getWarnStatus() != null){
+                        v.setWarnStatus(serviceAreaMainBoardDto.getWarnStatus());
+                    }
+                    if(serviceAreaMainBoardDto.getVehicleStatus() != null){
+                        v.setWarnStatus(serviceAreaMainBoardDto.getVehicleStatus());
+                    }
                     BeanCopyUtil.copyProperties(v, serviceAreaMainBoardDto);
                 } else {
                     if(v.getWarnStatus() > 0){
