@@ -92,27 +92,28 @@ public class WindowTollController {
         int ETCNumber = 0;
         int mixNumber = 0;
         int MTCNumber = 0;
-        for (TollLaneDto t : lanes) {
-            t.setLaneFlow(String.valueOf(Optional.ofNullable(laneMap.get(t.getShowLaneCode())).orElse("0")));
-            //由于缓存中没有数字类型的车道类型，所以需要人工判断并设置数字类型的车道类型
-            switch (t.getLaneType()) {
-                case "ETC车道":
-                    t.setType("1");
-                    ETCNumber++;
-                    break;
-                case "混合车道":
-                    t.setType("2");
-                    mixNumber++;
-                    break;
-                case "MTC车道":
-                    t.setType("3");
-                    MTCNumber++;
-                    break;
-                default:
-                    t.setType("未知车道");
+        if (lanes.size() != 0) {
+            for (TollLaneDto t : lanes) {
+                t.setLaneFlow(String.valueOf(Optional.ofNullable(laneMap.get(t.getShowLaneCode())).orElse("0")));
+                //由于缓存中没有数字类型的车道类型，所以需要人工判断并设置数字类型的车道类型
+                switch (t.getLaneType()) {
+                    case "ETC车道":
+                        t.setType("1");
+                        ETCNumber++;
+                        break;
+                    case "混合车道":
+                        t.setType("2");
+                        mixNumber++;
+                        break;
+                    case "MTC车道":
+                        t.setType("3");
+                        MTCNumber++;
+                        break;
+                    default:
+                        t.setType("土建车道");
+                }
             }
         }
-
         tollOftenFlushDataDto.setLanesList(lanes);
         tollOftenFlushDataDto.setInLaneOpenNumber(Integer.parseInt(tollInfo.getInLaneOpenNumber()));
         tollOftenFlushDataDto.setInLaneCloseNumber(Integer.parseInt(tollInfo.getInLaneCloseNumber()));
