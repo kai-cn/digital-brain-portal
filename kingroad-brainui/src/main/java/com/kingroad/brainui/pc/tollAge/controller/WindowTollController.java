@@ -110,7 +110,7 @@ public class WindowTollController {
                         MTCNumber++;
                         break;
                     default:
-                        t.setType("土建车道");
+                        t.setType("4");
                 }
             }
         }
