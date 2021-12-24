@@ -11,7 +11,7 @@
 	<!-- logger标签中可以定义指定包路径下的logger的输出日志级别，可以用于过滤不想看到的日志 -->
 	<logger name="tk.mybatis" level="warn" />
 	<logger name="springfox.documentation" level="warn" />
-	<logger name="com.magicode" level="error" />
+	<logger name="com.mgicode" level="error" />
 	<logger name="com.kuiren" level="error" />
 	<logger name="com.baomidou.mybatisplus.core.MybatisConfiguration" level="warn" />
 
