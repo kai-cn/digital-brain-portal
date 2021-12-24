@@ -10,6 +10,7 @@ import com.kingroad.brainui.enums.ServiceAreaEvaluateTypeEnum;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaEvaluate;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaRevenue;
+import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
 import com.kingroad.brainui.pc.servicearea.dto.*;
 import com.kingroad.brainui.pc.servicearea.service.*;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
@@ -138,7 +139,13 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         map.keySet().stream().map(map::get).forEach(serviceAreaMainBoardList -> {
             ServiceAreaMainBoardDto serviceAreaMainBoardDto = new ServiceAreaMainBoardDto();
             serviceAreaMainBoardList.forEach(v -> {
-                if ("1".equals(v.getDirection())) {
+                if (ServiceAreaConstant.PARAM_1.equals(v.getDirection())) {
+                    if(serviceAreaMainBoardDto.getWarnStatus() != null){
+                        v.setWarnStatus(serviceAreaMainBoardDto.getWarnStatus());
+                    }
+                    if(serviceAreaMainBoardDto.getVehicleStatus() != null){
+                        v.setWarnStatus(serviceAreaMainBoardDto.getVehicleStatus());
+                    }
                     BeanCopyUtil.copyProperties(v, serviceAreaMainBoardDto);
                 } else {
                     if(v.getWarnStatus() > 0){
@@ -149,12 +156,15 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
                     }
                 }
             });
-            serviceAreaMainBoardDtos.add(serviceAreaMainBoardDto);
-            if(serviceAreaMainBoardDto.getWarnStatus() > 0){
-                warnAtomic.updateAndGet(v -> v + 1);
-            }
-            if(serviceAreaMainBoardDto.getVehicleStatus() != 0){
-                vehicleAtomic.updateAndGet(v -> v + 1);
+
+            if(!BeanUtil.isEmpty(serviceAreaMainBoardDto)){
+                serviceAreaMainBoardDtos.add(serviceAreaMainBoardDto);
+                if(serviceAreaMainBoardDto.getWarnStatus() > 0){
+                    warnAtomic.updateAndGet(v -> v + 1);
+                }
+                if(serviceAreaMainBoardDto.getVehicleStatus() != 0){
+                    vehicleAtomic.updateAndGet(v -> v + 1);
+                }
             }
         });
 
