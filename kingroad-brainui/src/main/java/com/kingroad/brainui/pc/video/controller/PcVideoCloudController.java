@@ -308,7 +308,9 @@ public class PcVideoCloudController {
         //右侧数据
         //无
         List<VideoTypeEnum> enumList = VideoTypeEnum.getByType(ElectromechanicalConstant.VIDEO_TUNNEL);
-        dataDto.setRightData(createVideoRightData(null, enumList));
+        List<VideoCloudRightDto> videoRightData = createVideoRightData(1, enumList);
+        videoRightData.addAll(createVideoRightData(2, enumList));
+        dataDto.setRightData(videoRightData);
 
         //摄像头详情数据
         for(VideoCloudTopDto dto : dataDto.getTopData()){
@@ -326,7 +328,7 @@ public class PcVideoCloudController {
             if(key !=null){
                 List<VideoCloudDetailDto> videoDetailData =
                         createVideoDetailData(jsonData == null?null: jsonData.getString(key),
-                                dto.getId(), null);
+                                dto.getId(), 0);
                 dataDto.getVideoData().addAll(videoDetailData);
             }
         }
