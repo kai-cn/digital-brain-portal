@@ -115,7 +115,7 @@ public class PcRealTimeTrafficController {
 		CacheRescueDetail cache = RedisCacheConvertUtils.getCache(CacheRescueDetail.class);
 		List<SafPointDto> accidentPoint = cache.getAccidentPoint();
 		List<SafPointDto> collect = accidentPoint.stream().filter(acc -> acc.getDetail().getRescueno().equals(dto.getCode())).collect(Collectors.toList());
-		if (!collect.isEmpty()){
+		if (collect.isEmpty()){
 			throw new ResultDataNotFoundException();
 		}
 		DetailDto result = collect.get(0).getDetail();
