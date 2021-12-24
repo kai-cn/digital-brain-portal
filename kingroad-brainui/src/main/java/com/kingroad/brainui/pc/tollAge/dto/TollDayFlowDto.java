@@ -9,8 +9,8 @@ import lombok.Data;
 public class TollDayFlowDto {
 
     @ApiModelProperty("入口车流量")
-    private String inCarFlow;
+    private int inCarFlow;
 
     @ApiModelProperty("出口车流量")
-    private String outCarFlow;
+    private int outCarFlow;
 }

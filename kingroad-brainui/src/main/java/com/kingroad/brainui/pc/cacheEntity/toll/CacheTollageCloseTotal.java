@@ -22,4 +22,5 @@ public class CacheTollageCloseTotal {
     @RedisCacheField(value = "coloseType",type = RedisCacheFieldTypeEnum.FIELD)
     private String closeType;
 
+
 }

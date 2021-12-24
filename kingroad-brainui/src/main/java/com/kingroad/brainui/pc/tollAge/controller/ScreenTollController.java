@@ -19,6 +19,7 @@ import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Slf4j
 @Api(tags = "主屏收费站")
@@ -58,6 +59,11 @@ public class ScreenTollController {
             } else {
                 tollScreenInfoDto.setCloseType("11");
             }
+
+            /*Optional<CacheTollageCloseTotal> nullableObj = Optional.ofNullable(tollageCloseMap.get(key));
+            CacheTollageCloseTotal defaultObj = new CacheTollageCloseTotal();
+            defaultObj.setCloseType("11");
+            tollScreenInfoDto.setCloseType(nullableObj.orElse(defaultObj).getCloseType());*/
 
             //设置收费站的拥堵类型
             String tollName = tollCache.getTollName();
