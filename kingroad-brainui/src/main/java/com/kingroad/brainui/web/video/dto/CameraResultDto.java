@@ -20,4 +20,10 @@ public class CameraResultDto {
 	@ApiModelProperty("设备纬度")
 	private String latitude;
 
+	@ApiModelProperty("监控资源类型[0:枪机,1:半球,2:快球,3:带云机]")
+	private String cameraType;
+
+	@ApiModelProperty("监控资源状态[0:离线,1:在线]")
+	private String status;
+
 }

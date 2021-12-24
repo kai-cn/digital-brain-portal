@@ -111,6 +111,8 @@ public class CameraQueryServiceImpl implements ICameraQueryService {
 			camera.setName(jsonObject.getString("NAME"));
 			camera.setLongitude(jsonObject.getString("LONGITUDE"));
 			camera.setLatitude(jsonObject.getString("LATITUDE"));
+			camera.setCameraType(jsonObject.getString("CAMERA_TYPE"));
+			camera.setStatus(jsonObject.getString("STATUS"));
 			cameraList.add(camera);
 
 		}
