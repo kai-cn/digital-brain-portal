@@ -43,8 +43,8 @@ public class WindowTollController {
         tollStableDto.setCacheTollYesterdayFee(tollYesterdayFee);
         tollStableDto.setLeftVideoUrl(cacheTollInfo.getLeftVideoUrl());
         tollStableDto.setRightVideoUrl(cacheTollInfo.getRightVideoUrl());
-        List<DayFlowDto> carWeekFlow = tollCarFlowWeek.getCarWeekFlow();
-        List<DayFlowDto> truckWeekFlow = tollCarFlowWeek.getTruckWeekFlow();
+        List<DayFlowDto> carWeekFlow = Optional.ofNullable(tollCarFlowWeek.getCarWeekFlow()).orElse(new ArrayList<>());
+        List<DayFlowDto> truckWeekFlow = Optional.ofNullable(tollCarFlowWeek.getTruckWeekFlow()).orElse(new ArrayList<>());
 
         //缓存中的数据结构和前端需要返回的数据结构不一致，所以需要重新组装数据并返回
         List<String> time = new ArrayList<>();
