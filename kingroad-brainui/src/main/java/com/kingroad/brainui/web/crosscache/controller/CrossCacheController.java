@@ -1315,7 +1315,14 @@ public class CrossCacheController {
 			monitorAreaInfoDto.setSort(source.getSort());
 			for (ServiceAreaInfoDto serviceAreaInfoDto : serviceAreaInfos) {
 				JSONObject jsonObject = serverJson.getJSONObject(serviceAreaInfoDto.getCode());
-				String camarStrs = jsonObject.getString(source.name());
+				String camarStrs;
+				if (source.name().equals("inOutMonitorResource")){
+					String inMonitorResource = jsonObject.getString("inMonitorResource");
+					String outMonitorResource = jsonObject.getString("outMonitorResource");
+					camarStrs = inMonitorResource.isEmpty()?outMonitorResource:inMonitorResource+","+outMonitorResource;
+				}else {
+					camarStrs = jsonObject.getString(source.name());
+				}
 				switch (serviceAreaInfoDto.getType()) {
 					case "1":
 						monitorAreaInfoDto.setUpCameras(initServiceCamars(camarStrs));

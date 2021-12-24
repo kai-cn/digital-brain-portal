@@ -6,9 +6,10 @@ package com.kingroad.brainui.enums;
  */
 public enum ServerMonitorSourceEnum {
 
-	inMonitorResource("入口监控", 2),
-	outMonitorResource("出口监控", 3),
-	outSquareMonitorResource("广场监控", 1),
+	outSquareMonitorResource("外场", 1),
+	jyz("加油站", 2),
+	inOutMonitorResource("出入口监控", 3),
+	inSquareMonitorResource("内场", 4)
 	;
 	
 	private String name;
