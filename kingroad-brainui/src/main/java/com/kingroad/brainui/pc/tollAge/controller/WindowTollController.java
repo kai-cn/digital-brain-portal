@@ -93,7 +93,7 @@ public class WindowTollController {
         int mixNumber = 0;
         int MTCNumber = 0;
         for (TollLaneDto t : lanes) {
-            t.setLaneFlow(String.valueOf(laneMap.get(t.getShowLaneCode())));
+            t.setLaneFlow(String.valueOf(Optional.ofNullable(laneMap.get(t.getShowLaneCode())).orElse("0")));
             //由于缓存中没有数字类型的车道类型，所以需要人工判断并设置数字类型的车道类型
             switch (t.getLaneType()) {
                 case "ETC车道":
