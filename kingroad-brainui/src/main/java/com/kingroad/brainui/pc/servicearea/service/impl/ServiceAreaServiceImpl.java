@@ -157,7 +157,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
                 }
             });
 
-            if(!BeanUtil.isEmpty(serviceAreaMainBoardDto)){
+            if(!BeanUtil.isEmpty(serviceAreaMainBoardDto) && ServiceAreaConstant.PARAM_1.equals(serviceAreaMainBoardDto.getDirection())){
                 serviceAreaMainBoardDtos.add(serviceAreaMainBoardDto);
                 if(serviceAreaMainBoardDto.getWarnStatus() > 0){
                     warnAtomic.updateAndGet(v -> v + 1);
