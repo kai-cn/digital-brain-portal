@@ -70,11 +70,7 @@ public class MaintainController {
 
         List<RescueDto> list1 = ReflectBeanUtil.copyList(pointList, RescueDto.class);
         for (RescueDto dto : list1) {
-            if("1".equals(dto.getPointType())){
-                dto.setType("2");
-            }else {
-                dto.setType("3");
-            }
+            dto.setType("2");
         }
         List<RescueDto> list2 = ReflectBeanUtil.copyList(carList, RescueDto.class);
         for (RescueDto dto : list2) {

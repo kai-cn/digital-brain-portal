@@ -49,7 +49,7 @@ public class RescueDto {
     @ApiModelProperty("路段编码")
     private String sectionCode;
 
-    @ApiModelProperty("类型 1:车辆 2:事故点 3:故障点")
+    @ApiModelProperty("类型 1:车辆 2:事故/故障点")
     private String type;
 
 }
