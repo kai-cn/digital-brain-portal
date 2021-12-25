@@ -185,7 +185,7 @@ public class PcVideoCloudController {
     }
 
     private VideoCloudDataDto getVideoTollData(String id){
-        JSONObject jsonData = cache.getJsonByHashCache(ElectromechanicalConstant.TOLL_CACHE_HASH_CACHE_KEY, id);
+        JSONObject jsonData = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TOLL_HIK_RESOURCE, id);
         VideoCloudDataDto dataDto = new VideoCloudDataDto();
         //顶部数据
         dataDto.setTopData(createVideoTopData());

@@ -96,7 +96,8 @@ public interface ElectromechanicalConstant {
 	/** 动环检测数据缓存key名 */
 	static final String TOLL_DYNAMIC_HASH_CACHE_KEY = "CACHE_TOLL_DYNAMIC_DATA";
 	/** 收费站监控数据缓存key名 */
-	static final String TOLL_CACHE_HASH_CACHE_KEY = "CACHE_TOLL_HIK_RESOURCE";
+	static final String TOLL_CACHE_HASH_CACHE_KEY = "TOLL_CACHE";
+	static final String CACHE_TOLL_HIK_RESOURCE = "CACHE_TOLL_HIK_RESOURCE";
 	/** 服务区监控数据缓存key名 */
 	static final String SERVICE_AREA_CACHE_HASH_CACHE_KEY = "SERVICE_AREA_CACHE";
 	static final String CACHE_SERVICE_HIK_RESOURCE = "CACHE_SERVICE_HIK_RESOURCE";
