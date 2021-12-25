@@ -43,14 +43,16 @@ public class MaintainController {
         List<RescueDetailDto> pointList = new ArrayList<>();
         CacheRescueDetail cache = RedisCacheConvertUtils.getCache(CacheRescueDetail.class);
         List<SafPointDto> accidentPoint = cache.getAccidentPoint();
-        for (SafPointDto dto : accidentPoint) {
+        List<SafPointDto> collect = accidentPoint.stream().filter(dto -> dto.getLatitude() != null && !dto.getDetail().getDispatch_statusname().equals("结束")).collect(Collectors.toList());
+        for (SafPointDto dto : collect) {
             RescueDetailDto rescueDetailDto = new RescueDetailDto();
             rescueDetailDto.setPointType("1");
             ReflectBeanUtil.copy(dto,rescueDetailDto);
             pointList.add(rescueDetailDto);
         }
         List<SafPointDto> troublePoint = cache.getTroublePoint();
-        for (SafPointDto dto : troublePoint) {
+        List<SafPointDto> collect2 = troublePoint.stream().filter(dto -> dto.getLatitude() != null && !dto.getDetail().getDispatch_statusname().equals("结束")).collect(Collectors.toList());
+        for (SafPointDto dto : collect2) {
             RescueDetailDto rescueDetailDto = new RescueDetailDto();
             rescueDetailDto.setPointType("2");
             ReflectBeanUtil.copy(dto,rescueDetailDto);
