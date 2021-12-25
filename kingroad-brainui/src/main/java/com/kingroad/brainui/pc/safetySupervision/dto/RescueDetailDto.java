@@ -29,4 +29,7 @@ public class RescueDetailDto {
 
     @ApiModelProperty("状态 [0:未工作,1:工作中]")
     private String status;
+
+    @ApiModelProperty("救援单号")
+    private String rescueNo;
 }
