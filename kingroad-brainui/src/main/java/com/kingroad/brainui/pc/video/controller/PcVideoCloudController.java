@@ -321,19 +321,18 @@ public class PcVideoCloudController {
         for (VideoTypeEnum videoTypeEnum:enumList) {
             String[] split = videoTypeEnum.getTypeKey().split(",");
             for (int i=0; i<split.length; i++){
-                String string = jsonData.getString(split[i]);
                 if (split[i].contains("up")){
-                    if (split[i].contains("out")){
+                    if (split[i].contains("Out")){
                         videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),
                                 1, 100));
                     }else {
                         videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),
-                                1, 200));
+                                1, 101));
                     }
                 }else if (split[i].contains("down")){
-                    if (split[i].contains("out")){
+                    if (split[i].contains("Out")){
                         videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),
-                                2, 101));
+                                2, 200));
                     }else {
                         videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),
                                 2, 201));
