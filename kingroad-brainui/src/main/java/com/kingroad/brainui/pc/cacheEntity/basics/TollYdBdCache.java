@@ -88,6 +88,10 @@ public class TollYdBdCache {
     @RedisCacheField("startTime")
     private String startTime;
 
+    @ApiModelProperty("站点编码")
+    @RedisCacheField("tollCode")
+    private String tollCode;
+
     @ApiModelProperty("站点名称")
     @RedisCacheField("stationName")
     private String stationName;
