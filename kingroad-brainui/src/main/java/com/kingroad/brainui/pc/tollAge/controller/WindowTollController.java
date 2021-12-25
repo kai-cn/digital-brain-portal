@@ -82,7 +82,7 @@ public class WindowTollController {
         //获取收费站拥堵信息
         Map<String, TollYdBdCache> ydBdCacheMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
         //获取收费站当日出入口车流量
-        String yyyyMMdd = new SimpleDateFormat("yyyyMMdd").format(new Date());
+
         JSONObject dayFlow = cacheUtil.getJsonByHash("CACHE_TOLL_ACTUAL_INANDOUT_FLOW" + new SimpleDateFormat("yyyyMMdd").format(new Date()) + ":CACHE_TOLL_ACTUAL_INANDOUT_FLOW_" + tollCode);
         TollDayFlowDto tollDayFlowDto = dayFlow.toJavaObject(TollDayFlowDto.class);
 
@@ -131,7 +131,7 @@ public class WindowTollController {
         //设置拥堵类型，根据缓存中的拥堵指数进行判断
         if (ydBdCacheMap.size() != 0) {
             for (String key : ydBdCacheMap.keySet()) {
-                if (ydBdCacheMap.get(key).getStationName().equals(tollInfo.getTollgateName())) {
+                if (ydBdCacheMap.get(key).getTollCode().equals(tollInfo.getTollgateCode())) {
                     double congestIndex = Double.parseDouble(ydBdCacheMap.get(key).getCongestIndex());
                     if (congestIndex < 1.5) {
                         tollOftenFlushDataDto.setYdType("1");
@@ -145,7 +145,7 @@ public class WindowTollController {
                     tollOftenFlushDataDto.setDirection(ydBdCacheMap.get(key).getDirectionName());
                     tollOftenFlushDataDto.setDuration(ydBdCacheMap.get(key).getDuration());
                     tollOftenFlushDataDto.setLength(ydBdCacheMap.get(key).getCongestLength());
-                    break;
+
                 } else {
                     tollOftenFlushDataDto.setYdType("1");
                     tollOftenFlushDataDto.setDirection("");

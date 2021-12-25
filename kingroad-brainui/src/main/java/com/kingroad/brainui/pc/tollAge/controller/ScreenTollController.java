@@ -66,12 +66,12 @@ public class ScreenTollController {
             tollScreenInfoDto.setCloseType(nullableObj.orElse(defaultObj).getCloseType());*/
 
             //设置收费站的拥堵类型
-            String tollName = tollCache.getTollName();
+            String tollCode = tollCache.getTollCode();
             if (YDMap.size() == 0) {
                 tollScreenInfoDto.setYdType("1");
             } else {
                 for (String S : YDMap.keySet()) {
-                    if (YDMap.get(S).getStationName().equals(tollName)) {
+                    if (YDMap.get(S).getTollCode().equals(tollCode)) {
                         tollScreenInfoDto.setYdType(YDMap.get(S).getCongestType());
                     } else {
                         tollScreenInfoDto.setYdType("1");
