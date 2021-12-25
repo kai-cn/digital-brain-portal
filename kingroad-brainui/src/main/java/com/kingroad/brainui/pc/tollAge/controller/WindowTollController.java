@@ -71,7 +71,7 @@ public class WindowTollController {
     public JsonResult<TollOftenFlushDataDto> getTollOftenFlushData(String tollCode) {
 
         //获取收费站车道车流量
-        JSONObject jsonByHash = cacheUtil.getJsonByHash("CACHE_TOLL_LANE_FLOW:CACHE_TOLL_LANE_FLOW_" + tollCode);
+        JSONObject jsonByHash = cacheUtil.getJsonByHash("CACHE_TOLL_LANE_FLOW" + new SimpleDateFormat("yyyyMMdd").format(new Date()) + ":CACHE_TOLL_LANE_FLOW_" + tollCode);
         Map laneMap = jsonByHash.toJavaObject(Map.class);
         //获取收费站车道信息
         List<TollLaneDto> lanes = RedisCacheConvertUtils.getCacheListByKey(tollCode, TollLaneDto.class);
@@ -126,8 +126,8 @@ public class WindowTollController {
         tollOftenFlushDataDto.setMtcLaneNumber(MTCNumber);
         tollOftenFlushDataDto.setInFlow(Integer.parseInt(Optional.ofNullable(tollDayFlowDto.getInCarFlow()).orElse("0")));
         tollOftenFlushDataDto.setOutFlow(Integer.parseInt(Optional.ofNullable(tollDayFlowDto.getOutCarFlow()).orElse("0")));
-        tollOftenFlushDataDto.setInFlowRank(carFlowRank.getInCarFlowRank());
-        tollOftenFlushDataDto.setOutFlowRank(carFlowRank.getOutCarFlowRank());
+        tollOftenFlushDataDto.setInFlowRank(Optional.ofNullable(carFlowRank.getInCarFlowRank()).orElse("292"));
+        tollOftenFlushDataDto.setOutFlowRank(Optional.ofNullable(carFlowRank.getOutCarFlowRank()).orElse("292"));
         //设置拥堵类型，根据缓存中的拥堵指数进行判断
         if (ydBdCacheMap.size() != 0) {
             for (String key : ydBdCacheMap.keySet()) {
