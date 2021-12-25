@@ -111,6 +111,7 @@ public class WindowTollController {
                         break;
                     default:
                         t.setType("4");
+                        t.setLaneStatus("0");
                 }
             }
         }
