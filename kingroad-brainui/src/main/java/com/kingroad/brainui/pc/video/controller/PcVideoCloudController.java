@@ -139,6 +139,7 @@ public class PcVideoCloudController {
                                                  String latitudeKry,String longitudeKey,String orgNameKey){
 
         JSONObject jsonData = cache.getJsonByHash(cacheKey);
+        JSONObject tunnelData = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TUNNEL_VIDEO_CACHE);
         List<VideoCloudInfoDto> list = jsonData.keySet().stream().map(key -> {
             VideoCloudInfoDto dto = new VideoCloudInfoDto();
             dto.setDeviceId(key);
@@ -150,10 +151,22 @@ public class PcVideoCloudController {
             dto.setLenType(jsonData.getJSONObject(key).getString("lenType"));
             dto.setGrayStatus(2);
             // 判断没有监控图标置灰
-            String leftMonitorResource = jsonData.getJSONObject(key).getString("leftMonitorResource");
-            String rightMonitorResource = jsonData.getJSONObject(key).getString("rightMonitorResource");
-            if(StrUtil.isEmpty(leftMonitorResource) && StrUtil.isEmpty(rightMonitorResource)){
-                dto.setGrayStatus(1);
+            JSONObject jsonObject = tunnelData.getJSONObject(key);
+            if (jsonObject != null){
+                String upOutResource = jsonObject.getString("upOutResource");
+                String downOutResource = jsonObject.getString("downOutResource");
+                String upInResource = jsonObject.getString("upInResource");
+                String downInResource = jsonObject.getString("downInResource");
+                String powerroomResource = jsonObject.getString("powerroomResource");
+                if(
+                        StrUtil.isEmpty(upOutResource) &&
+                        StrUtil.isEmpty(downOutResource) &&
+                        StrUtil.isEmpty(upInResource) &&
+                        StrUtil.isEmpty(downInResource) &&
+                        StrUtil.isEmpty(powerroomResource)
+                ){
+                    dto.setGrayStatus(1);
+                }
             }
             return dto;
         }).collect(Collectors.toList());
