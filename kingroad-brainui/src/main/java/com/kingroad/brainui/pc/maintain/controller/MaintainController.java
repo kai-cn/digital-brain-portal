@@ -47,6 +47,7 @@ public class MaintainController {
         for (SafPointDto dto : collect) {
             RescueDetailDto rescueDetailDto = new RescueDetailDto();
             rescueDetailDto.setPointType("1");
+            rescueDetailDto.setRescueNo(dto.getDetail().getRescueno());
             ReflectBeanUtil.copy(dto,rescueDetailDto);
             pointList.add(rescueDetailDto);
         }
@@ -55,6 +56,7 @@ public class MaintainController {
         for (SafPointDto dto : collect2) {
             RescueDetailDto rescueDetailDto = new RescueDetailDto();
             rescueDetailDto.setPointType("2");
+            rescueDetailDto.setRescueNo(dto.getDetail().getRescueno());
             ReflectBeanUtil.copy(dto,rescueDetailDto);
             pointList.add(rescueDetailDto);
         }

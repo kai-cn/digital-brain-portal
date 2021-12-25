@@ -52,4 +52,7 @@ public class RescueDto {
     @ApiModelProperty("类型 1:车辆 2:事故/故障点")
     private String type;
 
+    @ApiModelProperty("救援单号")
+    private String rescueNo;
+
 }
