@@ -1,7 +1,13 @@
 package com.kingroad.brainui.pc.servicearea.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateField;
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.map.MapUtil;
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaRevenue;
 import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
@@ -14,9 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
@@ -92,6 +96,78 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
             log.error("method: getPopupRevenue(), 营收数据不存在");
             return serviceAreaRevenue;
         }
-        return serviceAreaRevenueMap.get(param.getServiceCode());
+        ServiceAreaRevenue revenue = serviceAreaRevenueMap.get(param.getServiceCode());
+        if(BeanUtil.isEmpty(revenue)){
+            log.error("method: getPopupRevenue(), 营收数据不存在, serviceCode:{}", param.getServiceCode());
+            return revenue;
+        }
+
+        // 获取前7天的时间
+        List<JSONObject> currentList = new ArrayList<>();
+        List<String> lastWeekDay = this.getCurrentWeekDayList();
+        List<JSONObject> currentYearWeek = revenue.getCurrentYearWeek();
+        if(!CollUtil.isEmpty(currentYearWeek)){
+            lastWeekDay.forEach(value ->{
+                Map<String, BigDecimal> currentWeekMap = new HashMap<>();
+                currentWeekMap.put(value, new BigDecimal("0.00"));
+                currentYearWeek.forEach(entry ->{
+                    if(value.equals(entry.getString("day"))){
+                        currentWeekMap.put(value, (BigDecimal) entry.get("money"));
+                    }
+                });
+                currentList.add(JSONObject.parseObject(JSON.toJSONString(currentWeekMap)));
+            });
+        }
+
+        // 上一年
+        List<JSONObject> lastList = new ArrayList<>();
+        // 近一周的时间列表
+        List<String> lastYearWeekList = this.getLastYearWeekDayList();
+        List<JSONObject> lastYearWeek = revenue.getLastYearWeek();
+        if(!CollUtil.isEmpty(lastYearWeek)){
+            lastYearWeekList.forEach(value ->{
+                Map<String, BigDecimal> lastWeekMap = new HashMap<>();
+                lastWeekMap.put(value, new BigDecimal("0.00"));
+                lastYearWeek.forEach(entry ->{
+                    if(value.equals(entry.getString("day"))){
+                        lastWeekMap.put(value, (BigDecimal) entry.get("money"));
+                    }
+                });
+                lastList.add(JSONObject.parseObject(JSON.toJSONString(lastWeekMap)));
+            });
+        }
+        revenue.setCurrentYearWeek(currentList);
+        revenue.setLastYearWeek(lastList);
+        return revenue;
+    }
+
+
+    /**
+     * 获取近一周的时间
+     */
+    private List<String> getCurrentWeekDayList(){
+        DateTime yesterday = DateUtil.yesterday();
+        List<String> list = new ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            Date newDate = DateUtil.offset(yesterday, DateField.DAY_OF_MONTH, -i);
+            String mMdd = DateUtil.format(newDate, "yyyy-MM-dd");
+            list.add(mMdd);
+        }
+        return list.stream().sorted(Comparator.reverseOrder()).collect(Collectors.toList());
+    }
+
+    /**
+     * 获取上一年近一周的时间
+     */
+    private List<String> getLastYearWeekDayList(){
+        List<String> currentWeekDayList = getCurrentWeekDayList();
+        List<String> lastYearWeekList = new ArrayList<>();
+        currentWeekDayList.forEach(value -> {
+            Date date = DateUtil.parse(value);
+            DateTime offset = DateUtil.offset(date, DateField.YEAR, -1);
+            String year = DateUtil.format(offset, "yyyy-MM-dd");
+            lastYearWeekList.add(year);
+        });
+        return lastYearWeekList;
     }
 }

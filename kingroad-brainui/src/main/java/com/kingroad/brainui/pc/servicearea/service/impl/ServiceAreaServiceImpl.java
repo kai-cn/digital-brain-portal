@@ -194,7 +194,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
                         v.setWarnStatus(serviceAreaMainBoardDto.getWarnStatus());
                     }
                     if(serviceAreaMainBoardDto.getVehicleStatus() != null){
-                        v.setWarnStatus(serviceAreaMainBoardDto.getVehicleStatus());
+                        v.setVehicleStatus(serviceAreaMainBoardDto.getVehicleStatus());
                     }
                     BeanCopyUtil.copyProperties(v, serviceAreaMainBoardDto);
                 } else {
