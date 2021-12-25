@@ -135,43 +135,12 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         // 获取
         AtomicReference<Integer> warnAtomic = new AtomicReference<>(0);
         AtomicReference<Integer> vehicleAtomic = new AtomicReference<>(0);
-        List<ServiceAreaMainBoardDto> serviceAreaMainBoardDtos = new ArrayList<>();
-        map.keySet().stream().map(map::get).forEach(serviceAreaMainBoardList -> {
-            ServiceAreaMainBoardDto serviceAreaMainBoardDto = new ServiceAreaMainBoardDto();
-            serviceAreaMainBoardList.forEach(v -> {
-                if (ServiceAreaConstant.PARAM_1.equals(v.getDirection())) {
-                    if(serviceAreaMainBoardDto.getWarnStatus() != null){
-                        v.setWarnStatus(serviceAreaMainBoardDto.getWarnStatus());
-                    }
-                    if(serviceAreaMainBoardDto.getVehicleStatus() != null){
-                        v.setWarnStatus(serviceAreaMainBoardDto.getVehicleStatus());
-                    }
-                    BeanCopyUtil.copyProperties(v, serviceAreaMainBoardDto);
-                } else {
-                    if(v.getWarnStatus() > 0){
-                        serviceAreaMainBoardDto.setWarnStatus(v.getWarnStatus());
-                    }
-                    if(v.getVehicleStatus() > 0){
-                        serviceAreaMainBoardDto.setVehicleStatus(v.getVehicleStatus());
-                    }
-                }
-            });
+        List<ServiceAreaMainBoardDto> serviceAreaMainBoard = this.getServiceAreaMainBoard(map, warnAtomic, vehicleAtomic);
 
-            if(!BeanUtil.isEmpty(serviceAreaMainBoardDto) && ServiceAreaConstant.PARAM_1.equals(serviceAreaMainBoardDto.getDirection())){
-                serviceAreaMainBoardDtos.add(serviceAreaMainBoardDto);
-                if(serviceAreaMainBoardDto.getWarnStatus() > 0){
-                    warnAtomic.updateAndGet(v -> v + 1);
-                }
-                if(serviceAreaMainBoardDto.getVehicleStatus() != 0){
-                    vehicleAtomic.updateAndGet(v -> v + 1);
-                }
-            }
-        });
-
-        serviceAreaMainBoardVo.setServiceAreaMainBoardDtoList(serviceAreaMainBoardDtos);
+        serviceAreaMainBoardVo.setServiceAreaMainBoardDtoList(serviceAreaMainBoard);
         serviceAreaMainBoardVo.setVehicleCount(vehicleAtomic.get());
         serviceAreaMainBoardVo.setWarnCount(warnAtomic.get());
-        serviceAreaMainBoardVo.setTotalCount(serviceAreaInfoMap.size() / 2);
+        serviceAreaMainBoardVo.setTotalCount(serviceAreaMainBoard.size());
         return serviceAreaMainBoardVo;
     }
 
@@ -209,4 +178,46 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         }
         return serviceAreaStatisticsDto;
     }
+
+
+    /**
+     * 获取主页面板数据
+     * @return 主页数据集合
+     */
+    private List<ServiceAreaMainBoardDto> getServiceAreaMainBoard(Map<String, List<ServiceAreaMainBoardDto>> map,AtomicReference<Integer> warnAtomic, AtomicReference<Integer> vehicleAtomic){
+        List<ServiceAreaMainBoardDto> serviceAreaMainBoardDtos = new ArrayList<>();
+        map.keySet().stream().map(map::get).forEach(serviceAreaMainBoardList -> {
+            ServiceAreaMainBoardDto serviceAreaMainBoardDto = new ServiceAreaMainBoardDto();
+            serviceAreaMainBoardList.forEach(v -> {
+                if (ServiceAreaConstant.PARAM_1.equals(v.getDirection())) {
+                    if(serviceAreaMainBoardDto.getWarnStatus() != null){
+                        v.setWarnStatus(serviceAreaMainBoardDto.getWarnStatus());
+                    }
+                    if(serviceAreaMainBoardDto.getVehicleStatus() != null){
+                        v.setWarnStatus(serviceAreaMainBoardDto.getVehicleStatus());
+                    }
+                    BeanCopyUtil.copyProperties(v, serviceAreaMainBoardDto);
+                } else {
+                    if(v.getWarnStatus() > 0){
+                        serviceAreaMainBoardDto.setWarnStatus(v.getWarnStatus());
+                    }
+                    if(v.getVehicleStatus() > 0){
+                        serviceAreaMainBoardDto.setVehicleStatus(v.getVehicleStatus());
+                    }
+                }
+            });
+
+            if(!BeanUtil.isEmpty(serviceAreaMainBoardDto) && ServiceAreaConstant.PARAM_1.equals(serviceAreaMainBoardDto.getDirection())){
+                serviceAreaMainBoardDtos.add(serviceAreaMainBoardDto);
+                if(serviceAreaMainBoardDto.getWarnStatus() > 0){
+                    warnAtomic.updateAndGet(v -> v + 1);
+                }
+                if(serviceAreaMainBoardDto.getVehicleStatus() != 0){
+                    vehicleAtomic.updateAndGet(v -> v + 1);
+                }
+            }
+        });
+        return serviceAreaMainBoardDtos;
+    }
+
 }
