@@ -7,16 +7,16 @@ import java.util.List;
 
 public enum VideoTypeEnum {
 
-    square("squareMonitorResource", "广场监控",ElectromechanicalConstant.VIDEO_TOLL),
-    lane("laneMonitorResource", "车道抓拍",ElectromechanicalConstant.VIDEO_TOLL),
-    IN("inMonitorResource", "入口治超", ElectromechanicalConstant.VIDEO_TOLL),
-    DK("dk", "洞口", ElectromechanicalConstant.VIDEO_TUNNEL),
-    DN("dn", "洞内", ElectromechanicalConstant.VIDEO_TUNNEL),
-    PDF("pdf", "配电房", ElectromechanicalConstant.VIDEO_TUNNEL),
-    OUTSIDE("outSquareMonitorResource", "外场", ElectromechanicalConstant.VIDEO_SERVICE),
-    INSIDE("inSquareMonitorResource", "内场", ElectromechanicalConstant.VIDEO_SERVICE),
-    CROSS("inMonitorResource,outMonitorResource", "出入口", ElectromechanicalConstant.VIDEO_SERVICE),
-    JYZ("jyz", "加油站", ElectromechanicalConstant.VIDEO_SERVICE)
+    square("squareInResource,squareOutResource", "内外广场",ElectromechanicalConstant.VIDEO_TOLL),
+    lane("laneResource", "车道抓拍",ElectromechanicalConstant.VIDEO_TOLL),
+    IN("overloadResource", "入口治超", ElectromechanicalConstant.VIDEO_TOLL),
+    DK("upOutResource,downOutResource", "洞口", ElectromechanicalConstant.VIDEO_TUNNEL),
+    DN("upInResource,downInResource", "洞内", ElectromechanicalConstant.VIDEO_TUNNEL),
+    PDF("powerroomResource", "配电房", ElectromechanicalConstant.VIDEO_TUNNEL),
+    OUTSIDE("outFieldResource", "外场", ElectromechanicalConstant.VIDEO_SERVICE),
+    INSIDE("inFieldResource", "内场", ElectromechanicalConstant.VIDEO_SERVICE),
+    CROSS("gateOutResource,gateInResource", "出入口", ElectromechanicalConstant.VIDEO_SERVICE),
+    JYZ("gasStationResource", "加油站", ElectromechanicalConstant.VIDEO_SERVICE)
     ;
 
     private String typeKey;

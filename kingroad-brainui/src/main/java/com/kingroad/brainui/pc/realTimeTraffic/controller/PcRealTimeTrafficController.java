@@ -6,6 +6,7 @@ import com.kingroad.brainui.api.tVehicleWaste.dto.LatLngDto;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.exception.ResultDataNotFoundException;
+import com.kingroad.brainui.pc.cacheEntity.business.CacheRescueCar;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheRescueDetail;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.DetailDto;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.SafPointDto;
@@ -95,59 +96,94 @@ public class PcRealTimeTrafficController {
 		result.setTollStationsCongestionNum(tollStationsCongestionList.size());
 		initTrafficData(result, trafficControlList, dto.getType());
 
-		/** 事故 */
-		List<ConGdInfoDto> sgList = getSglist();
+		/** 事故 故障 */
+		List<ConGdInfoDto> sgList = getSgGzlist();
 		result.setTrafficControlList(sgList);
 		result.setTrafficControlNum(sgList.size());
-		int appCount = result.getFaultNum() + result.getConNum() + result.getControlNum() + result.getBadWeterNum() + result.getNoteNum();
+		/*int appCount = result.getFaultNum() + result.getConNum() + result.getControlNum() + result.getBadWeterNum() + result.getNoteNum();
 		if("phone".equals(dto.getCall())) {
 			result.setTrafficControlNum(appCount);
 		}else {
 			result.setTrafficControlNum(appCount + result.getSlipperRoadNum());
-		}
+		}*/
 
 		return JsonResult.ok(result);
 	}
 
 	@GetMapping("getTrafficInfo")
-	@ApiOperation("获取事故详情")
-	public JsonResult<DetailDto> getTrafficInfo(@Validated TrafficInfo dto) {
+	@ApiOperation("获取事故故障详情，包含救援车")
+	public JsonResult<RescueInfoDto> getTrafficInfo(@Validated TrafficInfo dto) {
+		RescueInfoDto result = new RescueInfoDto();
+		/** 事故故障点信息 */
 		CacheRescueDetail cache = RedisCacheConvertUtils.getCache(CacheRescueDetail.class);
 		List<SafPointDto> accidentPoint = cache.getAccidentPoint();
+		List<SafPointDto> troublePoint = cache.getTroublePoint();
+		accidentPoint.addAll(troublePoint);
 		List<SafPointDto> collect = accidentPoint.stream().filter(acc -> acc.getDetail().getRescueno().equals(dto.getCode())).collect(Collectors.toList());
 		if (collect.isEmpty()){
 			throw new ResultDataNotFoundException();
 		}
-		DetailDto result = collect.get(0).getDetail();
-		result.setLongitude(collect.get(0).getLongitude());
-		result.setLatitude(collect.get(0).getLatitude());
+		DetailDto detail = collect.get(0).getDetail();
+		detail.setLongitude(collect.get(0).getLongitude());
+		detail.setLatitude(collect.get(0).getLatitude());
+		/** 救援车信息 */
+		Map<String, CacheRescueCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheRescueCar.class);
+		List<CacheRescueCar> collect1 = cacheToMap.values().stream().filter(car -> detail.getRescueno().equals(car.getRescueno())).collect(Collectors.toList());
+		/** result */
+		result.setMobile(detail.getMobile());
+		result.setDispatchid(detail.getDispatchid());
+		result.setDispatchmembernames(detail.getDispatchmembernames());
+		result.setDispatchvehiclename(detail.getDispatchvehiclename());
+		result.setLatitude(detail.getLatitude());
+		result.setLongitude(detail.getLongitude());
+		result.setRescueno(detail.getRescueno());
+		result.setScheduletime(detail.getCreated());
+		result.setStatusname(detail.getStatusname());
+		result.setName(detail.getRescueType());
+		result.setNickName("江西交投集团");
+		/*result.setTrack();*/
+		result.setLocation(detail.getRoadcode()+detail.getRoadname()+detail.getDirection()+"K"+detail.getMiles().replace(".","+"));
+		if (!collect1.isEmpty()){
+			CacheRescueCar cacheRescueCar = collect1.get(0);
+			result.setStartLat(cacheRescueCar.getLatitude());
+			result.setStartLon(cacheRescueCar.getLongitude());
+			result.setAngle(cacheRescueCar.getAngle());
+			result.setDispatchvehiclename("赣A88888");
+		}
 		return JsonResult.ok(result);
 	}
 
 	/**
-	 * 事故列表
+	 * 事故故障列表
 	 *
 	 * @return
 	 */
-	private List<ConGdInfoDto> getSglist(){
+	private List<ConGdInfoDto> getSgGzlist(){
 		List<ConGdInfoDto> list = new ArrayList<>();
 		CacheRescueDetail cache = RedisCacheConvertUtils.getCache(CacheRescueDetail.class);
 		List<SafPointDto> accidentPoint = cache.getAccidentPoint();
-		List<SafPointDto> collect = accidentPoint.stream().filter(dto -> dto.getLatitude() != null ).collect(Collectors.toList());
-		for (SafPointDto dto:collect) {
-			DetailDto detail = dto.getDetail();
-			ConGdInfoDto result = new ConGdInfoDto();
-			result.setCategory("5");
-			result.setType("1");
-			result.setLongitude(dto.getLongitude());
-			result.setLatitude(dto.getLatitude());
-			result.setStatus(detail.getStatusname());
-			result.setRoadName(detail.getRoadname());
-			result.setStartTime(detail.getCreated());
-			result.setName("事故");
-			result.setNickName("江西交投集团");
-			result.setCode(detail.getRescueno());
-			list.add(result);
+		List<SafPointDto> troublePoint = cache.getTroublePoint();
+		accidentPoint.addAll(troublePoint);
+		List<SafPointDto> collect = new ArrayList<>();
+		if (!accidentPoint.isEmpty()){
+			collect = accidentPoint.stream().filter(dto -> dto.getLatitude() != null && !dto.getDetail().getDispatch_statusname().equals("结束")).collect(Collectors.toList());
+		}
+		if (!collect.isEmpty()){
+			for (SafPointDto dto:collect) {
+				DetailDto detail = dto.getDetail();
+				ConGdInfoDto result = new ConGdInfoDto();
+				result.setCategory("5");
+				result.setType("1");
+				result.setLongitude(dto.getLongitude());
+				result.setLatitude(dto.getLatitude());
+				result.setStatus(detail.getStatusname());
+				result.setRoadName(detail.getRoadname());
+				result.setStartTime(detail.getCreated());
+				result.setName(detail.getRescueType());
+				result.setNickName("江西交投集团");
+				result.setCode(detail.getRescueno());
+				list.add(result);
+			}
 		}
 		return list;
 	}

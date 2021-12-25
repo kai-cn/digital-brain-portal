@@ -73,14 +73,14 @@ public class PcVideoController {
 	public JsonResult<VideoResultDto> getVideoData(@Validated VideoQueryDto dto) {
 		VideoResultDto result = new VideoResultDto();
 		/** 拿取对应的收费站信息 */
-		JSONObject tollCacheJson = cache.getJsonByHashCache(ElectromechanicalConstant.TOLL_HASH_CACHE_KEY,
-				dto.getCode());
+		/*JSONObject tollCacheJson = cache.getJsonByHashCache(ElectromechanicalConstant.TOLL_HASH_CACHE_KEY,
+				dto.getCode());*/
 		/** 获取主键信息 */
-		String tollKey = tollCacheJson.getString(ElectromechanicalConstant.TOLL_CACHE_KEY_NAME);
+		/*String tollKey = tollCacheJson.getString(ElectromechanicalConstant.TOLL_CACHE_KEY_NAME);*/
 		/** 根据主键信息获取收费站信息 */
-		JSONObject tollInfoJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TOLLAGE_INFO, tollKey);
+		JSONObject tollInfoJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TOLLAGE_INFO, dto.getCode());
 		if(tollInfoJson == null || tollInfoJson.size() <= 0){
-			log.error("收费站信息数据不存在, chacheKey: CACHE_TOLLAGE_INFO, hashKey:{}", tollKey);
+			log.error("收费站信息数据不存在, chacheKey: CACHE_TOLLAGE_INFO, hashKey:{}", dto.getCode());
 			return JsonResult.ok(result);
 		}
 		Integer location = dto.getLocation();
@@ -100,6 +100,7 @@ public class PcVideoController {
 		result.setStreamType(streamType);
 		result.setVideoUrl(videoUrlResult);
 		result.setTollCode(dto.getCode());
+		result.setVideoCode(videoId);
 		return JsonResult.ok(result);
 	}
 

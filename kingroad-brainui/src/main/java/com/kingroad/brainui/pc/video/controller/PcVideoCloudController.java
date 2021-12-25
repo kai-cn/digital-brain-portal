@@ -198,9 +198,11 @@ public class PcVideoCloudController {
         for(VideoCloudRightDto dto : dataDto.getRightData()){
             for(VideoTypeEnum  videoTypeEnum:enumList){
                 if(dto.getName().equals(videoTypeEnum.getTypeName())){
-                    List<VideoCloudDetailDto> videoDetailData =
-                            createVideoDetailData(jsonData == null?null: jsonData.getString(videoTypeEnum.getTypeKey()),
-                                    dto.getTopId(), dto.getId());
+                    String[] split = videoTypeEnum.getTypeKey().split(",");
+                    List<VideoCloudDetailDto> videoDetailData = new ArrayList<>();
+                    for (int i=0; i<split.length; i++){
+                        videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),dto.getTopId(), dto.getId()));
+                    }
                     dataDto.getVideoData().addAll(videoDetailData);
                 }
             }
@@ -226,7 +228,6 @@ public class PcVideoCloudController {
                 }
             }
         }
-
         VideoCloudDataDto dataDto = new VideoCloudDataDto();
         //顶部数据
         List<VideoCloudTopDto> videoTopData = createVideoTopData("上行服务区", "下行服务区");
@@ -252,9 +253,11 @@ public class PcVideoCloudController {
                         // 判断上下行 1:上行 2：下行
                         if((dto.getTopId() + "").equals(array.getJSONObject(i).getString("direction"))){
                             //生成左侧视频信息列表
+                            //获取新的视频列表
+                            JSONObject hikJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_SERVICE_HIK_RESOURCE, array.getJSONObject(i).getString("idCard"));
+
                             List<VideoCloudDetailDto> list =
-                                    createVideoDetailData(array.getJSONObject(i) == null?null: array.getJSONObject(i).getString(key),
-                                        dto.getTopId(), dto.getId());
+                                    createVideoDetailData(hikJson.getString(key),dto.getTopId(), dto.getId());
                             videoDetailData.addAll(list);
                         }
                     }
@@ -266,11 +269,12 @@ public class PcVideoCloudController {
     }
 
     private VideoCloudDataDto getVideoTunnelData(String id){
-        JSONObject jsonData = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TUNNEL_CACHE, id);
+        JSONObject tunnelJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TUNNEL_CACHE, id);
+        JSONObject jsonData = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TUNNEL_VIDEO_CACHE, id);
         VideoCloudDataDto dataDto = new VideoCloudDataDto();
 
         //隧道详情
-        TunnelDetailDto tunnelDetailDto = jsonData.toJavaObject(TunnelDetailDto.class);
+        TunnelDetailDto tunnelDetailDto = tunnelJson.toJavaObject(TunnelDetailDto.class);
         if(tunnelDetailDto.getLenType()==null){tunnelDetailDto.setLenType("");}
         if(tunnelDetailDto.getLen()==null){
             tunnelDetailDto.setLen("");
@@ -303,7 +307,7 @@ public class PcVideoCloudController {
         dataDto.setTunnelData(tunnelDetailDto);
 
         //顶部数据
-        dataDto.setTopData(createVideoTopData("左洞监控", "右洞监控"));
+        dataDto.setTopData(createVideoTopData("上行监控", "下行监控"));
 
         //右侧数据
         //无
@@ -313,26 +317,36 @@ public class PcVideoCloudController {
         dataDto.setRightData(videoRightData);
 
         //摄像头详情数据
-        for(VideoCloudTopDto dto : dataDto.getTopData()){
-            String key = null;
-            switch (dto.getId()) {
-                case 1://左洞
-                    key = "leftMonitorResource";
-                    break;
-                case 2://右洞
-                    key = "rightMonitorResource";
-                    break;
-                default:
-                    break;
-            }
-            if(key !=null){
-                List<VideoCloudDetailDto> videoDetailData =
-                        createVideoDetailData(jsonData == null?null: jsonData.getString(key),
-                                dto.getId(), 0);
-                dataDto.getVideoData().addAll(videoDetailData);
+        List<VideoCloudDetailDto> videoDetailData = new ArrayList<>();
+        for (VideoTypeEnum videoTypeEnum:enumList) {
+            String[] split = videoTypeEnum.getTypeKey().split(",");
+            for (int i=0; i<split.length; i++){
+                String string = jsonData.getString(split[i]);
+                if (split[i].contains("up")){
+                    if (split[i].contains("out")){
+                        videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),
+                                1, 100));
+                    }else {
+                        videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),
+                                1, 200));
+                    }
+                }else if (split[i].contains("down")){
+                    if (split[i].contains("out")){
+                        videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),
+                                2, 101));
+                    }else {
+                        videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),
+                                2, 201));
+                    }
+                }else {
+                    videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),
+                            1, 102));
+                    videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),
+                            2, 202));
+                }
             }
         }
-
+        dataDto.setVideoData(videoDetailData);
         return dataDto;
     }
 

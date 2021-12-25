@@ -50,7 +50,7 @@ public class LocationPlatformController {
                 if (StringUtils.isNotEmpty(dto.getReceiveChannelNo())){
                     param.put("channelNo",dto.getReceiveChannelNo());
                 }else {
-                    return JsonResult.error("通道编码缺失");
+                    return JsonResult.error("视频流获取失败，通道编码缺失");
                 }
             }else if (StringUtils.isNotEmpty(dto.getCarNo())){
                 JSONObject jsonObject = jsonRedis.getJSONObject(dto.getCarNo());
@@ -64,10 +64,10 @@ public class LocationPlatformController {
                     }
                     dto.setResultChannelNo(otherParamMap.getInnerMap());
                 }else {
-                    return JsonResult.error("车牌号不存在");
+                    return JsonResult.error("此车辆未关联车载监控设备");
                 }
             }else {
-                return JsonResult.error("设备ID或车牌号缺失");
+                return JsonResult.error("视频流获取失败，设备ID或车牌号缺失");
             }
             param.put("protocol","ws");
             /*0-主码流，1-子码流，默认为主码流*/

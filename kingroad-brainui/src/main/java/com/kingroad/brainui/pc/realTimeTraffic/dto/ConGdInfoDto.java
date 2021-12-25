@@ -11,7 +11,7 @@ import java.util.List;
 @ApiModel(description = "高德交通事件信息")
 public class ConGdInfoDto {
 	
-	@ApiModelProperty("详细类型[1:事故, 2:施工, 3:管制, 4:恶劣天气, 5:路面湿滑, 6:公告]")
+	@ApiModelProperty("详细类型[1:事故和故障, 2:施工, 3:管制, 4:恶劣天气, 5:路面湿滑, 6:公告]")
 	private String type;
 	
 	@ApiModelProperty("事件名称描述")

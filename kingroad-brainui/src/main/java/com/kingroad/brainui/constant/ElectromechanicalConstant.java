@@ -96,13 +96,15 @@ public interface ElectromechanicalConstant {
 	/** 动环检测数据缓存key名 */
 	static final String TOLL_DYNAMIC_HASH_CACHE_KEY = "CACHE_TOLL_DYNAMIC_DATA";
 	/** 收费站监控数据缓存key名 */
-	static final String TOLL_CACHE_HASH_CACHE_KEY = "TOLL_CACHE";
+	static final String TOLL_CACHE_HASH_CACHE_KEY = "CACHE_TOLL_HIK_RESOURCE";
 	/** 服务区监控数据缓存key名 */
 	static final String SERVICE_AREA_CACHE_HASH_CACHE_KEY = "SERVICE_AREA_CACHE";
+	static final String CACHE_SERVICE_HIK_RESOURCE = "CACHE_SERVICE_HIK_RESOURCE";
 	/** 道路监控数据缓存key名 */
 	static final String MONITOR_RESOURCE_LANE_CACHE = "MONITOR_RESOURCE_LANE";
 	/** 隧道监控数据缓存key名 */
 	static final String CACHE_TUNNEL_CACHE = "CACHE_TUNNEL";
+	static final String CACHE_TUNNEL_VIDEO_CACHE = "CACHE_TUNNEL_HIK_RESOURCE";
 	/** 监控设备名称缓存key名 */
 	static final String MONITOR_RESOURCE_CACHE = "MONITOR_RESOURCE";
 
@@ -394,7 +396,7 @@ public interface ElectromechanicalConstant {
 	static final String CACHE_FLOW_BULLETIN = "CACHE_FLOW_BULLETIN";
 
 	/** 定位车辆*/
-	static final String LOCATION_PLATFORM_EQUIPMENT = "LOCATION_PLATFORM_EQUIPMENT_FX";
+	static final String LOCATION_PLATFORM_EQUIPMENT = "LOCATION_PLATFORM_CACHE";
 
 	/** 百度拥堵路段*/
 	static final String CACHE_BD_YD = "CACHE_BD_YD";
