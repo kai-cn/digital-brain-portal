@@ -1,7 +1,13 @@
 package com.kingroad.brainui.pc.servicearea.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateField;
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.map.MapUtil;
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaRevenue;
 import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
@@ -14,9 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
@@ -92,6 +96,67 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
             log.error("method: getPopupRevenue(), 营收数据不存在");
             return serviceAreaRevenue;
         }
-        return serviceAreaRevenueMap.get(param.getServiceCode());
+        ServiceAreaRevenue revenue = serviceAreaRevenueMap.get(param.getServiceCode());
+        List<JSONObject> lastYearWeek = null;
+        List<JSONObject> currentYearWeek = null;
+        if(!BeanUtil.isEmpty(revenue)){
+            lastYearWeek = Optional.ofNullable(revenue.getLastYearWeek()).orElse(new ArrayList<>());
+            currentYearWeek = Optional.ofNullable(revenue.getCurrentYearWeek()).orElse(new ArrayList<>());
+        }
+        revenue = Optional.ofNullable(revenue).orElse(new ServiceAreaRevenue());
+        revenue.setCurrentYearWeek(getYearWeekData(currentYearWeek, true));
+        revenue.setLastYearWeek(getYearWeekData(lastYearWeek, false));
+        return revenue;
+    }
+
+
+    /**
+     * 获取近一周的时间
+     */
+    private List<String> getCurrentWeekDayList(){
+        List<String> list = new ArrayList<>();
+        for (int i = ServiceAreaConstant.WEEK_DAY; i > 0; i--) {
+            Date newDate = DateUtil.offset(DateUtil.date(), DateField.DAY_OF_MONTH, -i);
+            String mMdd = DateUtil.format(newDate, ServiceAreaConstant.YEAR_MONTH_DAY);
+            list.add(mMdd);
+        }
+        return list;
+    }
+
+    /**
+     * 获取上一年近一周的时间
+     */
+    private List<String> getLastYearWeekDayList(){
+        List<String> currentWeekDayList = getCurrentWeekDayList();
+        List<String> lastYearWeekList = new ArrayList<>();
+        currentWeekDayList.forEach(value -> {
+            Date date = DateUtil.parse(value);
+            DateTime offset = DateUtil.offset(date, DateField.YEAR, -1);
+            String year = DateUtil.format(offset, ServiceAreaConstant.YEAR_MONTH_DAY);
+            lastYearWeekList.add(year);
+        });
+        return lastYearWeekList;
+    }
+
+    /**
+     * 获取数据
+     */
+    private List<JSONObject> getYearWeekData(List<JSONObject> yearWeek, boolean flag){
+        List<JSONObject> currentList = new ArrayList<>();
+        List<String> weekDay = flag ? this.getCurrentWeekDayList() : this.getLastYearWeekDayList();
+        weekDay.forEach(value ->{
+            Map<String, Object> currentWeekMap = new HashMap<>(4);
+            currentWeekMap.put(ServiceAreaConstant.DAY, value);
+            currentWeekMap.put(ServiceAreaConstant.MONEY, 0);
+            if(!CollUtil.isEmpty(yearWeek)){
+                yearWeek.forEach(entry ->{
+                    if(value.equals(entry.getString(ServiceAreaConstant.DAY))){
+                        currentWeekMap.put(ServiceAreaConstant.MONEY, entry.get(ServiceAreaConstant.MONEY));
+                    }
+                });
+            }
+            currentList.add(JSONObject.parseObject(JSON.toJSONString(currentWeekMap)));
+        });
+        return currentList;
     }
 }

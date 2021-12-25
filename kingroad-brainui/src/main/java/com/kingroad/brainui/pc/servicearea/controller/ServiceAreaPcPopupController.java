@@ -48,11 +48,4 @@ public class ServiceAreaPcPopupController {
         }
         return JsonResult.ok(this.service.getPopupRight(param));
     }
-
-    @GetMapping("getPopupCentre")
-    @ApiOperation("弹窗中间视频")
-    public JsonResult<Set<String>> getPopupCentre(@Validated PopupCentreParam param){
-        return JsonResult.ok(this.service.getPopupCentre(param));
-    }
-
 }
