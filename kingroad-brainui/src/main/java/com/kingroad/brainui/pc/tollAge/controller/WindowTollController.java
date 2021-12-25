@@ -124,8 +124,8 @@ public class WindowTollController {
         tollOftenFlushDataDto.setEtcLaneNumber(ETCNumber);
         tollOftenFlushDataDto.setMixtureLaneNumber(mixNumber);
         tollOftenFlushDataDto.setMtcLaneNumber(MTCNumber);
-        tollOftenFlushDataDto.setInFlow(Integer.parseInt(tollDayFlowDto.getInCarFlow()));
-        tollOftenFlushDataDto.setOutFlow(Integer.parseInt(tollDayFlowDto.getOutCarFlow()));
+        tollOftenFlushDataDto.setInFlow(Integer.parseInt(Optional.ofNullable(tollDayFlowDto.getInCarFlow()).orElse("0")));
+        tollOftenFlushDataDto.setOutFlow(Integer.parseInt(Optional.ofNullable(tollDayFlowDto.getOutCarFlow()).orElse("0")));
         tollOftenFlushDataDto.setInFlowRank(carFlowRank.getInCarFlowRank());
         tollOftenFlushDataDto.setOutFlowRank(carFlowRank.getOutCarFlowRank());
         //设置拥堵类型，根据缓存中的拥堵指数进行判断
