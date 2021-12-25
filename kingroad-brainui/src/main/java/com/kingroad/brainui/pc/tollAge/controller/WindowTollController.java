@@ -2,6 +2,7 @@ package com.kingroad.brainui.pc.tollAge.controller;
 
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.LaneTypeConstant;
 import com.kingroad.brainui.pc.cacheEntity.basics.TollYdBdCache;
 import com.kingroad.brainui.pc.cacheEntity.toll.*;
 import com.kingroad.brainui.pc.tollAge.dto.*;
@@ -81,7 +82,7 @@ public class WindowTollController {
         //获取收费站拥堵信息
         Map<String, TollYdBdCache> ydBdCacheMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
         //获取收费站当日出入口车流量
-
+        String yyyyMMdd = new SimpleDateFormat("yyyyMMdd").format(new Date());
         JSONObject dayFlow = cacheUtil.getJsonByHash("CACHE_TOLL_ACTUAL_INANDOUT_FLOW" + new SimpleDateFormat("yyyyMMdd").format(new Date()) + ":CACHE_TOLL_ACTUAL_INANDOUT_FLOW_" + tollCode);
         TollDayFlowDto tollDayFlowDto = dayFlow.toJavaObject(TollDayFlowDto.class);
 
@@ -97,15 +98,15 @@ public class WindowTollController {
                 t.setLaneFlow(String.valueOf(Optional.ofNullable(laneMap.get(t.getShowLaneCode())).orElse("0")));
                 //由于缓存中没有数字类型的车道类型，所以需要人工判断并设置数字类型的车道类型
                 switch (t.getLaneType()) {
-                    case "ETC车道":
+                    case LaneTypeConstant.ETC_LANE:
                         t.setType("1");
                         ETCNumber++;
                         break;
-                    case "混合车道":
+                    case LaneTypeConstant.FIX_LANE:
                         t.setType("2");
                         mixNumber++;
                         break;
-                    case "MTC车道":
+                    case LaneTypeConstant.MTC_LANE:
                         t.setType("3");
                         MTCNumber++;
                         break;
@@ -123,8 +124,8 @@ public class WindowTollController {
         tollOftenFlushDataDto.setEtcLaneNumber(ETCNumber);
         tollOftenFlushDataDto.setMixtureLaneNumber(mixNumber);
         tollOftenFlushDataDto.setMtcLaneNumber(MTCNumber);
-        tollOftenFlushDataDto.setInFlow(tollDayFlowDto.getInCarFlow());
-        tollOftenFlushDataDto.setOutFlow(tollDayFlowDto.getOutCarFlow());
+        tollOftenFlushDataDto.setInFlow(Integer.parseInt(tollDayFlowDto.getInCarFlow()));
+        tollOftenFlushDataDto.setOutFlow(Integer.parseInt(tollDayFlowDto.getOutCarFlow()));
         tollOftenFlushDataDto.setInFlowRank(carFlowRank.getInCarFlowRank());
         tollOftenFlushDataDto.setOutFlowRank(carFlowRank.getOutCarFlowRank());
         //设置拥堵类型，根据缓存中的拥堵指数进行判断
