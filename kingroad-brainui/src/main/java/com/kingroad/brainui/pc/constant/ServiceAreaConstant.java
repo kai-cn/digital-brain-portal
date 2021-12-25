@@ -13,4 +13,12 @@ public class ServiceAreaConstant {
     public static final String SATISFACTION = "satisfaction";
 
     public static final String YYYY_MM_DD = "yyyyMMdd";
+
+    public static final Integer WEEK_DAY = 7;
+
+    public static final String YEAR_MONTH_DAY = "yyyy-MM-dd";
+
+    public static final String DAY = "day";
+
+    public static final String MONEY = "money";
 }

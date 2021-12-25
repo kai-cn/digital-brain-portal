@@ -97,47 +97,15 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
             return serviceAreaRevenue;
         }
         ServiceAreaRevenue revenue = serviceAreaRevenueMap.get(param.getServiceCode());
-        if(BeanUtil.isEmpty(revenue)){
-            log.error("method: getPopupRevenue(), 营收数据不存在, serviceCode:{}", param.getServiceCode());
-            return revenue;
+        List<JSONObject> lastYearWeek = null;
+        List<JSONObject> currentYearWeek = null;
+        if(!BeanUtil.isEmpty(revenue)){
+            lastYearWeek = Optional.ofNullable(revenue.getLastYearWeek()).orElse(new ArrayList<>());
+            currentYearWeek = Optional.ofNullable(revenue.getCurrentYearWeek()).orElse(new ArrayList<>());
         }
-
-        // 获取前7天的时间
-        List<JSONObject> currentList = new ArrayList<>();
-        List<String> lastWeekDay = this.getCurrentWeekDayList();
-        List<JSONObject> currentYearWeek = revenue.getCurrentYearWeek();
-        if(!CollUtil.isEmpty(currentYearWeek)){
-            lastWeekDay.forEach(value ->{
-                Map<String, BigDecimal> currentWeekMap = new HashMap<>();
-                currentWeekMap.put(value, new BigDecimal("0.00"));
-                currentYearWeek.forEach(entry ->{
-                    if(value.equals(entry.getString("day"))){
-                        currentWeekMap.put(value, (BigDecimal) entry.get("money"));
-                    }
-                });
-                currentList.add(JSONObject.parseObject(JSON.toJSONString(currentWeekMap)));
-            });
-        }
-
-        // 上一年
-        List<JSONObject> lastList = new ArrayList<>();
-        // 近一周的时间列表
-        List<String> lastYearWeekList = this.getLastYearWeekDayList();
-        List<JSONObject> lastYearWeek = revenue.getLastYearWeek();
-        if(!CollUtil.isEmpty(lastYearWeek)){
-            lastYearWeekList.forEach(value ->{
-                Map<String, BigDecimal> lastWeekMap = new HashMap<>();
-                lastWeekMap.put(value, new BigDecimal("0.00"));
-                lastYearWeek.forEach(entry ->{
-                    if(value.equals(entry.getString("day"))){
-                        lastWeekMap.put(value, (BigDecimal) entry.get("money"));
-                    }
-                });
-                lastList.add(JSONObject.parseObject(JSON.toJSONString(lastWeekMap)));
-            });
-        }
-        revenue.setCurrentYearWeek(currentList);
-        revenue.setLastYearWeek(lastList);
+        revenue = Optional.ofNullable(revenue).orElse(new ServiceAreaRevenue());
+        revenue.setCurrentYearWeek(getYearWeekData(currentYearWeek, true));
+        revenue.setLastYearWeek(getYearWeekData(lastYearWeek, false));
         return revenue;
     }
 
@@ -148,9 +116,9 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
     private List<String> getCurrentWeekDayList(){
         DateTime yesterday = DateUtil.yesterday();
         List<String> list = new ArrayList<>();
-        for (int i = 0; i < 7; i++) {
+        for (int i = 0; i < ServiceAreaConstant.WEEK_DAY; i++) {
             Date newDate = DateUtil.offset(yesterday, DateField.DAY_OF_MONTH, -i);
-            String mMdd = DateUtil.format(newDate, "yyyy-MM-dd");
+            String mMdd = DateUtil.format(newDate, ServiceAreaConstant.YEAR_MONTH_DAY);
             list.add(mMdd);
         }
         return list.stream().sorted(Comparator.reverseOrder()).collect(Collectors.toList());
@@ -165,9 +133,54 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
         currentWeekDayList.forEach(value -> {
             Date date = DateUtil.parse(value);
             DateTime offset = DateUtil.offset(date, DateField.YEAR, -1);
-            String year = DateUtil.format(offset, "yyyy-MM-dd");
+            String year = DateUtil.format(offset, ServiceAreaConstant.YEAR_MONTH_DAY);
             lastYearWeekList.add(year);
         });
         return lastYearWeekList;
     }
+
+    /**
+     * 获取数据
+     */
+    private List<JSONObject> getYearWeekData(List<JSONObject> yearWeek, boolean flag){
+        List<JSONObject> currentList = new ArrayList<>();
+        List<String> weekDay = flag ? this.getCurrentWeekDayList() : this.getLastYearWeekDayList();
+        weekDay.forEach(value ->{
+            Map<String, BigDecimal> currentWeekMap = new HashMap<>(4);
+            currentWeekMap.put(value, new BigDecimal("0.00"));
+            if(!CollUtil.isEmpty(yearWeek)){
+                yearWeek.forEach(entry ->{
+                    if(value.equals(entry.getString(ServiceAreaConstant.DAY))){
+                        currentWeekMap.put(value, (BigDecimal) entry.get(ServiceAreaConstant.MONEY));
+                    }
+                });
+            }
+            currentList.add(JSONObject.parseObject(JSON.toJSONString(currentWeekMap)));
+        });
+        return currentList;
+    }
+
+
+    /**
+     * 获取去年一周数据
+     */
+//    private List<JSONObject> getLstYearWeekData(ServiceAreaRevenue revenue){
+//        List<JSONObject> lastList = new ArrayList<>();
+//        // 近一周的时间列表
+//        List<String> lastYearWeekList = this.getLastYearWeekDayList();
+//        List<JSONObject> lastYearWeek = revenue.getLastYearWeek();
+//        lastYearWeekList.forEach(value ->{
+//            Map<String, BigDecimal> lastWeekMap = new HashMap<>(4);
+//            lastWeekMap.put(value, new BigDecimal("0.00"));
+//            if(BeanUtil.isEmpty(revenue) || lastYearWeek != null){
+//                lastYearWeek.forEach(entry ->{
+//                    if(value.equals(entry.getString(ServiceAreaConstant.DAY))){
+//                        lastWeekMap.put(value, (BigDecimal) entry.get(ServiceAreaConstant.MONEY));
+//                    }
+//                });
+//            }
+//            lastList.add(JSONObject.parseObject(JSON.toJSONString(lastWeekMap)));
+//        });
+//        return lastList;
+//    }
 }
