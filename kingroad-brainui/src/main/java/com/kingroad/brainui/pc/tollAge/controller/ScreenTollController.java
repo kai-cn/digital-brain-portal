@@ -84,7 +84,7 @@ public class ScreenTollController {
             double inOpenLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getInLaneOpenNumber());
             double outOpenLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getOutLaneOpenNumber());
 
-            if ((inOpenLaneCount + outOpenLaneCount) / laneCount == 1 && laneCount == 0) {
+            if ((inOpenLaneCount + outOpenLaneCount) / laneCount == 1 || laneCount == 0) {
                 tollScreenInfoDto.setGkType("1");
             } else if ((inOpenLaneCount + outOpenLaneCount) / laneCount > 0.7) {
                 tollScreenInfoDto.setGkType("2");
