@@ -18,7 +18,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Api(tags = "收費站出入口流量信息")
@@ -30,7 +32,7 @@ public class TollageController {
 
     @GetMapping("queryTodayTollFlowDetail")
     @ApiOperation("当日出入口总流量")
-    public JsonResult<TodayTollFlowDetailDto> queryTodayTollFlowDetail(){
+    public JsonResult<TodayTollFlowDetailDto> queryTodayTollFlowDetail() {
         TodayTollFlowDetailDto result = new TodayTollFlowDetailDto();
         List<Integer> todayDayTollFlow = Lists.newArrayList();
         List<Integer> yesterdayTollFlow = Lists.newArrayList();
@@ -41,12 +43,12 @@ public class TollageController {
         String dayPercent = dailyCacheJson.getString("dayPercent");
         Integer lastDayFlow = dailyCacheJson.getInteger("lastDayFlow");
         JSONArray hourFlows = dailyCacheJson.getJSONArray("hourFlows");
-        hourFlows.stream().forEach(hourFlow->{
+        hourFlows.stream().forEach(hourFlow -> {
 
-            Integer todayDayTollFlowByTime = ((JSONObject)hourFlow).getInteger("todayFlow");
-            Integer yesterdayTollFlowByTime = ((JSONObject)hourFlow).getInteger("lastDayFlow");
-            Integer lastYearOfTodayByTime = ((JSONObject)hourFlow).getInteger("lastYearFlow");
-            String hour = ((JSONObject)hourFlow).getString("hour");
+            Integer todayDayTollFlowByTime = ((JSONObject) hourFlow).getInteger("todayFlow") == null ? 0 : ((JSONObject) hourFlow).getInteger("todayFlow");
+            Integer yesterdayTollFlowByTime = ((JSONObject) hourFlow).getInteger("lastDayFlow") == null ? 0 : ((JSONObject) hourFlow).getInteger("lastDayFlow");
+            Integer lastYearOfTodayByTime = ((JSONObject) hourFlow).getInteger("lastYearFlow") == null ? 0 : ((JSONObject) hourFlow).getInteger("lastYearFlow");
+            String hour = ((JSONObject) hourFlow).getString("hour");
 
             todayDayTollFlow.add(todayDayTollFlowByTime);
             yesterdayTollFlow.add(yesterdayTollFlowByTime);
@@ -59,56 +61,97 @@ public class TollageController {
         result.setLastYearOfToday(lastYearOfToday);
         result.setDayPercent(dayPercent);
         result.setLastDayFlow(lastDayFlow);
-
+        result.setTime(time);
         return JsonResult.ok(result);
     }
 
     @GetMapping("queryYearTollFlowDetail")
     @ApiOperation("本年出入口总流量")
-    public JsonResult<YearTollFlowDetailDto> queryYearTollFlowDetail(){
-		/*YearTollFlowDetailDto result = new YearTollFlowDetailDto();
-		List<Integer> currentYearTollFlow = Lists.newArrayList();
-		List<Integer> lastYearTollFlow = Lists.newArrayList();
-		List<String> time = Lists.newArrayList();
+    public JsonResult<YearTollFlowDetailDto> queryYearTollFlowDetail() {
+        YearTollFlowDetailDto result = new YearTollFlowDetailDto();
+        List<Integer> currentYearTollFlow = Lists.newArrayList();
+        List<Integer> lastYearTollFlow = Lists.newArrayList();
+        List<String> time = Lists.newArrayList();
 
-		JSONObject yearlyCacheJson = cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "YEARLY_CACHE");
 
-		Integer currentYearFlowByTime = yearlyCacheJson.getInteger("current");
-		Integer lastYearTollFlowByTime =
-		Integer lastDayFlow = dailyCacheJson.getInteger("lastDayFlow");
-		JSONArray hourFlows = dailyCacheJson.getJSONArray("hourFlows");
-		hourFlows.stream().forEach(hourFlow->{
+        JSONArray yearlyCacheJsonArray = cache.getJsonArrByHashCache(ElectromechanicalConstant.FLOW_CACHE, "YEARLY_CACHE");
+        yearlyCacheJsonArray.stream().forEach(value -> {
+            Map mapValue = (HashMap) value;
+            Integer current = mapValue.get("current") == null ? 0 : (Integer) mapValue.get("current");
+            Integer last = mapValue.get("last") == null ? 0 : (Integer) mapValue.get("last");
+            String month = (String)mapValue.get("month");
 
-			Integer todayDayTollFlowByTime = ((JSONObject)hourFlow).getInteger("todayFlow");
-			Integer yesterdayTollFlowByTime = ((JSONObject)hourFlow).getInteger("lastDayFlow");
-			Integer lastYearOfTodayByTime = ((JSONObject)hourFlow).getInteger("lastYearFlow");
-			String hour = ((JSONObject)hourFlow).getString("hour");
+            currentYearTollFlow.add(current);
+            lastYearTollFlow.add(last);
+            time.add(month);
+        });
 
-			todayDayTollFlow.add(todayDayTollFlowByTime);
-			yesterdayTollFlow.add(yesterdayTollFlowByTime);
-			lastYearOfToday.add(lastYearOfTodayByTime);
-			time.add(hour);
 
-		});
-		result.setTodayDayTollFlow(todayDayTollFlow);
-		result.setYesterdayTollFlow(yesterdayTollFlow);
-		result.setLastYearOfToday(lastYearOfToday);
-		result.setDayPercent(dayPercent);
-		result.setLastDayFlow(lastDayFlow);
+        result.setCurrentYearTollFlow(currentYearTollFlow);
+        result.setLastYearTollFlow(lastYearTollFlow);
+        result.setTime(time);
 
-		return JsonResult.ok(result);*/
-        return null;
+        return JsonResult.ok(result);
     }
 
     @GetMapping("queryMonthTollFlowDetail")
     @ApiOperation("本月出入口总流量")
-    public JsonResult<MonthTollFlowDetailDto> queryMonthTollFlowDetail(){
-        return null;
+    public JsonResult<MonthTollFlowDetailDto> queryMonthTollFlowDetail() {
+        MonthTollFlowDetailDto result = new MonthTollFlowDetailDto();
+        List<Integer> currentMonthTollFlow = Lists.newArrayList();
+        List<Integer> lastMonthTollFlow = Lists.newArrayList();
+        List<Integer> lastYearOfMonthTollFlow = Lists.newArrayList();
+        List<String> time = Lists.newArrayList();
+        Integer lastMonthTotal;
+        String monthTotalPercent;
+
+        JSONObject monthlyCache = cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "MONTHLY_CACHE");
+        monthTotalPercent = monthlyCache.getString("monthTotalPercent");
+        lastMonthTotal = monthlyCache.getInteger("lastMonthTotal");
+        JSONArray jsonArray = monthlyCache.getJSONArray("dayFlows");
+
+        jsonArray.stream().forEach(item -> {
+            Integer currentMonthTollFlowByTime = ((JSONObject) item).getInteger("currentFlow") == null ? 0 : ((JSONObject) item).getInteger("currentFlow");
+            Integer lastMonthTollFlowByTime = ((JSONObject) item).getInteger("lastFlow") == null ? 0 : ((JSONObject) item).getInteger("lastFlow");
+            Integer lastYearOfMonthTollFlowByTime = ((JSONObject) item).getInteger("lastYearFlow") == null ? 0 : ((JSONObject) item).getInteger("lastYearFlow");
+            String day = ((JSONObject) item).getString("day");
+
+
+            currentMonthTollFlow.add(currentMonthTollFlowByTime);
+            lastMonthTollFlow.add(lastMonthTollFlowByTime);
+            lastYearOfMonthTollFlow.add(lastYearOfMonthTollFlowByTime);
+            time.add(day);
+        });
+        result.setCurrentMonthTollFlow(currentMonthTollFlow);
+        result.setLastMonthTollFlow(lastMonthTollFlow);
+        result.setLastYearOfMonthTollFlow(lastYearOfMonthTollFlow);
+        result.setTime(time);
+        result.setLastMonthTotal(lastMonthTotal);
+        result.setMonthTotalPercent(monthTotalPercent);
+
+        return JsonResult.ok(result);
     }
 
     @GetMapping("queryTodayTollFlowSummary")
     @ApiOperation("出入口总流量概览")
-    public JsonResult<TodayTollFlowSummaryDto> queryTodayTollFlowSummary(){
-        return null;
+    public JsonResult<TodayTollFlowSummaryDto> queryTodayTollFlowSummary() {
+        TodayTollFlowSummaryDto result = new TodayTollFlowSummaryDto();
+        List<Integer> todayDayTollFlow = Lists.newArrayList();
+        List<String> time = Lists.newArrayList();
+        JSONObject dailyCacheJson = cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "DAILY_CACHE");
+
+        JSONArray hourFlows = dailyCacheJson.getJSONArray("hourFlows");
+        hourFlows.stream().forEach(hourFlow -> {
+
+            Integer todayDayTollFlowByTime = ((JSONObject) hourFlow).getInteger("todayFlow") == null ? 0 : ((JSONObject) hourFlow).getInteger("todayFlow");
+            String hour = ((JSONObject) hourFlow).getString("hour");
+
+            todayDayTollFlow.add(todayDayTollFlowByTime);
+            time.add(hour);
+
+        });
+        result.setTodayTollFlow(todayDayTollFlow);
+        result.setTime(time);
+        return JsonResult.ok(result);
     }
 }
