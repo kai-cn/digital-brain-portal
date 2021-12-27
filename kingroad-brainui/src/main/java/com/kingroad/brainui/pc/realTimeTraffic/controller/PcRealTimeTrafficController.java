@@ -148,7 +148,7 @@ public class PcRealTimeTrafficController {
 			result.setStartLat(cacheRescueCar.getLatitude());
 			result.setStartLon(cacheRescueCar.getLongitude());
 			result.setAngle(cacheRescueCar.getAngle());
-			result.setDispatchvehiclename("赣A88888");
+			result.setDispatchvehiclename(detail.getDispatchvehiclename());
 		}
 		return JsonResult.ok(result);
 	}
