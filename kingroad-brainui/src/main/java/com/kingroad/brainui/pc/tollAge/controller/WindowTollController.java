@@ -131,7 +131,7 @@ public class WindowTollController {
         //设置拥堵类型，根据缓存中的拥堵指数进行判断
         if (ydBdCacheMap.size() != 0) {
             for (String key : ydBdCacheMap.keySet()) {
-                if (ydBdCacheMap.get(key).getTollCode().equals(tollInfo.getTollgateCode())) {
+                if (ydBdCacheMap.get(key).getTollCode().equals(tollCode)) {
                     double congestIndex = Double.parseDouble(ydBdCacheMap.get(key).getCongestIndex());
                     if (congestIndex < 1.5) {
                         tollOftenFlushDataDto.setYdType("1");
