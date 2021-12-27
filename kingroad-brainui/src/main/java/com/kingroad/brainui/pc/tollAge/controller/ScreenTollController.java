@@ -55,8 +55,11 @@ public class ScreenTollController {
             //“11”为正常，正常关闭个数加0，其余加1
             if (tollageCloseMap.get(key) != null) {
 //                tollScreenInfoDto.setCloseType(tollageCloseMap.get(key).getCloseType());
-            	tollScreenInfoDto.setCloseType(tollCloseType(tollInfoMap, key));
-                closeCount += tollageCloseMap.get(key).getCloseType().equals("11") ? 0 : 1;
+            	String tollCloseType = tollCloseType(tollInfoMap, key);
+            	tollScreenInfoDto.setCloseType(tollCloseType);
+            	if(!tollCloseType.equals("11")) {
+            		closeCount++;
+            	}
             } else {
                 tollScreenInfoDto.setCloseType("11");
             }
