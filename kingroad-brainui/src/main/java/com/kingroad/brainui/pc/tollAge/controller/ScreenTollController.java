@@ -17,7 +17,6 @@ import com.kingroad.brainui.pc.cacheEntity.basics.TollYdBdCache;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollDayFlow;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollInfo;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollLane;
-import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollLaneStatus;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollYDStatistic;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollYdTime;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollageCloseTotal;
@@ -25,6 +24,7 @@ import com.kingroad.brainui.pc.tollAge.dto.CarTruckFlowDto;
 import com.kingroad.brainui.pc.tollAge.dto.CloseTotalDto;
 import com.kingroad.brainui.pc.tollAge.dto.CongestTotalDto;
 import com.kingroad.brainui.pc.tollAge.dto.SubCongestDto;
+import com.kingroad.brainui.pc.tollAge.dto.TollLaneDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollRight;
 import com.kingroad.brainui.pc.tollAge.dto.TollScreenDataDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollScreenInfoDto;
@@ -58,7 +58,7 @@ public class ScreenTollController {
         //收费站流量（有了），用作计算每个收费站车流量排名
         Map<String, CacheTollDayFlow> tollFlow = RedisCacheConvertUtils.getCacheToMap(CacheTollDayFlow.class);
         
-        Map<String, CacheTollLaneStatus> cacheListToMap = RedisCacheConvertUtils.getCacheToMap(CacheTollLaneStatus.class);
+        Map<String, List<TollLaneDto>> tollLaneListMap = RedisCacheConvertUtils.getCacheListToMap(TollLaneDto.class);
         
 
         List<TollScreenInfoDto> list = new ArrayList<>();
@@ -70,7 +70,7 @@ public class ScreenTollController {
             //“11”为正常，正常关闭个数加0，其余加1
             if (tollageCloseMap.get(key) != null) {
 //                tollScreenInfoDto.setCloseType(tollageCloseMap.get(key).getCloseType());
-            	String tollCloseType = tollCloseType(tollInfoMap, key, cacheListToMap);
+            	String tollCloseType = tollCloseType(tollInfoMap, key, tollLaneListMap);
             	tollScreenInfoDto.setCloseType(tollCloseType);
             	if(!tollCloseType.equals("11")) {
             		closeCount++;
@@ -133,9 +133,9 @@ public class ScreenTollController {
     }
 
     //关闭类型（00：出入口关闭，01：入口关闭；10：出口关闭；11：正常）
-    private String tollCloseType(Map<String, CacheTollInfo> tollInfoMap, String key, Map<String, CacheTollLaneStatus> cacheListToMap) {
-    	CacheTollLaneStatus cacheTollLaneStatus = cacheListToMap.get(key);
-    	if(cacheTollLaneStatus == null || cacheTollLaneStatus.getTollCode().isEmpty()) {
+    private String tollCloseType(Map<String, CacheTollInfo> tollInfoMap, String key, Map<String, List<TollLaneDto>> cacheListMap) {
+    	List<TollLaneDto> tollLaneList = cacheListMap.get(key);
+    	if(tollLaneList == null || tollLaneList.isEmpty()) {
     		return "11";
     	}
     	CacheTollInfo cacheTollInfo = tollInfoMap.get(key);
