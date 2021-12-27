@@ -18,7 +18,7 @@ public class TodayTollFlowDetailDto {
     @ApiModelProperty("时间")
     private List<String> time;
     @ApiModelProperty("昨日总流量")
-    private long lastDayFlow;
+    private Integer lastDayFlow;
     @ApiModelProperty("较上一日环比增长")
     private String dayPercent;
 
