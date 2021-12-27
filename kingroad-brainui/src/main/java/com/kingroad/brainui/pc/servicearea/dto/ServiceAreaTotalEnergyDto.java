@@ -4,6 +4,8 @@ import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaEnergy;
 import io.swagger.annotations.ApiModel;
 import lombok.Data;
 
+import java.math.BigDecimal;
+
 /**
  * 服务区能源
  * @author yf
@@ -13,4 +15,10 @@ import lombok.Data;
 @ApiModel(description = "服务区能源")
 public class ServiceAreaTotalEnergyDto extends ServiceAreaEnergy {
 
+    public ServiceAreaTotalEnergyDto() {
+        this.setChargPileAmount(new BigDecimal("0.00"));
+        this.setTankAmount(new BigDecimal("0.00"));
+        this.setChargPileNum(0);
+        this.setTankNum(0);
+    }
 }
