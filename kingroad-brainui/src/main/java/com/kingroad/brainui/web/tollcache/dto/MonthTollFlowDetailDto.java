@@ -1,0 +1,24 @@
+package com.kingroad.brainui.web.tollcache.dto;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+import java.util.List;
+
+@Data
+@ApiModel(description = "本月出入口总流量")
+public class MonthTollFlowDetailDto {
+    @ApiModelProperty("本月车流量数据")
+    private List<Integer> currentMonthTollFlow;
+    @ApiModelProperty("上月车流量数据")
+    private List<Integer> lastMonthTollFlow;
+    @ApiModelProperty("去年本月车流量数据")
+    private List<Integer> lastYearOfMonthTollFlow;
+    @ApiModelProperty("时间")
+    private List<String> time;
+    @ApiModelProperty("上月总车流量")
+    private Integer lastMonthTotal;
+    @ApiModelProperty("环比上月总流量增长(%)")
+    private String monthTotalPercent;
+}

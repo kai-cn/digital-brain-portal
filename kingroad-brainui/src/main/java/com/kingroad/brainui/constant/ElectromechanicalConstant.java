@@ -404,4 +404,6 @@ public interface ElectromechanicalConstant {
 
 	/** 百度拥堵收费站*/
 	static final String CACHE_TOLL_YD_BD = "CACHE_TOLL_YD_BD";
+
+	static final String FLOW_CACHE = "FLOW_CACHE";
 }

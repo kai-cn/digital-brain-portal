@@ -1,11 +1,18 @@
 package com.kingroad.brainui.web.tollcache.controller;
 
-import java.math.BigDecimal;
-import java.text.DecimalFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.enums.BlockLevel;
+import com.kingroad.brainui.enums.CarNameEnum;
+import com.kingroad.brainui.enums.CarTypeEnum;
+import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.utils.ReflectBeanUtil;
+import com.kingroad.brainui.web.tollcache.dto.*;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.ObjectUtils;
@@ -14,26 +21,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.alibaba.fastjson.JSONArray;
-import com.alibaba.fastjson.JSONObject;
-
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import lombok.extern.slf4j.Slf4j;
-import com.kingroad.brainui.commons.CacheUtil;
-import com.kingroad.brainui.constant.ElectromechanicalConstant;
-import com.kingroad.brainui.enums.BlockLevel;
-import com.kingroad.brainui.enums.CarNameEnum;
-import com.kingroad.brainui.enums.CarTypeEnum;
-import com.kingroad.brainui.resultutils.JsonResult;
-import com.kingroad.brainui.utils.ReflectBeanUtil;
-import com.kingroad.brainui.web.tollcache.dto.CarDataDto;
-import com.kingroad.brainui.web.tollcache.dto.CarDataQueryDto;
-import com.kingroad.brainui.web.tollcache.dto.CarTypeResultDto;
-import com.kingroad.brainui.web.tollcache.dto.TollCloseDataInfoDto;
-import com.kingroad.brainui.web.tollcache.dto.TollInfoDto;
-import com.kingroad.brainui.web.tollcache.dto.TollInfoQueryDto;
-import com.kingroad.brainui.web.tollcache.dto.TollRampInfoDto;
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * 收费站车道
@@ -289,5 +281,39 @@ public class TollCacheController {
 		}
 		result.setOrgName(tollInfoJson.getString(toUpString("section_name")));
 		return JsonResult.ok(result);
+	}
+
+	@GetMapping("queryTodayTollFlowDetail")
+	@ApiOperation("当日出入口总流量")
+	public JsonResult<List<TodayTollFlowDetailDto>> queryTodayTollFlowDetail(){
+/*		TodayTollFlowDetailDto result = new TodayTollFlowDetailDto();
+
+		JSONObject dailyCacheJson = cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "DAILY_CACHE");
+		TodayTollFlowDetailDto todayTollFlowDetailDto = new TodayTollFlowDetailDto();
+		String dayPercent = dailyCacheJson.getString("dayPercent");
+		Integer lastDayFlow = dailyCacheJson.getInteger("lastDayFlow");
+		JSONArray hourFlows = dailyCacheJson.getJSONArray("hourFlows");
+		hourFlows.stream().forEach(hourFlow->{
+
+		});*/
+		return null;
+	}
+
+	@GetMapping("queryYearTollFlowDetail")
+	@ApiOperation("本年出入口总流量")
+	public JsonResult<YearTollFlowDetailDto> queryYearTollFlowDetail(){
+		return null;
+	}
+
+	@GetMapping("queryMonthTollFlowDetail")
+	@ApiOperation("本月出入口总流量")
+	public JsonResult<MonthTollFlowDetailDto> queryMonthTollFlowDetail(){
+		return null;
+	}
+
+	@GetMapping("queryMonthTollFlowDetail")
+	@ApiOperation("出入口总流量概览")
+	public JsonResult<Object> queryTodayTollFlowSummary(){
+		return null;
 	}
 }
