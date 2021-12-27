@@ -1,8 +1,9 @@
-package com.kingroad.brainui.web.tollcache.dto;
+package com.kingroad.brainui.pc.tollAge.dto;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+
 import java.util.List;
 
 @Data
