@@ -50,4 +50,7 @@ public class ElectromechanicalDetailDto {
 
     @ApiModelProperty("类型 0:车辆 2:轻微故障 3:一般故障 4:严重故障 ")
     private String type;
+
+    @ApiModelProperty("车辆类型名称")
+    private String smallType;
 }

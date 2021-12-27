@@ -165,8 +165,8 @@ public class PcRealTimeTrafficController {
 		List<SafPointDto> troublePoint = cache.getTroublePoint();
 		accidentPoint.addAll(troublePoint);
 		List<SafPointDto> collect = new ArrayList<>();
-		if (!accidentPoint.isEmpty()){
-			collect = accidentPoint.stream().filter(dto -> dto.getLatitude() != null && !dto.getDetail().getDispatch_statusname().equals("结束")).collect(Collectors.toList());
+		if (accidentPoint != null){
+			collect = accidentPoint.stream().filter(dto -> dto.getLatitude() != null && !"结束".equals(dto.getDetail().getDispatch_statusname())).collect(Collectors.toList());
 		}
 		if (!collect.isEmpty()){
 			for (SafPointDto dto:collect) {
