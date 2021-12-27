@@ -12,7 +12,7 @@ import java.util.List;
 
 @Data
 @ApiModel(description = "收费站车道状态")
-@RedisCacheData("CACHE_TOLLAGE_LANE_STATUS")
+@RedisCacheData("CACHE_TOLL_LANE_STATUS")
 public class CacheTollLaneStatus {
 
     @ApiModelProperty("收费站车道状态")
