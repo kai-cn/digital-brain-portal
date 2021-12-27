@@ -17,4 +17,9 @@ public class ServiceAreaTotalEvaluateDto extends ServiceAreaEvaluate {
 
     @ApiModelProperty("总投诉量")
     private Integer totalComplaint;
+
+    public ServiceAreaTotalEvaluateDto() {
+        super();
+        this.totalComplaint = 0;
+    }
 }

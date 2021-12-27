@@ -34,4 +34,10 @@ public class ServiceAreaEnergy {
     @RedisCacheField(value = "tankAmount")
     private BigDecimal tankAmount;
 
+    public ServiceAreaEnergy() {
+        this.chargPileNum = 0;
+        this.tankNum = 0;
+        this.chargPileAmount = new BigDecimal("0.00");
+        this.tankAmount = new BigDecimal("0.00");
+    }
 }

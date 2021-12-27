@@ -90,12 +90,7 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
 
     @Override
     public ServiceAreaRevenue getPopupRevenue(BaseRequestParam param) {
-        ServiceAreaRevenue serviceAreaRevenue = new ServiceAreaRevenue();
         Map<String, ServiceAreaRevenue> serviceAreaRevenueMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaRevenue.class);
-        if(MapUtil.isEmpty(serviceAreaRevenueMap)){
-            log.error("method: getPopupRevenue(), 营收数据不存在");
-            return serviceAreaRevenue;
-        }
         ServiceAreaRevenue revenue = serviceAreaRevenueMap.get(param.getServiceCode());
         List<JSONObject> lastYearWeek = null;
         List<JSONObject> currentYearWeek = null;
@@ -104,6 +99,8 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
             currentYearWeek = Optional.ofNullable(revenue.getCurrentYearWeek()).orElse(new ArrayList<>());
         }
         revenue = Optional.ofNullable(revenue).orElse(new ServiceAreaRevenue());
+        revenue.setCashYesterday(Optional.ofNullable(revenue.getCashYesterday()).orElse(new BigDecimal("0.00")));
+        revenue.setCashYesterdayRank(Optional.ofNullable(revenue.getCashYesterdayRank()).orElse(0));
         revenue.setCurrentYearWeek(getYearWeekData(currentYearWeek, true));
         revenue.setLastYearWeek(getYearWeekData(lastYearWeek, false));
         return revenue;

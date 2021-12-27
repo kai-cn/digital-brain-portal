@@ -49,7 +49,6 @@ public class ServiceAreaEnergyServiceImpl implements ServiceAreaEnergyService {
     public ServiceAreaEnergy getPopUpEnergy(BaseRequestParam param) {
         ServiceAreaEnergy energy = new ServiceAreaEnergy();
         Map<String, ServiceAreaEnergy> serviceAreaEnergyMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaEnergy.class);
-
         // 获取同一个服务区下的服务区业务唯一编码集合（上行和下行）
         serviceAreaEnergyMap.forEach((key, value) -> {
             if(param.getServiceCode().equals(key)){
