@@ -54,7 +54,8 @@ public class ScreenTollController {
             TollStateCache tollCache = cacheToMap.get(key);
             //“11”为正常，正常关闭个数加0，其余加1
             if (tollageCloseMap.get(key) != null) {
-                tollScreenInfoDto.setCloseType(tollageCloseMap.get(key).getCloseType());
+//                tollScreenInfoDto.setCloseType(tollageCloseMap.get(key).getCloseType());
+            	tollScreenInfoDto.setCloseType(tollCloseType(tollInfoMap, key));
                 closeCount += tollageCloseMap.get(key).getCloseType().equals("11") ? 0 : 1;
             } else {
                 tollScreenInfoDto.setCloseType("11");
@@ -113,8 +114,41 @@ public class ScreenTollController {
         return JsonResult.ok(tollScreenDataDto);
     }
 
+    private String tollCloseType(Map<String, CacheTollInfo> tollInfoMap, String key) {
+    	CacheTollInfo cacheTollInfo = tollInfoMap.get(key);
+    	if(cacheTollInfo == null) {
+    		return "11";
+    	}
+    	
+    	//入口开放车道数量
+		BigDecimal inLaneOpenNumber = new BigDecimal(cacheTollInfo.getInLaneOpenNumber());
+		//入口关闭车道数量
+		BigDecimal inLaneCloseNumber = new BigDecimal(cacheTollInfo.getInLaneCloseNumber());
+		//出口开放车道数量
+		BigDecimal outLaneOpenNumber = new BigDecimal(cacheTollInfo.getOutLaneOpenNumber());
+		//出口关闭车道数量
+		BigDecimal outLaneCloseNumber = new BigDecimal(cacheTollInfo.getOutLaneCloseNumber());
+    	
+    	BigDecimal closeNumber = inLaneCloseNumber.add(outLaneCloseNumber);
+		BigDecimal openNumber = inLaneOpenNumber.add(outLaneOpenNumber);
+		BigDecimal countNumber = closeNumber.add(openNumber);
+		if (countNumber.compareTo(new BigDecimal("0")) == 0){
+			return "11";
+		}
+		BigDecimal divide = closeNumber.divide(countNumber, 2, BigDecimal.ROUND_HALF_UP);
+		if (divide.compareTo(new BigDecimal("0")) == 0){
+			return "11";
+		}else if (divide.compareTo(new BigDecimal("0.30")) == -1 || divide.compareTo(new BigDecimal("0.30")) == 0){
+			return "01";
+		}else if (divide.compareTo(new BigDecimal("0.60")) == -1 || divide.compareTo(new BigDecimal("0.60")) == 0){
+			return "02";
+		}else {
+			return "00";
+		}
+	}
 
-    @GetMapping("/rightBoard")
+
+	@GetMapping("/rightBoard")
     @ApiOperation("收费站右侧面板")
     public JsonResult<TollRight> tollRightJsonResult() {
         CarTruckFlowDto carTruckFlowDto = carTruckProportion();

@@ -204,9 +204,9 @@ public class MaintainController {
 
         List<ElectromechanicalDetailDto> list1 = ReflectBeanUtil.copyList(pointList, ElectromechanicalDetailDto.class);
         for (ElectromechanicalDetailDto dto : list1) {
-            if("1".equals(dto.getLevel())){
+            if("3".equals(dto.getLevel())){
                 dto.setType("2");//轻微
-            }else if("2".equals(dto.getLevel())){
+            }else if("1".equals(dto.getLevel())){
                 dto.setType("3");//一般
             }else{
                 dto.setType("4");//严重
