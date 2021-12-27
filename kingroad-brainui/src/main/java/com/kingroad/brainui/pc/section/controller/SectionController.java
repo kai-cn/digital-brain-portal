@@ -112,7 +112,10 @@ public class SectionController {
             }
             list.add(sectionInfoDto);
         }
-
+        if (list.isEmpty()){
+            result.setSectionInfoList(list);
+            return result;
+        }
         List<SectionInfoDto> collect = list.stream().sorted(Comparator.comparing(x -> Integer.valueOf(x.getRank()))).collect(Collectors.toList());
         result.setSectionInfoList(collect);
         result.setUpdateTime(list.get(0).getUpdateTime());
@@ -145,6 +148,10 @@ public class SectionController {
                     list.add(sectionInfoDto);
                 }
             }
+        }
+        if (list.isEmpty()){
+            result.setSectionInfoList(list);
+            return result;
         }
         List<SectionInfoDto> collect = list.stream().sorted(Comparator.comparing(x -> Integer.valueOf(x.getRank()))).collect(Collectors.toList());
         result.setSectionInfoList(collect);

@@ -9,7 +9,7 @@ import lombok.Data;
 
 @Data
 @ApiModel(description = "车道状态")
-@RedisCacheData("CACHE_TOLLAGE_LANE_STATUS")
+@RedisCacheData("CACHE_TOLL_LANE_STATUS")
 public class TollLaneDto {
 
     @ApiModelProperty("车道状态")
