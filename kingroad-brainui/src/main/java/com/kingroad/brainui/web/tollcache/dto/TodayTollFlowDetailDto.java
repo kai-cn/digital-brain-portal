@@ -10,11 +10,11 @@ import java.util.List;
 @ApiModel(description = "当日出入口总流量")
 public class TodayTollFlowDetailDto {
     @ApiModelProperty("今日车流量数据")
-    private List<Long> todayDayTollFlow;
+    private List<Integer> todayDayTollFlow;
     @ApiModelProperty("昨日车流量数据")
-    private List<Long> yesterdayTollFlow;
+    private List<Integer> yesterdayTollFlow;
     @ApiModelProperty("去年本日车流量数据")
-    private List<Long> lastYearOfToday;
+    private List<Integer> lastYearOfToday;
     @ApiModelProperty("时间")
     private List<String> time;
     @ApiModelProperty("昨日总流量")
