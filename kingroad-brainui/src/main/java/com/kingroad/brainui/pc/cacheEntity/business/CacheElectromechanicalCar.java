@@ -26,4 +26,9 @@ public class CacheElectromechanicalCar {
     @ApiModelProperty("状态 [0:未工作 1:工作中]")
     @RedisCacheField("isZx")
     private String status;
+
+    @ApiModelProperty("车辆类型名称")
+    @RedisCacheField("smallType")
+    private String smallType;
+
 }
