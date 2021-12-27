@@ -29,9 +29,9 @@ public interface ServiceAreaRevenueService {
 
     /**
      * 弹窗获取营收数据
-     * @param param 参数
+     * @param serviceCode 服务区编码
      * @return 营收
      */
-    ServiceAreaRevenue getPopupRevenue(BaseRequestParam param);
+    ServiceAreaRevenue getPopupRevenue(String serviceCode);
 
 }

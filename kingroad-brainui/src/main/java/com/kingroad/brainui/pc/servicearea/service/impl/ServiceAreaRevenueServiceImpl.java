@@ -89,9 +89,9 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
     }
 
     @Override
-    public ServiceAreaRevenue getPopupRevenue(BaseRequestParam param) {
+    public ServiceAreaRevenue getPopupRevenue(String serviceCode) {
         Map<String, ServiceAreaRevenue> serviceAreaRevenueMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaRevenue.class);
-        ServiceAreaRevenue revenue = serviceAreaRevenueMap.get(param.getServiceCode());
+        ServiceAreaRevenue revenue = serviceAreaRevenueMap.get(serviceCode);
         List<JSONObject> lastYearWeek = null;
         List<JSONObject> currentYearWeek = null;
         if(!BeanUtil.isEmpty(revenue)){

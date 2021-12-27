@@ -21,7 +21,7 @@ public interface ServiceAreaVehicleService {
      * @param param 参数
      * @return 两客一危
      */
-    ServiceAreaPopupVehicleDto getPopupVehicle(BaseRequestParam param);
+    ServiceAreaPopupVehicleDto getPopupVehicle(String serviceCode);
 
     /**
      * 大屏两客一危

@@ -13,19 +13,17 @@ import java.util.Set;
  */
 public interface ServiceAreaPopupService {
 
-    ServiceAreaRevenue getPopupRevenue(BaseRequestParam param);
+    ServiceAreaRevenue getPopupRevenue(String serviceCode);
 
-    ServiceAreaTotalEvaluateDto getPopupEvaluate(BaseRequestParam param);
+    ServiceAreaTotalEvaluateDto getPopupEvaluate(String serviceCode);
 
-    ServiceAreaEnergy getPopUpEnergy(BaseRequestParam param);
+    ServiceAreaEnergy getPopUpEnergy(String serviceCode);
 
     ServiceAreaPopupLeftDto getPopupLeft(BaseRequestParam param);
 
-    ServiceAreaPopupTrafficFlowDto getPopupTrafficFlow(BaseRequestParam param);
+    ServiceAreaPopupTrafficFlowDto getPopupTrafficFlow(String serviceCode);
 
-    ServiceAreaPopupVehicleDto getPopupVehicle(BaseRequestParam param);
+    ServiceAreaPopupVehicleDto getPopupVehicle(String serviceCode);
 
     ServiceAreaPopupRightDto getPopupRight(BaseRequestParam param);
-
-    Set<String> getPopupCentre(PopupCentreParam param);
 }

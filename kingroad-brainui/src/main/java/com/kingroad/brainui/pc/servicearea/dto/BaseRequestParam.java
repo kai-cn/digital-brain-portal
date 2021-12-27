@@ -19,6 +19,6 @@ public class BaseRequestParam {
      * 服务区编码
      */
     @NotEmpty
-    @ApiModelProperty(value = "服务区编码")
-    private String serviceCode;
+    @ApiModelProperty(value = "服务区唯一编码")
+    private String idCard;
 }

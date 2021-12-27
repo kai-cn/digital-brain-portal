@@ -21,5 +21,5 @@ public interface ServiceAreaEnergyService {
      * 弹窗能源
      * @return 能源
      */
-    ServiceAreaEnergy getPopUpEnergy(BaseRequestParam param);
+    ServiceAreaEnergy getPopUpEnergy(String serviceCode);
 }

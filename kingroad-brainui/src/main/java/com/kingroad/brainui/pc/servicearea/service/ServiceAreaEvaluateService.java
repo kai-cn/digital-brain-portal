@@ -27,6 +27,6 @@ public interface ServiceAreaEvaluateService {
      * 获取服务区弹窗满意度及投诉
      * @return 满意度及投诉
      */
-    ServiceAreaTotalEvaluateDto getPopupEvaluate(BaseRequestParam param);
+    ServiceAreaTotalEvaluateDto getPopupEvaluate(String serviceCode);
 
 }
