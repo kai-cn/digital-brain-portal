@@ -17,6 +17,7 @@ import com.kingroad.brainui.pc.cacheEntity.basics.TollYdBdCache;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollDayFlow;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollInfo;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollLane;
+import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollLaneStatus;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollYDStatistic;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollYdTime;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollageCloseTotal;
