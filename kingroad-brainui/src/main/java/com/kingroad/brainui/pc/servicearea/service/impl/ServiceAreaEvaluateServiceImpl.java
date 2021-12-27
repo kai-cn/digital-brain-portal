@@ -10,7 +10,6 @@ import com.kingroad.brainui.enums.ServiceAreaEvaluateTypeEnum;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaEvaluate;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
 import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
-import com.kingroad.brainui.pc.servicearea.dto.BaseRequestParam;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaEvaluateDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaTotalEvaluateDto;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaEvaluateService;
@@ -105,8 +104,8 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
             this.fillEvaluate(evaluate);
         }
         evaluate.setTotalComplaint(evaluate.getEnvironment() + evaluate.getService() + evaluate.getFacilities() + evaluate.getFood() + evaluate.getManage() + evaluate.getOther() + evaluate.getPark());
-        evaluate.setComplainHandle(String.valueOf(serviceAreaEvaluateMap.get("complainHandle")));
-        evaluate.setSatisfaction(String.valueOf(serviceAreaEvaluateMap.get("satisfaction")));
+        evaluate.setComplainHandle(serviceAreaEvaluateMap.get("complainHandle") == null ? "0%" : String.valueOf(serviceAreaEvaluateMap.get("complainHandle")));
+        evaluate.setSatisfaction(serviceAreaEvaluateMap.get("satisfaction") == null ? "100%" : String.valueOf(serviceAreaEvaluateMap.get("satisfaction")));
         return evaluate;
     }
 

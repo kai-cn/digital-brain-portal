@@ -118,7 +118,7 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
             return serviceAreaPopupRightDto;
         }
         ServiceAreaInfo serviceAreaInfo = cacheToMap.get(param.getIdCard());
-        if(BeanUtil.isEmpty(serviceAreaInfo)){
+        if(!BeanUtil.isEmpty(serviceAreaInfo)){
             // 车流量
             ServiceAreaPopupTrafficFlowDto popupTrafficFlow = this.getPopupTrafficFlow(serviceAreaInfo.getServiceCode());
             if(!BeanUtil.isEmpty(popupTrafficFlow)){
