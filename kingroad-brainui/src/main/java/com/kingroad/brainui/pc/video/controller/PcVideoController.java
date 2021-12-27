@@ -78,9 +78,9 @@ public class PcVideoController {
 		/** 获取主键信息 */
 		/*String tollKey = tollCacheJson.getString(ElectromechanicalConstant.TOLL_CACHE_KEY_NAME);*/
 		/** 根据主键信息获取收费站信息 */
-		JSONObject tollInfoJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TOLLAGE_INFO, dto.getCode());
+		JSONObject tollInfoJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TOLL_INFO, dto.getCode());
 		if(tollInfoJson == null || tollInfoJson.size() <= 0){
-			log.error("收费站信息数据不存在, chacheKey: CACHE_TOLLAGE_INFO, hashKey:{}", dto.getCode());
+			log.error("收费站信息数据不存在, chacheKey: CACHE_TOLL_INFO, hashKey:{}", dto.getCode());
 			return JsonResult.ok(result);
 		}
 		Integer location = dto.getLocation();
