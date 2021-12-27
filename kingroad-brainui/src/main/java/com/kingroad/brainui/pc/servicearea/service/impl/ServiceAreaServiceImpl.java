@@ -103,8 +103,11 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             // 转成营收实体类
             ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.get(value.getServiceCode());
             // 满意度对象
-            ServiceAreaEvaluate serviceAreaEvaluate = evaluateJsonObject.getObject(value.getServiceCode(), ServiceAreaEvaluate.class);
-
+            ServiceAreaEvaluate serviceAreaEvaluate = null;
+            JSONObject jsonObjectEvaluate = evaluateJsonObject.getJSONObject(value.getServiceCode());
+            if(jsonObjectEvaluate != null && jsonObjectEvaluate.size() > 0){
+                serviceAreaEvaluate = jsonObjectEvaluate.toJavaObject(ServiceAreaEvaluate.class);
+            }
             serviceAreaMainBoardDto.setWarnStatus(statusObject == null ? 0 : Integer.parseInt(String.valueOf(statusObject)));
             serviceAreaMainBoardDto.setVehicleStatus(jsonObject.size() > 0 ? 1 : 0);
             serviceAreaMainBoardDto.setCashYesterdayRank(serviceAreaRevenue == null ? Integer.valueOf(serviceAreaInfoMap.size() / 2) : serviceAreaRevenue.getCashYesterdayRank());
