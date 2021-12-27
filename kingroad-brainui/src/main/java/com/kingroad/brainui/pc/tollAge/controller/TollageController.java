@@ -23,7 +23,7 @@ import java.util.List;
 @Slf4j
 @Api(tags = "收費站出入口流量信息")
 @RestController
-@RequestMapping("tollage")
+@RequestMapping("pc/tollage")
 public class TollageController {
     @Autowired
     private CacheUtil cache;
@@ -66,7 +66,7 @@ public class TollageController {
     @GetMapping("queryYearTollFlowDetail")
     @ApiOperation("本年出入口总流量")
     public JsonResult<YearTollFlowDetailDto> queryYearTollFlowDetail(){
-/*		YearTollFlowDetailDto result = new YearTollFlowDetailDto();
+		/*YearTollFlowDetailDto result = new YearTollFlowDetailDto();
 		List<Integer> currentYearTollFlow = Lists.newArrayList();
 		List<Integer> lastYearTollFlow = Lists.newArrayList();
 		List<String> time = Lists.newArrayList();
