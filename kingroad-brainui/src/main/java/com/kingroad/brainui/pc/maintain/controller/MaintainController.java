@@ -191,6 +191,18 @@ public class MaintainController {
         List<ElectromechanicalPointDto> pointList = new ArrayList<>();
         for (String key : cacheListToMap.keySet()) {
             List<ElectromechanicalPointDto> list = ReflectBeanUtil.copyList(cacheListToMap.get(key), ElectromechanicalPointDto.class);
+            list.forEach(e -> {
+            	switch (e.getLevel()) {
+				case "1":
+					e.setLevel("2");
+					break;
+				case "2":
+					e.setLevel("3");
+					break;
+				case "3":
+					e.setLevel("1");
+				}
+            });
             pointList.addAll(list);
         }
         //车辆
