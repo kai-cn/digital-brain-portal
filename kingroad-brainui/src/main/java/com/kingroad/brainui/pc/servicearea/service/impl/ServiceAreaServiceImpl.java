@@ -19,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -150,6 +151,10 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         // 营收
         ServiceAreaTotalRevenueDto serviceAreaTotalRevenue = this.getServiceAreaTotalRevenue();
         if(!BeanUtil.isEmpty(serviceAreaTotalRevenue)){
+            serviceAreaRightBoard.setServiceAreaTotalRevenue(serviceAreaTotalRevenue);
+        } else {
+            serviceAreaTotalRevenue = new ServiceAreaTotalRevenueDto();
+            serviceAreaTotalRevenue.setTotalRevenue(new BigDecimal("0.00"));
             serviceAreaRightBoard.setServiceAreaTotalRevenue(serviceAreaTotalRevenue);
         }
         // 能源
