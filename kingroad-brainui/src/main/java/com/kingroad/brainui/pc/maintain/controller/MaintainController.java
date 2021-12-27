@@ -200,6 +200,7 @@ public class MaintainController {
             dto.setCarNo(entry.getKey());
             return dto;
         }).collect(Collectors.toList());
+        carList.removeIf(carDto -> carDto.getCarNo().equals("赣A99999"));
 
         List<ElectromechanicalDetailDto> list1 = ReflectBeanUtil.copyList(pointList, ElectromechanicalDetailDto.class);
         for (ElectromechanicalDetailDto dto : list1) {
