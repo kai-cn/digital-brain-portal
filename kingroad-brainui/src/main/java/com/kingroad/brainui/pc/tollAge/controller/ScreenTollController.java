@@ -45,6 +45,9 @@ public class ScreenTollController {
         Map<String, TollYdBdCache> YDMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
         //收费站流量（有了），用作计算每个收费站车流量排名
         Map<String, CacheTollDayFlow> tollFlow = RedisCacheConvertUtils.getCacheToMap(CacheTollDayFlow.class);
+        
+        Map<String, CacheTollLaneStatus> cacheListToMap = RedisCacheConvertUtils.getCacheToMap(CacheTollLaneStatus.class);
+        
 
         List<TollScreenInfoDto> list = new ArrayList<>();
         //设置收费站关闭类型，以及计算收费站关闭收费站个数，除了正常都记录
@@ -55,7 +58,7 @@ public class ScreenTollController {
             //“11”为正常，正常关闭个数加0，其余加1
             if (tollageCloseMap.get(key) != null) {
 //                tollScreenInfoDto.setCloseType(tollageCloseMap.get(key).getCloseType());
-            	String tollCloseType = tollCloseType(tollInfoMap, key);
+            	String tollCloseType = tollCloseType(tollInfoMap, key, cacheListToMap);
             	tollScreenInfoDto.setCloseType(tollCloseType);
             	if(!tollCloseType.equals("11")) {
             		closeCount++;
@@ -117,36 +120,26 @@ public class ScreenTollController {
         return JsonResult.ok(tollScreenDataDto);
     }
 
-    private String tollCloseType(Map<String, CacheTollInfo> tollInfoMap, String key) {
-    	CacheTollInfo cacheTollInfo = tollInfoMap.get(key);
-    	if(cacheTollInfo == null) {
+    //关闭类型（00：出入口关闭，01：入口关闭；10：出口关闭；11：正常）
+    private String tollCloseType(Map<String, CacheTollInfo> tollInfoMap, String key, Map<String, CacheTollLaneStatus> cacheListToMap) {
+    	CacheTollLaneStatus cacheTollLaneStatus = cacheListToMap.get(key);
+    	if(cacheTollLaneStatus == null || cacheTollLaneStatus.getTollCode().isEmpty()) {
     		return "11";
     	}
-    	
+    	CacheTollInfo cacheTollInfo = tollInfoMap.get(key);
     	//入口开放车道数量
 		BigDecimal inLaneOpenNumber = new BigDecimal(cacheTollInfo.getInLaneOpenNumber());
-		//入口关闭车道数量
-		BigDecimal inLaneCloseNumber = new BigDecimal(cacheTollInfo.getInLaneCloseNumber());
 		//出口开放车道数量
 		BigDecimal outLaneOpenNumber = new BigDecimal(cacheTollInfo.getOutLaneOpenNumber());
-		//出口关闭车道数量
-		BigDecimal outLaneCloseNumber = new BigDecimal(cacheTollInfo.getOutLaneCloseNumber());
-    	
-    	BigDecimal closeNumber = inLaneCloseNumber.add(outLaneCloseNumber);
-		BigDecimal openNumber = inLaneOpenNumber.add(outLaneOpenNumber);
-		BigDecimal countNumber = closeNumber.add(openNumber);
-		if (countNumber.compareTo(new BigDecimal("0")) == 0){
-			return "11";
-		}
-		BigDecimal divide = closeNumber.divide(countNumber, 2, BigDecimal.ROUND_HALF_UP);
-		if (divide.compareTo(new BigDecimal("0")) == 0){
-			return "11";
-		}else if (divide.compareTo(new BigDecimal("0.30")) == -1 || divide.compareTo(new BigDecimal("0.30")) == 0){
-			return "01";
-		}else if (divide.compareTo(new BigDecimal("0.60")) == -1 || divide.compareTo(new BigDecimal("0.60")) == 0){
-			return "02";
-		}else {
+		BigDecimal bigDecimal = new BigDecimal("0");
+		if(inLaneOpenNumber.add(outLaneOpenNumber).compareTo(bigDecimal) == 0) {
 			return "00";
+		}else if(outLaneOpenNumber.compareTo(bigDecimal) == 0) {
+			return "02";
+		}else if(inLaneOpenNumber.compareTo(bigDecimal) == 0) {
+			return "01";
+		}else {
+			return "11";
 		}
 	}
 
