@@ -81,14 +81,14 @@ public class ScreenTollController {
 
             //设置收费站管控状态,拿到车道开启数量除以总数量
             double laneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getLaneCount());
-            double inOpenLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getInLaneOpenNumber());
-            double outOpenLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getOutLaneOpenNumber());
+            double inCloseLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getInLaneCloseNumber());
+            double outCloseLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getOutLaneCloseNumber());
 
-            if ((inOpenLaneCount + outOpenLaneCount) / laneCount == 1) {
+            if ((inCloseLaneCount + outCloseLaneCount) / laneCount == 0) {
                 tollScreenInfoDto.setGkType("1");
-            } else if ((inOpenLaneCount + outOpenLaneCount) / laneCount > 0.7) {
+            } else if ((inCloseLaneCount + outCloseLaneCount) / laneCount < 0.3) {
                 tollScreenInfoDto.setGkType("2");
-            } else if ((inOpenLaneCount + outOpenLaneCount) / laneCount > 0.4) {
+            } else if ((inCloseLaneCount + outCloseLaneCount) / laneCount < 0.6) {
                 tollScreenInfoDto.setGkType("3");
             } else {
                 tollScreenInfoDto.setGkType("4");
