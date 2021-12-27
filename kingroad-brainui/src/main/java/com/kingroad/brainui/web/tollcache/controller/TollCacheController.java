@@ -2,6 +2,7 @@ package com.kingroad.brainui.web.tollcache.controller;
 
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.google.common.collect.Lists;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.enums.BlockLevel;
@@ -10,6 +11,7 @@ import com.kingroad.brainui.enums.CarTypeEnum;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.utils.ReflectBeanUtil;
 import com.kingroad.brainui.web.tollcache.dto.*;
+import com.nimbusds.jose.util.JSONObjectUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -285,18 +287,37 @@ public class TollCacheController {
 
 	@GetMapping("queryTodayTollFlowDetail")
 	@ApiOperation("当日出入口总流量")
-	public JsonResult<List<TodayTollFlowDetailDto>> queryTodayTollFlowDetail(){
-/*		TodayTollFlowDetailDto result = new TodayTollFlowDetailDto();
-
+	public JsonResult<TodayTollFlowDetailDto> queryTodayTollFlowDetail(){
+		TodayTollFlowDetailDto result = new TodayTollFlowDetailDto();
+		List<Integer> todayDayTollFlow = Lists.newArrayList();
+		List<Integer> yesterdayTollFlow = Lists.newArrayList();
+		List<Integer> lastYearOfToday = Lists.newArrayList();
+		List<String> time = Lists.newArrayList();
 		JSONObject dailyCacheJson = cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "DAILY_CACHE");
-		TodayTollFlowDetailDto todayTollFlowDetailDto = new TodayTollFlowDetailDto();
+
 		String dayPercent = dailyCacheJson.getString("dayPercent");
 		Integer lastDayFlow = dailyCacheJson.getInteger("lastDayFlow");
 		JSONArray hourFlows = dailyCacheJson.getJSONArray("hourFlows");
 		hourFlows.stream().forEach(hourFlow->{
 
-		});*/
-		return null;
+			Integer todayDayTollFlowByTime = ((JSONObject)hourFlow).getInteger("todayFlow");
+			Integer yesterdayTollFlowByTime = ((JSONObject)hourFlow).getInteger("lastDayFlow");
+			Integer lastYearOfTodayByTime = ((JSONObject)hourFlow).getInteger("lastYearFlow");
+			String hour = ((JSONObject)hourFlow).getString("hour");
+
+			todayDayTollFlow.add(todayDayTollFlowByTime);
+			yesterdayTollFlow.add(yesterdayTollFlowByTime);
+			lastYearOfToday.add(lastYearOfTodayByTime);
+			time.add(hour);
+
+		});
+		result.setTodayDayTollFlow(todayDayTollFlow);
+		result.setYesterdayTollFlow(yesterdayTollFlow);
+		result.setLastYearOfToday(lastYearOfToday);
+		result.setDayPercent(dayPercent);
+		result.setLastDayFlow(lastDayFlow);
+
+		return JsonResult.ok(result);
 	}
 
 	@GetMapping("queryYearTollFlowDetail")
@@ -311,9 +332,9 @@ public class TollCacheController {
 		return null;
 	}
 
-	@GetMapping("queryMonthTollFlowDetail")
+	@GetMapping("queryTodayTollFlowSummary")
 	@ApiOperation("出入口总流量概览")
-	public JsonResult<Object> queryTodayTollFlowSummary(){
+	public JsonResult<TodayTollFlowSummaryDto> queryTodayTollFlowSummary(){
 		return null;
 	}
 }
