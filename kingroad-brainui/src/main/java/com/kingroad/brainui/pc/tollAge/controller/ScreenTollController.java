@@ -1,27 +1,38 @@
 package com.kingroad.brainui.pc.tollAge.controller;
 
-import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
-import com.kingroad.brainui.pc.cacheEntity.basics.TollStateCache;
-import com.kingroad.brainui.pc.cacheEntity.basics.TollYdBdCache;
-import com.kingroad.brainui.pc.cacheEntity.toll.*;
-import com.kingroad.brainui.pc.tollAge.dto.*;
-import com.kingroad.brainui.resultutils.JsonResult;
-import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
-@Slf4j
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.google.common.base.Objects;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.pc.cacheEntity.basics.TollStateCache;
+import com.kingroad.brainui.pc.cacheEntity.basics.TollYdBdCache;
+import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollDayFlow;
+import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollInfo;
+import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollLane;
+import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollYDStatistic;
+import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollYdTime;
+import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollageCloseTotal;
+import com.kingroad.brainui.pc.tollAge.dto.CarTruckFlowDto;
+import com.kingroad.brainui.pc.tollAge.dto.CloseTotalDto;
+import com.kingroad.brainui.pc.tollAge.dto.CongestTotalDto;
+import com.kingroad.brainui.pc.tollAge.dto.SubCongestDto;
+import com.kingroad.brainui.pc.tollAge.dto.TollRight;
+import com.kingroad.brainui.pc.tollAge.dto.TollScreenDataDto;
+import com.kingroad.brainui.pc.tollAge.dto.TollScreenInfoDto;
+import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+
 @Api(tags = "主屏收费站")
 @RestController
 @RequestMapping("pc/screenToll")
@@ -78,7 +89,7 @@ public class ScreenTollController {
                 tollScreenInfoDto.setYdType("1");
             } else {
                 for (String S : YDMap.keySet()) {
-                    if (YDMap.get(S).getTollCode().equals(tollCode)) {
+                    if (Objects.equal(YDMap.get(S).getTollCode(), tollCode)) {
                         tollScreenInfoDto.setYdType(YDMap.get(S).getCongestType());
                     } else {
                         tollScreenInfoDto.setYdType("1");
