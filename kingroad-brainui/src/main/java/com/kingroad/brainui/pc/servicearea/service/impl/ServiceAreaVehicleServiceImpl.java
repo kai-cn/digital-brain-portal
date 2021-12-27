@@ -97,14 +97,14 @@ public class ServiceAreaVehicleServiceImpl implements ServiceAreaVehicleService 
     }
 
     @Override
-    public ServiceAreaPopupVehicleDto getPopupVehicle(BaseRequestParam param) {
+    public ServiceAreaPopupVehicleDto getPopupVehicle(String serviceCode) {
         ServiceAreaPopupVehicleDto serviceAreaPopupVehicleDto = new ServiceAreaPopupVehicleDto();
         Map<String, ServiceAreaInfo> cacheBasicMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
         // 获取同一个服务区下的服务区业务唯一编码集合（上行和下行）
         List<String> keyList = cacheBasicMap.keySet().stream().filter(key -> {
             ServiceAreaInfo serviceAreaInfo = cacheBasicMap.get(key);
             return !BeanUtil.isEmpty(serviceAreaInfo) &&
-                    param.getServiceCode().equals(serviceAreaInfo.getServiceCode());
+                    serviceCode.equals(serviceAreaInfo.getServiceCode());
         }).collect(Collectors.toList());
 
         Map<String, ServiceAreaVehicle> totalMap = new HashMap<>(16);

@@ -111,10 +111,10 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
     }
 
     @Override
-    public ServiceAreaTotalEvaluateDto getPopupEvaluate(BaseRequestParam param) {
+    public ServiceAreaTotalEvaluateDto getPopupEvaluate(String serviceCode) {
         ServiceAreaTotalEvaluateDto serviceAreaTotalEvaluateDto = new ServiceAreaTotalEvaluateDto();
         JSONObject evaluateJsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_EVALUATE);
-        ServiceEvaluateDo serviceAreaEvaluate = (ServiceEvaluateDo)evaluateJsonObject.getInnerMap().get(param.getServiceCode());
+        ServiceEvaluateDo serviceAreaEvaluate = (ServiceEvaluateDo)evaluateJsonObject.getInnerMap().get(serviceCode);
         if(serviceAreaEvaluate != null){
            BeanCopyUtil.copyProperties(serviceAreaEvaluate, serviceAreaTotalEvaluateDto);
            serviceAreaTotalEvaluateDto.setTotalComplaint(serviceAreaEvaluate.getEnvironment() + serviceAreaEvaluate.getService() + serviceAreaEvaluate.getFacilities()
