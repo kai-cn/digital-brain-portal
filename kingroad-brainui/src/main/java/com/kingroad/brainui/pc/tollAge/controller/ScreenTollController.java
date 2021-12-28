@@ -79,7 +79,16 @@ public class ScreenTollController {
             } else {
                 for (String S : YDMap.keySet()) {
                     if (Objects.equal(YDMap.get(S).getTollCode(), tollCode)) {
-                        tollScreenInfoDto.setYdType(YDMap.get(S).getCongestType());
+                        double congestIndex = Double.parseDouble(YDMap.get(S).getCongestIndex());
+                        if (congestIndex < 1.5) {
+                            tollScreenInfoDto.setYdType("1");
+                        } else if (congestIndex >= 1.5 && congestIndex < 2) {
+                            tollScreenInfoDto.setYdType("2");
+                        } else if (congestIndex >= 2 && congestIndex < 3) {
+                            tollScreenInfoDto.setYdType("3");
+                        } else {
+                            tollScreenInfoDto.setYdType("4");
+                        }
                         break;
                     } else {
                         tollScreenInfoDto.setYdType("1");
