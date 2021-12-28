@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import com.kingroad.brainui.pc.cacheEntity.toll.*;
+import com.kingroad.brainui.pc.tollAge.dto.*;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -14,20 +16,6 @@ import com.google.common.base.Objects;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.basics.TollStateCache;
 import com.kingroad.brainui.pc.cacheEntity.basics.TollYdBdCache;
-import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollDayFlow;
-import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollInfo;
-import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollLane;
-import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollYDStatistic;
-import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollYdTime;
-import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollageCloseTotal;
-import com.kingroad.brainui.pc.tollAge.dto.CarTruckFlowDto;
-import com.kingroad.brainui.pc.tollAge.dto.CloseTotalDto;
-import com.kingroad.brainui.pc.tollAge.dto.CongestTotalDto;
-import com.kingroad.brainui.pc.tollAge.dto.SubCongestDto;
-import com.kingroad.brainui.pc.tollAge.dto.TollLaneDto;
-import com.kingroad.brainui.pc.tollAge.dto.TollRight;
-import com.kingroad.brainui.pc.tollAge.dto.TollScreenDataDto;
-import com.kingroad.brainui.pc.tollAge.dto.TollScreenInfoDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 
@@ -57,9 +45,9 @@ public class ScreenTollController {
         Map<String, TollYdBdCache> YDMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
         //收费站流量（有了），用作计算每个收费站车流量排名
         Map<String, CacheTollDayFlow> tollFlow = RedisCacheConvertUtils.getCacheToMap(CacheTollDayFlow.class);
-        
+
         Map<String, List<TollLaneDto>> tollLaneListMap = RedisCacheConvertUtils.getCacheListToMap(TollLaneDto.class);
-        
+
 
         List<TollScreenInfoDto> list = new ArrayList<>();
         //设置收费站关闭类型，以及计算收费站关闭收费站个数，除了正常都记录
@@ -70,11 +58,11 @@ public class ScreenTollController {
             //“11”为正常，正常关闭个数加0，其余加1
             if (tollageCloseMap.get(key) != null) {
 //                tollScreenInfoDto.setCloseType(tollageCloseMap.get(key).getCloseType());
-            	String tollCloseType = tollCloseType(tollInfoMap, key, tollLaneListMap);
-            	tollScreenInfoDto.setCloseType(tollCloseType);
-            	if(!tollCloseType.equals("11")) {
-            		closeCount++;
-            	}
+                String tollCloseType = tollCloseType(tollInfoMap, key, tollLaneListMap);
+                tollScreenInfoDto.setCloseType(tollCloseType);
+                if (!tollCloseType.equals("11")) {
+                    closeCount++;
+                }
             } else {
                 tollScreenInfoDto.setCloseType("11");
             }
@@ -134,29 +122,37 @@ public class ScreenTollController {
 
     //关闭类型（00：出入口关闭，01：入口关闭；10：出口关闭；11：正常）
     private String tollCloseType(Map<String, CacheTollInfo> tollInfoMap, String key, Map<String, List<TollLaneDto>> cacheListMap) {
-    	List<TollLaneDto> tollLaneList = cacheListMap.get(key);
-    	if(tollLaneList == null || tollLaneList.isEmpty()) {
-    		return "11";
-    	}
-    	CacheTollInfo cacheTollInfo = tollInfoMap.get(key);
-    	//入口开放车道数量
-		BigDecimal inLaneOpenNumber = new BigDecimal(cacheTollInfo.getInLaneOpenNumber());
-		//出口开放车道数量
-		BigDecimal outLaneOpenNumber = new BigDecimal(cacheTollInfo.getOutLaneOpenNumber());
-		BigDecimal bigDecimal = new BigDecimal("0");
-		if(inLaneOpenNumber.add(outLaneOpenNumber).compareTo(bigDecimal) == 0) {
-			return "00";
-		}else if(outLaneOpenNumber.compareTo(bigDecimal) == 0) {
-			return "02";
-		}else if(inLaneOpenNumber.compareTo(bigDecimal) == 0) {
-			return "01";
-		}else {
-			return "11";
-		}
-	}
+        List<TollLaneDto> tollLaneList = cacheListMap.get(key);
+        List<TollLaneDto> list = new ArrayList<>();
+        if (tollLaneList != null) {
+            for (TollLaneDto t : tollLaneList) {
+                if (!t.getLaneType().equals("土建车道"))
+                    list.add(t);
+            }
+        }
+        if (list.isEmpty()) {
+            return "11";
+        }
+
+        CacheTollInfo cacheTollInfo = tollInfoMap.get(key);
+        //入口开放车道数量
+        BigDecimal inLaneOpenNumber = new BigDecimal(cacheTollInfo.getInLaneOpenNumber());
+        //出口开放车道数量
+        BigDecimal outLaneOpenNumber = new BigDecimal(cacheTollInfo.getOutLaneOpenNumber());
+        BigDecimal bigDecimal = new BigDecimal("0");
+        if (inLaneOpenNumber.add(outLaneOpenNumber).compareTo(bigDecimal) == 0) {
+            return "00";
+        } else if (outLaneOpenNumber.compareTo(bigDecimal) == 0) {
+            return "10";
+        } else if (inLaneOpenNumber.compareTo(bigDecimal) == 0) {
+            return "01";
+        } else {
+            return "11";
+        }
+    }
 
 
-	@GetMapping("/rightBoard")
+    @GetMapping("/rightBoard")
     @ApiOperation("收费站右侧面板")
     public JsonResult<TollRight> tollRightJsonResult() {
         CarTruckFlowDto carTruckFlowDto = carTruckProportion();
@@ -315,4 +311,18 @@ public class ScreenTollController {
 //        return JsonResult.ok(tollFeeDto);
 //    }
 
+//    public JsonResult<NewTollFeeDto> tollBusiness() {
+//        NewCacheTollFee cache = RedisCacheConvertUtils.getCache(NewCacheTollFee.class);
+//
+//        NewTollFeeDto newTollFeeDto = new NewTollFeeDto();
+//        newTollFeeDto.setAsYesterdayObtain(cache.getAsYesterdayObtain());
+//        newTollFeeDto.setCompletionTaskRate(cache.getCompletionTaskRate());
+//        newTollFeeDto.setInsureFee(cache.getInsureFee());
+//        newTollFeeDto.setLastYearPeriodFee(cache.getLastYearPeriodFee());
+//        newTollFeeDto.setStriveFee(cache.getStriveFee());
+//        newTollFeeDto.setYesterdayObtainFee(cache.getYesterdayObtainFee());
+//        newTollFeeDto.setYoy(cache.getYoy());
+//
+//        return JsonResult.ok(newTollFeeDto);
+//    }
 }
