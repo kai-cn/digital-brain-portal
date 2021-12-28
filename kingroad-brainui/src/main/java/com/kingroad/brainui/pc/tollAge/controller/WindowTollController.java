@@ -74,7 +74,7 @@ public class WindowTollController {
         JSONObject jsonByHash = cacheUtil.getJsonByHash("CACHE_TOLL_LANE_FLOW" + new SimpleDateFormat("yyyyMMdd").format(new Date()) + ":CACHE_TOLL_LANE_FLOW_" + tollCode);
         Map laneMap = jsonByHash.toJavaObject(Map.class);
         //获取收费站车道信息
-        List<TollLaneDto> lanes = RedisCacheConvertUtils.getCacheListByKey(tollCode, TollLaneDto.class);
+        List<TollLaneDto> fixLanes = RedisCacheConvertUtils.getCacheListByKey(tollCode, TollLaneDto.class);
         //获取收费站详细信息
         CacheTollInfo tollInfo = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollInfo.class);
         //获取收费站车流量排名
@@ -93,8 +93,10 @@ public class WindowTollController {
         int ETCNumber = 0;
         int mixNumber = 0;
         int MTCNumber = 0;
-        if (lanes.size() != 0) {
-            for (TollLaneDto t : lanes) {
+        List<TollLaneDto> in = new ArrayList<>();
+        List<TollLaneDto> out = new ArrayList<>();
+        if (fixLanes.size() != 0) {
+            for (TollLaneDto t : fixLanes) {
                 t.setLaneFlow(String.valueOf(Optional.ofNullable(laneMap.get(t.getShowLaneCode())).orElse("0")));
                 //由于缓存中没有数字类型的车道类型，所以需要人工判断并设置数字类型的车道类型
                 switch (t.getLaneType()) {
@@ -114,9 +116,21 @@ public class WindowTollController {
                         t.setType("4");
                         t.setLaneStatus("0");
                 }
+                if (t.getShowLaneCode().startsWith("1")) {
+                    out.add(t);
+                } else {
+                    in.add(t);
+                }
             }
         }
-        tollOftenFlushDataDto.setLanesList(lanes);
+
+        in.sort((o1,o2) -> Integer.parseInt(o2.getShowLaneCode()) - Integer.parseInt(o1.getShowLaneCode()));
+        out.sort(Comparator.comparingInt(o ->Integer.parseInt(o.getShowLaneCode())));
+        List<TollLaneDto> sortLane = new ArrayList<>();
+        sortLane.addAll(in);
+        sortLane.addAll(out);
+
+        tollOftenFlushDataDto.setLanesList(sortLane);
         tollOftenFlushDataDto.setInLaneOpenNumber(Integer.parseInt(tollInfo.getInLaneOpenNumber()));
         tollOftenFlushDataDto.setInLaneCloseNumber(Integer.parseInt(tollInfo.getInLaneCloseNumber()));
         tollOftenFlushDataDto.setOutLaneOpenNumber(Integer.parseInt(tollInfo.getOutLaneOpenNumber()));
