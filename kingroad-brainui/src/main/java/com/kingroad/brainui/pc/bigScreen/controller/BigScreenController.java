@@ -204,13 +204,12 @@ public class BigScreenController {
             List<CacheTollYDStatistic> cacheTollYDStatistics = cacheListToMap.get(key);
             sum += cacheTollYDStatistics.stream().mapToDouble(dto -> dto.getCloseDuration().doubleValue()).sum();
         }
-        DecimalFormat format = new DecimalFormat("#.00");
         result.setTollYdNum(cacheListToMap.size() + "");
-        result.setTollYdTime(format.format((sum / 60.0)));
-        result.setTollPercentage(format.format((double) cacheListToMap.size() * 100 / 288));
-        result.setSectionYdLong(format.format(Double.valueOf(sectionYdStatistic.getCongestLength())));
-        result.setSectionYdTime(format.format(Double.valueOf(sectionYdStatistic.getCongestDuration())));
-        result.setSectionPercentage(new BigDecimal(sectionYdStatistic.getPoint()).setScale(2).toString());
+        result.setTollYdTime(new BigDecimal(sum.toString()).divide(new BigDecimal(60),2,BigDecimal.ROUND_HALF_UP).toString());
+        result.setTollPercentage(new BigDecimal(cacheListToMap.size() * 100).divide(new BigDecimal(288),2,BigDecimal.ROUND_HALF_UP).toString());
+        result.setSectionYdLong(new BigDecimal(sectionYdStatistic.getCongestLength()).setScale(2,BigDecimal.ROUND_HALF_UP).toString());
+        result.setSectionYdTime(new BigDecimal(sectionYdStatistic.getCongestDuration()).setScale(2,BigDecimal.ROUND_HALF_UP).toString());
+        result.setSectionPercentage(new BigDecimal(sectionYdStatistic.getPoint()).setScale(2,BigDecimal.ROUND_HALF_UP).toString());
         return JsonResult.ok(result);
     }
 }

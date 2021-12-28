@@ -18,10 +18,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Stream;
 
 @Slf4j
@@ -79,23 +78,30 @@ public class TollageController {
     @ApiOperation("本年出入口总流量")
     public JsonResult<YearTollFlowDetailDto> queryYearTollFlowDetail() {
         YearTollFlowDetailDto result = new YearTollFlowDetailDto();
-        List<Integer> currentYearTollFlow = Lists.newArrayList();
-        List<Integer> lastYearTollFlow = Lists.newArrayList();
+        List<Integer> currentYearTollFlow = Lists.newLinkedList();
+        List<Integer> lastYearTollFlow = Lists.newLinkedList();
         List<String> time = Lists.newArrayList();
-
+        String[] months = {"01","02","03","04","05","06","07","08","09","10","11","12"};
 
         JSONArray yearlyCacheJsonArray = cache.getJsonArrByHashCache(ElectromechanicalConstant.FLOW_CACHE, "YEARLY_CACHE");
-        yearlyCacheJsonArray.stream().forEach(value -> {
-            Map mapValue = (HashMap) value;
-            Integer current = mapValue.get("current") == null ? 0 : (Integer) mapValue.get("current");
-            Integer last = mapValue.get("last") == null ? 0 : (Integer) mapValue.get("last");
-            String month = (String)mapValue.get("month");
 
-            currentYearTollFlow.add(current);
-            lastYearTollFlow.add(last);
-            time.add(month);
-        });
-
+        for (int i=0; i<12; i++) {
+            time.add(months[i]+"月");
+            int finalI = i;
+            yearlyCacheJsonArray.stream().forEach(value -> {
+                Map mapValue = (HashMap) value;
+                if (months[finalI].equals(mapValue.get("month"))){
+                    Integer current = mapValue.get("current") == null ? 0 : (Integer) mapValue.get("current");
+                    Integer last = mapValue.get("last") == null ? 0 : (Integer) mapValue.get("last");
+                    currentYearTollFlow.add(current);
+                    lastYearTollFlow.add(last);
+                }
+            });
+            if (currentYearTollFlow.size()<i+1){
+                currentYearTollFlow.add(0);
+                lastYearTollFlow.add(0);
+            }
+        }
 
         result.setCurrentYearTollFlow(currentYearTollFlow);
         result.setLastYearTollFlow(lastYearTollFlow);
@@ -105,7 +111,7 @@ public class TollageController {
     }
 
     @GetMapping("queryMonthTollFlowDetail")
-    @ApiOperation("本月出入口总流量")
+    @ApiOperation("本月出入口总流量(31日)")
     public JsonResult<MonthTollFlowDetailDto> queryMonthTollFlowDetail() {
         MonthTollFlowDetailDto result = new MonthTollFlowDetailDto();
         List<Integer> currentMonthTollFlow = Lists.newArrayList();
@@ -115,6 +121,9 @@ public class TollageController {
         List<String> compareLastYear = Lists.newArrayList();
 
         List<String> time = Lists.newArrayList();
+        for (int i=1; i<=31; i++){
+            time.add(i+"");
+        }
         Integer lastMonthTotal;
         String monthTotalPercent;
 
@@ -135,7 +144,53 @@ public class TollageController {
             compareLastMonth.add(getCompare(currentMonthTollFlowByTime, lastMonthTollFlowByTime));
             /*同比*/
             compareLastYear.add(getCompare(currentMonthTollFlowByTime, lastYearOfMonthTollFlowByTime));
-            time.add(day);
+        });
+        result.setCurrentMonthTollFlow(currentMonthTollFlow);
+        result.setLastMonthTollFlow(lastMonthTollFlow);
+        result.setLastYearOfMonthTollFlow(lastYearOfMonthTollFlow);
+        result.setCompareLastMonth(compareLastMonth);
+        result.setCompareLastYear(compareLastYear);
+        result.setTime(time);
+        result.setLastMonthTotal(lastMonthTotal);
+        result.setMonthTotalPercent(monthTotalPercent);
+
+        return JsonResult.ok(result);
+    }
+
+    @GetMapping("queryThisMonthTollFlowDetail")
+    @ApiOperation("本月出入口总流量(当月)")
+    public JsonResult<MonthTollFlowDetailDto> queryThisMonthTollFlowDetail() {
+        MonthTollFlowDetailDto result = new MonthTollFlowDetailDto();
+        List<Integer> currentMonthTollFlow = Lists.newArrayList();
+        List<Integer> lastMonthTollFlow = Lists.newArrayList();
+        List<Integer> lastYearOfMonthTollFlow = Lists.newArrayList();
+        List<String> compareLastMonth = Lists.newArrayList();
+        List<String> compareLastYear = Lists.newArrayList();
+
+        List<String> time = Lists.newArrayList();
+        for (int i=1; i<=getDayOfMonth(); i++){
+            time.add(i+"");
+        }
+        Integer lastMonthTotal;
+        String monthTotalPercent;
+
+        JSONObject monthlyCache = cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "MONTHLY_CACHE");
+        monthTotalPercent = monthlyCache.getString("monthTotalPercent");
+        lastMonthTotal = monthlyCache.getInteger("lastMonthTotal");
+        JSONArray jsonArray = monthlyCache.getJSONArray("dayFlows");
+
+        jsonArray.stream().forEach(item -> {
+            Integer currentMonthTollFlowByTime = ((JSONObject) item).getInteger("currentFlow") == null ? 0 : ((JSONObject) item).getInteger("currentFlow");
+            Integer lastMonthTollFlowByTime = ((JSONObject) item).getInteger("lastFlow") == null ? 0 : ((JSONObject) item).getInteger("lastFlow");
+            Integer lastYearOfMonthTollFlowByTime = ((JSONObject) item).getInteger("lastYearFlow") == null ? 0 : ((JSONObject) item).getInteger("lastYearFlow");
+            String day = ((JSONObject) item).getString("day");
+            currentMonthTollFlow.add(currentMonthTollFlowByTime);
+            lastMonthTollFlow.add(lastMonthTollFlowByTime);
+            lastYearOfMonthTollFlow.add(lastYearOfMonthTollFlowByTime);
+            /*环比*/
+            compareLastMonth.add(getCompare(currentMonthTollFlowByTime, lastMonthTollFlowByTime));
+            /*同比*/
+            compareLastYear.add(getCompare(currentMonthTollFlowByTime, lastYearOfMonthTollFlowByTime));
         });
         result.setCurrentMonthTollFlow(currentMonthTollFlow);
         result.setLastMonthTollFlow(lastMonthTollFlow);
@@ -173,14 +228,17 @@ public class TollageController {
     }
 
     public String getCompare(Integer now, Integer last){
-        if (last == 0 && now != 0){
-            return 100+"%";
-        }else if (now ==0){
-            return 0+"%";
+        if (last == 0 || now == 0){
+            return "-";
         }else {
-            DecimalFormat format = new DecimalFormat("#.00");
-            String format1 = format.format(((double) (now - last)) * 100 / (double) last);
-            return format1+"%";
+            BigDecimal bigDecimal = new BigDecimal((now - last)*100).divide(new BigDecimal(last),2,BigDecimal.ROUND_HALF_UP);
+            return bigDecimal.toString()+"%";
         }
+    }
+
+    public int getDayOfMonth(){
+        Calendar aCalendar = Calendar.getInstance(Locale.CHINA);
+        int day=aCalendar.getActualMaximum(Calendar.DAY_OF_MONTH);
+        return day;
     }
 }
