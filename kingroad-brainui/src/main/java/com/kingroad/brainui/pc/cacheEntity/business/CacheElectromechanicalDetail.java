@@ -2,7 +2,7 @@ package com.kingroad.brainui.pc.cacheEntity.business;
 
 import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
-import com.kingroad.brainui.tool.cache.enums.RedisCacheFieldTypeEnum;
+
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -11,44 +11,56 @@ import lombok.Data;
 @ApiModel(description = "机电详细信息")
 @RedisCacheData("CACHE_ELECTROMECHANICAL_DETAIL")
 public class CacheElectromechanicalDetail {
+	
+	@RedisCacheField
+	@ApiModelProperty("故障id")
+	private String breakdownId;
 
+	@RedisCacheField
+	@ApiModelProperty("故障状态")
+	private String breakdownStatus;
+
+	@RedisCacheField
+	@ApiModelProperty("桩号")
+	private String stake;
+
+	@RedisCacheField
     @ApiModelProperty("故障级别  [0:正常,1:一般,2:严重,3:轻微] ")
-    @RedisCacheField(value = "level", type = RedisCacheFieldTypeEnum.FIELD)
     private String level;
 
+    @RedisCacheField
     @ApiModelProperty("管理中心编码")
-    @RedisCacheField(value = "orgId", type = RedisCacheFieldTypeEnum.FIELD)
     private String orgId;
 
+    @RedisCacheField
     @ApiModelProperty("管理中心名称")
-    @RedisCacheField(value = "orgName", type = RedisCacheFieldTypeEnum.FIELD)
     private String orgName;
 
+    @RedisCacheField
     @ApiModelProperty("设备id")
-    @RedisCacheField(value = "deviceId", type = RedisCacheFieldTypeEnum.FIELD)
     private String deviceId;
 
+    @RedisCacheField
     @ApiModelProperty("设备名称")
-    @RedisCacheField(value = "deviceName", type = RedisCacheFieldTypeEnum.FIELD)
     private String deviceName;
 
+    @RedisCacheField
     @ApiModelProperty("路段名称")
-    @RedisCacheField(value = "sectionName", type = RedisCacheFieldTypeEnum.FIELD)
     private String sectionName;
 
+    @RedisCacheField
     @ApiModelProperty("路段编码")
-    @RedisCacheField(value = "sectionCode", type = RedisCacheFieldTypeEnum.FIELD)
     private String sectionCode;
 
+    @RedisCacheField
     @ApiModelProperty("经度")
-    @RedisCacheField(value = "longitude", type = RedisCacheFieldTypeEnum.FIELD)
     private String longitude;
 
+    @RedisCacheField
     @ApiModelProperty("纬度")
-    @RedisCacheField(value = "latitude", type = RedisCacheFieldTypeEnum.FIELD)
     private String latitude;
 
+    @RedisCacheField
     @ApiModelProperty("状态 [0:未工作 1:工作中]")
-    @RedisCacheField(value = "status", type = RedisCacheFieldTypeEnum.FIELD)
     private String status;
 }
