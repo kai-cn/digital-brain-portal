@@ -195,16 +195,39 @@ public class MaintainController {
         }
         for (ElectromechanicalPointDto dto : pointList) {
             if(dto.getDeviceId().equals("NCXGLZX20211206109560")){
-                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.1));
-                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.1));
+                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.100001));
+                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.100001));
             }
             if(dto.getDeviceId().equals("JDZGLZX20211206069266")){
-                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.1));
-                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.1));
+                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.100001));
+                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.100001));
             }
             if(dto.getDeviceId().equals("JDZGLZX20211206069993")){
-                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())-0.1));
-                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())-0.1));
+                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())-0.100001));
+                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())-0.100001));
+            }
+            if(dto.getDeviceId().equals("NCDGLZX20211206093533")){
+                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.100001));
+                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.100001));
+            }
+            if(dto.getDeviceId().equals("NCDGLZX20211206097020")){
+                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.100001));
+                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.100001));
+            }
+            if(dto.getDeviceId().equals("GZGLZX20211207162845")){
+                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.100001));
+                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.100001));
+            }
+            //
+            if(dto.getDeviceId().equals("GZGLZX20211207153838")){
+                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.050001));
+                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.200001));
+            }
+            if(dto.getDeviceId().equals("GZGLZX20211207154348")){
+                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.300001));
+            }
+            if(dto.getDeviceId().equals("GZGLZX20211207154892")){
+                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.350001));
             }
         }
         //车辆
