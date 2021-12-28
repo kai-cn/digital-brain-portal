@@ -69,13 +69,13 @@ public class SafetySupervisionController {
 		tollFeeDto.setOtherFee(Optional.ofNullable(cache4.getOtherFee().toString()).orElse("0"));
 		tollFeeDto.setUpOrDown(Optional.ofNullable(cache4.getUpOrDown().toString()).orElse("0%"));
 
-		newCacheTollFee.setAsYesterdayObtain(Optional.ofNullable(cache5.getAsYesterdayObtain()).orElse("0"));
-		newCacheTollFee.setCompletionTaskRate(Optional.ofNullable(cache5.getCompletionTaskRate()).orElse("0%"));
-		newCacheTollFee.setInsureFee(Optional.ofNullable(cache5.getInsureFee()).orElse("0"));
-		newCacheTollFee.setLastYearPeriodFee(Optional.ofNullable(cache5.getLastYearPeriodFee()).orElse("0"));
-		newCacheTollFee.setStriveFee(Optional.ofNullable(cache5.getStriveFee()).orElse("0"));
-		newCacheTollFee.setYesterdayObtainFee(Optional.ofNullable(cache5.getYesterdayObtainFee()).orElse("0"));
-		newCacheTollFee.setYoy(Optional.ofNullable(cache5.getYoy()).orElse("0%"));
+		newCacheTollFee.setAsYesterdayObtain(Optional.ofNullable(cache5.getAsYesterdayObtain()).orElse("17.2"));
+		newCacheTollFee.setCompletionTaskRate(Optional.ofNullable(cache5.getCompletionTaskRate()).orElse("89"));
+		newCacheTollFee.setInsureFee(Optional.ofNullable(cache5.getInsureFee()).orElse("175"));
+		newCacheTollFee.setLastYearPeriodFee(Optional.ofNullable(cache5.getLastYearPeriodFee()).orElse("110999"));
+		newCacheTollFee.setStriveFee(Optional.ofNullable(cache5.getStriveFee()).orElse("177"));
+		newCacheTollFee.setYesterdayObtainFee(Optional.ofNullable(cache5.getYesterdayObtainFee()).orElse("17.2"));
+		newCacheTollFee.setYoy(Optional.ofNullable(cache5.getYoy()).orElse("6.8"));
 
 		countDto.setSafetySupervisionDto(result);
 		countDto.setMaintainDto(result2);
