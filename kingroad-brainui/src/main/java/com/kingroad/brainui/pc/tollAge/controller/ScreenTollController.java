@@ -48,7 +48,7 @@ public class ScreenTollController {
 
         Map<String, List<TollLaneDto>> tollLaneListMap = RedisCacheConvertUtils.getCacheListToMap(TollLaneDto.class);
 
-
+        String[] arr = {};
         List<TollScreenInfoDto> list = new ArrayList<>();
         //设置收费站关闭类型，以及计算收费站关闭收费站个数，除了正常都记录
         int closeCount = 0;
@@ -80,6 +80,7 @@ public class ScreenTollController {
                 for (String S : YDMap.keySet()) {
                     if (Objects.equal(YDMap.get(S).getTollCode(), tollCode)) {
                         tollScreenInfoDto.setYdType(YDMap.get(S).getCongestType());
+                        break;
                     } else {
                         tollScreenInfoDto.setYdType("1");
                     }
@@ -91,7 +92,7 @@ public class ScreenTollController {
             double inOpenLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getInLaneOpenNumber());
             double outOpenLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getOutLaneOpenNumber());
 
-            if ((inOpenLaneCount + outOpenLaneCount) / laneCount == 1 || laneCount == 0) {
+            if ((inOpenLaneCount + outOpenLaneCount) / laneCount == 1 || (inOpenLaneCount + outOpenLaneCount) / laneCount == 0) {
                 tollScreenInfoDto.setGkType("1");
             } else if ((inOpenLaneCount + outOpenLaneCount) / laneCount > 0.7) {
                 tollScreenInfoDto.setGkType("2");
@@ -123,14 +124,14 @@ public class ScreenTollController {
     //关闭类型（00：出入口关闭，01：入口关闭；10：出口关闭；11：正常）
     private String tollCloseType(Map<String, CacheTollInfo> tollInfoMap, String key, Map<String, List<TollLaneDto>> cacheListMap) {
         List<TollLaneDto> tollLaneList = cacheListMap.get(key);
-        List<TollLaneDto> list = new ArrayList<>();
+        int count = 0;
         if (tollLaneList != null) {
             for (TollLaneDto t : tollLaneList) {
-                if (!t.getLaneType().equals("土建车道"))
-                    list.add(t);
+                if (t.getLaneStatus().equals("土建车道"))
+                    count++;
             }
         }
-        if (list.isEmpty()) {
+        if (tollLaneList.size() == count || tollLaneList.size() == 0) {
             return "11";
         }
 
@@ -139,8 +140,15 @@ public class ScreenTollController {
         BigDecimal inLaneOpenNumber = new BigDecimal(cacheTollInfo.getInLaneOpenNumber());
         //出口开放车道数量
         BigDecimal outLaneOpenNumber = new BigDecimal(cacheTollInfo.getOutLaneOpenNumber());
+        BigDecimal inTJ = new BigDecimal(cacheTollInfo.getInLaneTJNumber());
+        BigDecimal outTJ = new BigDecimal(cacheTollInfo.getOutLaneTJNumber());
+        BigDecimal laneCount = new BigDecimal(cacheTollInfo.getLaneCount());
+
         BigDecimal bigDecimal = new BigDecimal("0");
-        if (inLaneOpenNumber.add(outLaneOpenNumber).compareTo(bigDecimal) == 0) {
+
+        if (inTJ.add(outTJ).compareTo(laneCount) == 0) {
+            return "11";
+        } else if (inLaneOpenNumber.add(outLaneOpenNumber).compareTo(bigDecimal) == 0) {
             return "00";
         } else if (outLaneOpenNumber.compareTo(bigDecimal) == 0) {
             return "10";
@@ -293,9 +301,7 @@ public class ScreenTollController {
     }
 
 
-//    @GetMapping("/tollBusiness")
-//    @ApiOperation("收费业务")
-//    public JsonResult<TollFeeDto> tollBusiness() {
+    //    public JsonResult<TollFeeDto> tollBusiness() {
 //        CacheTollFee cache = RedisCacheConvertUtils.getCache(CacheTollFee.class);
 //
 //        TollFeeDto tollFeeDto = new TollFeeDto();
@@ -310,19 +316,20 @@ public class ScreenTollController {
 //
 //        return JsonResult.ok(tollFeeDto);
 //    }
+    @GetMapping("/tollBusiness")
+    @ApiOperation("收费业务")
+    public JsonResult<NewTollFeeDto> tollBusiness() {
+        NewCacheTollFee cache = RedisCacheConvertUtils.getCache(NewCacheTollFee.class);
 
-//    public JsonResult<NewTollFeeDto> tollBusiness() {
-//        NewCacheTollFee cache = RedisCacheConvertUtils.getCache(NewCacheTollFee.class);
-//
-//        NewTollFeeDto newTollFeeDto = new NewTollFeeDto();
-//        newTollFeeDto.setAsYesterdayObtain(cache.getAsYesterdayObtain());
-//        newTollFeeDto.setCompletionTaskRate(cache.getCompletionTaskRate());
-//        newTollFeeDto.setInsureFee(cache.getInsureFee());
-//        newTollFeeDto.setLastYearPeriodFee(cache.getLastYearPeriodFee());
-//        newTollFeeDto.setStriveFee(cache.getStriveFee());
-//        newTollFeeDto.setYesterdayObtainFee(cache.getYesterdayObtainFee());
-//        newTollFeeDto.setYoy(cache.getYoy());
-//
-//        return JsonResult.ok(newTollFeeDto);
-//    }
+        NewTollFeeDto newTollFeeDto = new NewTollFeeDto();
+        newTollFeeDto.setAsYesterdayObtain(cache.getAsYesterdayObtain());
+        newTollFeeDto.setCompletionTaskRate(cache.getCompletionTaskRate()+"%");
+        newTollFeeDto.setInsureFee(cache.getInsureFee());
+        newTollFeeDto.setLastYearPeriodFee(cache.getLastYearPeriodFee());
+        newTollFeeDto.setStriveFee(cache.getStriveFee());
+        newTollFeeDto.setYesterdayObtainFee(cache.getYesterdayObtainFee());
+        newTollFeeDto.setYoy(cache.getYoy()+"%");
+
+        return JsonResult.ok(newTollFeeDto);
+    }
 }
