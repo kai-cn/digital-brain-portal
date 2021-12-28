@@ -212,6 +212,10 @@ public class MaintainController {
             pointList.addAll(list);
         }
         for (ElectromechanicalPointDto dto : pointList) {
+            if(dto.getDeviceId().equals("NCDGLZX20211206092871")){
+                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.000201));
+                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.000201));
+            }
             if(dto.getDeviceId().equals("NCXGLZX20211206109560")){
                 dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.100001));
                 dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.100001));
