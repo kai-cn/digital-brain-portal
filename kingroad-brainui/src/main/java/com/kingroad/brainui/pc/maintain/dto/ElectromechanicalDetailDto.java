@@ -11,6 +11,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @ApiModel(description = "机电详情")
 public class ElectromechanicalDetailDto {
+	
+	@ApiModelProperty("故障id")
+	private String breakdownId;
+
+	@ApiModelProperty("故障状态")
+	private String breakdownStatus;
 
     @ApiModelProperty("管理中心编码")
     private String orgId;

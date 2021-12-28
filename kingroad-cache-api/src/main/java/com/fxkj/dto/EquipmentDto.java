@@ -50,6 +50,10 @@ public class EquipmentDto {
 	private double lngBd;
 
 	private double latBd;
+	
+	private double lng84;
+	
+	private double lat84;
 
 	private double oldLng;
 
