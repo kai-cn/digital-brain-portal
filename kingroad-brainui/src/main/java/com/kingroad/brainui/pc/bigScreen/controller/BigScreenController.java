@@ -221,7 +221,10 @@ public class BigScreenController {
     @ApiOperation("路段拥堵")
     public JsonResult<SectionYdDto> getSectionYd() {
         SectionYdDto result = new SectionYdDto();
-        List<SectionYdTimeRank> collect = RedisCacheConvertUtils.getCacheToMap(SectionYdTimeRank.class).values().stream().sorted(Comparator.comparing(x -> x.getRank())).collect(Collectors.toList());
+        List<SectionYdTimeRank> collect = RedisCacheConvertUtils.getCacheToMap(SectionYdTimeRank.class).values().stream()
+                .sorted(Comparator.comparing(x -> x.getRank()))
+                .filter(x -> x.getDuration().compareTo(new BigDecimal("0")) != 0)
+                .collect(Collectors.toList());
         BigDecimal bigDecimal = new BigDecimal("0");
         final Integer[] num = {0};
         collect.forEach(dto -> {

@@ -337,18 +337,18 @@ public class PcVideoCloudController {
                 if (split[i].contains("up")){
                     if (split[i].contains("Out")){
                         videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),
-                                1, 100));
+                                1, 101));
                     }else {
                         videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),
-                                1, 101));
+                                1, 100));
                     }
                 }else if (split[i].contains("down")){
                     if (split[i].contains("Out")){
                         videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),
-                                2, 200));
+                                2, 201));
                     }else {
                         videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),
-                                2, 201));
+                                2, 200));
                     }
                 }else {
                     videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),
