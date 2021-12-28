@@ -1,30 +1,44 @@
 package com.kingroad.brainui.pc.maintain.controller;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
-import com.kingroad.brainui.pc.cacheEntity.business.*;
+import com.kingroad.brainui.pc.cacheEntity.business.CacheElectromechanicalCar;
+import com.kingroad.brainui.pc.cacheEntity.business.CacheElectromechanicalDetail;
+import com.kingroad.brainui.pc.cacheEntity.business.CacheMaintainCar;
+import com.kingroad.brainui.pc.cacheEntity.business.CacheMaintainDetail;
+import com.kingroad.brainui.pc.cacheEntity.business.CacheRescueCar;
+import com.kingroad.brainui.pc.cacheEntity.business.CacheRescueDetail;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.SafPointDto;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalPointDto;
-import com.kingroad.brainui.pc.maintain.dto.*;
+import com.kingroad.brainui.pc.maintain.dto.ElectromechanicalDetailDto;
+import com.kingroad.brainui.pc.maintain.dto.MaintainDetailDto;
+import com.kingroad.brainui.pc.maintain.dto.MaintainPointDto;
+import com.kingroad.brainui.pc.maintain.dto.PatrolCarDto;
+import com.kingroad.brainui.pc.maintain.dto.PatrolRouteDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.RescueCarDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.RescueDetailDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.RescueDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.ReflectBeanUtil;
+
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Api(tags = "pc底部详情")
@@ -188,10 +202,35 @@ public class MaintainController {
         }
         result.addAll(list1);
         result.addAll(list2);
+        //解决经纬度重复问题
+        foramtLonLat(result);
         return JsonResult.ok(result);
     }
 
-    /** 机电巡查车辆 */
+    private void foramtLonLat(List<ElectromechanicalDetailDto> result) {
+    	Set<String> lonLatSet = new HashSet<>();
+    	BigDecimal base = new BigDecimal(0.1);
+		result.forEach(e -> {
+			String lonlat = lonlat(lonLatSet, e.getLongitude(), e.getLatitude(), base);
+			String[] split = lonlat.split(",");
+			e.setLongitude(split[0]);
+			e.setLatitude(split[1]);
+		});
+	}
+
+	private String lonlat(Set<String> lonLatSet, String lon, String lat, BigDecimal base) {
+		if(lonLatSet == null) {
+			lonLatSet = new HashSet<>();
+		}
+		String lonLat = lon + "," + lat;
+		if(!lonLatSet.add(lonLat)) {
+			return lonlat(lonLatSet, new BigDecimal(lon).add(base).toString(),
+					new BigDecimal(lat).add(base).toString(), base);
+		}
+		return lonLat;
+	}
+
+	/** 机电巡查车辆 */
     public List<com.kingroad.brainui.pc.electromechanical.dto.PatrolCarDto> getElectromechanicalCar(){
         Map<String, CacheElectromechanicalCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheElectromechanicalCar.class);
         List<com.kingroad.brainui.pc.electromechanical.dto.PatrolCarDto> carList = cacheToMap.entrySet().stream().map(entry -> {
