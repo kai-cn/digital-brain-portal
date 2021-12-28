@@ -2,9 +2,11 @@ package com.kingroad.brainui.pc.bigScreen.controller;
 
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.pc.bigScreen.dto.SectionYdDto;
 import com.kingroad.brainui.pc.bigScreen.dto.YdDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.CacheDutyInfo;
 import com.kingroad.brainui.pc.cacheEntity.basics.RoadAsserCache;
+import com.kingroad.brainui.pc.cacheEntity.basics.SectionYdTimeRank;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.DutyInfoDto;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheConstructManage;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheEquipmentOnline;
@@ -34,9 +36,11 @@ import org.springframework.web.bind.annotation.RestController;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * @Author: jiaokunpeng
@@ -210,6 +214,25 @@ public class BigScreenController {
         result.setSectionYdLong(new BigDecimal(sectionYdStatistic.getCongestLength()).setScale(2,BigDecimal.ROUND_HALF_UP).toString());
         result.setSectionYdTime(new BigDecimal(sectionYdStatistic.getCongestDuration()).setScale(2,BigDecimal.ROUND_HALF_UP).toString());
         result.setSectionPercentage(new BigDecimal(sectionYdStatistic.getPoint()).setScale(2,BigDecimal.ROUND_HALF_UP).toString());
+        return JsonResult.ok(result);
+    }
+
+    @GetMapping("/getSectionYd")
+    @ApiOperation("路段拥堵")
+    public JsonResult<SectionYdDto> getSectionYd() {
+        SectionYdDto result = new SectionYdDto();
+        List<SectionYdTimeRank> collect = RedisCacheConvertUtils.getCacheToMap(SectionYdTimeRank.class).values().stream().sorted(Comparator.comparing(x -> x.getRank())).collect(Collectors.toList());
+        BigDecimal bigDecimal = new BigDecimal("0");
+        final Integer[] num = {0};
+        collect.forEach(dto -> {
+            bigDecimal.add(dto.getDuration());
+            if (dto.getDuration().compareTo(new BigDecimal("0")) == 1){
+                num[0]++;
+            }
+        });
+        result.setYdList(collect);
+        result.setYdTotalTime(bigDecimal.toString());
+        result.setYdTotalNum(num[0].toString());
         return JsonResult.ok(result);
     }
 }

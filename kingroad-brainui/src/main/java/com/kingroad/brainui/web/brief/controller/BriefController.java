@@ -14,6 +14,7 @@ import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.web.brief.dto.*;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -68,6 +69,7 @@ public class BriefController {
         JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.SECTION_FEE_REAL_RANK_CACHE);
         for (String key:json.keySet()) {
             FeeListService feeListService = json.getJSONObject(key).toJavaObject(FeeListService.class);
+            feeListService.setFeelReal(new BigDecimal(feeListService.getFeelReal()).divide(new BigDecimal(10000),2,BigDecimal.ROUND_HALF_UP).toString());
             feeListServiceList.add(feeListService);
         }
         List<FeeListService> collect = feeListServiceList.stream().sorted(Comparator.comparing(x -> Integer.valueOf(x.getRank()))).filter(x -> Integer.valueOf(x.getRank())<=5).collect(Collectors.toList());

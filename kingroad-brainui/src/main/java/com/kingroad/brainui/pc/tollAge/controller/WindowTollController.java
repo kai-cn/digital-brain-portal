@@ -89,6 +89,13 @@ public class WindowTollController {
 
         TollOftenFlushDataDto tollOftenFlushDataDto = new TollOftenFlushDataDto();
 
+        //缓存中土建车道为的车道状态为-1，但是土建车道的封闭状态默认为开启，用-1前端无法判断，我们需要手动给状态赋值
+//        String[] arr = {"0", "1"};
+//        for (TollLaneDto t : fixLanes) {
+//            if (!Arrays.asList(arr).contains(t.getLaneStatus())) {
+//                t.setLaneStatus("0");
+//            }
+//        }
 
         int ETCNumber = 0;
         int mixNumber = 0;
@@ -124,16 +131,16 @@ public class WindowTollController {
             }
         }
 
-        in.sort((o1,o2) -> Integer.parseInt(o2.getShowLaneCode()) - Integer.parseInt(o1.getShowLaneCode()));
-        out.sort(Comparator.comparingInt(o ->Integer.parseInt(o.getShowLaneCode())));
+        in.sort(Comparator.comparingInt(o -> Integer.parseInt(o.getShowLaneCode())));
+        out.sort((o1, o2) -> Integer.parseInt(o2.getShowLaneCode()) - Integer.parseInt(o1.getShowLaneCode()));
         List<TollLaneDto> sortLane = new ArrayList<>();
         sortLane.addAll(in);
         sortLane.addAll(out);
 
         tollOftenFlushDataDto.setLanesList(sortLane);
-        tollOftenFlushDataDto.setInLaneOpenNumber(Integer.parseInt(tollInfo.getInLaneOpenNumber()));
+        tollOftenFlushDataDto.setInLaneOpenNumber(Integer.parseInt(tollInfo.getInLaneOpenNumber()) + Integer.parseInt(tollInfo.getInLaneTJNumber()));
         tollOftenFlushDataDto.setInLaneCloseNumber(Integer.parseInt(tollInfo.getInLaneCloseNumber()));
-        tollOftenFlushDataDto.setOutLaneOpenNumber(Integer.parseInt(tollInfo.getOutLaneOpenNumber()));
+        tollOftenFlushDataDto.setOutLaneOpenNumber(Integer.parseInt(tollInfo.getOutLaneOpenNumber()) + Integer.parseInt(tollInfo.getOutLaneTJNumber()));
         tollOftenFlushDataDto.setOutLaneCloseNumber(Integer.parseInt(tollInfo.getOutLaneCloseNumber()));
         tollOftenFlushDataDto.setEtcLaneNumber(ETCNumber);
         tollOftenFlushDataDto.setMixtureLaneNumber(mixNumber);
@@ -159,7 +166,7 @@ public class WindowTollController {
                     tollOftenFlushDataDto.setDirection(ydBdCacheMap.get(key).getDirectionName());
                     tollOftenFlushDataDto.setDuration(ydBdCacheMap.get(key).getDuration());
                     tollOftenFlushDataDto.setLength(ydBdCacheMap.get(key).getCongestLength());
-
+                    break;
                 } else {
                     tollOftenFlushDataDto.setYdType("1");
                     tollOftenFlushDataDto.setDirection("");

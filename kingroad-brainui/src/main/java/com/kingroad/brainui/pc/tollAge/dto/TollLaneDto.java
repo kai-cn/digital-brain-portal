@@ -14,7 +14,7 @@ public class TollLaneDto {
 
     @ApiModelProperty("车道状态")
     @RedisCacheField(value = "LANE_STATUS",type = RedisCacheFieldTypeEnum.FIELD)
-    private String laneStatus;
+    private String laneStatus = "0";
 
     @ApiModelProperty("车道显示编码")
     @RedisCacheField(value = "SHOW_LANE_CODE",type = RedisCacheFieldTypeEnum.FIELD)

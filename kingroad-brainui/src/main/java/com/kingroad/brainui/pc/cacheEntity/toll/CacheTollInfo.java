@@ -47,6 +47,14 @@ public class CacheTollInfo {
     @RedisCacheField(value = "OUT_LANE_OPEN_NUMBER", type = RedisCacheFieldTypeEnum.FIELD)
     private String outLaneOpenNumber;
 
+    @ApiModelProperty("入口车道土建数量")
+    @RedisCacheField(value = "IN_LANE_TJ_NUMBER", type = RedisCacheFieldTypeEnum.FIELD)
+    private String inLaneTJNumber;
+
+    @ApiModelProperty("出口车道土建数量")
+    @RedisCacheField(value = "OUT_LANE_TJ_NUMBER", type = RedisCacheFieldTypeEnum.FIELD)
+    private String outLaneTJNumber;
+
     @ApiModelProperty("左摄像头url")
     @RedisCacheField(value = "LEFT_VIDEO_URL", type = RedisCacheFieldTypeEnum.FIELD)
     private String leftVideoUrl;
