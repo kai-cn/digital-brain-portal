@@ -48,7 +48,7 @@ public class ScreenTollController {
 
         Map<String, List<TollLaneDto>> tollLaneListMap = RedisCacheConvertUtils.getCacheListToMap(TollLaneDto.class);
 
-        String[] arr = {};
+
         List<TollScreenInfoDto> list = new ArrayList<>();
         //设置收费站关闭类型，以及计算收费站关闭收费站个数，除了正常都记录
         int closeCount = 0;
