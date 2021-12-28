@@ -31,6 +31,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -203,12 +204,13 @@ public class BigScreenController {
             List<CacheTollYDStatistic> cacheTollYDStatistics = cacheListToMap.get(key);
             sum += cacheTollYDStatistics.stream().mapToDouble(dto -> dto.getCloseDuration().doubleValue()).sum();
         }
+        DecimalFormat format = new DecimalFormat("#.00");
         result.setTollYdNum(cacheListToMap.size() + "");
-        result.setTollYdTime((sum / 60.0) + "");
-        result.setTollPercentage((cacheListToMap.size() * 100 / 288) + "");
-        result.setSectionYdLong(sectionYdStatistic.getCongestLength());
-        result.setSectionYdTime(sectionYdStatistic.getCongestDuration());
-        result.setSectionPercentage(sectionYdStatistic.getPoint());
+        result.setTollYdTime(format.format((sum / 60.0)));
+        result.setTollPercentage(format.format((double) cacheListToMap.size() * 100 / 288));
+        result.setSectionYdLong(format.format(Double.valueOf(sectionYdStatistic.getCongestLength())));
+        result.setSectionYdTime(format.format(Double.valueOf(sectionYdStatistic.getCongestDuration())));
+        result.setSectionPercentage(new BigDecimal(sectionYdStatistic.getPoint()).setScale(2).toString());
         return JsonResult.ok(result);
     }
 }

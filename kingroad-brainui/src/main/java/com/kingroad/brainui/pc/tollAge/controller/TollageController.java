@@ -18,9 +18,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.text.DecimalFormat;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 @Slf4j
 @Api(tags = "收費站出入口流量信息")
@@ -37,6 +39,8 @@ public class TollageController {
         List<Integer> todayDayTollFlow = Lists.newArrayList();
         List<Integer> yesterdayTollFlow = Lists.newArrayList();
         List<Integer> lastYearOfToday = Lists.newArrayList();
+        List<String> compareLastDay = Lists.newArrayList();
+        List<String> compareLastYear = Lists.newArrayList();
         List<String> time = Lists.newArrayList();
         JSONObject dailyCacheJson = cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "DAILY_CACHE");
 
@@ -53,15 +57,21 @@ public class TollageController {
             todayDayTollFlow.add(todayDayTollFlowByTime);
             yesterdayTollFlow.add(yesterdayTollFlowByTime);
             lastYearOfToday.add(lastYearOfTodayByTime);
+            /*环比*/
+            compareLastDay.add(getCompare(todayDayTollFlowByTime, yesterdayTollFlowByTime));
+            /*同比*/
+            compareLastYear.add(getCompare(todayDayTollFlowByTime, lastYearOfTodayByTime));
             time.add(hour);
 
         });
         result.setTodayDayTollFlow(todayDayTollFlow);
         result.setYesterdayTollFlow(yesterdayTollFlow);
         result.setLastYearOfToday(lastYearOfToday);
+        result.setCompareLastDay(compareLastDay);
+        result.setCompareLastYear(compareLastYear);
         result.setDayPercent(dayPercent);
         result.setLastDayFlow(lastDayFlow);
-        result.setTime(time);
+        result.setTime(time.subList(0,time.size()-1));
         return JsonResult.ok(result);
     }
 
@@ -101,6 +111,9 @@ public class TollageController {
         List<Integer> currentMonthTollFlow = Lists.newArrayList();
         List<Integer> lastMonthTollFlow = Lists.newArrayList();
         List<Integer> lastYearOfMonthTollFlow = Lists.newArrayList();
+        List<String> compareLastMonth = Lists.newArrayList();
+        List<String> compareLastYear = Lists.newArrayList();
+
         List<String> time = Lists.newArrayList();
         Integer lastMonthTotal;
         String monthTotalPercent;
@@ -115,16 +128,20 @@ public class TollageController {
             Integer lastMonthTollFlowByTime = ((JSONObject) item).getInteger("lastFlow") == null ? 0 : ((JSONObject) item).getInteger("lastFlow");
             Integer lastYearOfMonthTollFlowByTime = ((JSONObject) item).getInteger("lastYearFlow") == null ? 0 : ((JSONObject) item).getInteger("lastYearFlow");
             String day = ((JSONObject) item).getString("day");
-
-
             currentMonthTollFlow.add(currentMonthTollFlowByTime);
             lastMonthTollFlow.add(lastMonthTollFlowByTime);
             lastYearOfMonthTollFlow.add(lastYearOfMonthTollFlowByTime);
+            /*环比*/
+            compareLastMonth.add(getCompare(currentMonthTollFlowByTime, lastMonthTollFlowByTime));
+            /*同比*/
+            compareLastYear.add(getCompare(currentMonthTollFlowByTime, lastYearOfMonthTollFlowByTime));
             time.add(day);
         });
         result.setCurrentMonthTollFlow(currentMonthTollFlow);
         result.setLastMonthTollFlow(lastMonthTollFlow);
         result.setLastYearOfMonthTollFlow(lastYearOfMonthTollFlow);
+        result.setCompareLastMonth(compareLastMonth);
+        result.setCompareLastYear(compareLastYear);
         result.setTime(time);
         result.setLastMonthTotal(lastMonthTotal);
         result.setMonthTotalPercent(monthTotalPercent);
@@ -153,5 +170,17 @@ public class TollageController {
         result.setTodayTollFlow(todayDayTollFlow);
         result.setTime(time);
         return JsonResult.ok(result);
+    }
+
+    public String getCompare(Integer now, Integer last){
+        if (last == 0 && now != 0){
+            return 100+"%";
+        }else if (now ==0){
+            return 0+"%";
+        }else {
+            DecimalFormat format = new DecimalFormat("#.00");
+            String format1 = format.format(((double) (now - last)) * 100 / (double) last);
+            return format1+"%";
+        }
     }
 }

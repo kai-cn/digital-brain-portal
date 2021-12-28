@@ -15,6 +15,10 @@ public class MonthTollFlowDetailDto {
     private List<Integer> lastMonthTollFlow;
     @ApiModelProperty("去年本月车流量数据")
     private List<Integer> lastYearOfMonthTollFlow;
+    @ApiModelProperty("环比")
+    private List<String> compareLastMonth;
+    @ApiModelProperty("同比")
+    private List<String> compareLastYear;
     @ApiModelProperty("时间")
     private List<String> time;
     @ApiModelProperty("上月总车流量")

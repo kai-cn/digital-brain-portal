@@ -15,6 +15,10 @@ public class TodayTollFlowDetailDto {
     private List<Integer> yesterdayTollFlow;
     @ApiModelProperty("去年本日车流量数据")
     private List<Integer> lastYearOfToday;
+    @ApiModelProperty("环比")
+    private List<String> compareLastDay;
+    @ApiModelProperty("同比")
+    private List<String> compareLastYear;
     @ApiModelProperty("时间")
     private List<String> time;
     @ApiModelProperty("昨日总流量")
