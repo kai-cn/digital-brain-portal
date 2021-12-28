@@ -193,6 +193,20 @@ public class MaintainController {
             List<ElectromechanicalPointDto> list = ReflectBeanUtil.copyList(cacheListToMap.get(key), ElectromechanicalPointDto.class);
             pointList.addAll(list);
         }
+        for (ElectromechanicalPointDto dto : pointList) {
+            if(dto.getDeviceId().equals("NCXGLZX20211206109560")){
+                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.1));
+                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.1));
+            }
+            if(dto.getDeviceId().equals("JDZGLZX20211206069266")){
+                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.1));
+                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.1));
+            }
+            if(dto.getDeviceId().equals("JDZGLZX20211206069993")){
+                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())-0.1));
+                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())-0.1));
+            }
+        }
         //车辆
         Map<String, CacheElectromechanicalCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheElectromechanicalCar.class);
         List<com.kingroad.brainui.pc.electromechanical.dto.PatrolCarDto> carList = cacheToMap.entrySet().stream().map(entry -> {
@@ -204,9 +218,9 @@ public class MaintainController {
 
         List<ElectromechanicalDetailDto> list1 = ReflectBeanUtil.copyList(pointList, ElectromechanicalDetailDto.class);
         for (ElectromechanicalDetailDto dto : list1) {
-            if("3".equals(dto.getLevel())){
+            if("1".equals(dto.getLevel())){
                 dto.setType("2");//轻微
-            }else if("1".equals(dto.getLevel())){
+            }else if("2".equals(dto.getLevel())){
                 dto.setType("3");//一般
             }else{
                 dto.setType("4");//严重
