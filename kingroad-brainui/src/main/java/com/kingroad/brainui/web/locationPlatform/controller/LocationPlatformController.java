@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.web.locationPlatform.dto.HisGisDto;
 import com.kingroad.brainui.web.locationPlatform.dto.LngLatDto;
+import com.kingroad.brainui.web.locationPlatform.dto.ReturnLngLatDto;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -97,7 +98,7 @@ public class LocationPlatformController {
     }
     @GetMapping("/getHisGis")
     @ApiOperation("获取轨迹")
-    public JsonResult<List<LngLatDto>> getEquipmentVideo(@Validated HisGisDto dto) {
+    public JsonResult<List<ReturnLngLatDto>> getEquipmentVideo(@Validated HisGisDto dto) {
         TreeMap<String, Object> param = new TreeMap<>();
         TreeMap<String, String> header = getHeader();
         param.put("id","");
@@ -112,10 +113,17 @@ public class LocationPlatformController {
         JSONObject json = locationPlatformClient.gethisGis(header, param);
         JSONArray jsonArray = json.getJSONObject("data").getJSONArray("rows");
         if (jsonArray == null){
-            return JsonResult.ok(result);
+            return JsonResult.ok(new ArrayList<>());
         }
         List<LngLatDto> lngLatDtos = jsonArray.toJavaList(LngLatDto.class);
-        List<LngLatDto> collect = lngLatDtos.stream().filter(lngLatDto -> lngLatDto.getLat84() != null).collect(Collectors.toList());
+        List<ReturnLngLatDto> collect = lngLatDtos.stream().filter(lngLatDto -> lngLatDto.getLat84() != null)
+                .map(lngLatDto -> {
+                    ReturnLngLatDto returnLngLatDto = new ReturnLngLatDto();
+                    returnLngLatDto.setLatitude(lngLatDto.getLat84());
+                    returnLngLatDto.setLongitude(lngLatDto.getLng84());
+                    return returnLngLatDto;
+                })
+                .collect(Collectors.toList());
         return JsonResult.ok(collect);
     }
 
