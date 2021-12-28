@@ -18,7 +18,7 @@ public class FeeListService {
     @ApiModelProperty("路段名称")
     private String sectionName;
 
-    @ApiModelProperty("实得通行费")
+    @ApiModelProperty("实得通行费/万元")
     private String feelReal;
 
     @ApiModelProperty("排名")
