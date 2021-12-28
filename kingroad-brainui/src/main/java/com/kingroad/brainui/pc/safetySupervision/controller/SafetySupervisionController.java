@@ -1,12 +1,9 @@
 package com.kingroad.brainui.pc.safetySupervision.controller;
 
-import com.kingroad.brainui.pc.cacheEntity.business.CacheElectromechanical;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheElectromechanicalCar;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheElectromechanicalDetail;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheMaintain;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheSafetySupervision;
+import com.kingroad.brainui.pc.cacheEntity.business.*;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.EleBreakdownDetailDto;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollFee;
+import com.kingroad.brainui.pc.cacheEntity.toll.NewCacheTollFee;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalDto;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalPointDto;
 import com.kingroad.brainui.pc.maintain.dto.ElectromechanicalDetailDto;
@@ -44,10 +41,13 @@ public class SafetySupervisionController {
 		MaintainDto result2 = new MaintainDto();
 		ElectromechanicalDto result3 = new ElectromechanicalDto();
 		TollFeeDto tollFeeDto = new TollFeeDto();
+		NewCacheTollFee newCacheTollFee = new NewCacheTollFee();
+
 		CacheSafetySupervision cache = RedisCacheConvertUtils.getCache(CacheSafetySupervision.class);
 		CacheMaintain cache2 = RedisCacheConvertUtils.getCache(CacheMaintain.class);
 		CacheElectromechanical cache3 = RedisCacheConvertUtils.getCache(CacheElectromechanical.class);
 		CacheTollFee cache4 = RedisCacheConvertUtils.getCache(CacheTollFee.class);
+		NewCacheTollFee cache5 = RedisCacheConvertUtils.getCache(NewCacheTollFee.class);
 
 		ReflectBeanUtil.copy(cache, result);
 
@@ -69,10 +69,19 @@ public class SafetySupervisionController {
 		tollFeeDto.setOtherFee(Optional.ofNullable(cache4.getOtherFee().toString()).orElse("0"));
 		tollFeeDto.setUpOrDown(Optional.ofNullable(cache4.getUpOrDown().toString()).orElse("0%"));
 
+		newCacheTollFee.setAsYesterdayObtain(Optional.ofNullable(cache5.getAsYesterdayObtain()).orElse("0"));
+		newCacheTollFee.setCompletionTaskRate(Optional.ofNullable(cache5.getCompletionTaskRate()).orElse("0%"));
+		newCacheTollFee.setInsureFee(Optional.ofNullable(cache5.getInsureFee()).orElse("0"));
+		newCacheTollFee.setLastYearPeriodFee(Optional.ofNullable(cache5.getLastYearPeriodFee()).orElse("0"));
+		newCacheTollFee.setStriveFee(Optional.ofNullable(cache5.getStriveFee()).orElse("0"));
+		newCacheTollFee.setYesterdayObtainFee(Optional.ofNullable(cache5.getYesterdayObtainFee()).orElse("0"));
+		newCacheTollFee.setYoy(Optional.ofNullable(cache5.getYoy()).orElse("0%"));
+
 		countDto.setSafetySupervisionDto(result);
 		countDto.setMaintainDto(result2);
 		countDto.setElectromechanicalDto(result3);
 		countDto.setTollFeeDto(tollFeeDto);
+		countDto.setNewCacheTollFee(newCacheTollFee);
 
 		return JsonResult.ok(countDto);
 	}
