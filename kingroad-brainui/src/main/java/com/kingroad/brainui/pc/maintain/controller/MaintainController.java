@@ -218,16 +218,15 @@ public class MaintainController {
                 dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.100001));
                 dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.100001));
             }
-            //
             if(dto.getDeviceId().equals("GZGLZX20211207153838")){
-                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.050001));
-                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.200001));
+                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.105001));
+                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.108001));
             }
             if(dto.getDeviceId().equals("GZGLZX20211207154348")){
-                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.300001));
+                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.000331));
             }
             if(dto.getDeviceId().equals("GZGLZX20211207154892")){
-                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.350001));
+                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.000221));
             }
         }
         //车辆
@@ -241,9 +240,9 @@ public class MaintainController {
 
         List<ElectromechanicalDetailDto> list1 = ReflectBeanUtil.copyList(pointList, ElectromechanicalDetailDto.class);
         for (ElectromechanicalDetailDto dto : list1) {
-            if("1".equals(dto.getLevel())){
+            if("3".equals(dto.getLevel())){
                 dto.setType("2");//轻微
-            }else if("2".equals(dto.getLevel())){
+            }else if("1".equals(dto.getLevel())){
                 dto.setType("3");//一般
             }else{
                 dto.setType("4");//严重

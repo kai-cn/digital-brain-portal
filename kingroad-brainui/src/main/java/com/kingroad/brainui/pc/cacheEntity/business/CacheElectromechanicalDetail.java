@@ -12,7 +12,7 @@ import lombok.Data;
 @RedisCacheData("CACHE_ELECTROMECHANICAL_DETAIL")
 public class CacheElectromechanicalDetail {
 
-    @ApiModelProperty("故障级别  [0:正常,1:轻微,2:一般,3:严重] ")
+    @ApiModelProperty("故障级别  [0:正常,1:一般,2:严重,3:轻微] ")
     @RedisCacheField(value = "level", type = RedisCacheFieldTypeEnum.FIELD)
     private String level;
 
