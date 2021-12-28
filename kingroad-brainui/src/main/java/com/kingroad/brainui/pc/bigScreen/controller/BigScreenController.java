@@ -225,16 +225,16 @@ public class BigScreenController {
                 .sorted(Comparator.comparing(x -> x.getRank()))
                 .filter(x -> x.getDuration().compareTo(new BigDecimal("0")) != 0)
                 .collect(Collectors.toList());
-        BigDecimal bigDecimal = new BigDecimal("0");
+        final BigDecimal[] bigDecimal = {new BigDecimal("0")};
         final Integer[] num = {0};
         collect.forEach(dto -> {
-            bigDecimal.add(dto.getDuration());
+            bigDecimal[0] = bigDecimal[0].add(dto.getDuration());
             if (dto.getDuration().compareTo(new BigDecimal("0")) == 1){
                 num[0]++;
             }
         });
         result.setYdList(collect);
-        result.setYdTotalTime(bigDecimal.toString());
+        result.setYdTotalTime(bigDecimal[0].toString());
         result.setYdTotalNum(num[0].toString());
         return JsonResult.ok(result);
     }
