@@ -29,4 +29,7 @@ public class BriefCarDto {
 
     @ApiModelProperty("服务区")
     private List<FlowListService> serviceFlowList = new ArrayList<>();
+
+    @ApiModelProperty("实得通行费前五路段")
+    private List<FeeListService> sectionFeeList = new ArrayList<>();
 }

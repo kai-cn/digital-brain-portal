@@ -24,8 +24,8 @@ public class CacheElectromechanicalDetail {
 	@ApiModelProperty("桩号")
 	private String stake;
 
-	@RedisCacheField
-    @ApiModelProperty("故障级别  [0:正常,1:一般,2:严重,3:轻微] ")
+    @ApiModelProperty("故障级别  [0:正常,3:轻微,1:一般,2:严重] ")
+    @RedisCacheField
     private String level;
 
     @RedisCacheField

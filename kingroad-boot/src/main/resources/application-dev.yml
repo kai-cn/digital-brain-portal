@@ -78,13 +78,13 @@ toll:
 forest: 
   variables: 
     rescueUrl: http://36.200.1.153:7890/JXRescueApi/index.php/Server
-    cameraUrl: http://36.200.1.148:8999
+    cameraUrl: http://36.107.100.107:8012
     crossMonitorUrl: http://36.200.1.151:7777
     txmapUrl: http://36.200.1.153:7890/ws/direction/v1/driving/
     apploginUrl: http://36.200.1.148:8030/sso
     hendaUrl: https://yhxt.jxgsgl.com:7031/8809/geoserver-pg/rest
     brainFlowRankUrl: http://36.200.1.148:8999/brainFlowRank
-    locationPlatformUrl: http://36.107.100.102:8030
+    locationPlatformUrl: http://36.200.0.115:8030
 
 tunnel: 
   flag: false
