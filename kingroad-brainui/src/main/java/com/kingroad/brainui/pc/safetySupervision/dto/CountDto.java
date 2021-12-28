@@ -1,5 +1,6 @@
 package com.kingroad.brainui.pc.safetySupervision.dto;
 
+import com.kingroad.brainui.pc.cacheEntity.toll.NewCacheTollFee;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalDto;
 import com.kingroad.brainui.pc.maintain.dto.MaintainDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollFeeDto;
@@ -22,5 +23,8 @@ public class CountDto {
 
     @ApiModelProperty("收费统计实体类")
     private TollFeeDto tollFeeDto;
+
+    @ApiModelProperty("收费统计新")
+    private NewCacheTollFee newCacheTollFee;
 
 }
