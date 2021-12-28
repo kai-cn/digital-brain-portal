@@ -12,11 +12,11 @@ import lombok.Data;
 public class CacheElectromechanicalCar {
 
     @ApiModelProperty("经度")
-    @RedisCacheField("lng")
+    @RedisCacheField("lng84")
     private String longitude;
 
     @ApiModelProperty("纬度")
-    @RedisCacheField("lat")
+    @RedisCacheField("lat84")
     private String latitude;
 
     @ApiModelProperty("角度")
