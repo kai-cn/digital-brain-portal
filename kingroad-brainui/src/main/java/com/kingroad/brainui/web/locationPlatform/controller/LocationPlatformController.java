@@ -20,7 +20,9 @@ import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.web.locationPlatform.client.LocationPlatformClient;
 import com.kingroad.brainui.web.locationPlatform.dto.WsDto;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
@@ -104,7 +106,8 @@ public class LocationPlatformController {
         param.put("id","");
         param.put("zdsbId","");
         param.put("carNo",dto.getCarNo());
-        param.put("uploadTimeBegin","");
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+        param.put("uploadTimeBegin",format.format(new Date()));
         param.put("uploadTimeEnd","");
         param.put("pageNumber","");
         param.put("pageSize","");
