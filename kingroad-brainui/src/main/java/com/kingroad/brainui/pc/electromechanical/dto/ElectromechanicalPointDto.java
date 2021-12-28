@@ -12,34 +12,43 @@ import lombok.NoArgsConstructor;
 @ApiModel(description = "故障点详情实体类")
 public class ElectromechanicalPointDto {
 
-    @ApiModelProperty("管理中心编码")
-    private String orgId;
+	@ApiModelProperty("故障id")
+	private String breakdownId;
 
-    @ApiModelProperty("管理中心名称")
-    private String orgName;
+	@ApiModelProperty("故障状态")
+	private String breakdownStatus;
 
-    @ApiModelProperty("设备id")
-    private String deviceId;
+	@ApiModelProperty("桩号")
+	private String stake;
 
-    @ApiModelProperty("设备名称")
-    private String deviceName;
+	@ApiModelProperty("管理中心编码")
+	private String orgId;
 
+	@ApiModelProperty("管理中心名称")
+	private String orgName;
+	
     @ApiModelProperty("故障级别  [0:正常,3:轻微,1:一般,2:严重] ")
     private String level;
 
-    @ApiModelProperty("路段名称")
-    private String sectionName;
+	@ApiModelProperty("设备id")
+	private String deviceId;
 
-    @ApiModelProperty("路段编码")
-    private String sectionCode;
+	@ApiModelProperty("设备名称")
+	private String deviceName;
 
-    @ApiModelProperty("经度")
-    private String longitude;
+	@ApiModelProperty("路段名称")
+	private String sectionName;
 
-    @ApiModelProperty("纬度")
-    private String latitude;
+	@ApiModelProperty("路段编码")
+	private String sectionCode;
 
-    @ApiModelProperty("状态 [0:未工作 1:工作中]")
-    private String status;
+	@ApiModelProperty("经度")
+	private String longitude;
+
+	@ApiModelProperty("纬度")
+	private String latitude;
+
+	@ApiModelProperty("状态 [0:未工作 1:工作中]")
+	private String status;
 
 }
