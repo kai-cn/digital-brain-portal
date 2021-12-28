@@ -138,9 +138,9 @@ public class WindowTollController {
         sortLane.addAll(out);
 
         tollOftenFlushDataDto.setLanesList(sortLane);
-        tollOftenFlushDataDto.setInLaneOpenNumber(Integer.parseInt(tollInfo.getInLaneOpenNumber()) + Integer.parseInt(tollInfo.getInLaneTJNumber()));
+        tollOftenFlushDataDto.setInLaneOpenNumber(Integer.parseInt(tollInfo.getInLaneOpenNumber()) );
         tollOftenFlushDataDto.setInLaneCloseNumber(Integer.parseInt(tollInfo.getInLaneCloseNumber()));
-        tollOftenFlushDataDto.setOutLaneOpenNumber(Integer.parseInt(tollInfo.getOutLaneOpenNumber()) + Integer.parseInt(tollInfo.getOutLaneTJNumber()));
+        tollOftenFlushDataDto.setOutLaneOpenNumber(Integer.parseInt(tollInfo.getOutLaneOpenNumber()) );
         tollOftenFlushDataDto.setOutLaneCloseNumber(Integer.parseInt(tollInfo.getOutLaneCloseNumber()));
         tollOftenFlushDataDto.setEtcLaneNumber(ETCNumber);
         tollOftenFlushDataDto.setMixtureLaneNumber(mixNumber);
