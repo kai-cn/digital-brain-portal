@@ -41,4 +41,15 @@ public interface LocationPlatformClient {
 	@Post(value = "${locationPlatformUrl}/postment/zdsbInfo/v1.0/getDeviceLiveAddr", timeout = 1000 * 5)
 	public JSONObject getDeviceLiveAddr(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 
+	/**
+	 *
+	 * 获取设备视频流
+	 *
+	 * @param header
+	 * @param param
+	 * @return
+	 */
+	@Post(value = "${locationPlatformUrl}/postment/hisGis/v1.0/getList", timeout = 1000 * 5)
+	public JSONObject gethisGis(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
+
 }

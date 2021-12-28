@@ -408,4 +408,7 @@ public interface ElectromechanicalConstant {
 	static final String CACHE_TOLL_YD_BD = "CACHE_TOLL_YD_BD";
 
 	static final String FLOW_CACHE = "FLOW_CACHE";
+
+	/** 实得通行费路段排名*/
+	static final String SECTION_FEE_REAL_RANK_CACHE = "SECTION_FEE_REAL_RANK_CACHE";
 }

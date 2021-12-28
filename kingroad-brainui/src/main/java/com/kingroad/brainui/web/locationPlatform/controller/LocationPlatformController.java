@@ -1,6 +1,9 @@
 package com.kingroad.brainui.web.locationPlatform.controller;
 
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.web.locationPlatform.dto.HisGisDto;
+import com.kingroad.brainui.web.locationPlatform.dto.LngLatDto;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -16,7 +19,10 @@ import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.web.locationPlatform.client.LocationPlatformClient;
 import com.kingroad.brainui.web.locationPlatform.dto.WsDto;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 /**
  * @Author: jiaokunpeng
@@ -88,6 +94,29 @@ public class LocationPlatformController {
             log.error("未知错误",e);
             return JsonResult.error("视频流获取失败");
         }
+    }
+    @GetMapping("/getHisGis")
+    @ApiOperation("获取轨迹")
+    public JsonResult<List<LngLatDto>> getEquipmentVideo(@Validated HisGisDto dto) {
+        TreeMap<String, Object> param = new TreeMap<>();
+        TreeMap<String, String> header = getHeader();
+        param.put("id","");
+        param.put("zdsbId","");
+        param.put("carNo",dto.getCarNo());
+        param.put("uploadTimeBegin","");
+        param.put("uploadTimeEnd","");
+        param.put("pageNumber","");
+        param.put("pageSize","");
+        List<LngLatDto> result = new ArrayList<>();
+
+        JSONObject json = locationPlatformClient.gethisGis(header, param);
+        JSONArray jsonArray = json.getJSONObject("data").getJSONArray("rows");
+        if (jsonArray == null){
+            return JsonResult.ok(result);
+        }
+        List<LngLatDto> lngLatDtos = jsonArray.toJavaList(LngLatDto.class);
+        List<LngLatDto> collect = lngLatDtos.stream().filter(lngLatDto -> lngLatDto.getLat84() != null).collect(Collectors.toList());
+        return JsonResult.ok(collect);
     }
 
     private TreeMap<String, String> getHeader() {
