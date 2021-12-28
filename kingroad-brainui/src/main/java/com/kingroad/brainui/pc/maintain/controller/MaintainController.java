@@ -1,44 +1,29 @@
 package com.kingroad.brainui.pc.maintain.controller;
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheElectromechanicalCar;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheElectromechanicalDetail;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheMaintainCar;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheMaintainDetail;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheRescueCar;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheRescueDetail;
+import com.kingroad.brainui.pc.cacheEntity.business.*;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.SafPointDto;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalPointDto;
-import com.kingroad.brainui.pc.maintain.dto.ElectromechanicalDetailDto;
-import com.kingroad.brainui.pc.maintain.dto.MaintainDetailDto;
-import com.kingroad.brainui.pc.maintain.dto.MaintainPointDto;
-import com.kingroad.brainui.pc.maintain.dto.PatrolCarDto;
-import com.kingroad.brainui.pc.maintain.dto.PatrolRouteDto;
+import com.kingroad.brainui.pc.maintain.dto.*;
 import com.kingroad.brainui.pc.safetySupervision.dto.RescueCarDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.RescueDetailDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.RescueDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.ReflectBeanUtil;
-
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.math.BigDecimal;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Api(tags = "pc底部详情")
@@ -249,46 +234,6 @@ public class MaintainController {
         for (String key : cacheListToMap.keySet()) {
             List<ElectromechanicalPointDto> list = ReflectBeanUtil.copyList(cacheListToMap.get(key), ElectromechanicalPointDto.class);
             pointList.addAll(list);
-        }
-        for (ElectromechanicalPointDto dto : pointList) {
-            if(dto.getDeviceId().equals("NCDGLZX20211206092871")){
-                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.000201));
-                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.000201));
-            }
-            if(dto.getDeviceId().equals("NCXGLZX20211206109560")){
-                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.100001));
-                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.100001));
-            }
-            if(dto.getDeviceId().equals("JDZGLZX20211206069266")){
-                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.100001));
-                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.100001));
-            }
-            if(dto.getDeviceId().equals("JDZGLZX20211206069993")){
-                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())-0.100001));
-                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())-0.100001));
-            }
-            if(dto.getDeviceId().equals("NCDGLZX20211206093533")){
-                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.100001));
-                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.100001));
-            }
-            if(dto.getDeviceId().equals("NCDGLZX20211206097020")){
-                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.100001));
-                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.100001));
-            }
-            if(dto.getDeviceId().equals("GZGLZX20211207162845")){
-                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.100001));
-                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.100001));
-            }
-            if(dto.getDeviceId().equals("GZGLZX20211207153838")){
-                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.105001));
-                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.108001));
-            }
-            if(dto.getDeviceId().equals("GZGLZX20211207154348")){
-                dto.setLatitude(String.valueOf(Double.parseDouble(dto.getLatitude())+0.000331));
-            }
-            if(dto.getDeviceId().equals("GZGLZX20211207154892")){
-                dto.setLongitude(String.valueOf(Double.parseDouble(dto.getLongitude())+0.000221));
-            }
         }
         return pointList;
     }
