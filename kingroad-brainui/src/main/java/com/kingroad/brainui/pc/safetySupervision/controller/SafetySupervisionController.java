@@ -75,6 +75,7 @@ public class SafetySupervisionController {
 			log.error("getSafetySupervisionDto():", e.getMessage());
 		}
 		if(BeanUtil.isEmpty(cache)){
+			result = new SafetySupervisionDto("--","--","--","--");
 			return result;
 		}
 		ReflectBeanUtil.copy(cache, result);
@@ -108,8 +109,14 @@ public class SafetySupervisionController {
 			cache3 = new CacheElectromechanical(new EleStatisticsDto(),new EleBreakdownDetailDto());
 			log.error("getElectromechanicalDto():", e.getMessage());
 		}
-		result3.setStatistics(cache3.getStatistics());
-		result3.setBreakdownDetail(breakdownDetail());
+		EleStatisticsDto statistics = cache3.getStatistics();
+		EleBreakdownDetailDto eleBreakdownDetailDto = breakdownDetail();
+		if(BeanUtil.isEmpty(statistics) || BeanUtil.isEmpty(eleBreakdownDetailDto)){
+			statistics = new EleStatisticsDto("0","0","0");
+			eleBreakdownDetailDto = new EleBreakdownDetailDto("0","0","0");
+		}
+		result3.setStatistics(statistics);
+		result3.setBreakdownDetail(eleBreakdownDetailDto);
 		return result3;
 	}
 
@@ -123,13 +130,13 @@ public class SafetySupervisionController {
 			cache5 = new NewCacheTollFee();
 			log.error("getNewCacheTollFee():", e.getMessage());
 		}
-		newCacheTollFee.setAsYesterdayObtain(Optional.ofNullable(cache5.getAsYesterdayObtain()).orElse("17.2"));
-		newCacheTollFee.setCompletionTaskRate(Optional.ofNullable(cache5.getCompletionTaskRate()).orElse("89"));
-		newCacheTollFee.setInsureFee(Optional.ofNullable(cache5.getInsureFee()).orElse("175"));
-		newCacheTollFee.setLastYearPeriodFee(Optional.ofNullable(cache5.getLastYearPeriodFee()).orElse("110999"));
-		newCacheTollFee.setStriveFee(Optional.ofNullable(cache5.getStriveFee()).orElse("177"));
-		newCacheTollFee.setYesterdayObtainFee(Optional.ofNullable(cache5.getYesterdayObtainFee()).orElse("17.2"));
-		newCacheTollFee.setYoy(Optional.ofNullable(cache5.getYoy()).orElse("6.8"));
+		newCacheTollFee.setAsYesterdayObtain(Optional.ofNullable(cache5.getAsYesterdayObtain()).orElse("0"));
+		newCacheTollFee.setCompletionTaskRate(Optional.ofNullable(cache5.getCompletionTaskRate()).orElse("0"));
+		newCacheTollFee.setInsureFee(Optional.ofNullable(cache5.getInsureFee()).orElse("0"));
+		newCacheTollFee.setLastYearPeriodFee(Optional.ofNullable(cache5.getLastYearPeriodFee()).orElse("0"));
+		newCacheTollFee.setStriveFee(Optional.ofNullable(cache5.getStriveFee()).orElse("0"));
+		newCacheTollFee.setYesterdayObtainFee(Optional.ofNullable(cache5.getYesterdayObtainFee()).orElse("0"));
+		newCacheTollFee.setYoy(Optional.ofNullable(cache5.getYoy()).orElse("0"));
 		return newCacheTollFee;
 	}
 
