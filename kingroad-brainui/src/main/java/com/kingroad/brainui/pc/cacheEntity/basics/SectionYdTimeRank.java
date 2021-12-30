@@ -42,9 +42,12 @@ public class SectionYdTimeRank {
     @RedisCacheField("sectionCode")
     private String sectionCode;
 
-    @ApiModelProperty("今日拥堵总时长[1.30 1小时30分钟]")
+    @ApiModelProperty("今日拥堵总时长/分钟")
     @RedisCacheField("duration")
     private BigDecimal duration;
+
+    @ApiModelProperty("今日拥堵总时长[1.30 1小时30分钟]")
+    private String durationString;
 
     @ApiModelProperty("当前拥堵时长排名")
     @RedisCacheField("rank")

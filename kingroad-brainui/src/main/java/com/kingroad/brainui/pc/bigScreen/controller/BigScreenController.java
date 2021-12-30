@@ -233,17 +233,17 @@ public class BigScreenController {
             if (dto.getDuration().compareTo(new BigDecimal("0")) == 1){
                 num[0]++;
             }
-            dto.setDuration(getHM(dto.getDuration()));
+            dto.setDurationString(getHM(dto.getDuration()));
         });
         result.setYdList(collect);
-        result.setYdTotalTime(getHM(bigDecimal[0]).toString());
+        result.setYdTotalTime(bigDecimal[0].divide(new BigDecimal("60"),2,BigDecimal.ROUND_DOWN).toString());
         result.setYdTotalNum(num[0].toString());
         return JsonResult.ok(result);
     }
 
-    public BigDecimal getHM(BigDecimal num){
+    public String getHM(BigDecimal num){
         String hour = num.divide(new BigDecimal("60"), 0, BigDecimal.ROUND_DOWN).toString();
         String minute = num.remainder(new BigDecimal("60")).toString();
-        return new BigDecimal(hour+"."+minute);
+        return "0".equals(hour)?minute+"分钟":hour+"小时"+minute+"分钟";
     }
 }
