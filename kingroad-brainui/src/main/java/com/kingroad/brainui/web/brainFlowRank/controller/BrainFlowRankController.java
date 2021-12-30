@@ -461,9 +461,6 @@ public class BrainFlowRankController {
 				default:
 					throw new Exception();
 			}
-			log.debug(resource.toJSONString());
-			System.out.println("-------------------------------------------------------------------------------------------------");
-			System.out.println(resource.toJSONString());
 			if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) {
 				return JsonResult.error(resource.getString("msg"));
 			}
