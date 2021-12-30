@@ -56,9 +56,9 @@ public class ScreenTollController {
             TollScreenInfoDto tollScreenInfoDto = new TollScreenInfoDto();
             TollStateCache tollCache = cacheToMap.get(key);
             //“11”为正常，正常关闭个数加0，其余加1
-            if (tollageCloseMap.get(key) != null) {
+            if (tollageCloseMap.get(cacheToMap.get(key).getTollCode()) != null) {
 //                tollScreenInfoDto.setCloseType(tollageCloseMap.get(key).getCloseType());
-                String tollCloseType = tollCloseType(tollInfoMap, key, tollLaneListMap);
+                String tollCloseType = tollCloseType(tollInfoMap, cacheToMap.get(key).getTollCode(), tollLaneListMap);
                 tollScreenInfoDto.setCloseType(tollCloseType);
                 if (!tollCloseType.equals("11")) {
                     closeCount++;
@@ -132,6 +132,9 @@ public class ScreenTollController {
 
     //关闭类型（00：出入口关闭，01：入口关闭；10：出口关闭；11：正常）
     private String tollCloseType(Map<String, CacheTollInfo> tollInfoMap, String key, Map<String, List<TollLaneDto>> cacheListMap) {
+        if(key.equals("G0060360280040")){
+            System.out.println(1111111);
+        }
         List<TollLaneDto> tollLaneList = cacheListMap.get(key);
         int count = 0;
         if (tollLaneList != null) {
@@ -325,20 +328,20 @@ public class ScreenTollController {
 //
 //        return JsonResult.ok(tollFeeDto);
 //    }
-    @GetMapping("/tollBusiness")
-    @ApiOperation("收费业务")
-    public JsonResult<NewTollFeeDto> tollBusiness() {
-        NewCacheTollFee cache = RedisCacheConvertUtils.getCache(NewCacheTollFee.class);
-
-        NewTollFeeDto newTollFeeDto = new NewTollFeeDto();
-        newTollFeeDto.setAsYesterdayObtain(cache.getAsYesterdayObtain());
-        newTollFeeDto.setCompletionTaskRate(cache.getCompletionTaskRate()+"%");
-        newTollFeeDto.setInsureFee(cache.getInsureFee());
-        newTollFeeDto.setLastYearPeriodFee(cache.getLastYearPeriodFee());
-        newTollFeeDto.setStriveFee(cache.getStriveFee());
-        newTollFeeDto.setYesterdayObtainFee(cache.getYesterdayObtainFee());
-        newTollFeeDto.setYoy(cache.getYoy()+"%");
-
-        return JsonResult.ok(newTollFeeDto);
-    }
+//    @GetMapping("/tollBusiness")
+//    @ApiOperation("收费业务")
+//    public JsonResult<NewTollFeeDto> tollBusiness() {
+//        NewCacheTollFee cache = RedisCacheConvertUtils.getCache(NewCacheTollFee.class);
+//
+//        NewTollFeeDto newTollFeeDto = new NewTollFeeDto();
+//        newTollFeeDto.setAsYesterdayObtain(cache.getAsYesterdayObtain());
+//        newTollFeeDto.setCompletionTaskRate(cache.getCompletionTaskRate()+"%");
+//        newTollFeeDto.setInsureFee(cache.getInsureFee());
+//        newTollFeeDto.setLastYearPeriodFee(cache.getLastYearPeriodFee());
+//        newTollFeeDto.setStriveFee(cache.getStriveFee());
+//        newTollFeeDto.setYesterdayObtainFee(cache.getYesterdayObtainFee());
+//        newTollFeeDto.setYoy(cache.getYoy()+"%");
+//
+//        return JsonResult.ok(newTollFeeDto);
+//    }
 }
