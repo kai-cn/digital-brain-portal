@@ -8,10 +8,14 @@ import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
 import com.kingroad.brainui.tool.cache.enums.RedisCacheFieldTypeEnum;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @ApiModel(description = "养护数据统计")
+@AllArgsConstructor
+@NoArgsConstructor
 @RedisCacheData("CACHE_MAINTAIN")
 public class CacheMaintain {
 

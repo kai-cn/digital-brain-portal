@@ -1,8 +1,8 @@
 package com.kingroad.brainui.pc.safetySupervision.controller;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.kingroad.brainui.pc.cacheEntity.business.*;
-import com.kingroad.brainui.pc.cacheEntity.business.inside.EleBreakdownDetailDto;
-import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollFee;
+import com.kingroad.brainui.pc.cacheEntity.business.inside.*;
 import com.kingroad.brainui.pc.cacheEntity.toll.NewCacheTollFee;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalDto;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalPointDto;
@@ -35,31 +35,17 @@ public class SafetySupervisionController {
 
 	@GetMapping("/count")
 	@ApiOperation("pc底部数据统计/大屏左侧安监车辆救援/大屏右侧土建养护数据")
-	public JsonResult<CountDto> getSafetySupervision() {
+	public JsonResult<CountDto> getCount() {
 		CountDto countDto = new CountDto();
-		SafetySupervisionDto result = new SafetySupervisionDto();
-		MaintainDto result2 = new MaintainDto();
-		ElectromechanicalDto result3 = new ElectromechanicalDto();
+		SafetySupervisionDto result = getSafetySupervisionDto();
+		MaintainDto result2 = getMaintainDto();
+		ElectromechanicalDto result3 = getElectromechanicalDto();
+		//新收费业务
+		NewCacheTollFee newCacheTollFee = getNewCacheTollFee();
+
+		/*//旧收费业务
 		TollFeeDto tollFeeDto = new TollFeeDto();
-		NewCacheTollFee newCacheTollFee = new NewCacheTollFee();
-
-		CacheSafetySupervision cache = RedisCacheConvertUtils.getCache(CacheSafetySupervision.class);
-		CacheMaintain cache2 = RedisCacheConvertUtils.getCache(CacheMaintain.class);
-		CacheElectromechanical cache3 = RedisCacheConvertUtils.getCache(CacheElectromechanical.class);
 		CacheTollFee cache4 = RedisCacheConvertUtils.getCache(CacheTollFee.class);
-		NewCacheTollFee cache5 = RedisCacheConvertUtils.getCache(NewCacheTollFee.class);
-
-		ReflectBeanUtil.copy(cache, result);
-
-		result2.setStatistics(cache2.getStatistics());
-		result2.setRoad(cache2.getRoad());
-		result2.setBridge(cache2.getBridge());
-		result2.setTunnel(cache2.getTunnel());
-
-		result3.setStatistics(cache3.getStatistics());
-//		result3.setBreakdownDetail(cache3.getBreakdownDetail());
-		result3.setBreakdownDetail(breakdownDetail());
-
 		tollFeeDto.setYesterdayFee(Optional.ofNullable(cache4.getYesterdayFee().toString()).orElse("0"));
 		tollFeeDto.setTollTop1(Optional.ofNullable(cache4.getTollTop1()).orElse(""));
 		tollFeeDto.setTollTop1Fee(Optional.ofNullable(cache4.getTollTop1Fee().toString()).orElse("0"));
@@ -67,8 +53,76 @@ public class SafetySupervisionController {
 		tollFeeDto.setSectionTop1Fee(Optional.ofNullable(cache4.getSectionTop1Fee().toString()).orElse("0"));
 		tollFeeDto.setEtcFee(Optional.ofNullable(cache4.getEtcFee().toString()).orElse("0"));
 		tollFeeDto.setOtherFee(Optional.ofNullable(cache4.getOtherFee().toString()).orElse("0"));
-		tollFeeDto.setUpOrDown(Optional.ofNullable(cache4.getUpOrDown().toString()).orElse("0%"));
+		tollFeeDto.setUpOrDown(Optional.ofNullable(cache4.getUpOrDown().toString()).orElse("0%"));*/
 
+		countDto.setSafetySupervisionDto(result);
+		countDto.setMaintainDto(result2);
+		countDto.setElectromechanicalDto(result3);
+		countDto.setTollFeeDto(new TollFeeDto());
+		countDto.setNewCacheTollFee(newCacheTollFee);
+
+		return JsonResult.ok(countDto);
+	}
+
+	//安监统计
+	private SafetySupervisionDto getSafetySupervisionDto(){
+		SafetySupervisionDto result = new SafetySupervisionDto();
+		CacheSafetySupervision cache = null;
+		try {
+			cache = RedisCacheConvertUtils.getCache(CacheSafetySupervision.class);
+		} catch (Exception e) {
+			cache = new CacheSafetySupervision();
+			log.error("getSafetySupervisionDto():", e.getMessage());
+		}
+		if(BeanUtil.isEmpty(cache)){
+			return result;
+		}
+		ReflectBeanUtil.copy(cache, result);
+		return result;
+	}
+
+	//养护统计
+	private MaintainDto getMaintainDto(){
+		MaintainDto result2 = new MaintainDto();
+		CacheMaintain cache2 = null;
+		try {
+			cache2 = RedisCacheConvertUtils.getCache(CacheMaintain.class);
+		} catch (Exception e) {
+			cache2 = new CacheMaintain(new MainStatisticsDto(),new MainRoadDto(),new MainClassDto(),new MainClassDto());
+			log.error("getMaintainDto():", e.getMessage());
+		}
+		result2.setStatistics(cache2.getStatistics());
+		result2.setRoad(cache2.getRoad());
+		result2.setBridge(cache2.getBridge());
+		result2.setTunnel(cache2.getTunnel());
+		return result2;
+	}
+
+	//机电统计
+	private ElectromechanicalDto getElectromechanicalDto(){
+		ElectromechanicalDto result3 = new ElectromechanicalDto();
+		CacheElectromechanical cache3 = null;
+		try {
+			cache3 = RedisCacheConvertUtils.getCache(CacheElectromechanical.class);
+		} catch (Exception e) {
+			cache3 = new CacheElectromechanical(new EleStatisticsDto(),new EleBreakdownDetailDto());
+			log.error("getElectromechanicalDto():", e.getMessage());
+		}
+		result3.setStatistics(cache3.getStatistics());
+		result3.setBreakdownDetail(breakdownDetail());
+		return result3;
+	}
+
+	//新收费业务统计
+	private NewCacheTollFee getNewCacheTollFee(){
+		NewCacheTollFee newCacheTollFee = new NewCacheTollFee();
+		NewCacheTollFee cache5 = null;
+		try {
+			cache5 = RedisCacheConvertUtils.getCache(NewCacheTollFee.class);
+		} catch (Exception e) {
+			cache5 = new NewCacheTollFee();
+			log.error("getNewCacheTollFee():", e.getMessage());
+		}
 		newCacheTollFee.setAsYesterdayObtain(Optional.ofNullable(cache5.getAsYesterdayObtain()).orElse("17.2"));
 		newCacheTollFee.setCompletionTaskRate(Optional.ofNullable(cache5.getCompletionTaskRate()).orElse("89"));
 		newCacheTollFee.setInsureFee(Optional.ofNullable(cache5.getInsureFee()).orElse("175"));
@@ -76,14 +130,7 @@ public class SafetySupervisionController {
 		newCacheTollFee.setStriveFee(Optional.ofNullable(cache5.getStriveFee()).orElse("177"));
 		newCacheTollFee.setYesterdayObtainFee(Optional.ofNullable(cache5.getYesterdayObtainFee()).orElse("17.2"));
 		newCacheTollFee.setYoy(Optional.ofNullable(cache5.getYoy()).orElse("6.8"));
-
-		countDto.setSafetySupervisionDto(result);
-		countDto.setMaintainDto(result2);
-		countDto.setElectromechanicalDto(result3);
-		countDto.setTollFeeDto(tollFeeDto);
-		countDto.setNewCacheTollFee(newCacheTollFee);
-
-		return JsonResult.ok(countDto);
+		return newCacheTollFee;
 	}
 
 	private EleBreakdownDetailDto breakdownDetail() {
