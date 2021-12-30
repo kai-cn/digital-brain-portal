@@ -724,7 +724,7 @@ public class PcRealTimeTrafficController {
 							info.setStateName(stateName);
 							info.setStartAddress(jsonObject.getString("semantic"));
 							info.setEndAddress(jsonObject.getString("congestTailDesc"));
-							Double distance = Double.valueOf(jsonObject.getString("congestIndex")) * 1000;
+							Double distance = Double.valueOf(jsonObject.getString("congestLength")) * 1000;
 							info.setDistance(distance.toString());
 							info.setSpeed(new BigDecimal(jsonObject.getString("speed")));
 							info.setDurationMin(jsonObject.getString("congestDuration"));
