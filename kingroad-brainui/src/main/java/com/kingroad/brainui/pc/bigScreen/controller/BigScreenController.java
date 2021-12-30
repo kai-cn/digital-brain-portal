@@ -228,14 +228,22 @@ public class BigScreenController {
         final BigDecimal[] bigDecimal = {new BigDecimal("0")};
         final Integer[] num = {0};
         collect.forEach(dto -> {
+            /*dto.setDuration(dto.getDuration().multiply(new BigDecimal("60")).setScale(0,BigDecimal.ROUND_DOWN));*/
             bigDecimal[0] = bigDecimal[0].add(dto.getDuration());
             if (dto.getDuration().compareTo(new BigDecimal("0")) == 1){
                 num[0]++;
             }
+            dto.setDuration(getHM(dto.getDuration()));
         });
         result.setYdList(collect);
-        result.setYdTotalTime(bigDecimal[0].toString());
+        result.setYdTotalTime(getHM(bigDecimal[0]).toString());
         result.setYdTotalNum(num[0].toString());
         return JsonResult.ok(result);
+    }
+
+    public BigDecimal getHM(BigDecimal num){
+        String hour = num.divide(new BigDecimal("60"), 0, BigDecimal.ROUND_DOWN).toString();
+        String minute = num.remainder(new BigDecimal("60")).toString();
+        return new BigDecimal(hour+"."+minute);
     }
 }
