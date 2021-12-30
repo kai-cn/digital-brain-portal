@@ -724,7 +724,8 @@ public class PcRealTimeTrafficController {
 							info.setStateName(stateName);
 							info.setStartAddress(jsonObject.getString("semantic"));
 							info.setEndAddress(jsonObject.getString("congestTailDesc"));
-							Double distance = Double.valueOf(jsonObject.getString("congestLength")) * 1000;
+
+							BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).multiply(new BigDecimal(1000)).setScale(2, BigDecimal.ROUND_HALF_UP);
 							info.setDistance(distance.toString());
 							info.setSpeed(new BigDecimal(jsonObject.getString("speed")));
 							info.setDurationMin(jsonObject.getString("congestDuration"));
@@ -761,7 +762,7 @@ public class PcRealTimeTrafficController {
 		}).map(key -> {
 			JSONObject jsonObject = bdYdJson.getJSONObject(key);
 			// 拥堵长度单位m
-			Double distance = Double.valueOf(jsonObject.getString("congestLength")) * 1000;
+			BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).multiply(new BigDecimal(1000)).setScale(2, BigDecimal.ROUND_HALF_UP);
 			// 拥堵趋势,百度文档：额外状态信息
 			String trendStr = jsonObject.getString("extraEventStatus");
 			// 格式化数据
