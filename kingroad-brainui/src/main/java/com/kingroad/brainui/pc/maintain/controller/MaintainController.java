@@ -194,7 +194,7 @@ public class MaintainController {
 
     private void foramtLonLat(List<ElectromechanicalDetailDto> result) {
     	Set<String> lonLatSet = new HashSet<>();
-    	BigDecimal base = new BigDecimal(0.1);
+    	BigDecimal base = new BigDecimal(0.0001);
 		result.forEach(e -> {
 			String lonlat = lonlat(lonLatSet, e.getLongitude(), e.getLatitude(), base);
 			String[] split = lonlat.split(",");

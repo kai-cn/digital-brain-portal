@@ -11,7 +11,7 @@ import lombok.Data;
  */
 @Data
 public class ElectricalMaintenanceDetailVo {
-	
+
 	// 故障
 	private String breakdownId;
 	// 故障状态
@@ -38,5 +38,9 @@ public class ElectricalMaintenanceDetailVo {
 	private String level;
 	// 桩号
 	private String stake;
-	
+	// 方向
+	private String direction;
+	// 方向名称
+	private String directionName;
+
 }
