@@ -75,7 +75,7 @@ public class SafetySupervisionController {
 			log.error("getSafetySupervisionDto():", e.getMessage());
 		}
 		if(BeanUtil.isEmpty(cache)){
-			result = new SafetySupervisionDto("--","--","--","--");
+			result = new SafetySupervisionDto("","","","");
 			return result;
 		}
 		ReflectBeanUtil.copy(cache, result);
@@ -112,7 +112,7 @@ public class SafetySupervisionController {
 		EleStatisticsDto statistics = cache3.getStatistics();
 		EleBreakdownDetailDto eleBreakdownDetailDto = breakdownDetail();
 		if(BeanUtil.isEmpty(statistics) || BeanUtil.isEmpty(eleBreakdownDetailDto)){
-			statistics = new EleStatisticsDto("0","0","0");
+			statistics = new EleStatisticsDto("","","");
 			eleBreakdownDetailDto = new EleBreakdownDetailDto("0","0","0");
 		}
 		result3.setStatistics(statistics);
