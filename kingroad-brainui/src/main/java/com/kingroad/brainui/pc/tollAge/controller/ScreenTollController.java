@@ -322,20 +322,20 @@ public class ScreenTollController {
 //
 //        return JsonResult.ok(tollFeeDto);
 //    }
-    @GetMapping("/tollBusiness")
-    @ApiOperation("收费业务")
-    public JsonResult<NewTollFeeDto> tollBusiness() {
-        NewCacheTollFee cache = RedisCacheConvertUtils.getCache(NewCacheTollFee.class);
-
-        NewTollFeeDto newTollFeeDto = new NewTollFeeDto();
-        newTollFeeDto.setAsYesterdayObtain(cache.getAsYesterdayObtain());
-        newTollFeeDto.setCompletionTaskRate(cache.getCompletionTaskRate()+"%");
-        newTollFeeDto.setInsureFee(cache.getInsureFee());
-        newTollFeeDto.setLastYearPeriodFee(cache.getLastYearPeriodFee());
-        newTollFeeDto.setStriveFee(cache.getStriveFee());
-        newTollFeeDto.setYesterdayObtainFee(cache.getYesterdayObtainFee());
-        newTollFeeDto.setYoy(cache.getYoy()+"%");
-
-        return JsonResult.ok(newTollFeeDto);
-    }
+//    @GetMapping("/tollBusiness")
+//    @ApiOperation("收费业务")
+//    public JsonResult<NewTollFeeDto> tollBusiness() {
+//        NewCacheTollFee cache = RedisCacheConvertUtils.getCache(NewCacheTollFee.class);
+//
+//        NewTollFeeDto newTollFeeDto = new NewTollFeeDto();
+//        newTollFeeDto.setAsYesterdayObtain(cache.getAsYesterdayObtain2());
+//        newTollFeeDto.setCompletionTaskRate(cache.getCompletionTaskRate()+"%");
+//        newTollFeeDto.setInsureFee(cache.getInsureFee());
+//        newTollFeeDto.setLastYearPeriodFee(cache.getLastYearPeriodFee());
+//        newTollFeeDto.setStriveFee(cache.getStriveFee());
+//        newTollFeeDto.setYesterdayObtainFee(cache.getYesterdayObtainFee());
+//        newTollFeeDto.setYoy(cache.getYoy()+"%");
+//
+//        return JsonResult.ok(newTollFeeDto);
+//    }
 }

@@ -29,12 +29,12 @@ public class NewCacheTollFee {
     private String yoy;
 
     @ApiModelProperty("2021全年实得")
-    @RedisCacheField(value = "asYesterdayObtain2021", type = RedisCacheFieldTypeEnum.FIELD)
-    private String asYesterdayObtain2021;
+    @RedisCacheField(value = "asYearObtain2021", type = RedisCacheFieldTypeEnum.FIELD)
+    private String asYearObtain2021;
 
     @ApiModelProperty("2022年累计实得")
-    @RedisCacheField(value = "asYesterdayObtain2022", type = RedisCacheFieldTypeEnum.FIELD)
-    private String asYesterdayObtain2022;
+    @RedisCacheField(value = "asYesterdayObtain", type = RedisCacheFieldTypeEnum.FIELD)
+    private String asYesterdayObtain;
 
     @ApiModelProperty("任务完成百分比")
     @RedisCacheField(value = "completionTaskRate2021", type = RedisCacheFieldTypeEnum.FIELD)
