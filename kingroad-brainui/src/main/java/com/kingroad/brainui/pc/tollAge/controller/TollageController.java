@@ -83,7 +83,7 @@ public class TollageController {
         List<String> time = Lists.newArrayList();
         String[] months = {"01","02","03","04","05","06","07","08","09","10","11","12"};
 
-        JSONArray yearlyCacheJsonArray = cache.getJsonArrByHashCache(ElectromechanicalConstant.FLOW_CACHE, "YEARLY_CACHE");
+        JSONArray yearlyCacheJsonArray = Optional.ofNullable(cache.getJsonArrByHashCache(ElectromechanicalConstant.FLOW_CACHE, "YEARLY_CACHE")).orElse(new JSONArray());
 
         for (int i=0; i<12; i++) {
             time.add(months[i]+"月");
