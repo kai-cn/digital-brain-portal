@@ -123,15 +123,16 @@ public class SafetySupervisionController {
 	//新收费业务统计
 	private NewCacheTollFee getNewCacheTollFee(){
 		NewCacheTollFee newCacheTollFee = new NewCacheTollFee();
-		NewCacheTollFee cache5 = null;
+		NewCacheTollFee cache5;
 		try {
 			cache5 = RedisCacheConvertUtils.getCache(NewCacheTollFee.class);
 		} catch (Exception e) {
 			cache5 = new NewCacheTollFee();
 			log.error("getNewCacheTollFee():", e.getMessage());
 		}
+		newCacheTollFee.setAsYearObtain2021(Optional.ofNullable(cache5.getAsYearObtain2021()).orElse("5054"));
 		newCacheTollFee.setAsYesterdayObtain(Optional.ofNullable(cache5.getAsYesterdayObtain()).orElse("0"));
-		newCacheTollFee.setCompletionTaskRate(Optional.ofNullable(cache5.getCompletionTaskRate()).orElse("0"));
+		newCacheTollFee.setCompletionTaskRate2021(Optional.ofNullable(cache5.getCompletionTaskRate2021()).orElse("99.87"));
 		newCacheTollFee.setInsureFee(Optional.ofNullable(cache5.getInsureFee()).orElse("0"));
 		newCacheTollFee.setLastYearPeriodFee(Optional.ofNullable(cache5.getLastYearPeriodFee()).orElse("0"));
 		newCacheTollFee.setStriveFee(Optional.ofNullable(cache5.getStriveFee()).orElse("0"));

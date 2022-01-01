@@ -67,10 +67,7 @@ public class ScreenTollController {
                 tollScreenInfoDto.setCloseType("11");
             }
 
-            /*Optional<CacheTollageCloseTotal> nullableObj = Optional.ofNullable(tollageCloseMap.get(key));
-            CacheTollageCloseTotal defaultObj = new CacheTollageCloseTotal();
-            defaultObj.setCloseType("11");
-            tollScreenInfoDto.setCloseType(nullableObj.orElse(defaultObj).getCloseType());*/
+
 
             //设置收费站的拥堵类型
             String tollCode = tollCache.getTollCode();
@@ -132,9 +129,6 @@ public class ScreenTollController {
 
     //关闭类型（00：出入口关闭，01：入口关闭；10：出口关闭；11：正常）
     private String tollCloseType(Map<String, CacheTollInfo> tollInfoMap, String key, Map<String, List<TollLaneDto>> cacheListMap) {
-        if(key.equals("G0060360280040")){
-            System.out.println(1111111);
-        }
         List<TollLaneDto> tollLaneList = cacheListMap.get(key);
         int count = 0;
         if (tollLaneList != null) {
@@ -334,7 +328,7 @@ public class ScreenTollController {
 //        NewCacheTollFee cache = RedisCacheConvertUtils.getCache(NewCacheTollFee.class);
 //
 //        NewTollFeeDto newTollFeeDto = new NewTollFeeDto();
-//        newTollFeeDto.setAsYesterdayObtain(cache.getAsYesterdayObtain());
+//        newTollFeeDto.setAsYesterdayObtain(cache.getAsYesterdayObtain2());
 //        newTollFeeDto.setCompletionTaskRate(cache.getCompletionTaskRate()+"%");
 //        newTollFeeDto.setInsureFee(cache.getInsureFee());
 //        newTollFeeDto.setLastYearPeriodFee(cache.getLastYearPeriodFee());
