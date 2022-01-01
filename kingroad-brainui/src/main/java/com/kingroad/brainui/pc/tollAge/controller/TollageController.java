@@ -19,9 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
-import java.text.DecimalFormat;
 import java.util.*;
-import java.util.stream.Stream;
 
 @Slf4j
 @Api(tags = "收費站出入口流量信息")
@@ -41,7 +39,7 @@ public class TollageController {
         List<String> compareLastDay = Lists.newArrayList();
         List<String> compareLastYear = Lists.newArrayList();
         List<String> time = Lists.newArrayList();
-        JSONObject dailyCacheJson = cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "DAILY_CACHE");
+        JSONObject dailyCacheJson = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "DAILY_CACHE")).orElse(new JSONObject());
 
         String dayPercent = dailyCacheJson.getString("dayPercent");
         Integer lastDayFlow = dailyCacheJson.getInteger("lastDayFlow");
@@ -127,7 +125,7 @@ public class TollageController {
         Integer lastMonthTotal;
         String monthTotalPercent;
 
-        JSONObject monthlyCache = cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "MONTHLY_CACHE");
+        JSONObject monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "MONTHLY_CACHE")).orElse(new JSONObject());
         monthTotalPercent = monthlyCache.getString("monthTotalPercent");
         lastMonthTotal = monthlyCache.getInteger("lastMonthTotal");
         JSONArray jsonArray = monthlyCache.getJSONArray("dayFlows");
@@ -174,7 +172,7 @@ public class TollageController {
         Integer lastMonthTotal;
         String monthTotalPercent;
 
-        JSONObject monthlyCache = cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "MONTHLY_CACHE");
+        JSONObject monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "MONTHLY_CACHE")).orElse(new JSONObject());
         monthTotalPercent = monthlyCache.getString("monthTotalPercent");
         lastMonthTotal = monthlyCache.getInteger("lastMonthTotal");
         JSONArray jsonArray = monthlyCache.getJSONArray("dayFlows");
@@ -210,7 +208,7 @@ public class TollageController {
         TodayTollFlowSummaryDto result = new TodayTollFlowSummaryDto();
         List<Integer> todayDayTollFlow = Lists.newArrayList();
         List<String> time = Lists.newArrayList();
-        JSONObject dailyCacheJson = cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "DAILY_CACHE");
+        JSONObject dailyCacheJson = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "DAILY_CACHE")).orElse(new JSONObject());
 
         JSONArray hourFlows = dailyCacheJson.getJSONArray("hourFlows");
         hourFlows.stream().forEach(hourFlow -> {
