@@ -420,7 +420,9 @@ public class PcVideoCloudController {
                 if (jsonByHashCache == null || jsonByHashCache.isEmpty()){
                     continue;
                 }
-                String videoName = jsonByHashCache.getString("name");
+                String regex1 = "([\\s\\S]*)收费站";
+                String regex2 = "([\\s\\S]*)隧道";
+                String videoName = jsonByHashCache.getString("name").replaceAll(regex1,"").replaceAll(regex2,"");
                 String cameraType = jsonByHashCache.getString("cameraType");
                 String status = jsonByHashCache.getString("status");
                 dto.setCameraType(cameraType);
