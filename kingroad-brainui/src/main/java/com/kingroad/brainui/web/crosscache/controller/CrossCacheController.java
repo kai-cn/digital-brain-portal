@@ -1314,10 +1314,12 @@ public class CrossCacheController {
 			monitorAreaInfoDto.setName(source.getName());
 			monitorAreaInfoDto.setSort(source.getSort());
 			for (ServiceAreaInfoDto serviceAreaInfoDto : serviceAreaInfos) {
+                JSONObject jsonObject;
 				if("".equals(serviceAreaInfoDto.getCode()) || serviceAreaInfoDto.getCode() == null){
-					continue;
-				}
-				JSONObject jsonObject = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_SERVICE_HIK_RESOURCE, serviceAreaInfoDto.getCode());
+                    jsonObject = new JSONObject();
+				}else {
+                    jsonObject = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_SERVICE_HIK_RESOURCE, serviceAreaInfoDto.getCode());
+                }
 				String camarStrs;
 				if (source.name().equals("inOutMonitorResource")){
 					String inMonitorResource = jsonObject.getString("gateInResource");
