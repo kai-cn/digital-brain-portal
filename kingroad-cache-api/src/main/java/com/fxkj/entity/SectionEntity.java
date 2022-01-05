@@ -5,10 +5,12 @@ import java.math.BigDecimal;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@ToString
 public class SectionEntity {
 
 	//路线编码
@@ -25,20 +27,8 @@ public class SectionEntity {
 	private String sectionCode;
 	//拥堵当日时长
 	private BigDecimal duration;
+	//拥堵最长长度
+	private BigDecimal maxCongestLength;
 	//拥堵时长排名
 	private int rank;
-	
-	public boolean isMyRoad(String roadCode) {
-		if(roadCode == null || "".equals(roadCode.trim())) {
-			return false;
-		}
-		return roadCode.equals(this.roadCode) || roadCode.equals(this.roadName);
-	}
-	
-	public boolean isMyPileNo(double pileNo, String roadCode) {
-		if(roadCode == null || "".equals(roadCode.trim())) {
-			return false;
-		}
-		return this.startPileNo <= pileNo && this.endPileNo > pileNo;
-	}
 }
