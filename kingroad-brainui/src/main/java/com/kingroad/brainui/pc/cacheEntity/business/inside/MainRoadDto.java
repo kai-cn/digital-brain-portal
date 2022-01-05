@@ -21,9 +21,9 @@ public class MainRoadDto {
     @RedisCacheField("RQI")
     private String rqi;
 
-    @ApiModelProperty("路面SRI")
-    @RedisCacheField("SRI")
-    private String sri;
+    @ApiModelProperty("路面PWI")
+    @RedisCacheField("PWI")
+    private String pwi;
 
     @ApiModelProperty("路面PSSI")
     @RedisCacheField("PSSI")

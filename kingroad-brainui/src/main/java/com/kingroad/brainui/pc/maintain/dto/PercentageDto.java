@@ -18,8 +18,8 @@ public class PercentageDto {
     @ApiModelProperty("RQI")
     private String rqi;
 
-    @ApiModelProperty("SRI")
-    private String sri;
+    @ApiModelProperty("PWI")
+    private String pwi;
 
     @ApiModelProperty("PSSI")
     private String pssi;
