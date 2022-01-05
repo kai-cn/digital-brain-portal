@@ -25,4 +25,8 @@ public class MonthTollFlowDetailDto {
     private Integer lastMonthTotal;
     @ApiModelProperty("环比上月总流量增长(%)")
     private String monthTotalPercent;
+    @ApiModelProperty("本月日均")
+    private String monthAverage;
+    @ApiModelProperty("本年日均")
+    private String yearAverage;
 }

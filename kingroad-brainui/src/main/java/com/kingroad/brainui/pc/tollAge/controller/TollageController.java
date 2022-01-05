@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.util.*;
 
 @Slf4j
@@ -128,6 +129,8 @@ public class TollageController {
         JSONObject monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "MONTHLY_CACHE")).orElse(new JSONObject());
         monthTotalPercent = monthlyCache.getString("monthTotalPercent");
         lastMonthTotal = monthlyCache.getInteger("lastMonthTotal");
+        long monthAverage = monthlyCache.getLongValue("monthAverage");
+        long yearAverage = monthlyCache.getLongValue("yearAverage");
         JSONArray jsonArray = monthlyCache.getJSONArray("dayFlows");
 
         jsonArray.stream().forEach(item -> {
@@ -151,7 +154,8 @@ public class TollageController {
         result.setTime(time);
         result.setLastMonthTotal(lastMonthTotal);
         result.setMonthTotalPercent(monthTotalPercent);
-
+        result.setMonthAverage(new DecimalFormat("#######0.00").format(new BigDecimal(monthAverage).divide(new BigDecimal(10000))));
+        result.setYearAverage(new DecimalFormat("#######0.00").format(new BigDecimal(yearAverage).divide(new BigDecimal(10000))));
         return JsonResult.ok(result);
     }
 
