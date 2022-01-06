@@ -13,9 +13,13 @@ import lombok.NoArgsConstructor;
 @ApiModel(description = "养护统计详情内部类")
 public class MainStatisticsDto {
 
-    @ApiModelProperty("巡查覆盖率")
+    @ApiModelProperty("当日巡查覆盖率")
     @RedisCacheField("patrolCoverage")
     private String patrolCoverage;
+
+    @ApiModelProperty("昨日巡查覆盖率")
+    @RedisCacheField("patrolZrCoverage")
+    private String patrolZrCoverage;
 
     @ApiModelProperty("发现病害数")
     @RedisCacheField("discoverDisease")

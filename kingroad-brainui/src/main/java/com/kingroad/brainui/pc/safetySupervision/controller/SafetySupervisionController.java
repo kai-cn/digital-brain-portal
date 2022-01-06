@@ -67,7 +67,7 @@ public class SafetySupervisionController {
 	//安监统计
 	private SafetySupervisionDto getSafetySupervisionDto(){
 		SafetySupervisionDto result = new SafetySupervisionDto();
-		CacheSafetySupervision cache = null;
+		CacheSafetySupervision cache;
 		try {
 			cache = RedisCacheConvertUtils.getCache(CacheSafetySupervision.class);
 		} catch (Exception e) {
@@ -85,14 +85,45 @@ public class SafetySupervisionController {
 	//养护统计
 	private MaintainDto getMaintainDto(){
 		MaintainDto result2 = new MaintainDto();
-		CacheMaintain cache2 = null;
+		CacheMaintain cache2;
 		try {
 			cache2 = RedisCacheConvertUtils.getCache(CacheMaintain.class);
 		} catch (Exception e) {
-			cache2 = new CacheMaintain(new MainStatisticsDto(),new MainRoadDto(),new MainClassDto(),new MainClassDto());
+			List<MainOrgCoverages> orgList = new ArrayList<>();
+			cache2 = new CacheMaintain(new MainStatisticsDto(),orgList,new MainRoadDto(),new MainClassDto(),new MainClassDto());
 			log.error("getMaintainDto():", e.getMessage());
 		}
+
+		List<MainOrgCoverages> list = new ArrayList<>();
+		MainOrgCoverages moc1 = new MainOrgCoverages("","","");
+		MainOrgCoverages moc2 = new MainOrgCoverages("","","");
+		MainOrgCoverages moc3 = new MainOrgCoverages("","","");
+		MainOrgCoverages moc4 = new MainOrgCoverages("","","");
+		MainOrgCoverages moc5 = new MainOrgCoverages("","","");
+		MainOrgCoverages moc6 = new MainOrgCoverages("","","");
+		MainOrgCoverages moc7 = new MainOrgCoverages("","","");
+		MainOrgCoverages moc8 = new MainOrgCoverages("","","");
+		MainOrgCoverages moc9 = new MainOrgCoverages("","","");
+		MainOrgCoverages moc10 = new MainOrgCoverages("","","");
+		MainOrgCoverages moc11 = new MainOrgCoverages("","","");
+		list.add(moc1);
+		list.add(moc2);
+		list.add(moc3);
+		list.add(moc4);
+		list.add(moc5);
+		list.add(moc6);
+		list.add(moc7);
+		list.add(moc8);
+		list.add(moc9);
+		list.add(moc10);
+		list.add(moc11);
+
+		List<MainOrgCoverages> orgCoverages = cache2.getOrgCoverages();
+		if(orgCoverages.size()==0){
+			orgCoverages = list;
+		}
 		result2.setStatistics(cache2.getStatistics());
+		result2.setOrgCoverages(orgCoverages);
 		result2.setRoad(cache2.getRoad());
 		result2.setBridge(cache2.getBridge());
 		result2.setTunnel(cache2.getTunnel());
@@ -102,7 +133,7 @@ public class SafetySupervisionController {
 	//机电统计
 	private ElectromechanicalDto getElectromechanicalDto(){
 		ElectromechanicalDto result3 = new ElectromechanicalDto();
-		CacheElectromechanical cache3 = null;
+		CacheElectromechanical cache3;
 		try {
 			cache3 = RedisCacheConvertUtils.getCache(CacheElectromechanical.class);
 		} catch (Exception e) {
