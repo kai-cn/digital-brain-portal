@@ -90,33 +90,19 @@ public class SafetySupervisionController {
 			cache2 = RedisCacheConvertUtils.getCache(CacheMaintain.class);
 		} catch (Exception e) {
 			List<MainOrgCoverages> orgList = new ArrayList<>();
+			MainOrgCoverages moc = new MainOrgCoverages("","","");
+			for (int i = orgList.size(); i < 11; i++) {
+				orgList.add(moc);
+			}
 			cache2 = new CacheMaintain(new MainStatisticsDto(),orgList,new MainRoadDto(),new MainClassDto(),new MainClassDto());
 			log.error("getMaintainDto():", e.getMessage());
 		}
 
 		List<MainOrgCoverages> list = new ArrayList<>();
-		MainOrgCoverages moc1 = new MainOrgCoverages("","","");
-		MainOrgCoverages moc2 = new MainOrgCoverages("","","");
-		MainOrgCoverages moc3 = new MainOrgCoverages("","","");
-		MainOrgCoverages moc4 = new MainOrgCoverages("","","");
-		MainOrgCoverages moc5 = new MainOrgCoverages("","","");
-		MainOrgCoverages moc6 = new MainOrgCoverages("","","");
-		MainOrgCoverages moc7 = new MainOrgCoverages("","","");
-		MainOrgCoverages moc8 = new MainOrgCoverages("","","");
-		MainOrgCoverages moc9 = new MainOrgCoverages("","","");
-		MainOrgCoverages moc10 = new MainOrgCoverages("","","");
-		MainOrgCoverages moc11 = new MainOrgCoverages("","","");
-		list.add(moc1);
-		list.add(moc2);
-		list.add(moc3);
-		list.add(moc4);
-		list.add(moc5);
-		list.add(moc6);
-		list.add(moc7);
-		list.add(moc8);
-		list.add(moc9);
-		list.add(moc10);
-		list.add(moc11);
+		MainOrgCoverages moc = new MainOrgCoverages("","","");
+		for (int i = list.size(); i < 11; i++) {
+			list.add(moc);
+		}
 
 		List<MainOrgCoverages> orgCoverages = cache2.getOrgCoverages();
 		if(orgCoverages.size()==0){
