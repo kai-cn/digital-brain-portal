@@ -99,9 +99,22 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
             currentYearWeek = Optional.ofNullable(revenue.getCurrentYearWeek()).orElse(new ArrayList<>());
         }
         revenue = Optional.ofNullable(revenue).orElse(new ServiceAreaRevenue());
-        revenue.setCashYesterday(Optional.ofNullable(revenue.getCashYesterday()).orElse(new BigDecimal("0.00")));
-        revenue.setCashYesterdayRank(Optional.ofNullable(revenue.getCashYesterdayRank()).orElse(0));
-        revenue.setCurrentYearWeek(getYearWeekData(currentYearWeek, true));
+        // 防止缓存中不存在昨天的数据, 补全昨日营业收入
+        BigDecimal cashYesterday = new BigDecimal("0.00");
+        Integer cashYesterdayRank = 0;
+        List<JSONObject> yearWeekDataList = getYearWeekData(currentYearWeek, true);
+        // 获取昨日数据
+        Optional<JSONObject> first = yearWeekDataList.stream().skip(yearWeekDataList.size() - 1).findFirst();
+        if(first.isPresent()){
+            JSONObject jsonObject = first.get();
+            cashYesterday = jsonObject.getBigDecimal(ServiceAreaConstant.MONEY);
+            if(new BigDecimal("0.00").compareTo(cashYesterday) != 0){
+                cashYesterdayRank = revenue.getCashYesterdayRank();
+            }
+        }
+        revenue.setCashYesterday(Optional.ofNullable(cashYesterday).orElse(new BigDecimal("0.00")));
+        revenue.setCashYesterdayRank(Optional.ofNullable(cashYesterdayRank).orElse(0));
+        revenue.setCurrentYearWeek(yearWeekDataList);
         revenue.setLastYearWeek(getYearWeekData(lastYearWeek, false));
         return revenue;
     }
@@ -141,6 +154,8 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
     private List<JSONObject> getYearWeekData(List<JSONObject> yearWeek, boolean flag){
         List<JSONObject> currentList = new ArrayList<>();
         List<String> weekDay = flag ? this.getCurrentWeekDayList() : this.getLastYearWeekDayList();
+        DateTime yesterday = DateUtil.yesterday();
+        String yesterdayStr = DateUtil.format(yesterday, ServiceAreaConstant.YEAR_MONTH_DAY);
         weekDay.forEach(value ->{
             Map<String, Object> currentWeekMap = new HashMap<>(4);
             currentWeekMap.put(ServiceAreaConstant.DAY, value);
