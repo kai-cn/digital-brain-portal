@@ -26,4 +26,8 @@ public class CacheTollYesterdayFee {
     @ApiModelProperty("昨日其他收费")
     @RedisCacheField(value = "yesterdayOtherMoney",type = RedisCacheFieldTypeEnum.FIELD)
     private BigDecimal yesterdayOtherMoney;
+    
+    @ApiModelProperty("昨日总收入排名")
+    @RedisCacheField(value = "rank",type = RedisCacheFieldTypeEnum.FIELD)
+    private int rank;
 }

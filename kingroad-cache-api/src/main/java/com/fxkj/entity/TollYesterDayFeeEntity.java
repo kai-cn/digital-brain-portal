@@ -30,4 +30,7 @@ public class TollYesterDayFeeEntity {
 	
 	//录入时间
 	private LocalDateTime transDate;
+	
+	//排名
+	private int rank;
 }
