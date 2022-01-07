@@ -52,6 +52,7 @@ public class ScreenTollController {
         List<TollScreenInfoDto> list = new ArrayList<>();
         //设置收费站关闭类型，以及计算收费站关闭收费站个数，除了正常都记录
         int closeCount = 0;
+        int laneCloseCount = 0;
         for (String key : cacheToMap.keySet()) {
             TollScreenInfoDto tollScreenInfoDto = new TollScreenInfoDto();
             TollStateCache tollCache = cacheToMap.get(key);
@@ -66,7 +67,6 @@ public class ScreenTollController {
             } else {
                 tollScreenInfoDto.setCloseType("11");
             }
-
 
 
             //设置收费站的拥堵类型
@@ -307,35 +307,7 @@ public class ScreenTollController {
     }
 
 
-    //    public JsonResult<TollFeeDto> tollBusiness() {
-//        CacheTollFee cache = RedisCacheConvertUtils.getCache(CacheTollFee.class);
+//    public int closeLaneCount(){
 //
-//        TollFeeDto tollFeeDto = new TollFeeDto();
-//        tollFeeDto.setYesterdayFee(cache.getYesterdayFee().toString());
-//        tollFeeDto.setTollTop1(cache.getTollTop1());
-//        tollFeeDto.setTollTop1Fee(cache.getTollTop1Fee().toString());
-//        tollFeeDto.setSectionTop1(cache.getSectionTop1());
-//        tollFeeDto.setSectionTop1Fee(cache.getSectionTop1Fee().toString());
-//        tollFeeDto.setEtcFee(cache.getEtcFee().toString());
-//        tollFeeDto.setOtherFee(cache.getOtherFee().toString());
-//        tollFeeDto.setUpOrDown(cache.getUpOrDown().toString());
-//
-//        return JsonResult.ok(tollFeeDto);
-//    }
-//    @GetMapping("/tollBusiness")
-//    @ApiOperation("收费业务")
-//    public JsonResult<NewTollFeeDto> tollBusiness() {
-//        NewCacheTollFee cache = RedisCacheConvertUtils.getCache(NewCacheTollFee.class);
-//
-//        NewTollFeeDto newTollFeeDto = new NewTollFeeDto();
-//        newTollFeeDto.setAsYesterdayObtain(cache.getAsYesterdayObtain2());
-//        newTollFeeDto.setCompletionTaskRate(cache.getCompletionTaskRate()+"%");
-//        newTollFeeDto.setInsureFee(cache.getInsureFee());
-//        newTollFeeDto.setLastYearPeriodFee(cache.getLastYearPeriodFee());
-//        newTollFeeDto.setStriveFee(cache.getStriveFee());
-//        newTollFeeDto.setYesterdayObtainFee(cache.getYesterdayObtainFee());
-//        newTollFeeDto.setYoy(cache.getYoy()+"%");
-//
-//        return JsonResult.ok(newTollFeeDto);
 //    }
 }

@@ -147,9 +147,9 @@ public class SafetySupervisionController {
 			cache5 = new NewCacheTollFee();
 			log.error("getNewCacheTollFee():", e.getMessage());
 		}
-		newCacheTollFee.setAsYearObtain2021(Optional.ofNullable(cache5.getAsYearObtain2021()).orElse("5054"));
+		newCacheTollFee.setAsYearObtain2021(Optional.ofNullable(cache5.getAsYearObtain2021()).orElse("0"));
 		newCacheTollFee.setAsYesterdayObtain(Optional.ofNullable(cache5.getAsYesterdayObtain()).orElse("0"));
-		newCacheTollFee.setCompletionTaskRate2021(Optional.ofNullable(cache5.getCompletionTaskRate2021()).orElse("99.87"));
+		newCacheTollFee.setCompletionTaskRate2021(Optional.ofNullable(cache5.getCompletionTaskRate2021()).orElse("0"));
 		newCacheTollFee.setInsureFee(Optional.ofNullable(cache5.getInsureFee()).orElse("0"));
 		newCacheTollFee.setLastYearPeriodFee(Optional.ofNullable(cache5.getLastYearPeriodFee()).orElse("0"));
 		newCacheTollFee.setStriveFee(Optional.ofNullable(cache5.getStriveFee()).orElse("0"));
