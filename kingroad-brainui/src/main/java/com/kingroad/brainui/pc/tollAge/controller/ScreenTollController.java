@@ -122,7 +122,7 @@ public class ScreenTollController {
         tollScreenDataDto.setCloseNumber(String.valueOf(closeCount));
         tollScreenDataDto.setYdNumber(String.valueOf(YDMap.size()));
         //计算车道管控率，以百分比形式返回
-        tollScreenDataDto.setControlRate(new DecimalFormat("0.00").format((double) tollLaneMap.size() * 100 / (double) ElectromechanicalConstantPC.TOLL_LANE_NUMBER) + "%");
+        tollScreenDataDto.setControlRate(new DecimalFormat("0.00").format((double) tollLaneMap.size() * 100 / (double) ElectromechanicalConstantPC.TOLL_LANE_NUMBER));
 
         return JsonResult.ok(tollScreenDataDto);
     }
@@ -306,8 +306,4 @@ public class ScreenTollController {
         return closeTotalDto;
     }
 
-
-//    public int closeLaneCount(){
-//
-//    }
 }
