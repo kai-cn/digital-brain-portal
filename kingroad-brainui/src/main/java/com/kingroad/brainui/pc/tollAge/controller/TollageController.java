@@ -52,7 +52,9 @@ public class TollageController {
             Integer lastYearOfTodayByTime = ((JSONObject) hourFlow).getInteger("lastYearFlow") == null ? 0 : ((JSONObject) hourFlow).getInteger("lastYearFlow");
             String hour = ((JSONObject) hourFlow).getString("hour");
 
-            todayDayTollFlow.add(todayDayTollFlowByTime);
+            if (todayDayTollFlowByTime != 0 || hour.equals("00:00")){
+                todayDayTollFlow.add(todayDayTollFlowByTime);
+            }
             yesterdayTollFlow.add(yesterdayTollFlowByTime);
             lastYearOfToday.add(lastYearOfTodayByTime);
             /*环比*/
