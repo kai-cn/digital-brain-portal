@@ -5,6 +5,7 @@ import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import com.kingroad.brainui.pc.cacheEntity.toll.*;
 import com.kingroad.brainui.pc.tollAge.dto.*;
@@ -124,8 +125,8 @@ public class ScreenTollController {
         tollScreenDataDto.setTollList(list);
         tollScreenDataDto.setCloseNumber(String.valueOf(closeCount));
         tollScreenDataDto.setYdNumber(String.valueOf(YDMap.size()));
-        //计算车道管控率，以百分比形式返回
-        tollScreenDataDto.setControlRate(new DecimalFormat("0.00").format((double) tollLaneMap.size() * 100 / (double) ElectromechanicalConstantPC.TOLL_LANE_NUMBER) + "%");
+        //计算车道管控数量，直接用车道管控缓存的size
+        tollScreenDataDto.setControlRate(String.valueOf(Optional.ofNullable(tollLaneMap.size()).orElse(0)));
 
         return JsonResult.ok(tollScreenDataDto);
     }
