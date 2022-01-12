@@ -1,24 +1,28 @@
 package com.kingroad.brainui.pc.tollAge.controller;
 
-import com.kingroad.brainui.pc.cacheEntity.basics.TollYdBdCache;
-import com.kingroad.brainui.pc.cacheEntity.toll.*;
-import com.kingroad.brainui.pc.tollAge.dto.*;
-import com.kingroad.brainui.resultutils.JsonResult;
-import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
-@Slf4j
+import com.kingroad.brainui.pc.cacheEntity.toll.*;
+import com.kingroad.brainui.pc.tollAge.dto.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.google.common.base.Objects;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.pc.cacheEntity.basics.TollStateCache;
+import com.kingroad.brainui.pc.cacheEntity.basics.TollYdBdCache;
+import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+
 @Api(tags = "主屏收费站")
 @RestController
 @RequestMapping("pc/screenToll")
@@ -29,132 +33,142 @@ public class ScreenTollController {
     @ApiOperation("收费站屏幕数据")
     public JsonResult<TollScreenDataDto> selectScreenTollData() {
 
-        //收费站信息
+
+        //收费站封闭信息，用作统计收费站属于正常；出入口封闭；出口封闭入口封闭(有了)
+        Map<String, CacheTollageCloseTotal> tollageCloseMap = RedisCacheConvertUtils.getCacheToMap(CacheTollageCloseTotal.class);
+        //收费站车道关闭统计信息,用作计算车道管控率（有了）
+        Map<String, CacheTollLane> tollLaneMap = RedisCacheConvertUtils.getCacheToMap(CacheTollLane.class);
+        //收费站具体信息（有了）
         Map<String, CacheTollInfo> tollInfoMap = RedisCacheConvertUtils.getCacheToMap(CacheTollInfo.class);
-        //收费站基础信息
-        Map<String, TollCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(TollCache.class);
-        //收费站拥堵信息
+        //收费站基础信息（有了）
+        Map<String, TollStateCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(TollStateCache.class);
+        //收费站拥堵信息(有了)
         Map<String, TollYdBdCache> YDMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
-        //收费站流量
+        //收费站流量（有了），用作计算每个收费站车流量排名
         Map<String, CacheTollDayFlow> tollFlow = RedisCacheConvertUtils.getCacheToMap(CacheTollDayFlow.class);
 
-        //以下为测试数据
-//        TollCache tollCache = new TollCache();
-//        tollCache.setLaneMonitorResource("c78bfd8f9dc949b4b99bba8c0fbd1b2f,784e12c943af4fe298558426ff3d8df0,b3891c562cda43b4b69fea096a064530,037164e4367b43b6a8a7389ce23ed024,b5bb7329b67042928ef0fd4e5fd4809f,8d322e3e84c24963bbce3dddc1e55ad7,7193cdd14810412e8e987e36c587ca3c,6c25d5922cc44a0bb2979a1aa32d3f3e,45f563b358934e13a8a40169531e06fd,f5955f559225488ea1f996f5366b062f,45d593d20312427684ca62c3de46ef7e,69a59844611d4daf8fcfa5f08047cfc9,fc49b0b63bbf45a885f94fcd6c0f6f27,18500264090f42038e81bab4c033a249,d12a9f1a086e4ee9958e6b3e8f89cd63,e97283d0941141a89f63792011cb7a04,3686bbe992c54d9ca630095026ffb207,5c9a9bf7fd2a4383a19d5cd2c8c7c9d9,7e4e2ae0ff8f4cb59f5618d11ee4d429,d1a9419117f34669a801c604cece8054,0890694ad7f64b3d842b0a3cbd178779,c9a0d7e016864b74921f2cf934478053");
-//        tollCache.setOrgName("南昌东管理中心");
-//        tollCache.setSquareMonitorResource("8f93e8f444164558887305be771cf566,b6ad001e91964f838088dc0726dacfc3,c7f79366efc5473e93a5cee83dde873e");
-//        tollCache.setIdCard("44L4458628500849000");
-//        tollCache.setInMonitorResource("30d12b04af9c48e985d39575ca2c290d");
-//        tollCache.setLatitude("28.497280518194785");
-//        tollCache.setSectionCode("200R50047360804000");
-//        tollCache.setTollAliasName(null);
-//        tollCache.setPileNo("4.845290184020996");
-//        tollCache.setRoadCode("S47");
-//        tollCache.setTollCode("S47360121F0010");
-//        tollCache.setHexCode("");
-//        tollCache.setDynamicMonitorResource(null);
-//        tollCache.setOrgCode("020110016");
-//        tollCache.setTollName("南昌南收费站");
-//        tollCache.setStateCode("G6011360600010");
-//        tollCache.setId(507);
-////        Timestamp t = new Timestamp(-2209190400000L);
-//        tollCache.setOpenDate("-2209190400000");
-//        tollCache.setLongitude("115.86053022190664");
-//
-//        CacheTollInfo cacheTollInfo = new CacheTollInfo();
-//        cacheTollInfo.setSECTION_NAME("吉安管理中心");
-//        cacheTollInfo.setTOLLGATE_CODE("S47360121F0010");
-//        cacheTollInfo.setRIGHT_VIDEO_TYPE("1");
-//        cacheTollInfo.setSTATION_CODE("3611804");
-//        cacheTollInfo.setLANECOUNT("5");
-//        cacheTollInfo.setOUT_LANE_CLOSE_NUMBER("0");
-//        cacheTollInfo.setIN_LANE_OPEN_NUMBER("2");
-//        cacheTollInfo.setOUT_LANE_OPEN_NUMBER("3");
-//        cacheTollInfo.setLEFT_VIDEO_URL("c0df1925aa21421f9266de21dd192609");
-//        cacheTollInfo.setTOLLGATE_NAME("拿山站");
-//        cacheTollInfo.setRIGHT_VIDEO_URL("2e79ee57226d4af8ad8b598ad32a1212");
-//        cacheTollInfo.setLEFT_VIDEO_TYPE("1");
-//        cacheTollInfo.setIN_LANE_CLOSE_NUMBER("0");
-//        cacheTollInfo.setORGCODE("020110016");
-//        cacheTollInfo.setORGNAME("南昌东管理中心");
-//        cacheTollInfo.setDURATION("40分钟");
-//
-//
-//        cacheToMap.put("S47360121F0010",tollCache);
-//        tollInfoMap.put("S47360121F0010",cacheTollInfo);
-        //以上为测试数据
+        Map<String, List<TollLaneDto>> tollLaneListMap = RedisCacheConvertUtils.getCacheListToMap(TollLaneDto.class);
+        //收费站昨日收费金额，拿到收费站收费排名
+        Map<String, CacheTollYesterdayFee> yesterdayFee = RedisCacheConvertUtils.getCacheToMap(CacheTollYesterdayFee.class);
 
         List<TollScreenInfoDto> list = new ArrayList<>();
-        int i = 1;
+        //设置收费站关闭类型，以及计算收费站关闭收费站个数，除了正常都记录
+        int closeCount = 0;
+        int laneCloseCount = 0;
         for (String key : cacheToMap.keySet()) {
             TollScreenInfoDto tollScreenInfoDto = new TollScreenInfoDto();
-            TollCache tollCache = cacheToMap.get(key);
-            String closeType = null;
-            if (i < 280) {
-                closeType = "4";
-            } else if (i < 285) {
-                closeType = "3";
-            } else if (i < 291) {
-                closeType = "2";
+            TollStateCache tollCache = cacheToMap.get(key);
+            //“11”为正常，正常关闭个数加0，其余加1
+            if (tollageCloseMap.get(cacheToMap.get(key).getTollCode()) != null) {
+//                tollScreenInfoDto.setCloseType(tollageCloseMap.get(key).getCloseType());
+                String tollCloseType = tollCloseType(tollInfoMap, cacheToMap.get(key).getTollCode(), tollLaneListMap);
+                tollScreenInfoDto.setCloseType(tollCloseType);
+                if (!tollCloseType.equals("11")) {
+                    closeCount++;
+                }
             } else {
-                closeType = "1";
+                tollScreenInfoDto.setCloseType("11");
             }
-            String tollName = tollCache.getTollName();
+
+
+            //设置收费站的拥堵类型
+            String tollCode = tollCache.getTollCode();
             if (YDMap.size() == 0) {
                 tollScreenInfoDto.setYdType("1");
             } else {
                 for (String S : YDMap.keySet()) {
-                    if (YDMap.get(S).getStationName().equals(tollName)) {
-                        tollScreenInfoDto.setYdType("2");
+                    if (Objects.equal(YDMap.get(S).getTollCode(), tollCode)) {
+                        double congestIndex = Double.parseDouble(YDMap.get(S).getCongestIndex());
+                        if (congestIndex < 1.5) {
+                            tollScreenInfoDto.setYdType("1");
+                        } else if (congestIndex >= 1.5 && congestIndex < 2) {
+                            tollScreenInfoDto.setYdType("2");
+                        } else if (congestIndex >= 2 && congestIndex < 3) {
+                            tollScreenInfoDto.setYdType("3");
+                        } else {
+                            tollScreenInfoDto.setYdType("4");
+                        }
+                        break;
                     } else {
                         tollScreenInfoDto.setYdType("1");
                     }
                 }
             }
 
-            if (150 < i && i < 170) {
-                tollScreenInfoDto.setGkType("2");
-            } else if (170 < i && i < 180){
-                tollScreenInfoDto.setGkType("3");
-            }else if (180 < i && i < 190){
-                tollScreenInfoDto.setGkType("4");
-            }else {
+            //设置收费站管控状态,拿到车道开启数量除以总数量,土建车道默认管控状态为1（laneCount的数量为0）
+            double laneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getLaneCount());
+            double inOpenLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getInLaneOpenNumber());
+            double outOpenLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getOutLaneOpenNumber());
+
+            if ((inOpenLaneCount + outOpenLaneCount) / laneCount == 1 || (inOpenLaneCount + outOpenLaneCount) / laneCount == 0) {
                 tollScreenInfoDto.setGkType("1");
+            } else if ((inOpenLaneCount + outOpenLaneCount) / laneCount > 0.7) {
+                tollScreenInfoDto.setGkType("2");
+            } else if ((inOpenLaneCount + outOpenLaneCount) / laneCount > 0.4) {
+                tollScreenInfoDto.setGkType("3");
+            } else {
+                tollScreenInfoDto.setGkType("4");
             }
-            tollScreenInfoDto.setTollFlowRank("" + i);
+            //从收费站车流量缓存中拿到收费站排名
+            tollScreenInfoDto.setTollFlowRank(tollFlow.get(cacheToMap.get(key).getTollCode()).getFlowRank());
             tollScreenInfoDto.setLongitude(tollCache.getLongitude());
             tollScreenInfoDto.setLatitude(tollCache.getLatitude());
             tollScreenInfoDto.setTollCode(tollCache.getTollCode());
             tollScreenInfoDto.setTollName(tollCache.getTollName());
-            tollScreenInfoDto.setCloseType(closeType);
+            //从收费站昨日收费缓存中拿到收费金额排名并设置
+            tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRank());
+
             list.add(tollScreenInfoDto);
-            i++;
         }
 
         TollScreenDataDto tollScreenDataDto = new TollScreenDataDto();
         tollScreenDataDto.setTollList(list);
-        tollScreenDataDto.setCloseNumber("11");
-        tollScreenDataDto.setYdNumber("0");
-        tollScreenDataDto.setControlRate("8.3%");
+        tollScreenDataDto.setCloseNumber(String.valueOf(closeCount));
+        tollScreenDataDto.setYdNumber(String.valueOf(YDMap.size()));
+        //计算车道管控数量，直接用车道管控缓存的size
+        tollScreenDataDto.setControlRate(String.valueOf(Optional.ofNullable(tollLaneMap.size()).orElse(0)));
 
-//        TollScreenInfoDto tollScreenInfoDto = new TollScreenInfoDto();
-//
-//        for (String key : tollInfoMap.keySet()) {
-//            CacheTollInfo info = tollInfoMap.get(key);
-//
-//            TollCache toll = cacheToMap.get(key);
-//            if (info.getIN_LANE_OPEN_NUMBER().equals("0") && info.getOUT_LANE_OPEN_NUMBER().equals("0")){
-//                tollScreenInfoDto.getInAndOutClose().add(toll);
-//            }else if (!info.getIN_LANE_OPEN_NUMBER().equals("0") && info.getOUT_LANE_OPEN_NUMBER().equals("0")){
-//                tollScreenInfoDto.getOutClose().add(toll);
-//            }else if (info.getIN_LANE_OPEN_NUMBER().equals("0") && !info.getOUT_LANE_OPEN_NUMBER().equals("0")){
-//                tollScreenInfoDto.getInClose().add(toll);
-//            }else {
-//                tollScreenInfoDto.getNormal().add(toll);
-//            }
-//        }
         return JsonResult.ok(tollScreenDataDto);
     }
+
+    //关闭类型（00：出入口关闭，01：入口关闭；10：出口关闭；11：正常）
+    private String tollCloseType(Map<String, CacheTollInfo> tollInfoMap, String key, Map<String, List<TollLaneDto>> cacheListMap) {
+        List<TollLaneDto> tollLaneList = cacheListMap.get(key);
+        int count = 0;
+        if (tollLaneList != null) {
+            for (TollLaneDto t : tollLaneList) {
+                if (t.getLaneStatus().equals("土建车道"))
+                    count++;
+            }
+        }
+        if (tollLaneList.size() == count || tollLaneList.size() == 0) {
+            return "11";
+        }
+
+        CacheTollInfo cacheTollInfo = tollInfoMap.get(key);
+        //入口开放车道数量
+        BigDecimal inLaneOpenNumber = new BigDecimal(cacheTollInfo.getInLaneOpenNumber());
+        //出口开放车道数量
+        BigDecimal outLaneOpenNumber = new BigDecimal(cacheTollInfo.getOutLaneOpenNumber());
+        BigDecimal inTJ = new BigDecimal(cacheTollInfo.getInLaneTJNumber());
+        BigDecimal outTJ = new BigDecimal(cacheTollInfo.getOutLaneTJNumber());
+        BigDecimal laneCount = new BigDecimal(cacheTollInfo.getLaneCount());
+
+        BigDecimal bigDecimal = new BigDecimal("0");
+
+        if (inTJ.add(outTJ).compareTo(laneCount) == 0) {
+            return "11";
+        } else if (inLaneOpenNumber.add(outLaneOpenNumber).compareTo(bigDecimal) == 0) {
+            return "00";
+        } else if (outLaneOpenNumber.compareTo(bigDecimal) == 0) {
+            return "10";
+        } else if (inLaneOpenNumber.compareTo(bigDecimal) == 0) {
+            return "01";
+        } else {
+            return "11";
+        }
+    }
+
 
     @GetMapping("/rightBoard")
     @ApiOperation("收费站右侧面板")
@@ -162,14 +176,22 @@ public class ScreenTollController {
         CarTruckFlowDto carTruckFlowDto = carTruckProportion();
         CongestTotalDto congestTotalDto = congestTotal();
         CloseTotalDto closeTotalDto = closeTotal();
-        NowCongestDto nowCongestDto = new NowCongestDto();
-        nowCongestDto.setYdNumber("4");
-        nowCongestDto.setYdDuration("460");
+
+        Map<String, CacheTollYdTime> tollYdTimeMap = RedisCacheConvertUtils.getCacheToMap(CacheTollYdTime.class);
+        List<SubCongestDto> subCongestDtos = new ArrayList<>();
+        for (int i = 0; i < 48; i++) {
+            SubCongestDto subCongestDto = new SubCongestDto();
+            subCongestDto.setYdDuration(tollYdTimeMap.get(String.valueOf(i)).getTotalDuration());
+            subCongestDto.setYdNumber(tollYdTimeMap.get(String.valueOf(i)).getTollCount());
+            subCongestDto.setYdType(tollYdTimeMap.get(String.valueOf(i)).getStatus());
+            subCongestDtos.add(subCongestDto);
+        }
+
         TollRight tollRight = new TollRight();
         tollRight.setCarTruckFlowDto(carTruckFlowDto);
         tollRight.setCloseTotalDto(closeTotalDto);
         tollRight.setCongestTotalDto(congestTotalDto);
-        tollRight.setNowCongestDto(nowCongestDto);
+        tollRight.setSubCongestDto(subCongestDtos);
         return JsonResult.ok(tollRight);
     }
 
@@ -177,28 +199,15 @@ public class ScreenTollController {
     //    @GetMapping("/carTruckProportion")
     //@ApiOperation("客货比")
     public CarTruckFlowDto carTruckProportion() {
+        //获取每个收费站的客货车车流量，遍历计算总车流量之后算出客货比
         Map<String, CacheTollDayFlow> flowMap = RedisCacheConvertUtils.getCacheToMap(CacheTollDayFlow.class);
 
-        CacheTollDayFlow cacheTollDayFlow = new CacheTollDayFlow();
-        cacheTollDayFlow.setCarFlow("15000");
-        cacheTollDayFlow.setTruckFlow("25000");
-        cacheTollDayFlow.setFlow("40000");
-        cacheTollDayFlow.setFlowRank("237");
-        flowMap.put("G1234567", cacheTollDayFlow);
-
-        CacheTollDayFlow cacheTollDayFlow1 = new CacheTollDayFlow();
-        cacheTollDayFlow1.setCarFlow("22000");
-        cacheTollDayFlow1.setTruckFlow("29000");
-        cacheTollDayFlow1.setFlow("51000");
-        cacheTollDayFlow1.setFlowRank("137");
-        flowMap.put("G1234568", cacheTollDayFlow1);
-
-
+        //缓存中没有数据则返回默认值
         CarTruckFlowDto carTruckFlowDto = new CarTruckFlowDto();
         carTruckFlowDto.setCarFlow(0);
         carTruckFlowDto.setTruckFlo(0);
         carTruckFlowDto.setFlow(0);
-        if (flowMap.isEmpty()) {
+        if (flowMap.size() == 0) {
             return carTruckFlowDto;
         }
 
@@ -216,6 +225,7 @@ public class ScreenTollController {
         carTruckFlowDto.setTruckFlo(truckFlow);
         carTruckFlowDto.setFlow(flow);
 
+        //计算客货比，以比例形式返回
         DecimalFormat decimalFormat = new DecimalFormat("0.0");
         String car = (decimalFormat.format((double) carFlow * 10 / (double) flow));
         String truck = (decimalFormat.format((double) truckFlow * 10 / (double) flow));
@@ -269,50 +279,35 @@ public class ScreenTollController {
     //    @GetMapping("/closeTotal")
     //@ApiOperation("封闭统计")
     public CloseTotalDto closeTotal() {
+        //从缓存中拿到每个收费站的封闭信息，遍历计算收费站的封闭情况
+        Map<String, CacheTollageCloseTotal> closeStatisticMap = RedisCacheConvertUtils.getCacheToMap(CacheTollageCloseTotal.class);
 
-        Map<String, CacheTollCloseStatistic> closeStatisticMap = RedisCacheConvertUtils.getCacheToMap(CacheTollCloseStatistic.class);
-
-        CacheTollCloseStatistic cacheTollCloseStatistic = new CacheTollCloseStatistic();
-        CacheTollCloseStatistic cacheTollCloseStatistic1 = new CacheTollCloseStatistic();
-
-        cacheTollCloseStatistic.setCloseTime("20");
-        cacheTollCloseStatistic1.setCloseTime("220");
-        closeStatisticMap.put("G1234567", cacheTollCloseStatistic);
-        closeStatisticMap.put("G1234568", cacheTollCloseStatistic1);
-
+        //如果缓存中没有数据则返回默认值
         CloseTotalDto closeTotalDto = new CloseTotalDto();
         closeTotalDto.setCloseCount(0);
         closeTotalDto.setCloseTime(0);
-        if (closeStatisticMap.isEmpty()) {
+        if (closeStatisticMap.size() == 0) {
             return closeTotalDto;
         }
 
+        //缓存中只有收费站此时是否封闭，所以需要看收费站封闭时间，封闭时间不为0则该收费站今天封闭过
+        //计算所有收费站封闭总时长，并判断封闭时长不为0则封闭个数++
         int congestTime = 0;
+        int closeCount = 0;
         for (String key : closeStatisticMap.keySet()) {
-            congestTime += Integer.parseInt(closeStatisticMap.get(key).getCloseTime());
+            if (closeStatisticMap.get(key).getCloseTime() == null) {
+                congestTime += 0;
+                closeCount += 0;
+            } else {
+                congestTime += Integer.parseInt(closeStatisticMap.get(key).getCloseTime());
+                if (Integer.parseInt(closeStatisticMap.get(key).getCloseTime()) != 0) {
+                    closeCount++;
+                }
+            }
         }
-        closeTotalDto.setCloseCount(closeStatisticMap.size());
+        closeTotalDto.setCloseCount(closeCount);
         closeTotalDto.setCloseTime(congestTime);
         return closeTotalDto;
-    }
-
-
-    @GetMapping("/tollBusiness")
-    @ApiOperation("收费业务")
-    public JsonResult<TollFeeDto> tollBusiness() {
-        CacheTollFee cache = RedisCacheConvertUtils.getCache(CacheTollFee.class);
-
-        TollFeeDto tollFeeDto = new TollFeeDto();
-        tollFeeDto.setYesterdayFee(cache.getYesterdayFee().toString());
-        tollFeeDto.setTollTop1(cache.getTollTop1());
-        tollFeeDto.setTollTop1Fee(cache.getTollTop1Fee().toString());
-        tollFeeDto.setSectionTop1(cache.getSectionTop1());
-        tollFeeDto.setSectionTop1Fee(cache.getSectionTop1Fee().toString());
-        tollFeeDto.setEtcFee(cache.getEtcFee().toString());
-        tollFeeDto.setOtherFee(cache.getOtherFee().toString());
-        tollFeeDto.setUpOrDown(cache.getUpOrDown().toString());
-
-        return JsonResult.ok(tollFeeDto);
     }
 
 }

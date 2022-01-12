@@ -34,7 +34,7 @@ public class ServiceAreaPcPopupController {
     @GetMapping("getPopupLeft")
     @ApiOperation("弹窗左侧面板")
     public JsonResult<ServiceAreaPopupLeftDto> getPopupLeft(@Validated BaseRequestParam param){
-        if(StrUtil.isEmpty(param.getServiceCode())){
+        if (StrUtil.isEmpty(param.getIdCard())) {
             return JsonResult.error("请求参数不存在");
         }
         return JsonResult.ok(this.service.getPopupLeft(param));
@@ -43,16 +43,9 @@ public class ServiceAreaPcPopupController {
     @GetMapping("getPopupRight")
     @ApiOperation("弹窗右侧面板")
     public JsonResult<ServiceAreaPopupRightDto> getPopupRight(@Validated BaseRequestParam param){
-        if(StrUtil.isEmpty(param.getServiceCode())){
+        if(StrUtil.isEmpty(param.getIdCard())){
             return JsonResult.error("请求参数不存在");
         }
         return JsonResult.ok(this.service.getPopupRight(param));
     }
-
-    @GetMapping("getPopupCentre")
-    @ApiOperation("弹窗中间视频")
-    public JsonResult<Set<String>> getPopupCentre(@Validated PopupCentreParam param){
-        return JsonResult.ok(this.service.getPopupCentre(param));
-    }
-
 }

@@ -10,6 +10,8 @@ public class VideoResultDto {
 
 	@ApiModelProperty("视频地址")
 	private String videoUrl;
+	@ApiModelProperty("摄像头编码")
+	private String videoCode;
 	@ApiModelProperty("收费站编码")
 	private String tollCode;
 	@ApiModelProperty("清晰度类型[0:高清, 1:标清]")

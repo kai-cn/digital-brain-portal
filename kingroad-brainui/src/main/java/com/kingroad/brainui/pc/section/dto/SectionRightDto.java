@@ -1,5 +1,7 @@
 package com.kingroad.brainui.pc.section.dto;
 
+import com.kingroad.brainui.pc.cacheEntity.section.inside.BoundaryCityInsideDto;
+import com.kingroad.brainui.pc.cacheEntity.section.inside.FirstInsideDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -15,17 +17,17 @@ import java.util.List;
 public class SectionRightDto {
 
     @ApiModelProperty("昨日第一流量")
-    SectionFirstDto flow;
+    FirstInsideDto flow;
 
     @ApiModelProperty("昨日第一收费")
-    SectionFirstDto fee;
+    FirstInsideDto fee;
 
     @ApiModelProperty("昨日第一事故")
-    SectionFirstDto accident;
+    FirstInsideDto accident;
 
     @ApiModelProperty("省界流量list")
-    List<SectionTopFlowDto> boundaryFlowList;
+    List<BoundaryCityInsideDto> boundaryFlowList;
 
     @ApiModelProperty("地市流量list")
-    List<SectionTopFlowDto> cityFlowList;
+    List<BoundaryCityInsideDto> cityFlowList;
 }

@@ -1,5 +1,6 @@
 package com.kingroad.brainui.pc.electromechanical.dto;
 
+import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -15,12 +16,6 @@ public class PatrolCarDto {
     @ApiModelProperty("车牌号")
     private String carNo;
 
-    @ApiModelProperty("机构名称")
-    private String orgName;
-
-    @ApiModelProperty("机构编码")
-    private String orgCode;
-
     @ApiModelProperty("经度")
     private String longitude;
 
@@ -32,4 +27,7 @@ public class PatrolCarDto {
 
     @ApiModelProperty("状态   0:未工作,1:工作中")
     private String status;
+
+    @ApiModelProperty("车辆类型名称")
+    private String smallType;
 }

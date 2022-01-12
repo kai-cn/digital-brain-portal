@@ -1,6 +1,7 @@
 package com.kingroad.brainui.pc.servicearea.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
@@ -9,6 +10,7 @@ import com.kingroad.brainui.enums.ServiceAreaEvaluateTypeEnum;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaEvaluate;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaRevenue;
+import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
 import com.kingroad.brainui.pc.servicearea.dto.*;
 import com.kingroad.brainui.pc.servicearea.service.*;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
@@ -17,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -89,7 +92,6 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         if (MapUtil.isEmpty(serviceAreaInfoMap)){
             return serviceAreaMainBoardVo;
         }
-
         Map<String, List<ServiceAreaMainBoardDto>> map = new HashMap<>(16);
         serviceAreaInfoMap.forEach((key, value) -> {
             List<ServiceAreaMainBoardDto> list = new ArrayList<>();
@@ -101,12 +103,15 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             // 转成营收实体类
             ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.get(value.getServiceCode());
             // 满意度对象
-            ServiceAreaEvaluate serviceAreaEvaluate = evaluateJsonObject.getObject(value.getServiceCode(), ServiceAreaEvaluate.class);
-
+            ServiceAreaEvaluate serviceAreaEvaluate = null;
+            JSONObject jsonObjectEvaluate = evaluateJsonObject.getJSONObject(value.getServiceCode());
+            if(jsonObjectEvaluate != null && jsonObjectEvaluate.size() > 0){
+                serviceAreaEvaluate = jsonObjectEvaluate.toJavaObject(ServiceAreaEvaluate.class);
+            }
             serviceAreaMainBoardDto.setWarnStatus(statusObject == null ? 0 : Integer.parseInt(String.valueOf(statusObject)));
             serviceAreaMainBoardDto.setVehicleStatus(jsonObject.size() > 0 ? 1 : 0);
-            serviceAreaMainBoardDto.setCashYesterdayRank((serviceAreaRevenue == null) ? Integer.valueOf(0) : serviceAreaRevenue.getCashYesterdayRank());
-            serviceAreaMainBoardDto.setSatisfaction(serviceAreaEvaluate == null ? "" : serviceAreaEvaluate.getSatisfaction());
+            serviceAreaMainBoardDto.setCashYesterdayRank(serviceAreaRevenue == null ? Integer.valueOf(serviceAreaInfoMap.size() / 2) : serviceAreaRevenue.getCashYesterdayRank());
+            serviceAreaMainBoardDto.setSatisfaction(serviceAreaEvaluate == null ? "100%" : serviceAreaEvaluate.getSatisfaction());
             serviceAreaMainBoardDto.setServiceCode(value.getServiceCode());
             serviceAreaMainBoardDto.setDirection(value.getDirection());
             serviceAreaMainBoardDto.setIdCard(value.getIdCard());
@@ -134,34 +139,12 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         // 获取
         AtomicReference<Integer> warnAtomic = new AtomicReference<>(0);
         AtomicReference<Integer> vehicleAtomic = new AtomicReference<>(0);
-        List<ServiceAreaMainBoardDto> serviceAreaMainBoardDtos = new ArrayList<>();
-        map.keySet().stream().map(map::get).forEach(serviceAreaMainBoardList -> {
-            ServiceAreaMainBoardDto serviceAreaMainBoardDto = new ServiceAreaMainBoardDto();
-            serviceAreaMainBoardList.forEach(v -> {
-                if ("1".equals(v.getDirection())) {
-                    BeanCopyUtil.copyProperties(v, serviceAreaMainBoardDto);
-                } else {
-                    if(v.getWarnStatus() > 0){
-                        serviceAreaMainBoardDto.setWarnStatus(v.getWarnStatus());
-                    }
-                    if(v.getVehicleStatus() > 0){
-                        serviceAreaMainBoardDto.setVehicleStatus(v.getVehicleStatus());
-                    }
-                }
-            });
-            serviceAreaMainBoardDtos.add(serviceAreaMainBoardDto);
-            if(serviceAreaMainBoardDto.getWarnStatus() > 0){
-                warnAtomic.updateAndGet(v -> v + 1);
-            }
-            if(serviceAreaMainBoardDto.getVehicleStatus() != 0){
-                vehicleAtomic.updateAndGet(v -> v + 1);
-            }
-        });
+        List<ServiceAreaMainBoardDto> serviceAreaMainBoard = this.getServiceAreaMainBoard(map, warnAtomic, vehicleAtomic);
 
-        serviceAreaMainBoardVo.setServiceAreaMainBoardDtoList(serviceAreaMainBoardDtos);
+        serviceAreaMainBoardVo.setServiceAreaMainBoardDtoList(serviceAreaMainBoard);
         serviceAreaMainBoardVo.setVehicleCount(vehicleAtomic.get());
         serviceAreaMainBoardVo.setWarnCount(warnAtomic.get());
-        serviceAreaMainBoardVo.setTotalCount(serviceAreaInfoMap.size() / 2);
+        serviceAreaMainBoardVo.setTotalCount(serviceAreaMainBoard.size());
         return serviceAreaMainBoardVo;
     }
 
@@ -171,6 +154,10 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         // 营收
         ServiceAreaTotalRevenueDto serviceAreaTotalRevenue = this.getServiceAreaTotalRevenue();
         if(!BeanUtil.isEmpty(serviceAreaTotalRevenue)){
+            serviceAreaRightBoard.setServiceAreaTotalRevenue(serviceAreaTotalRevenue);
+        } else {
+            serviceAreaTotalRevenue = new ServiceAreaTotalRevenueDto();
+            serviceAreaTotalRevenue.setTotalRevenue(new BigDecimal("0.00"));
             serviceAreaRightBoard.setServiceAreaTotalRevenue(serviceAreaTotalRevenue);
         }
         // 能源
@@ -199,4 +186,46 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         }
         return serviceAreaStatisticsDto;
     }
+
+
+    /**
+     * 获取主页面板数据
+     * @return 主页数据集合
+     */
+    private List<ServiceAreaMainBoardDto> getServiceAreaMainBoard(Map<String, List<ServiceAreaMainBoardDto>> map,AtomicReference<Integer> warnAtomic, AtomicReference<Integer> vehicleAtomic){
+        List<ServiceAreaMainBoardDto> serviceAreaMainBoardDtos = new ArrayList<>();
+        map.keySet().stream().map(map::get).forEach(serviceAreaMainBoardList -> {
+            ServiceAreaMainBoardDto serviceAreaMainBoardDto = new ServiceAreaMainBoardDto();
+            serviceAreaMainBoardList.forEach(v -> {
+                if (ServiceAreaConstant.PARAM_1.equals(v.getDirection())) {
+                    if(serviceAreaMainBoardDto.getWarnStatus() != null){
+                        v.setWarnStatus(serviceAreaMainBoardDto.getWarnStatus());
+                    }
+                    if(serviceAreaMainBoardDto.getVehicleStatus() != null){
+                        v.setVehicleStatus(serviceAreaMainBoardDto.getVehicleStatus());
+                    }
+                    BeanCopyUtil.copyProperties(v, serviceAreaMainBoardDto);
+                } else {
+                    if(v.getWarnStatus() > 0){
+                        serviceAreaMainBoardDto.setWarnStatus(v.getWarnStatus());
+                    }
+                    if(v.getVehicleStatus() > 0){
+                        serviceAreaMainBoardDto.setVehicleStatus(v.getVehicleStatus());
+                    }
+                }
+            });
+
+            if(!BeanUtil.isEmpty(serviceAreaMainBoardDto) && ServiceAreaConstant.PARAM_1.equals(serviceAreaMainBoardDto.getDirection())){
+                serviceAreaMainBoardDtos.add(serviceAreaMainBoardDto);
+                if(serviceAreaMainBoardDto.getWarnStatus() > 0){
+                    warnAtomic.updateAndGet(v -> v + 1);
+                }
+                if(serviceAreaMainBoardDto.getVehicleStatus() != 0){
+                    vehicleAtomic.updateAndGet(v -> v + 1);
+                }
+            }
+        });
+        return serviceAreaMainBoardDtos;
+    }
+
 }

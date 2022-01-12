@@ -1,5 +1,6 @@
 package com.kingroad.brainui.pc.cacheEntity.section;
 
+import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.cacheEntity.section.inside.StateLst;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
@@ -60,9 +61,13 @@ public class LocationPlatformCache {
     @RedisCacheField("carNo")
     private String carNo;
 
-    @ApiModelProperty("通道编码，一般有两条数据")
+    @ApiModelProperty("设备的其他参数（json字符串，如车载后视镜的视频通道编号）")
+    @RedisCacheField("otherParam")
+    private String otherParam;
+
+    @ApiModelProperty("设备的其他参数Map")
     @RedisCacheField("otherParamMap")
-    private Map<String,String> otherParamMap;
+    private JSONObject otherParamMap;
 
     @ApiModelProperty("关联的车辆种类")
     @RedisCacheField("smallType")
@@ -80,13 +85,37 @@ public class LocationPlatformCache {
     @RedisCacheField("vhcName")
     private String vhcName;
 
-    @ApiModelProperty("经度")
+    @ApiModelProperty("最新终端定位经度（高德地图、腾讯地图）")
     @RedisCacheField("lng")
-    private String lng;
+    private Double lng;
 
-    @ApiModelProperty("纬度")
+    @ApiModelProperty("最新终端定位纬度（高德地图、腾讯地图）")
     @RedisCacheField("lat")
-    private String lat;
+    private Double lat;
+
+    @ApiModelProperty("最新终端定位经度（百度地图）")
+    @RedisCacheField("lngBd")
+    private Double lngBd;
+
+    @ApiModelProperty("最新终端定位纬度（百度地图）")
+    @RedisCacheField("latBd")
+    private Double latBd;
+
+    @ApiModelProperty("上次终端定位经度（高德地图、腾讯地图）")
+    @RedisCacheField("oldLng")
+    private Double oldLng;
+
+    @ApiModelProperty("上次终端定位纬度（高德地图、腾讯地图）")
+    @RedisCacheField("oldLat")
+    private Double oldLat;
+
+    @ApiModelProperty("上次终端定位经度（百度地图）")
+    @RedisCacheField("oldLngBd")
+    private Double oldLngBd;
+
+    @ApiModelProperty("上次终端定位纬度（百度地图）")
+    @RedisCacheField("oldLatBd")
+    private Double oldLatBd;
 
     @ApiModelProperty("最新终端定位的采集时间")
     @RedisCacheField("uploadTime")
@@ -94,7 +123,17 @@ public class LocationPlatformCache {
 
     @ApiModelProperty("角度")
     @RedisCacheField("angle")
-    private String angle;
+    private Double angle;
 
+    @ApiModelProperty("type=7")
+    @RedisCacheField("type")
+    private String type;
 
+    @ApiModelProperty("纬度Gps84")
+    @RedisCacheField("latitude")
+    private String latitude;
+
+    @ApiModelProperty("经度Gps84")
+    @RedisCacheField("longitude")
+    private String longitude;
 }

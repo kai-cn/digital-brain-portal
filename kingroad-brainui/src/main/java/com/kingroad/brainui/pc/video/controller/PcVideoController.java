@@ -8,6 +8,7 @@ import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.exception.BusinessException;
 import com.kingroad.brainui.exception.ResultDataNotFoundException;
+import com.kingroad.brainui.pc.video.dto.VideoListByLngLat;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.utils.GPSUtil;
 import com.kingroad.brainui.utils.HikvisionUtils;
@@ -17,6 +18,7 @@ import com.kingroad.brainui.web.video.entity.VideoPropertiesEntity;
 import com.kingroad.brainui.web.video.service.ICameraQueryService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,6 +32,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+@Slf4j
 @Api(tags = "视频控制器")
 @RestController
 @RequestMapping("pc/video")
@@ -51,16 +54,35 @@ public class PcVideoController {
 	@Value("${tunnel.url}")
 	private String tunnelUrl;
 
+	@GetMapping("getVideoListByLngLat")
+	@ApiOperation("根据经纬度集合获取摄像头列表")
+	public JsonResult<List<CameraResultDto>> getVideoListByLngLat(@Validated VideoListByLngLat dto) {
+		String[] params = dto.getParams();
+		List<LngLatDto> list = new ArrayList<>();
+		for (int i=0; i<params.length; i+=2){
+			LngLatDto lngLatDto = new LngLatDto();
+			lngLatDto.setLongitude(params[i]);
+			lngLatDto.setLatitude(params[i+1]);
+			list.add(lngLatDto);
+		}
+		return JsonResult.ok(cameraQueryService.batch(list));
+	}
+
 	@GetMapping("videoData")
 	@ApiOperation("详情_收费站视频信息")
 	public JsonResult<VideoResultDto> getVideoData(@Validated VideoQueryDto dto) {
+		VideoResultDto result = new VideoResultDto();
 		/** 拿取对应的收费站信息 */
-		JSONObject tollCacheJson = cache.getJsonByHashCache(ElectromechanicalConstant.TOLL_HASH_CACHE_KEY,
-				dto.getCode());
+		/*JSONObject tollCacheJson = cache.getJsonByHashCache(ElectromechanicalConstant.TOLL_HASH_CACHE_KEY,
+				dto.getCode());*/
 		/** 获取主键信息 */
-		String tollKey = tollCacheJson.getString(ElectromechanicalConstant.TOLL_CACHE_KEY_NAME);
+		/*String tollKey = tollCacheJson.getString(ElectromechanicalConstant.TOLL_CACHE_KEY_NAME);*/
 		/** 根据主键信息获取收费站信息 */
-		JSONObject tollInfoJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TOLLAGE_INFO, tollKey);
+		JSONObject tollInfoJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TOLL_INFO, dto.getCode());
+		if(tollInfoJson == null || tollInfoJson.size() <= 0){
+			log.error("收费站信息数据不存在, chacheKey: CACHE_TOLL_INFO, hashKey:{}", dto.getCode());
+			return JsonResult.ok(result);
+		}
 		Integer location = dto.getLocation();
 		Integer streamType = dto.getStreamType();
 		String video;
@@ -74,10 +96,11 @@ public class PcVideoController {
 		}
 		String videoId = tollInfoJson.getString(video);
 		String videoUrlResult = getHkVideoSurveillance(videoId, entity.getDefaultLeftId(), streamType);
-		VideoResultDto result = new VideoResultDto();
+
 		result.setStreamType(streamType);
 		result.setVideoUrl(videoUrlResult);
 		result.setTollCode(dto.getCode());
+		result.setVideoCode(videoId);
 		return JsonResult.ok(result);
 	}
 

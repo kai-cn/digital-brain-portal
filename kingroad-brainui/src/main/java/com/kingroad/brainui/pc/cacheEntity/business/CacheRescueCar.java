@@ -10,6 +10,9 @@ import lombok.Data;
 @ApiModel(description = "安监救援车辆")
 @RedisCacheData("CACHE_RESCUE_CAR")
 public class CacheRescueCar {
+    @ApiModelProperty("救援工单号")
+    @RedisCacheField("rescueno")
+    private String rescueno;
 
     @ApiModelProperty("机构名称")
     @RedisCacheField("orgName")

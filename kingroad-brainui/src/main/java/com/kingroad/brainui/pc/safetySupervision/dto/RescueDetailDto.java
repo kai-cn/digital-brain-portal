@@ -9,11 +9,11 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@ApiModel(description = "安监救援详情实体类")
+@ApiModel(description = "事故点/故障点实体类")
 public class RescueDetailDto {
 
     @ApiModelProperty("1:事故点  2:故障点")
-    private String type;
+    private String pointType;
 
     @ApiModelProperty("路段名称")
     private String sectionName;
@@ -29,4 +29,7 @@ public class RescueDetailDto {
 
     @ApiModelProperty("状态 [0:未工作,1:工作中]")
     private String status;
+
+    @ApiModelProperty("救援单号")
+    private String rescueNo;
 }

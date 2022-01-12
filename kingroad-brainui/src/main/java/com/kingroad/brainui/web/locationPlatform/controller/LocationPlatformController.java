@@ -1,6 +1,10 @@
 package com.kingroad.brainui.web.locationPlatform.controller;
 
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.web.locationPlatform.dto.HisGisDto;
+import com.kingroad.brainui.web.locationPlatform.dto.LngLatDto;
+import com.kingroad.brainui.web.locationPlatform.dto.ReturnLngLatDto;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -16,7 +20,12 @@ import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.web.locationPlatform.client.LocationPlatformClient;
 import com.kingroad.brainui.web.locationPlatform.dto.WsDto;
 
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 /**
  * @Author: jiaokunpeng
@@ -50,7 +59,7 @@ public class LocationPlatformController {
                 if (StringUtils.isNotEmpty(dto.getReceiveChannelNo())){
                     param.put("channelNo",dto.getReceiveChannelNo());
                 }else {
-                    return JsonResult.error("通道编码缺失");
+                    return JsonResult.error("视频流获取失败，通道编码缺失");
                 }
             }else if (StringUtils.isNotEmpty(dto.getCarNo())){
                 JSONObject jsonObject = jsonRedis.getJSONObject(dto.getCarNo());
@@ -64,10 +73,10 @@ public class LocationPlatformController {
                     }
                     dto.setResultChannelNo(otherParamMap.getInnerMap());
                 }else {
-                    return JsonResult.error("车牌号不存在");
+                    return JsonResult.error("此车辆未关联车载监控设备");
                 }
             }else {
-                return JsonResult.error("设备ID或车牌号缺失");
+                return JsonResult.error("视频流获取失败，设备ID或车牌号缺失");
             }
             param.put("protocol","ws");
             /*0-主码流，1-子码流，默认为主码流*/
@@ -88,6 +97,37 @@ public class LocationPlatformController {
             log.error("未知错误",e);
             return JsonResult.error("视频流获取失败");
         }
+    }
+    @GetMapping("/getHisGis")
+    @ApiOperation("获取轨迹")
+    public JsonResult<List<ReturnLngLatDto>> getEquipmentVideo(@Validated HisGisDto dto) {
+        TreeMap<String, Object> param = new TreeMap<>();
+        TreeMap<String, String> header = getHeader();
+        param.put("id","");
+        param.put("zdsbId","");
+        param.put("carNo",dto.getCarNo());
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+        param.put("uploadTimeBegin",format.format(new Date()));
+        param.put("uploadTimeEnd","");
+        param.put("pageNumber","");
+        param.put("pageSize","");
+        List<LngLatDto> result = new ArrayList<>();
+
+        JSONObject json = locationPlatformClient.gethisGis(header, param);
+        JSONArray jsonArray = json.getJSONObject("data").getJSONArray("rows");
+        if (jsonArray == null){
+            return JsonResult.ok(new ArrayList<>());
+        }
+        List<LngLatDto> lngLatDtos = jsonArray.toJavaList(LngLatDto.class);
+        List<ReturnLngLatDto> collect = lngLatDtos.stream().filter(lngLatDto -> lngLatDto.getLat84() != null)
+                .map(lngLatDto -> {
+                    ReturnLngLatDto returnLngLatDto = new ReturnLngLatDto();
+                    returnLngLatDto.setLatitude(lngLatDto.getLat84());
+                    returnLngLatDto.setLongitude(lngLatDto.getLng84());
+                    return returnLngLatDto;
+                })
+                .collect(Collectors.toList());
+        return JsonResult.ok(collect);
     }
 
     private TreeMap<String, String> getHeader() {

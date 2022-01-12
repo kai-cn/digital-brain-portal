@@ -19,14 +19,12 @@ public interface ElectromechanicalConstantPC {
 	/**收费站当日客车货车流量信息*/
 	static final String CACHE_TOLLAGE_DAY_FLOW = "CACHE_TOLLAGE_DAY_FLOW";
 
-	/**收费站当日客车货车流量信息*/
+	/**收费站拥堵统计信息*/
 	static final String CACHE_TOLLAGE_YD_TOATL = "CACHE_TOLLAGE_YD_TOATL";
 
-	/**收费站当日客车货车流量信息*/
+	/**收费站封闭统计信息*/
 	static final String CACHE_TOLLAGE_CLOSE_TOTAL = "CACHE_TOLLAGE_CLOSE_TOTAL";
 
-	/**收费站当日客车货车流量信息*/
-	static final String CACHE_TOLL_CLOSE_STATISTIC = "CACHE_TOLL_CLOSE_STATISTIC";
 
 	/**收费站当日客车货车流量信息*/
 	static final String CACHE_TOLL_FEE = "CACHE_TOLL_FEE";
@@ -98,9 +96,12 @@ public interface ElectromechanicalConstantPC {
 	static final String CACHE_SERVICE_ENERGY = "CACHE_SERVICE_ENERGY";
 
 	/**两客一危*/
-	static final String CACHE_SERVICE_AB_VEHICLE = "CACHE_SERVICE_AB_VEHICLE_";
+	static final String CACHE_SERVICE_AB_VEHICLE = "CACHE_SERVICE_AB_VEHICLE:CACHE_SERVICE_AB_VEHICLE_";
 
-	static final String CACHE_SERVICE_DAY_CAR_FLOW = "CACHE_SERVICE_DAY_CAR_FLOW";
+	static final String CACHE_SERVICE_UNLATERAL_DAY_CAR_FLOW = "CACHE_SERVICE_UNLATERAL_DAY_CAR_FLOW_";
 
 	static final String CACHE_SERVICE_DAY_CAR_FLOW_RANK = "CACHE_SERVICE_DAY_CAR_FLOW_RANK";
+
+	/**收费站车道总数*/
+	static final int TOLL_LANE_NUMBER = 2087;
 }

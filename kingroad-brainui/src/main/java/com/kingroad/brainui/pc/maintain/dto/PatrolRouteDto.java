@@ -16,5 +16,5 @@ public class PatrolRouteDto {
     private String roadCode;
 
     @ApiModelProperty("巡查状态  0:未巡查,1:已巡查")
-    private String status;
+    private String isPatrol;
 }

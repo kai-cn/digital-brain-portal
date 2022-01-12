@@ -13,7 +13,7 @@ import lombok.Data;
  */
 @Data
 @ApiModel(description = "百度拥堵收费站")
-@RedisCacheData("TOLL_YD_BD_CACHE")
+@RedisCacheData("CACHE_TOLL_YD_BD")
 public class TollYdBdCache {
 
     @ApiModelProperty("道路link状态详情")
@@ -87,6 +87,10 @@ public class TollYdBdCache {
     @ApiModelProperty("拥堵开始时间")
     @RedisCacheField("startTime")
     private String startTime;
+
+    @ApiModelProperty("站点编码")
+    @RedisCacheField("tollCode")
+    private String tollCode;
 
     @ApiModelProperty("站点名称")
     @RedisCacheField("stationName")

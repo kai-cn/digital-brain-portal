@@ -46,13 +46,12 @@ public class ServiceAreaEnergyServiceImpl implements ServiceAreaEnergyService {
     }
 
     @Override
-    public ServiceAreaEnergy getPopUpEnergy(BaseRequestParam param) {
+    public ServiceAreaEnergy getPopUpEnergy(String serviceCode) {
         ServiceAreaEnergy energy = new ServiceAreaEnergy();
         Map<String, ServiceAreaEnergy> serviceAreaEnergyMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaEnergy.class);
-
         // 获取同一个服务区下的服务区业务唯一编码集合（上行和下行）
         serviceAreaEnergyMap.forEach((key, value) -> {
-            if(param.getServiceCode().equals(key)){
+            if(serviceCode.equals(key)){
                 energy.setTankAmount((energy.getTankAmount() == null ? new BigDecimal(0) : energy.getTankAmount()).add(value.getTankAmount()));
                 energy.setChargPileAmount((energy.getChargPileAmount() == null ? new BigDecimal(0) : value.getChargPileAmount()).add(value.getChargPileAmount()));
                 energy.setChargPileNum((energy.getChargPileNum() == null ? Integer.valueOf(0) : value.getChargPileNum()) + value.getChargPileNum());

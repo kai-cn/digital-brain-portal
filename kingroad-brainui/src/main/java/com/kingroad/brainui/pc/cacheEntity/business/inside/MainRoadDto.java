@@ -13,13 +13,17 @@ import lombok.NoArgsConstructor;
 @ApiModel(description = "养护路面内部类")
 public class MainRoadDto {
 
+    @ApiModelProperty("路面PQI")
+    @RedisCacheField("PQI")
+    private String pqi;
+
     @ApiModelProperty("路面RQI")
     @RedisCacheField("RQI")
     private String rqi;
 
-    @ApiModelProperty("路面SRI")
-    @RedisCacheField("SRI")
-    private String sri;
+    @ApiModelProperty("路面PWI")
+    @RedisCacheField("PWI")
+    private String pwi;
 
     @ApiModelProperty("路面PSSI")
     @RedisCacheField("PSSI")

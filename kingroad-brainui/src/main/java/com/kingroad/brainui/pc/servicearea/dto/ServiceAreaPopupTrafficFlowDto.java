@@ -19,4 +19,8 @@ public class ServiceAreaPopupTrafficFlowDto {
     @ApiModelProperty("排名")
     private Integer ranking;
 
+    public ServiceAreaPopupTrafficFlowDto() {
+        this.dailyFlow = 0;
+        this.ranking = 0;
+    }
 }

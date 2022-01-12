@@ -14,7 +14,11 @@ import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.web.brief.dto.*;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * @Author: jiaokunpeng
@@ -60,6 +64,16 @@ public class BriefController {
             result.setServiceFlowList(serviceFlowList.toJavaList(FlowListService.class));
         }*/
         result.setServiceFlowList(new ArrayList<>());
+        /*实得通行费路段排名*/
+        List<FeeListService> feeListServiceList = new ArrayList<>();
+        JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.SECTION_FEE_REAL_RANK_CACHE);
+        for (String key:json.keySet()) {
+            FeeListService feeListService = json.getJSONObject(key).toJavaObject(FeeListService.class);
+            feeListService.setFeelReal(new BigDecimal(feeListService.getFeelReal()).divide(new BigDecimal(10000),2,BigDecimal.ROUND_HALF_UP).toString());
+            feeListServiceList.add(feeListService);
+        }
+        List<FeeListService> collect = feeListServiceList.stream().sorted(Comparator.comparing(x -> Integer.valueOf(x.getRank()))).filter(x -> Integer.valueOf(x.getRank())<=5).collect(Collectors.toList());
+        result.setSectionFeeList(collect);
         return JsonResult.ok(result);
     }
 }

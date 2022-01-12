@@ -1,11 +1,13 @@
 package com.kingroad.brainui.pc.servicearea.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.*;
+import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
 import com.kingroad.brainui.pc.servicearea.dto.*;
 import com.kingroad.brainui.pc.servicearea.service.*;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
@@ -35,47 +37,55 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
     private ServiceAreaEnergyService serviceAreaEnergyService;
 
     @Override
-    public ServiceAreaRevenue getPopupRevenue(BaseRequestParam param) {
-        return serviceAreaRevenueService.getPopupRevenue(param);
+    public ServiceAreaRevenue getPopupRevenue(String serviceCode) {
+        return serviceAreaRevenueService.getPopupRevenue(serviceCode);
     }
 
     @Override
-    public ServiceAreaTotalEvaluateDto getPopupEvaluate(BaseRequestParam param) {
-        return serviceAreaEvaluateService.getPopupEvaluate(param);
+    public ServiceAreaTotalEvaluateDto getPopupEvaluate(String serviceCode) {
+        return serviceAreaEvaluateService.getPopupEvaluate(serviceCode);
     }
 
     @Override
-    public ServiceAreaEnergy getPopUpEnergy(BaseRequestParam param) {
-        return serviceAreaEnergyService.getPopUpEnergy(param);
+    public ServiceAreaEnergy getPopUpEnergy(String serviceCode) {
+        return serviceAreaEnergyService.getPopUpEnergy(serviceCode);
     }
 
     @Override
     public ServiceAreaPopupLeftDto getPopupLeft(BaseRequestParam param) {
         ServiceAreaPopupLeftDto serviceAreaPopupLeftDto = new ServiceAreaPopupLeftDto();
-        ServiceAreaRevenue popupRevenue = this.serviceAreaRevenueService.getPopupRevenue(param);
-        if(!BeanUtil.isEmpty(popupRevenue)){
-            serviceAreaPopupLeftDto.setServiceAreaRevenue(popupRevenue);
+        Map<String, ServiceAreaInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
+        if(MapUtil.isEmpty(cacheToMap)){
+            return serviceAreaPopupLeftDto;
         }
-        ServiceAreaTotalEvaluateDto popupEvaluate = this.serviceAreaEvaluateService.getPopupEvaluate(param);
-        if(!BeanUtil.isEmpty(popupEvaluate)){
-            serviceAreaPopupLeftDto.setServiceAreaTotalEvaluateDto(popupEvaluate);
+        ServiceAreaInfo serviceAreaInfo = cacheToMap.get(param.getIdCard());
+        if(!BeanUtil.isEmpty(serviceAreaInfo)){
+            ServiceAreaRevenue popupRevenue = this.serviceAreaRevenueService.getPopupRevenue(serviceAreaInfo.getServiceCode());
+            if(!BeanUtil.isEmpty(popupRevenue)){
+                serviceAreaPopupLeftDto.setServiceAreaRevenue(popupRevenue);
+            }
+            ServiceAreaTotalEvaluateDto popupEvaluate = this.serviceAreaEvaluateService.getPopupEvaluate(serviceAreaInfo.getServiceCode());
+            if(!BeanUtil.isEmpty(popupEvaluate)){
+                serviceAreaPopupLeftDto.setServiceAreaTotalEvaluateDto(popupEvaluate);
+            }
         }
         return serviceAreaPopupLeftDto;
     }
 
     @Override
-    public ServiceAreaPopupTrafficFlowDto getPopupTrafficFlow(BaseRequestParam param) {
+    public ServiceAreaPopupTrafficFlowDto getPopupTrafficFlow(String serviceCode) {
         Map<String, ServiceAreaInfo> cacheBasicMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
         // 获取同一个服务区下的服务区业务唯一编码集合（上行和下行）
         List<String> keyList = cacheBasicMap.keySet().stream().filter(key -> {
             ServiceAreaInfo serviceAreaInfo = cacheBasicMap.get(key);
             return !BeanUtil.isEmpty(serviceAreaInfo) &&
-                    param.getServiceCode().equals(serviceAreaInfo.getServiceCode());
+                    serviceCode.equals(serviceAreaInfo.getServiceCode());
         }).collect(Collectors.toList());
 
         // 从redis中获取数据
+        String yearMonthDay = DateUtil.format(new Date(), ServiceAreaConstant.YYYY_MM_DD);
         ServiceAreaPopupTrafficFlowDto serviceAreaPopupTrafficFlowDto = new ServiceAreaPopupTrafficFlowDto();
-        JSONObject trafficFlowObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_DAY_CAR_FLOW);
+        JSONObject trafficFlowObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_UNLATERAL_DAY_CAR_FLOW + yearMonthDay);
         JSONObject rankingObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_DAY_CAR_FLOW_RANK);
         if(trafficFlowObject == null || rankingObject == null){
             log.warn("trafficFlow or ranking is not data");
@@ -88,133 +98,43 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
                 complainHandleAtomic.updateAndGet(v -> v + Integer.parseInt(String.valueOf(trafficFlowObject.get(key))));
             }
         }
-        Object rankObject = rankingObject.get(param.getServiceCode());
+        Object rankObject = rankingObject.get(serviceCode);
         serviceAreaPopupTrafficFlowDto.setDailyFlow(complainHandleAtomic.get());
         serviceAreaPopupTrafficFlowDto.setRanking( rankObject == null ? 0 : Integer.parseInt(String.valueOf(rankObject)));
         return serviceAreaPopupTrafficFlowDto;
     }
 
     @Override
-    public ServiceAreaPopupVehicleDto getPopupVehicle(BaseRequestParam param) {
-        return this.serviceAreaVehicleService.getPopupVehicle(param);
+    public ServiceAreaPopupVehicleDto getPopupVehicle(String serviceCode) {
+        return this.serviceAreaVehicleService.getPopupVehicle(serviceCode);
     }
 
     @Override
     public ServiceAreaPopupRightDto getPopupRight(BaseRequestParam param) {
         ServiceAreaPopupRightDto serviceAreaPopupRightDto = new ServiceAreaPopupRightDto();
-        // 车流量
-        ServiceAreaPopupTrafficFlowDto popupTrafficFlow = this.getPopupTrafficFlow(param);
-        if(!BeanUtil.isEmpty(popupTrafficFlow)){
-            serviceAreaPopupRightDto.setServiceAreaPopupTrafficFlowDto(popupTrafficFlow);
+        Map<String, ServiceAreaInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
+        if(MapUtil.isEmpty(cacheToMap)){
+            log.error("service data is null");
+            return serviceAreaPopupRightDto;
         }
-        // 能源
-        ServiceAreaEnergy popUpEnergy = this.serviceAreaEnergyService.getPopUpEnergy(param);
-        if(!BeanUtil.isEmpty(popUpEnergy)){
-            serviceAreaPopupRightDto.setServiceAreaEnergy(popUpEnergy);
-        }
-        // 两车一危
-        ServiceAreaPopupVehicleDto popupVehicle = this.serviceAreaVehicleService.getPopupVehicle(param);
-        if(!BeanUtil.isEmpty(popupVehicle)){
-            serviceAreaPopupRightDto.setServiceAreaPopupVehicleDto(popupVehicle);
+        ServiceAreaInfo serviceAreaInfo = cacheToMap.get(param.getIdCard());
+        if(!BeanUtil.isEmpty(serviceAreaInfo)){
+            // 车流量
+            ServiceAreaPopupTrafficFlowDto popupTrafficFlow = this.getPopupTrafficFlow(serviceAreaInfo.getServiceCode());
+            if(!BeanUtil.isEmpty(popupTrafficFlow)){
+                serviceAreaPopupRightDto.setServiceAreaPopupTrafficFlowDto(popupTrafficFlow);
+            }
+            // 能源
+            ServiceAreaEnergy popUpEnergy = this.serviceAreaEnergyService.getPopUpEnergy(serviceAreaInfo.getServiceCode());
+            if(!BeanUtil.isEmpty(popUpEnergy)){
+                serviceAreaPopupRightDto.setServiceAreaEnergy(popUpEnergy);
+            }
+            // 两车一危
+            ServiceAreaPopupVehicleDto popupVehicle = this.serviceAreaVehicleService.getPopupVehicle(serviceAreaInfo.getServiceCode());
+            if(!BeanUtil.isEmpty(popupVehicle)){
+                serviceAreaPopupRightDto.setServiceAreaPopupVehicleDto(popupVehicle);
+            }
         }
         return serviceAreaPopupRightDto;
-    }
-
-    @Override
-        public Set<String> getPopupCentre(PopupCentreParam param) {
-        Map<String, ServiceAreaInfo> cacheBasicMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
-        if(MapUtil.isEmpty(cacheBasicMap)){
-            log.error("method: getPopupCentre(), 服务区数据不存在");
-            return Collections.EMPTY_SET;
-        }
-        List<String> keyList = cacheBasicMap.keySet().stream().filter(key -> {
-            ServiceAreaInfo serviceAreaInfo = cacheBasicMap.get(key);
-            return !BeanUtil.isEmpty(serviceAreaInfo) && param.getDirection().equals(serviceAreaInfo.getDirection()) &&
-                    param.getServiceCode().equals(serviceAreaInfo.getServiceCode());
-        }).collect(Collectors.toList());
-        Set<String> set = new HashSet<>();
-        switch (param.getType()){
-            case 1:
-                set = outSquareMonitorResource(cacheBasicMap, keyList);
-                break;
-            case 2:
-                set = inSquareMonitorResource(cacheBasicMap, keyList);
-                break;
-            case 3:
-                set = inMonitorResource(cacheBasicMap, keyList);
-                break;
-            case 4:
-                set = outMonitorResource(cacheBasicMap, keyList);
-                break;
-            default:
-                log.error("param error, data: {}", param.getType());
-                break;
-        }
-        return set;
-    }
-
-    /**
-     * 出口监控
-     */
-    private Set<String> outMonitorResource(Map<String, ServiceAreaInfo> cacheBasicMap, List<String> keyList) {
-        Set<String> list = new HashSet<>();
-        keyList.forEach(key -> {
-            ServiceAreaInfo serviceAreaInfo = cacheBasicMap.get(key);
-            String outMonitorResource = serviceAreaInfo.getOutMonitorResource();
-            if(!StrUtil.isEmpty(outMonitorResource)){
-                List<String> collect = Arrays.stream(outMonitorResource.split(",")).collect(Collectors.toList());
-                list.addAll(collect);
-            }
-        });
-        return list;
-    }
-
-    /**
-     * 内场监控
-     */
-    private Set<String> inMonitorResource(Map<String, ServiceAreaInfo> cacheBasicMap, List<String> keyList) {
-        Set<String> list = new HashSet<>();
-        keyList.forEach(key -> {
-            ServiceAreaInfo serviceAreaInfo = cacheBasicMap.get(key);
-            String inMonitorResource = serviceAreaInfo.getInMonitorResource();
-            if(!StrUtil.isEmpty(inMonitorResource)){
-                List<String> collect = Arrays.stream(inMonitorResource.split(",")).collect(Collectors.toList());
-                list.addAll(collect);
-            }
-        });
-        return list;
-
-    }
-
-    /**
-     * 内广场视频
-     */
-    private Set<String> inSquareMonitorResource(Map<String, ServiceAreaInfo> cacheBasicMap, List<String> keyList) {
-        Set<String> list = new HashSet<>();
-        keyList.forEach(key -> {
-            ServiceAreaInfo serviceAreaInfo = cacheBasicMap.get(key);
-            String inSquareMonitorResource = serviceAreaInfo.getInSquareMonitorResource();
-            if(!StrUtil.isEmpty(inSquareMonitorResource)){
-                List<String> collect = Arrays.stream(inSquareMonitorResource.split(",")).collect(Collectors.toList());
-                list.addAll(collect);
-            }
-        });
-        return list;
-    }
-
-    /**
-     * 外广场
-     */
-    private Set<String> outSquareMonitorResource(Map<String, ServiceAreaInfo> cacheBasicMap, List<String> keyList) {
-        Set<String> list = new HashSet<>();
-        keyList.forEach(key -> {
-            ServiceAreaInfo serviceAreaInfo = cacheBasicMap.get(key);
-            String outSquareMonitorResource = serviceAreaInfo.getOutSquareMonitorResource();
-            if(!StrUtil.isEmpty(outSquareMonitorResource)){
-                List<String> collect = Arrays.stream(outSquareMonitorResource.split(",")).collect(Collectors.toList());
-                list.addAll(collect);
-            }
-        });
-        return list;
     }
 }

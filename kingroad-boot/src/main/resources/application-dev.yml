@@ -2,9 +2,11 @@ spring:
   datasource:
     type: com.alibaba.druid.pool.DruidDataSource
     driverClassName: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://36.107.100.108:3306/digital-brain-portal?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
+    #url: jdbc:mysql://36.107.100.108:3306/digital-brain-portal?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
+    url: jdbc:mysql://localhost:3306/digital-brain-portal?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
     username: root
-    password: admin_2021Az
+    #password: admin_2021Az
+    password: root
     initialSize: 1
     minIdle: 3
     maxActive: 20
@@ -28,11 +30,13 @@ spring:
     # 合并多个DruidDataSource的监控数据
     #useGlobalDataSourceStat: true
   redis:
+    #36.200.1.150
+    #192.168.100.200:20009
     database: 3
-    host: 36.200.0.127
-    hostName: 36.200.0.127
-    port: 6379
-    password: admin@2021pwd
+    host: 192.168.100.200
+    hostName: 192.168.100.200
+    port: 20009
+    password: lwxxh@2021pwd
     timeout: 5000
     jedis:
       pool:
@@ -42,9 +46,9 @@ spring:
         min-idle: 0
   redis2:
     database: 1
-    hostName: 36.200.0.127
-    port: 6379
-    password: admin@2021pwd
+    hostName: 192.168.100.200
+    port: 20009
+    password: lwxxh@2021pwd
     timeout: 5000
     jedis:
       pool:
@@ -84,7 +88,7 @@ forest:
     apploginUrl: http://36.200.1.148:8030/sso
     hendaUrl: https://yhxt.jxgsgl.com:7031/8809/geoserver-pg/rest
     brainFlowRankUrl: http://36.200.1.148:8999/brainFlowRank
-    locationPlatformUrl: http://36.107.100.102:8030
+    locationPlatformUrl: http://36.200.0.115:8030
 
 tunnel: 
   flag: false

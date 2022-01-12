@@ -128,6 +128,9 @@ public class RedisCacheConvertUtils {
 	 */
 	public static <T> List<T> getCacheListByKey(String key, Class<T> clazz) {
 		JSONArray jsonArray = cacheUtil.getJsonArrByHashCache(getCacheDataCode(clazz), key);
+		if (jsonArray == null) {
+			return Collections.emptyList();
+		}
 		return IntStream.range(0, jsonArray.size()).mapToObj(i -> convertCacheObj(jsonArray.getJSONObject(i), clazz))
 				.collect(Collectors.toList());
 	}
@@ -171,7 +174,7 @@ public class RedisCacheConvertUtils {
 		if (anno == null) {
 			return;
 		}
-		
+
 		String annoValue = StringUtils.isEmpty(anno.value()) ? field.getName() : anno.value();
 
 		// 根据注解中定义的字段类型处理数据

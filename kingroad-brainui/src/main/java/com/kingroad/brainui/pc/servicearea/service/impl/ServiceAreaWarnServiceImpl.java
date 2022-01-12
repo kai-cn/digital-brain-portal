@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
+import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaMainBoardDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaTotalWarnDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaWarnDto;
@@ -77,7 +78,7 @@ public class ServiceAreaWarnServiceImpl implements ServiceAreaWarnService {
         map.keySet().stream().map(map::get).forEach(serviceAreaWarnList -> {
             ServiceAreaWarnDto serviceAreaWarnDto = new ServiceAreaWarnDto();
             serviceAreaWarnList.forEach(v -> {
-                if ("1".equals(v.getDirection())) {
+                if (ServiceAreaConstant.PARAM_1.equals(v.getDirection())) {
                     BeanCopyUtil.copyProperties(v, serviceAreaWarnDto);
                 } else {
                     if(v.getStatus() > 0){

@@ -1,7 +1,6 @@
 package com.kingroad.brainui.web.brief.controller;
 
 import com.alibaba.fastjson.JSONObject;
-import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;

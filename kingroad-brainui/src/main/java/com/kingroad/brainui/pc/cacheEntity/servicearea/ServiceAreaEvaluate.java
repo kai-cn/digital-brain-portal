@@ -52,4 +52,15 @@ public class ServiceAreaEvaluate {
     @RedisCacheField(value = "other")
     private Integer other;
 
+    public ServiceAreaEvaluate() {
+        this.satisfaction = "100%";
+        this.complainHandle = "0%";
+        this.environment = 0;
+        this.facilities = 0;
+        this.service = 0;
+        this.manage = 0;
+        this.food = 0;
+        this.park = 0;
+        this.other = 0;
+    }
 }

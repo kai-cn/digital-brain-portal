@@ -32,6 +32,8 @@ public interface ElectromechanicalConstant {
 	static final String CAR_FLOW_ALL_HASH_CACHE_KEY = "CACHE_ALL_CAR_FLOW";
 	/** 收费站信息缓存key名 */
 	static final String CACHE_TOLLAGE_INFO = "CACHE_TOLLAGE_INFO";
+	/** 收费站信息缓存key名（新） */
+	static final String CACHE_TOLL_INFO = "CACHE_TOLL_INFO";
 	/** 当日收费参考金额缓存key名 */
 	static final String CACHE_TOLLAGE_FEE = "CACHE_TOLLAGE_FEE";
 	/** 收费站车流量缓存key名 */
@@ -97,12 +99,15 @@ public interface ElectromechanicalConstant {
 	static final String TOLL_DYNAMIC_HASH_CACHE_KEY = "CACHE_TOLL_DYNAMIC_DATA";
 	/** 收费站监控数据缓存key名 */
 	static final String TOLL_CACHE_HASH_CACHE_KEY = "TOLL_CACHE";
+	static final String CACHE_TOLL_HIK_RESOURCE = "CACHE_TOLL_HIK_RESOURCE";
 	/** 服务区监控数据缓存key名 */
 	static final String SERVICE_AREA_CACHE_HASH_CACHE_KEY = "SERVICE_AREA_CACHE";
+	static final String CACHE_SERVICE_HIK_RESOURCE = "CACHE_SERVICE_HIK_RESOURCE";
 	/** 道路监控数据缓存key名 */
 	static final String MONITOR_RESOURCE_LANE_CACHE = "MONITOR_RESOURCE_LANE";
 	/** 隧道监控数据缓存key名 */
 	static final String CACHE_TUNNEL_CACHE = "CACHE_TUNNEL";
+	static final String CACHE_TUNNEL_VIDEO_CACHE = "CACHE_TUNNEL_HIK_RESOURCE";
 	/** 监控设备名称缓存key名 */
 	static final String MONITOR_RESOURCE_CACHE = "MONITOR_RESOURCE";
 
@@ -394,11 +399,16 @@ public interface ElectromechanicalConstant {
 	static final String CACHE_FLOW_BULLETIN = "CACHE_FLOW_BULLETIN";
 
 	/** 定位车辆*/
-	static final String LOCATION_PLATFORM_EQUIPMENT = "LOCATION_PLATFORM_EQUIPMENT_FX";
+	static final String LOCATION_PLATFORM_EQUIPMENT = "LOCATION_PLATFORM_CACHE";
 
 	/** 百度拥堵路段*/
 	static final String CACHE_BD_YD = "CACHE_BD_YD";
 
 	/** 百度拥堵收费站*/
 	static final String CACHE_TOLL_YD_BD = "CACHE_TOLL_YD_BD";
+
+	static final String FLOW_CACHE = "FLOW_CACHE";
+
+	/** 实得通行费路段排名*/
+	static final String SECTION_FEE_REAL_RANK_CACHE = "SECTION_FEE_REAL_RANK_CACHE";
 }

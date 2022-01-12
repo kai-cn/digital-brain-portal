@@ -9,7 +9,7 @@ import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.enums.ServiceAreaEvaluateTypeEnum;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaEvaluate;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
-import com.kingroad.brainui.pc.servicearea.dto.BaseRequestParam;
+import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaEvaluateDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaTotalEvaluateDto;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaEvaluateService;
@@ -86,34 +86,53 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
             return evaluate;
         }
         serviceAreaEvaluateMap.entrySet().stream()
-                .filter(v -> !"complainHandle".equals(v.getKey()) && !"satisfaction".equals(v.getKey())).forEach(entity -> {
+                .filter(v -> !ServiceAreaConstant.COMPLAIN_HANDLE.equals(v.getKey()) && !ServiceAreaConstant.SATISFACTION.equals(v.getKey())).forEach(entity -> {
             ServiceEvaluateDo serviceAreaEvaluate = (ServiceEvaluateDo)entity.getValue();
             if(!BeanUtil.isEmpty(serviceAreaEvaluate)){
-                evaluate.setService((evaluate.getService() == null ? Integer.valueOf(0) : evaluate.getService()) + serviceAreaEvaluate.getService());
-                evaluate.setEnvironment((evaluate.getEnvironment() == null ? Integer.valueOf(0) : evaluate.getEnvironment()) + serviceAreaEvaluate.getEnvironment());
-                evaluate.setFacilities((evaluate.getFacilities() == null ? Integer.valueOf(0) : evaluate.getFacilities()) + serviceAreaEvaluate.getFacilities());
-                evaluate.setFood((evaluate.getFood() == null ? Integer.valueOf(0) : evaluate.getFood()) + serviceAreaEvaluate.getFood());
-                evaluate.setManage((evaluate.getManage() == null ? Integer.valueOf(0) : evaluate.getManage()) + serviceAreaEvaluate.getManage());
-                evaluate.setOther((evaluate.getOther() == null ? Integer.valueOf(0) : evaluate.getOther()) + serviceAreaEvaluate.getOther());
-                evaluate.setPark((evaluate.getPark() == null ? Integer.valueOf(0) : evaluate.getPark()) + serviceAreaEvaluate.getPark());
+                this.fillEvaluate(evaluate);
+                evaluate.setService(evaluate.getService() + serviceAreaEvaluate.getService());
+                evaluate.setEnvironment(evaluate.getEnvironment() + serviceAreaEvaluate.getEnvironment());
+                evaluate.setFacilities(evaluate.getFacilities() + serviceAreaEvaluate.getFacilities());
+                evaluate.setFood(evaluate.getFood() + serviceAreaEvaluate.getFood());
+                evaluate.setManage(evaluate.getManage() + serviceAreaEvaluate.getManage());
+                evaluate.setOther(evaluate.getOther() + serviceAreaEvaluate.getOther());
+                evaluate.setPark(evaluate.getPark() + serviceAreaEvaluate.getPark());
             }
         });
-        evaluate.setComplainHandle(String.valueOf(serviceAreaEvaluateMap.get("complainHandle")));
-        evaluate.setSatisfaction(String.valueOf(serviceAreaEvaluateMap.get("satisfaction")));
+
+        if(BeanUtil.isEmpty(evaluate)){
+            this.fillEvaluate(evaluate);
+        }
         evaluate.setTotalComplaint(evaluate.getEnvironment() + evaluate.getService() + evaluate.getFacilities() + evaluate.getFood() + evaluate.getManage() + evaluate.getOther() + evaluate.getPark());
+        evaluate.setComplainHandle(serviceAreaEvaluateMap.get("complainHandle") == null ? "0%" : String.valueOf(serviceAreaEvaluateMap.get("complainHandle")));
+        evaluate.setSatisfaction(serviceAreaEvaluateMap.get("satisfaction") == null ? "100%" : String.valueOf(serviceAreaEvaluateMap.get("satisfaction")));
         return evaluate;
     }
 
     @Override
-    public ServiceAreaTotalEvaluateDto getPopupEvaluate(BaseRequestParam param) {
+    public ServiceAreaTotalEvaluateDto getPopupEvaluate(String serviceCode) {
         ServiceAreaTotalEvaluateDto serviceAreaTotalEvaluateDto = new ServiceAreaTotalEvaluateDto();
         JSONObject evaluateJsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_EVALUATE);
-        ServiceEvaluateDo serviceAreaEvaluate = (ServiceEvaluateDo)evaluateJsonObject.getInnerMap().get(param.getServiceCode());
+        ServiceEvaluateDo serviceAreaEvaluate = (ServiceEvaluateDo)evaluateJsonObject.getInnerMap().get(serviceCode);
         if(serviceAreaEvaluate != null){
            BeanCopyUtil.copyProperties(serviceAreaEvaluate, serviceAreaTotalEvaluateDto);
            serviceAreaTotalEvaluateDto.setTotalComplaint(serviceAreaEvaluate.getEnvironment() + serviceAreaEvaluate.getService() + serviceAreaEvaluate.getFacilities()
                    + serviceAreaEvaluate.getFood() + serviceAreaEvaluate.getManage() + serviceAreaEvaluate.getOther() + serviceAreaEvaluate.getPark());
         }
         return serviceAreaTotalEvaluateDto;
+    }
+
+    /**
+     * 填充信息
+     * @param evaluate 满意度
+     */
+    private void fillEvaluate(ServiceAreaEvaluate evaluate){
+        evaluate.setService(evaluate.getService() == null ? Integer.valueOf(0) : evaluate.getService());
+        evaluate.setEnvironment(evaluate.getEnvironment() == null ? Integer.valueOf(0) : evaluate.getEnvironment());
+        evaluate.setFacilities(evaluate.getFacilities() == null ? Integer.valueOf(0) : evaluate.getFacilities());
+        evaluate.setFood(evaluate.getFood() == null ? Integer.valueOf(0) : evaluate.getFood());
+        evaluate.setManage(evaluate.getManage() == null ? Integer.valueOf(0) : evaluate.getManage());
+        evaluate.setOther(evaluate.getOther() == null ? Integer.valueOf(0) : evaluate.getOther());
+        evaluate.setPark(evaluate.getPark() == null ? Integer.valueOf(0) : evaluate.getPark());
     }
 }
