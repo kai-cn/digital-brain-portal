@@ -7,14 +7,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.toll.*;
 import com.kingroad.brainui.pc.tollAge.dto.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.google.common.base.Objects;
-import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.basics.TollStateCache;
 import com.kingroad.brainui.pc.cacheEntity.basics.TollYdBdCache;
 import com.kingroad.brainui.resultutils.JsonResult;
@@ -28,6 +31,8 @@ import io.swagger.annotations.ApiOperation;
 @RequestMapping("pc/screenToll")
 public class ScreenTollController {
 
+    @Autowired
+    private CacheUtil cacheUtil;
 
     @GetMapping("/tollScreenData")
     @ApiOperation("收费站屏幕数据")
@@ -50,6 +55,9 @@ public class ScreenTollController {
         Map<String, List<TollLaneDto>> tollLaneListMap = RedisCacheConvertUtils.getCacheListToMap(TollLaneDto.class);
         //收费站昨日收费金额，拿到收费站收费排名
         Map<String, CacheTollYesterdayFee> yesterdayFee = RedisCacheConvertUtils.getCacheToMap(CacheTollYesterdayFee.class);
+        //春运保障收费站缓存
+        JSONObject jsonByHash = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.TOLL_FOCUS_CACHE);
+        Map focusToll = jsonByHash.toJavaObject(Map.class);
 
         List<TollScreenInfoDto> list = new ArrayList<>();
         //设置收费站关闭类型，以及计算收费站关闭收费站个数，除了正常都记录
@@ -117,6 +125,11 @@ public class ScreenTollController {
             tollScreenInfoDto.setTollName(tollCache.getTollName());
             //从收费站昨日收费缓存中拿到收费金额排名并设置
             tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRank());
+
+            //判断收费站是否为春运保障收费站，从春运保障中拿到则为是，反之为否
+            if (focusToll.containsKey(cacheToMap.get(key).getTollCode())) {
+                tollScreenInfoDto.setFocusToll("1");
+            }
 
             list.add(tollScreenInfoDto);
         }

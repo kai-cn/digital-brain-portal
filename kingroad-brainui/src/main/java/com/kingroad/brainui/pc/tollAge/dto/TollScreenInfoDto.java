@@ -41,4 +41,7 @@ public class TollScreenInfoDto {
     @ApiModelProperty("收费站昨日收费排名")
     private String tollFeeRank;
 
+    @ApiModelProperty("是否是春运保障收费站：0：否；1：是")
+    private String focusToll = "0";
+
 }

@@ -25,6 +25,8 @@ public interface ElectromechanicalConstantPC {
 	/**收费站封闭统计信息*/
 	static final String CACHE_TOLLAGE_CLOSE_TOTAL = "CACHE_TOLLAGE_CLOSE_TOTAL";
 
+	/**春运保障收费站信息*/
+	static final String TOLL_FOCUS_CACHE = "TOLL_FOCUS_CACHE";
 
 	/**收费站当日客车货车流量信息*/
 	static final String CACHE_TOLL_FEE = "CACHE_TOLL_FEE";
