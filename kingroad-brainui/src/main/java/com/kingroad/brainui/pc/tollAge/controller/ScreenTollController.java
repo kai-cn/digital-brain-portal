@@ -5,6 +5,7 @@ import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import com.kingroad.brainui.pc.cacheEntity.toll.*;
 import com.kingroad.brainui.pc.tollAge.dto.*;
@@ -47,7 +48,8 @@ public class ScreenTollController {
         Map<String, CacheTollDayFlow> tollFlow = RedisCacheConvertUtils.getCacheToMap(CacheTollDayFlow.class);
 
         Map<String, List<TollLaneDto>> tollLaneListMap = RedisCacheConvertUtils.getCacheListToMap(TollLaneDto.class);
-
+        //收费站昨日收费金额，拿到收费站收费排名
+        Map<String, CacheTollYesterdayFee> yesterdayFee = RedisCacheConvertUtils.getCacheToMap(CacheTollYesterdayFee.class);
 
         List<TollScreenInfoDto> list = new ArrayList<>();
         //设置收费站关闭类型，以及计算收费站关闭收费站个数，除了正常都记录
@@ -113,6 +115,8 @@ public class ScreenTollController {
             tollScreenInfoDto.setLatitude(tollCache.getLatitude());
             tollScreenInfoDto.setTollCode(tollCache.getTollCode());
             tollScreenInfoDto.setTollName(tollCache.getTollName());
+            //从收费站昨日收费缓存中拿到收费金额排名并设置
+            tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRank());
 
             list.add(tollScreenInfoDto);
         }
@@ -121,8 +125,8 @@ public class ScreenTollController {
         tollScreenDataDto.setTollList(list);
         tollScreenDataDto.setCloseNumber(String.valueOf(closeCount));
         tollScreenDataDto.setYdNumber(String.valueOf(YDMap.size()));
-        //计算车道管控率，以百分比形式返回
-        tollScreenDataDto.setControlRate(new DecimalFormat("0.00").format((double) tollLaneMap.size() * 100 / (double) ElectromechanicalConstantPC.TOLL_LANE_NUMBER) + "%");
+        //计算车道管控数量，直接用车道管控缓存的size
+        tollScreenDataDto.setControlRate(String.valueOf(Optional.ofNullable(tollLaneMap.size()).orElse(0)));
 
         return JsonResult.ok(tollScreenDataDto);
     }
@@ -306,8 +310,4 @@ public class ScreenTollController {
         return closeTotalDto;
     }
 
-
-//    public int closeLaneCount(){
-//
-//    }
 }

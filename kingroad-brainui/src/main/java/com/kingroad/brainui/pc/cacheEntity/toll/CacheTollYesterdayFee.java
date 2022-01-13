@@ -29,5 +29,5 @@ public class CacheTollYesterdayFee {
     
     @ApiModelProperty("昨日总收入排名")
     @RedisCacheField(value = "rank",type = RedisCacheFieldTypeEnum.FIELD)
-    private int rank;
+    private String rank;
 }
