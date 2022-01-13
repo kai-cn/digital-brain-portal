@@ -11,6 +11,8 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
@@ -709,8 +711,8 @@ public class PcRealTimeTrafficController {
 							info.setType(state);
 							info.setState(Integer.valueOf(state));
 							info.setStateName("2".equals(state)?"缓行":"3".equals(state)?"拥堵":"严重拥堵");
-							info.setStartAddress(jsonObject.getString("semantic"));
-							info.setEndAddress(jsonObject.getString("congestTailDesc"));
+							info.setStartAddress(getAddress(jsonObject.getString("semantic")));
+							info.setEndAddress(getAddress(jsonObject.getString("congestTailDesc")));
 
 							BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).multiply(new BigDecimal(1000)).setScale(2, BigDecimal.ROUND_HALF_UP);
 							info.setDistance(distance.toString());
@@ -783,8 +785,8 @@ public class PcRealTimeTrafficController {
 								info.setState(4);
 							}
 							info.setStateName(stateName);
-							info.setStartAddress(jsonObject.getString("semantic"));
-							info.setEndAddress(jsonObject.getString("congestTailDesc"));
+							info.setStartAddress(getAddress(jsonObject.getString("semantic")));
+							info.setEndAddress(getAddress(jsonObject.getString("congestTailDesc")));
 
 							BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).multiply(new BigDecimal(1000)).setScale(2, BigDecimal.ROUND_HALF_UP);
 							info.setDistance(distance.toString());
@@ -840,9 +842,9 @@ public class PcRealTimeTrafficController {
 			alarmDataDto.setStartTime(sd);
 			alarmDataDto.setRoadName(jsonObject.getString("roadName"));
 			// 起点，百度文档：拥堵事件位置语义化描述
-			alarmDataDto.setStartAddress(jsonObject.getString("semantic"));
+			alarmDataDto.setStartAddress(getAddress(jsonObject.getString("semantic")));
 			// 终点，百度文档：拥堵末端描述
-			alarmDataDto.setEndAddress(jsonObject.getString("congestTailDesc"));
+			alarmDataDto.setEndAddress(getAddress(jsonObject.getString("congestTailDesc")));
 			alarmDataDto.setDistance(distance.toString());
 			alarmDataDto.setTrend(trendStr);
 			alarmDataDto.setDurationMin(jsonObject.getString("congestDuration"));
@@ -904,9 +906,9 @@ public class PcRealTimeTrafficController {
 			alarmDataDto.setStartTime(sd);
 			alarmDataDto.setRoadName(jsonObject.getString("roadName"));
 			// 起点，百度文档：拥堵事件位置语义化描述
-			alarmDataDto.setStartAddress(jsonObject.getString("semantic"));
+			alarmDataDto.setStartAddress(getAddress(jsonObject.getString("semantic")));
 			// 终点，百度文档：拥堵末端描述
-			alarmDataDto.setEndAddress(jsonObject.getString("congestTailDesc"));
+			alarmDataDto.setEndAddress(getAddress(jsonObject.getString("congestTailDesc")));
 			alarmDataDto.setDistance(distance.toString());
 			alarmDataDto.setTrend(trendStr);
 			alarmDataDto.setDurationMin(jsonObject.getString("congestDuration"));
@@ -952,5 +954,13 @@ public class PcRealTimeTrafficController {
 			result.add(dto);
 		}
 		return result;
+	}
+
+	private String getAddress(String oldStr){
+		Pattern pattern = Pattern.compile("([A-Za-z0-9]+)");
+		String left = oldStr.substring(0,oldStr.indexOf(","))+" ";
+		Matcher matcher = pattern.matcher(oldStr);
+		String right = matcher.find()?matcher.group(0).replace("M","+"):"";
+		return left+right;
 	}
 }
