@@ -21,13 +21,13 @@ public class ServiceAreaMainBoardDto extends BaseDto{
     @ApiModelProperty("昨日营业额排名")
     private Integer cashYesterdayRank;
 
-    @ApiModelProperty("营业额排名类型，0:数据不存在或排名参数错误 1: 1-3名， 2: 4-10名， 3: 11-最后")
+    @ApiModelProperty("营业额排名类型，-1:数据不存在或排名参数错误 1: 1-3名， 2: 4-10名， 3: 11-最后")
     private Integer rankType;
 
     @ApiModelProperty("满意度")
     private String satisfaction;
 
-    @ApiModelProperty("类型 默认0, 0: 不存在或数据错误 1: 100%, 2: [95%, 100%), 3: [90%, 95%), 4: [85%, 90%), 5: <85%")
+    @ApiModelProperty("类型 默认1, 1: 100%, 2: [90%, 100%), 3: [80%, 90%), 4: [70%, 80%), 5: <70%")
     private Integer satisfactionType;
 
     public Integer getRankType() {
@@ -42,7 +42,7 @@ public class ServiceAreaMainBoardDto extends BaseDto{
                 rankType = 3;
             }
         }
-        return rankType == null || rankType == 0 ? new Integer(0) : rankType;
+        return rankType == null || rankType == 0 ? -1 : rankType;
     }
 
     public void setRankType(Integer rankType) {

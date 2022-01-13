@@ -10,10 +10,10 @@ import io.swagger.annotations.ApiModel;
 public enum ServiceAreaEvaluateTypeEnum {
 
     satisfaction_1(1, 100, 100),
-    satisfaction_2(2, 100, 95),
-    satisfaction_3(3, 95, 90),
-    satisfaction_4(4, 90, 85),
-    satisfaction_5(5, 85, 0);
+    satisfaction_2(2, 100, 90),
+    satisfaction_3(3, 90, 80),
+    satisfaction_4(4, 80, 70),
+    satisfaction_5(5, 70, 0);
 
     private Integer type;
 
