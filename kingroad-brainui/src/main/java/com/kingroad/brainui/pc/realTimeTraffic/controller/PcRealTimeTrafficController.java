@@ -958,6 +958,9 @@ public class PcRealTimeTrafficController {
 
 	private String getAddress(String oldStr){
 		Pattern pattern = Pattern.compile("([A-Za-z0-9]+)");
+		if(oldStr.indexOf(",") == -1) {
+			return oldStr;
+		}
 		String left = oldStr.substring(0,oldStr.indexOf(","))+" ";
 		Matcher matcher = pattern.matcher(oldStr);
 		String right = matcher.find()?matcher.group(0).replace("M","+"):"";
