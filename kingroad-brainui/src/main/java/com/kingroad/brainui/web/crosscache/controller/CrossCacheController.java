@@ -1084,7 +1084,7 @@ public class CrossCacheController {
 		}
 
 		// 添加 门架监测设备ip信息 -- shz
-		result.setIpInfoList(crossEquipmentIpService.stateAndTakeInfo(dto.getCode()));
+		//result.setIpInfoList(crossEquipmentIpService.stateAndTakeInfo(dto.getCode()));
 		// 添加 门架监测设备ip信息 -- shz
 
 		return JsonResult.ok(result);
