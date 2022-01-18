@@ -323,4 +323,15 @@ public class ScreenTollController {
         return closeTotalDto;
     }
 
+    @GetMapping("/detailsFee")
+    @ApiOperation("收费业务详情")
+    public JsonResult<DetailsFeeDto> getDetailsFee() {
+        CacheCurrentMonthActualCharge cacheCurrentMonthActualCharge = RedisCacheConvertUtils.getCache(CacheCurrentMonthActualCharge.class);
+        CacheCurrentYearActualCharge cacheCurrentYearActualCharge = RedisCacheConvertUtils.getCache(CacheCurrentYearActualCharge.class);
+        DetailsFeeDto detailsFeeDto = new DetailsFeeDto();
+        detailsFeeDto.setCacheCurrentMonthActualCharge(cacheCurrentMonthActualCharge);
+        detailsFeeDto.setCacheCurrentYearActualCharge(cacheCurrentYearActualCharge);
+        return JsonResult.ok(detailsFeeDto);
+    }
+
 }
