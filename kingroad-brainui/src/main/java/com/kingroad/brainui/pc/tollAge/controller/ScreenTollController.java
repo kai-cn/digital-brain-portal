@@ -2,12 +2,12 @@ package com.kingroad.brainui.pc.tollAge.controller;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import com.alibaba.fastjson.JSONObject;
+import com.google.common.collect.Lists;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.toll.*;
@@ -327,6 +327,13 @@ public class ScreenTollController {
     @ApiOperation("收费业务详情")
     public JsonResult<DetailsFeeDto> getDetailsFee() {
         CacheCurrentMonthActualCharge cacheCurrentMonthActualCharge = RedisCacheConvertUtils.getCache(CacheCurrentMonthActualCharge.class);
+        List<LastYearMonthChargeDto> lastYearMonthCharge = cacheCurrentMonthActualCharge.getLastYearMonthCharge()
+                .stream()
+                .sorted((o1, o2) -> Integer.parseInt(o1.getDay().substring(0,o1.getDay().length()-1)) - Integer.parseInt(o2.getDay().substring(0,o2.getDay().length()-1)))
+                .collect(Collectors.toList());
+        cacheCurrentMonthActualCharge.setLastYearMonthCharge(lastYearMonthCharge);
+
+
         CacheCurrentYearActualCharge cacheCurrentYearActualCharge = RedisCacheConvertUtils.getCache(CacheCurrentYearActualCharge.class);
         DetailsFeeDto detailsFeeDto = new DetailsFeeDto();
         detailsFeeDto.setCacheCurrentMonthActualCharge(cacheCurrentMonthActualCharge);
