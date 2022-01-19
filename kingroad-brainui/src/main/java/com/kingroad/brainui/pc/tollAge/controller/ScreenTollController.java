@@ -327,14 +327,19 @@ public class ScreenTollController {
     @ApiOperation("收费业务详情")
     public JsonResult<DetailsFeeDto> getDetailsFee() {
         CacheCurrentMonthActualCharge cacheCurrentMonthActualCharge = RedisCacheConvertUtils.getCache(CacheCurrentMonthActualCharge.class);
-        List<LastYearMonthChargeDto> lastYearMonthCharge = cacheCurrentMonthActualCharge.getLastYearMonthCharge()
-                .stream()
-                .sorted((o1, o2) -> Integer.parseInt(o1.getDay().substring(0,o1.getDay().length()-1)) - Integer.parseInt(o2.getDay().substring(0,o2.getDay().length()-1)))
-                .collect(Collectors.toList());
-        cacheCurrentMonthActualCharge.setLastYearMonthCharge(lastYearMonthCharge);
+        cacheCurrentMonthActualCharge.getLastYearMonthCharge()
+                .sort((o1, o2) -> Integer.parseInt(o1.getDay().substring(0,o1.getDay().length()-1)) - Integer.parseInt(o2.getDay().substring(0,o2.getDay().length()-1)));
 
+        cacheCurrentMonthActualCharge.getCurrentMonthCharge()
+                .sort((o1, o2) -> Integer.parseInt(o1.getDay().substring(0,o1.getDay().length()-1)) - Integer.parseInt(o2.getDay().substring(0,o2.getDay().length()-1)));
 
         CacheCurrentYearActualCharge cacheCurrentYearActualCharge = RedisCacheConvertUtils.getCache(CacheCurrentYearActualCharge.class);
+
+        cacheCurrentYearActualCharge.getLastYearMonthCharge()
+                .sort((o1, o2) -> Integer.parseInt(o1.getMonth().substring(0,o1.getMonth().length()-1)) - Integer.parseInt(o2.getMonth().substring(0,o2.getMonth().length()-1)));
+        cacheCurrentYearActualCharge.getCurrentYearMonthCharge()
+                .sort((o1, o2) -> Integer.parseInt(o1.getMonth().substring(0,o1.getMonth().length()-1)) - Integer.parseInt(o2.getMonth().substring(0,o2.getMonth().length()-1)));
+
         DetailsFeeDto detailsFeeDto = new DetailsFeeDto();
         detailsFeeDto.setCacheCurrentMonthActualCharge(cacheCurrentMonthActualCharge);
         detailsFeeDto.setCacheCurrentYearActualCharge(cacheCurrentYearActualCharge);
