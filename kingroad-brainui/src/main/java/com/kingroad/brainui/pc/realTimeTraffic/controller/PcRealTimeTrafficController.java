@@ -205,7 +205,7 @@ public class PcRealTimeTrafficController {
 				result.setCode(detail.getRescueno());
 				try {
 					String desc = detail.getRoadcode() + detail.getRoadname() + " " + detail.getDirection() + " "
-							+ "K" + detail.getMiles();
+							+ "K" + detail.getMiles().replace(".","+");
 					result.setEventDesc(desc);
 				} catch (Exception e) {
 					log.error("事故描述生成错误：", e);
