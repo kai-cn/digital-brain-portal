@@ -91,7 +91,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         // 获取服务器预警状态数据
         JSONObject cacheJsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_STATUS);
         // 服务区当日车流量排名
-        JSONObject rankingObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_DAY_CAR_FLOW_RANK);
+        JSONObject rankingObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_DAY_CAR_FLOW_RANK_COPY);
         Object[] obj = rankingObject.values().toArray();
         Arrays.sort(obj);
         // 查询服务区基础信息
