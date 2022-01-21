@@ -105,6 +105,7 @@ public class CarFlowCacheController {
 		result.setCurPassFlow(json.getBigDecimal("cur_pass_flow"));
 		result.setCurServFlow(json.getBigDecimal("cur_serv_flow"));
 		result.setTotalFee(formatFee(json.getString("total_fee")));
+		result.setServiceFlowCapacity(json.getBigDecimal("serviceFlowCapacity"));
 		return result;
 	}
 	

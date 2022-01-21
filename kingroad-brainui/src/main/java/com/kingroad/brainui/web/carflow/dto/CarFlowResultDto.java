@@ -26,4 +26,7 @@ public class CarFlowResultDto {
 	
 	@ApiModelProperty("当日异常车辆")
 	private AbNormalCarDto carDto;
+
+	@ApiModelProperty("服务区服务能力")
+	private BigDecimal serviceFlowCapacity;
 }
