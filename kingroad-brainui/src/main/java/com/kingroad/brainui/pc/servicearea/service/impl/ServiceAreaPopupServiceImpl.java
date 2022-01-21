@@ -3,10 +3,12 @@ package com.kingroad.brainui.pc.servicearea.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
-import com.kingroad.brainui.pc.cacheEntity.servicearea.*;
+import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaEnergy;
+import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaFlowInfo;
+import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
+import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaRevenue;
 import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
 import com.kingroad.brainui.pc.servicearea.dto.*;
 import com.kingroad.brainui.pc.servicearea.service.*;
@@ -15,7 +17,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
@@ -64,10 +68,13 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
             if(!BeanUtil.isEmpty(popupRevenue)){
                 serviceAreaPopupLeftDto.setServiceAreaRevenue(popupRevenue);
             }
-            ServiceAreaTotalEvaluateDto popupEvaluate = this.serviceAreaEvaluateService.getPopupEvaluate(serviceAreaInfo.getServiceCode());
-            if(!BeanUtil.isEmpty(popupEvaluate)){
-                serviceAreaPopupLeftDto.setServiceAreaTotalEvaluateDto(popupEvaluate);
+            // 车流量
+            ServiceAreaPopupTrafficFlowDto popupTrafficFlow = this.getPopupTrafficFlow(serviceAreaInfo.getServiceCode());
+            if(!BeanUtil.isEmpty(popupTrafficFlow)){
+                serviceAreaPopupLeftDto.setServiceAreaPopupTrafficFlowDto(popupTrafficFlow);
             }
+            Map<String, ServiceAreaFlowInfo> cacheListByKey = RedisCacheConvertUtils.getCacheToMap(ServiceAreaFlowInfo.class);
+            serviceAreaPopupLeftDto.setServiceAreaFlowInfo(cacheListByKey.get(serviceAreaInfo.getServiceCode()));
         }
         return serviceAreaPopupLeftDto;
     }
@@ -119,10 +126,9 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
         }
         ServiceAreaInfo serviceAreaInfo = cacheToMap.get(param.getIdCard());
         if(!BeanUtil.isEmpty(serviceAreaInfo)){
-            // 车流量
-            ServiceAreaPopupTrafficFlowDto popupTrafficFlow = this.getPopupTrafficFlow(serviceAreaInfo.getServiceCode());
-            if(!BeanUtil.isEmpty(popupTrafficFlow)){
-                serviceAreaPopupRightDto.setServiceAreaPopupTrafficFlowDto(popupTrafficFlow);
+            ServiceAreaTotalEvaluateDto popupEvaluate = this.serviceAreaEvaluateService.getPopupEvaluate(serviceAreaInfo.getServiceCode());
+            if(!BeanUtil.isEmpty(popupEvaluate)){
+                serviceAreaPopupRightDto.setServiceAreaTotalEvaluateDto(popupEvaluate);
             }
             // 能源
             ServiceAreaEnergy popUpEnergy = this.serviceAreaEnergyService.getPopUpEnergy(serviceAreaInfo.getServiceCode());

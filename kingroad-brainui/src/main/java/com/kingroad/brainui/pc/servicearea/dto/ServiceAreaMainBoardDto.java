@@ -30,6 +30,9 @@ public class ServiceAreaMainBoardDto extends BaseDto{
     @ApiModelProperty("类型 默认1, 1: 100%, 2: [90%, 100%), 3: [80%, 90%), 4: [70%, 80%), 5: <70%")
     private Integer satisfactionType;
 
+    @ApiModelProperty("当日流量排名")
+    private Integer carFlowRank;
+
     public Integer getRankType() {
         if(this.cashYesterdayRank != null){
             if(1 <= this.cashYesterdayRank && this.cashYesterdayRank <= 3){

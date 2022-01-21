@@ -104,6 +104,9 @@ public interface ElectromechanicalConstantPC {
 
 	static final String CACHE_SERVICE_DAY_CAR_FLOW_RANK = "CACHE_SERVICE_DAY_CAR_FLOW_RANK";
 
+	/**服务区日流量信息*/
+	static final String SERVICE_AREA_FLOW = "SERVICE_AREA_FLOW";
+
 	/**收费站车道总数*/
 	static final int TOLL_LANE_NUMBER = 2087;
 }
