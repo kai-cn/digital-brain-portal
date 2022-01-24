@@ -17,4 +17,8 @@ public class MonthChargeDto {
     @ApiModelProperty("金额")
     @RedisCacheField(value = "money",type = RedisCacheFieldTypeEnum.FIELD)
     private String money;
+
+    @ApiModelProperty("同比增长")
+    @RedisCacheField(value = "compare",type = RedisCacheFieldTypeEnum.FIELD)
+    private String compare;
 }
