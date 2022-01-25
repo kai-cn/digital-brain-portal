@@ -13,7 +13,7 @@ import lombok.Data;
  */
 @Data
 @ApiModel("服务区车昨日流量信息")
-@RedisCacheData(value = "CACHE_SERVICE_YESTERDAY_CAR_FLOW_RANK_COPY")
+@RedisCacheData(value = "CACHE_SERVICE_YESTERDAY_CAR_FLOW_RANK_NEW")
 public class ServiceAreaFlowRankDetail {
 
 	/**
