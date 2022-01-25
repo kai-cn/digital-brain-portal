@@ -107,12 +107,12 @@ public class ScreenTollController {
             double laneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getLaneCount());
             double inOpenLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getInLaneOpenNumber());
             double outOpenLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getOutLaneOpenNumber());
-
-            if ((inOpenLaneCount + outOpenLaneCount) / laneCount == 1 || (inOpenLaneCount + outOpenLaneCount) / laneCount == 0) {
+            double TJLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getOutLaneTJNumber()) + Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getInLaneTJNumber());
+            if ((inOpenLaneCount + outOpenLaneCount + TJLaneCount) / laneCount == 1 || (inOpenLaneCount + outOpenLaneCount) / laneCount == 0) {
                 tollScreenInfoDto.setGkType("1");
-            } else if ((inOpenLaneCount + outOpenLaneCount) / laneCount > 0.7) {
+            } else if ((inOpenLaneCount + outOpenLaneCount + TJLaneCount) / laneCount > 0.7) {
                 tollScreenInfoDto.setGkType("2");
-            } else if ((inOpenLaneCount + outOpenLaneCount) / laneCount > 0.4) {
+            } else if ((inOpenLaneCount + outOpenLaneCount + TJLaneCount) / laneCount > 0.4) {
                 tollScreenInfoDto.setGkType("3");
             } else {
                 tollScreenInfoDto.setGkType("4");
@@ -328,17 +328,17 @@ public class ScreenTollController {
     public JsonResult<DetailsFeeDto> getDetailsFee() {
         CacheCurrentMonthActualCharge cacheCurrentMonthActualCharge = RedisCacheConvertUtils.getCache(CacheCurrentMonthActualCharge.class);
         cacheCurrentMonthActualCharge.getLastYearMonthCharge()
-                .sort((o1, o2) -> Integer.parseInt(o1.getDay().substring(0,o1.getDay().length()-1)) - Integer.parseInt(o2.getDay().substring(0,o2.getDay().length()-1)));
+                .sort((o1, o2) -> Integer.parseInt(o1.getDay().substring(0, o1.getDay().length() - 1)) - Integer.parseInt(o2.getDay().substring(0, o2.getDay().length() - 1)));
 
         cacheCurrentMonthActualCharge.getCurrentMonthCharge()
-                .sort((o1, o2) -> Integer.parseInt(o1.getDay().substring(0,o1.getDay().length()-1)) - Integer.parseInt(o2.getDay().substring(0,o2.getDay().length()-1)));
+                .sort((o1, o2) -> Integer.parseInt(o1.getDay().substring(0, o1.getDay().length() - 1)) - Integer.parseInt(o2.getDay().substring(0, o2.getDay().length() - 1)));
 
         CacheCurrentYearActualCharge cacheCurrentYearActualCharge = RedisCacheConvertUtils.getCache(CacheCurrentYearActualCharge.class);
 
         cacheCurrentYearActualCharge.getLastYearMonthCharge()
-                .sort((o1, o2) -> Integer.parseInt(o1.getMonth().substring(0,o1.getMonth().length()-1)) - Integer.parseInt(o2.getMonth().substring(0,o2.getMonth().length()-1)));
+                .sort((o1, o2) -> Integer.parseInt(o1.getMonth().substring(0, o1.getMonth().length() - 1)) - Integer.parseInt(o2.getMonth().substring(0, o2.getMonth().length() - 1)));
         cacheCurrentYearActualCharge.getCurrentYearMonthCharge()
-                .sort((o1, o2) -> Integer.parseInt(o1.getMonth().substring(0,o1.getMonth().length()-1)) - Integer.parseInt(o2.getMonth().substring(0,o2.getMonth().length()-1)));
+                .sort((o1, o2) -> Integer.parseInt(o1.getMonth().substring(0, o1.getMonth().length() - 1)) - Integer.parseInt(o2.getMonth().substring(0, o2.getMonth().length() - 1)));
 
         DetailsFeeDto detailsFeeDto = new DetailsFeeDto();
         detailsFeeDto.setCacheCurrentMonthActualCharge(cacheCurrentMonthActualCharge);
