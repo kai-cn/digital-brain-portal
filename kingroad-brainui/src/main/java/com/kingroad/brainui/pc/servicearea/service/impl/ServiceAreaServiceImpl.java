@@ -92,8 +92,6 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         JSONObject cacheJsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_STATUS);
         // 服务区当日车流量排名
         JSONObject rankingObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_DAY_CAR_FLOW_RANK_COPY);
-        Object[] obj = rankingObject.values().toArray();
-        Arrays.sort(obj);
         // 查询服务区基础信息
         Map<String, ServiceAreaInfo> serviceAreaInfoMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
         if (MapUtil.isEmpty(serviceAreaInfoMap)){
@@ -149,18 +147,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         AtomicReference<Integer> warnAtomic = new AtomicReference<>(0);
         AtomicReference<Integer> vehicleAtomic = new AtomicReference<>(0);
         List<ServiceAreaMainBoardDto> serviceAreaMainBoard = this.getServiceAreaMainBoard(map, warnAtomic, vehicleAtomic);
-        // 将服务区不存在车流量排名的服务区进行排序
-        AtomicInteger i = new AtomicInteger();
-        int maxCarFlowRank = Integer.parseInt(String.valueOf(obj[rankingObject.size() - 1]));
-        List<String> serviceAreaMainBoardList = serviceAreaMainBoard.stream().filter(v -> -1 == v.getCarFlowRank()).map(ServiceAreaMainBoardDto::getServiceCode).sorted().collect(Collectors.toList());
-        serviceAreaMainBoardList.forEach(v -> {
-            i.getAndAdd(1);
-            serviceAreaMainBoard.forEach(entry ->{
-                if(v.equals(entry.getServiceCode())){
-                    entry.setCarFlowRank(maxCarFlowRank +  i.get());
-                }
-            });
-        });
+
         serviceAreaMainBoardVo.setServiceAreaMainBoardDtoList(serviceAreaMainBoard);
         serviceAreaMainBoardVo.setVehicleCount(vehicleAtomic.get());
         serviceAreaMainBoardVo.setWarnCount(warnAtomic.get());

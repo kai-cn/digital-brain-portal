@@ -5,10 +5,7 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.map.MapUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
-import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaEnergy;
-import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaFlowInfo;
-import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
-import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaRevenue;
+import com.kingroad.brainui.pc.cacheEntity.servicearea.*;
 import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
 import com.kingroad.brainui.pc.servicearea.dto.*;
 import com.kingroad.brainui.pc.servicearea.service.*;
@@ -73,8 +70,14 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
             if(!BeanUtil.isEmpty(popupTrafficFlow)){
                 serviceAreaPopupLeftDto.setServiceAreaPopupTrafficFlowDto(popupTrafficFlow);
             }
+
+            // 服务区车流量信息 货车、客车
             Map<String, ServiceAreaFlowInfo> cacheListByKey = RedisCacheConvertUtils.getCacheToMap(ServiceAreaFlowInfo.class);
             serviceAreaPopupLeftDto.setServiceAreaFlowInfo(cacheListByKey.get(serviceAreaInfo.getServiceCode()));
+
+            // 昨日车流量及排名
+            Map<String, ServiceAreaFlowRankDetail> yesterdayCacheListByKey = RedisCacheConvertUtils.getCacheToMap(ServiceAreaFlowRankDetail.class);
+            serviceAreaPopupLeftDto.setServiceAreaFlowRankDetail(yesterdayCacheListByKey.get(serviceAreaInfo.getServiceCode()));
         }
         return serviceAreaPopupLeftDto;
     }

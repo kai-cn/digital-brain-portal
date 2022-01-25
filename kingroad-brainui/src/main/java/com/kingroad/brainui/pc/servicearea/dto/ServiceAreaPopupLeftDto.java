@@ -1,6 +1,7 @@
 package com.kingroad.brainui.pc.servicearea.dto;
 
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaFlowInfo;
+import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaFlowRankDetail;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaRevenue;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -22,4 +23,7 @@ public class ServiceAreaPopupLeftDto {
 
     @ApiModelProperty("服务区车流量信息")
     private ServiceAreaFlowInfo serviceAreaFlowInfo;
+
+    @ApiModelProperty("服务区车昨日流量信息")
+    private ServiceAreaFlowRankDetail serviceAreaFlowRankDetail;
 }
