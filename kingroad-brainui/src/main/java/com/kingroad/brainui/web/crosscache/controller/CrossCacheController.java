@@ -1350,7 +1350,8 @@ public class CrossCacheController {
 		for (int i = 0; i < length; i++) {
 			CameraResultDto dto = new CameraResultDto();
 			dto.setDeviceId(split[i]);
-			if (sort == 1){
+			if (sort == ServerMonitorSourceEnum.inFieldResource.getSort()){
+				// 内场摄像头有名字给名字
 				JSONObject jsonObject = monitorJson.getJSONObject(split[i]);
 				if (jsonObject == null){
 					dto.setName("监控" + (i + 1));
