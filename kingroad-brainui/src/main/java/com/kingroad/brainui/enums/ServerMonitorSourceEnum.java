@@ -8,8 +8,8 @@ public enum ServerMonitorSourceEnum {
 
 	outFieldResource("外场", 1),
 	gasStationResource("加油站", 2),
-	inOutMonitorResource("出入口监控", 3)
-//	inFieldResource("内场", 4),
+	inOutMonitorResource("出入口监控", 3),
+	inFieldResource("内场", 4)
 	;
 	
 	private String name;
