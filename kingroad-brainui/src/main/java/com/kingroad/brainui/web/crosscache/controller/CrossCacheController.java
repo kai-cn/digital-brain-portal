@@ -1354,23 +1354,16 @@ public class CrossCacheController {
 				// 内场摄像头有名字给名字
 				JSONObject jsonObject = monitorJson.getJSONObject(split[i]);
 				if (jsonObject == null){
-					dto.setName("监控" + (i + 1));
+					dto.setName("监控" + ((i + 1)<10?"0"+(i + 1):(i + 1)));
 				}else {
 					dto.setName(jsonObject.getString("name"));
 				}
 			}else {
-				dto.setName("监控" + (i + 1));
+				dto.setName("监控" + ((i + 1)<10?"0"+(i + 1):(i + 1)));
 			}
 			result.add(dto);
 		}
-		if (sort == 1){
-			Pattern pattern = Pattern.compile("\\d+");
-			result.sort(Comparator.comparing(x -> {
-				Matcher matcher = pattern.matcher(x.getName());
-				Integer num = matcher.find()?Integer.valueOf(matcher.group()):0;
-				return num;
-			}));
-		}
+		result.sort(Comparator.comparing(x -> x.getName()));
 		return result;
 	}
 
