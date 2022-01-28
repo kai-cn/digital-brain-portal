@@ -1356,7 +1356,9 @@ public class CrossCacheController {
 				if (jsonObject == null){
 					dto.setName("监控" + ((i + 1)<10?"0"+(i + 1):(i + 1)));
 				}else {
-					dto.setName(jsonObject.getString("name"));
+					String name = jsonObject.getString("name");
+					int index = name.indexOf("内场");
+					dto.setName(name.substring(index==-1?0:index));
 				}
 			}else {
 				dto.setName("监控" + ((i + 1)<10?"0"+(i + 1):(i + 1)));
