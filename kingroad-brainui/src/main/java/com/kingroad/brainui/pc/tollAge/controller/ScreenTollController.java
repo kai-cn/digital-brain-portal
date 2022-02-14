@@ -103,7 +103,7 @@ public class ScreenTollController {
                 }
             }
 
-            //设置收费站管控状态,拿到车道开启数量除以总数量,土建车道默认管控状态为1（laneCount的数量为0）
+            //设置收费站管控状态,拿到车道开启数量加上土建车道数量(土建车道默认为开启)除以总数量,土建车道默认管控状态为1（laneCount的数量为0）
             double laneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getLaneCount());
             double inOpenLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getInLaneOpenNumber());
             double outOpenLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getOutLaneOpenNumber());
@@ -339,6 +339,9 @@ public class ScreenTollController {
                 .sort((o1, o2) -> Integer.parseInt(o1.getMonth().substring(0, o1.getMonth().length() - 1)) - Integer.parseInt(o2.getMonth().substring(0, o2.getMonth().length() - 1)));
         cacheCurrentYearActualCharge.getCurrentYearMonthCharge()
                 .sort((o1, o2) -> Integer.parseInt(o1.getMonth().substring(0, o1.getMonth().length() - 1)) - Integer.parseInt(o2.getMonth().substring(0, o2.getMonth().length() - 1)));
+
+        //今年本月没有过完,所以今年本月不应显示,这里减去最后一个数据就是减去本月数据
+        cacheCurrentYearActualCharge.getCurrentYearMonthCharge().remove(cacheCurrentYearActualCharge.getCurrentYearMonthCharge().size()-1);
 
         DetailsFeeDto detailsFeeDto = new DetailsFeeDto();
         detailsFeeDto.setCacheCurrentMonthActualCharge(cacheCurrentMonthActualCharge);
