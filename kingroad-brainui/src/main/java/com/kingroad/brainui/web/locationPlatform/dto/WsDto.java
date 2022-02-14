@@ -18,10 +18,13 @@ public class WsDto {
     @ApiModelProperty("设备id")
     private String id;
 
+    @ApiModelProperty("视频流协议[1:ws, 2:hls]")
+    private String protocol;
+
     @ApiModelProperty("车牌号")
     private String carNo;
 
-    @ApiModelProperty("ws流地址")
+    @ApiModelProperty("流地址")
     private String url;
 
     @ApiModelProperty("接收通道编码")
