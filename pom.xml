@@ -26,7 +26,7 @@
 		<guava.version>20.0</guava.version>
 		<forest.version>1.5.12</forest.version>
 		<!-- apache-log4j漏洞修复 -->
-		<log4j2.version>2.15.0</log4j2.version>
+		<log4j2.version>2.17.0</log4j2.version>
 	</properties>
 
 	<modules>
@@ -36,6 +36,7 @@
 		<module>kingroad-genCode</module>
 		<module>kingroad-x951-generator</module>
 		<module>kingroad-cache-api</module>
+		<module>kingraod-brain-watcher</module>
 	</modules>
 
 

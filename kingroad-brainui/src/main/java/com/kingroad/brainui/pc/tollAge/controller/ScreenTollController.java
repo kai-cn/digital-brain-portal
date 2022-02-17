@@ -2,19 +2,22 @@ package com.kingroad.brainui.pc.tollAge.controller;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
+import com.alibaba.fastjson.JSONObject;
+import com.google.common.collect.Lists;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.toll.*;
 import com.kingroad.brainui.pc.tollAge.dto.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.google.common.base.Objects;
-import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.basics.TollStateCache;
 import com.kingroad.brainui.pc.cacheEntity.basics.TollYdBdCache;
 import com.kingroad.brainui.resultutils.JsonResult;
@@ -28,6 +31,8 @@ import io.swagger.annotations.ApiOperation;
 @RequestMapping("pc/screenToll")
 public class ScreenTollController {
 
+    @Autowired
+    private CacheUtil cacheUtil;
 
     @GetMapping("/tollScreenData")
     @ApiOperation("收费站屏幕数据")
@@ -50,6 +55,9 @@ public class ScreenTollController {
         Map<String, List<TollLaneDto>> tollLaneListMap = RedisCacheConvertUtils.getCacheListToMap(TollLaneDto.class);
         //收费站昨日收费金额，拿到收费站收费排名
         Map<String, CacheTollYesterdayFee> yesterdayFee = RedisCacheConvertUtils.getCacheToMap(CacheTollYesterdayFee.class);
+        //春运保障收费站缓存
+        JSONObject jsonByHash = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.TOLL_FOCUS_CACHE);
+        Map focusToll = jsonByHash.toJavaObject(Map.class);
 
         List<TollScreenInfoDto> list = new ArrayList<>();
         //设置收费站关闭类型，以及计算收费站关闭收费站个数，除了正常都记录
@@ -95,16 +103,16 @@ public class ScreenTollController {
                 }
             }
 
-            //设置收费站管控状态,拿到车道开启数量除以总数量,土建车道默认管控状态为1（laneCount的数量为0）
+            //设置收费站管控状态,拿到车道开启数量加上土建车道数量(土建车道默认为开启)除以总数量,土建车道默认管控状态为1（laneCount的数量为0）
             double laneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getLaneCount());
             double inOpenLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getInLaneOpenNumber());
             double outOpenLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getOutLaneOpenNumber());
-
-            if ((inOpenLaneCount + outOpenLaneCount) / laneCount == 1 || (inOpenLaneCount + outOpenLaneCount) / laneCount == 0) {
+            double TJLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getOutLaneTJNumber()) + Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getInLaneTJNumber());
+            if ((inOpenLaneCount + outOpenLaneCount + TJLaneCount) / laneCount == 1 || (inOpenLaneCount + outOpenLaneCount) / laneCount == 0) {
                 tollScreenInfoDto.setGkType("1");
-            } else if ((inOpenLaneCount + outOpenLaneCount) / laneCount > 0.7) {
+            } else if ((inOpenLaneCount + outOpenLaneCount + TJLaneCount) / laneCount > 0.7) {
                 tollScreenInfoDto.setGkType("2");
-            } else if ((inOpenLaneCount + outOpenLaneCount) / laneCount > 0.4) {
+            } else if ((inOpenLaneCount + outOpenLaneCount + TJLaneCount) / laneCount > 0.4) {
                 tollScreenInfoDto.setGkType("3");
             } else {
                 tollScreenInfoDto.setGkType("4");
@@ -117,6 +125,11 @@ public class ScreenTollController {
             tollScreenInfoDto.setTollName(tollCache.getTollName());
             //从收费站昨日收费缓存中拿到收费金额排名并设置
             tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRank());
+
+            //判断收费站是否为春运保障收费站，从春运保障中拿到则为是，反之为否
+            if (focusToll.containsKey(cacheToMap.get(key).getTollCode())) {
+                tollScreenInfoDto.setFocusToll("1");
+            }
 
             list.add(tollScreenInfoDto);
         }
@@ -308,6 +321,32 @@ public class ScreenTollController {
         closeTotalDto.setCloseCount(closeCount);
         closeTotalDto.setCloseTime(congestTime);
         return closeTotalDto;
+    }
+
+    @GetMapping("/detailsFee")
+    @ApiOperation("收费业务详情")
+    public JsonResult<DetailsFeeDto> getDetailsFee() {
+        CacheCurrentMonthActualCharge cacheCurrentMonthActualCharge = RedisCacheConvertUtils.getCache(CacheCurrentMonthActualCharge.class);
+        cacheCurrentMonthActualCharge.getLastYearMonthCharge()
+                .sort((o1, o2) -> Integer.parseInt(o1.getDay().substring(0, o1.getDay().length() - 1)) - Integer.parseInt(o2.getDay().substring(0, o2.getDay().length() - 1)));
+
+        cacheCurrentMonthActualCharge.getCurrentMonthCharge()
+                .sort((o1, o2) -> Integer.parseInt(o1.getDay().substring(0, o1.getDay().length() - 1)) - Integer.parseInt(o2.getDay().substring(0, o2.getDay().length() - 1)));
+
+        CacheCurrentYearActualCharge cacheCurrentYearActualCharge = RedisCacheConvertUtils.getCache(CacheCurrentYearActualCharge.class);
+
+        cacheCurrentYearActualCharge.getLastYearMonthCharge()
+                .sort((o1, o2) -> Integer.parseInt(o1.getMonth().substring(0, o1.getMonth().length() - 1)) - Integer.parseInt(o2.getMonth().substring(0, o2.getMonth().length() - 1)));
+        cacheCurrentYearActualCharge.getCurrentYearMonthCharge()
+                .sort((o1, o2) -> Integer.parseInt(o1.getMonth().substring(0, o1.getMonth().length() - 1)) - Integer.parseInt(o2.getMonth().substring(0, o2.getMonth().length() - 1)));
+
+        //今年本月没有过完,所以今年本月不应显示,这里减去最后一个数据就是减去本月数据
+        cacheCurrentYearActualCharge.getCurrentYearMonthCharge().remove(cacheCurrentYearActualCharge.getCurrentYearMonthCharge().size()-1);
+
+        DetailsFeeDto detailsFeeDto = new DetailsFeeDto();
+        detailsFeeDto.setCacheCurrentMonthActualCharge(cacheCurrentMonthActualCharge);
+        detailsFeeDto.setCacheCurrentYearActualCharge(cacheCurrentYearActualCharge);
+        return JsonResult.ok(detailsFeeDto);
     }
 
 }

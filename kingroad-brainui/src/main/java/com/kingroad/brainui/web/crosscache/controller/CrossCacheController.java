@@ -2,15 +2,11 @@ package com.kingroad.brainui.web.crosscache.controller;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.Map.Entry;
-import java.util.Objects;
-import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -1084,7 +1080,7 @@ public class CrossCacheController {
 		}
 
 		// 添加 门架监测设备ip信息 -- shz
-		result.setIpInfoList(crossEquipmentIpService.stateAndTakeInfo(dto.getCode()));
+		//result.setIpInfoList(crossEquipmentIpService.stateAndTakeInfo(dto.getCode()));
 		// 添加 门架监测设备ip信息 -- shz
 
 		return JsonResult.ok(result);
@@ -1297,6 +1293,7 @@ public class CrossCacheController {
 	 * @param serverJson
 	 */
 	private void initServerMonitor(CrossDetailInfoDto dto, JSONObject serverJson) {
+		JSONObject monitorJson = cache.getJsonByHash(ElectromechanicalConstant.MONITOR_RESOURCE_CACHE);
 		if (serverJson == null || dto == null)
 			return;
 		ServiceAreaCrossDetailInfoDto serviceDetailInfo = dto.getServiceDetailInfo();
@@ -1334,17 +1331,17 @@ public class CrossCacheController {
 				}
 				switch (serviceAreaInfoDto.getType()) {
 					case "1":
-						monitorAreaInfoDto.setUpCameras(initServiceCamars(camarStrs));
+						monitorAreaInfoDto.setUpCameras(initServiceCamars(camarStrs, monitorJson, source.getSort()));
 						break;
 					default:
-						monitorAreaInfoDto.setDownCameras(initServiceCamars(camarStrs));
+						monitorAreaInfoDto.setDownCameras(initServiceCamars(camarStrs, monitorJson, source.getSort()));
 				}
 			}
 		}
 		list.sort((o1, o2) -> o1.getSort() - o2.getSort());
 	}
 
-	private List<CameraResultDto> initServiceCamars(String camarStrs) {
+	private List<CameraResultDto> initServiceCamars(String camarStrs, JSONObject monitorJson, int sort) {
 		if (StringUtils.isBlank(camarStrs))
 			return Collections.emptyList();
 		String[] split = camarStrs.split(",");
@@ -1353,9 +1350,23 @@ public class CrossCacheController {
 		for (int i = 0; i < length; i++) {
 			CameraResultDto dto = new CameraResultDto();
 			dto.setDeviceId(split[i]);
-			dto.setName("视频" + (i + 1));
+			if (sort == ServerMonitorSourceEnum.inFieldResource.getSort()){
+				// 内场摄像头有名字给名字
+				JSONObject jsonObject = monitorJson.getJSONObject(split[i]);
+				if (jsonObject == null){
+					dto.setName("监控" + ((i + 1)<10?"0"+(i + 1):(i + 1)));
+				}else {
+					String name = jsonObject.getString("name");
+					int index1 = name.indexOf("内场");
+					int index2 = name.indexOf("外场");
+					dto.setName(name.substring(index1!=-1?index1+2:index2!=-1?index2+2:0));
+				}
+			}else {
+				dto.setName("监控" + ((i + 1)<10?"0"+(i + 1):(i + 1)));
+			}
 			result.add(dto);
 		}
+		result.sort(Comparator.comparing(x -> x.getName()));
 		return result;
 	}
 

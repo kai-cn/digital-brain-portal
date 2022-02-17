@@ -1,7 +1,6 @@
 package com.kingroad.brainui.pc.servicearea.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
@@ -21,7 +20,11 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Collectors;
+
+import static java.util.Arrays.sort;
 
 /**
  * @author yf
@@ -87,6 +90,8 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         JSONObject evaluateJsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_EVALUATE);
         // 获取服务器预警状态数据
         JSONObject cacheJsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_STATUS);
+        // 服务区当日车流量排名
+        JSONObject rankingObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_DAY_CAR_FLOW_RANK_COPY);
         // 查询服务区基础信息
         Map<String, ServiceAreaInfo> serviceAreaInfoMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
         if (MapUtil.isEmpty(serviceAreaInfoMap)){
@@ -102,6 +107,8 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             Object statusObject = cacheJsonObject.get(value.getServiceCode());
             // 转成营收实体类
             ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.get(value.getServiceCode());
+            // 当日车流量排名
+            Object rankObject = rankingObject.get(value.getServiceCode());
             // 满意度对象
             ServiceAreaEvaluate serviceAreaEvaluate = null;
             JSONObject jsonObjectEvaluate = evaluateJsonObject.getJSONObject(value.getServiceCode());
@@ -110,9 +117,10 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             }
             serviceAreaMainBoardDto.setWarnStatus(statusObject == null ? 0 : Integer.parseInt(String.valueOf(statusObject)));
             serviceAreaMainBoardDto.setVehicleStatus(jsonObject.size() > 0 ? 1 : 0);
-            serviceAreaMainBoardDto.setCashYesterdayRank(serviceAreaRevenue == null ? Integer.valueOf(serviceAreaInfoMap.size() / 2) : serviceAreaRevenue.getCashYesterdayRank());
+            serviceAreaMainBoardDto.setCashYesterdayRank(serviceAreaRevenue == null ? -1: serviceAreaRevenue.getCashYesterdayRank());
             serviceAreaMainBoardDto.setSatisfaction(serviceAreaEvaluate == null ? "100%" : serviceAreaEvaluate.getSatisfaction());
             serviceAreaMainBoardDto.setServiceCode(value.getServiceCode());
+            serviceAreaMainBoardDto.setCarFlowRank(rankObject == null ? -1 : Integer.parseInt(String.valueOf(rankObject)));
             serviceAreaMainBoardDto.setDirection(value.getDirection());
             serviceAreaMainBoardDto.setIdCard(value.getIdCard());
             serviceAreaMainBoardDto.setServiceName(value.getServiceName());
@@ -136,7 +144,6 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             }
         });
 
-        // 获取
         AtomicReference<Integer> warnAtomic = new AtomicReference<>(0);
         AtomicReference<Integer> vehicleAtomic = new AtomicReference<>(0);
         List<ServiceAreaMainBoardDto> serviceAreaMainBoard = this.getServiceAreaMainBoard(map, warnAtomic, vehicleAtomic);

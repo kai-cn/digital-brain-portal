@@ -29,12 +29,12 @@ spring:
     connectionProperties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000
     # 合并多个DruidDataSource的监控数据
     #useGlobalDataSourceStat: true
+  #172.30.100.200:20009
+  #36.200.1.150:6379
   redis:
-    #36.200.1.150
-    #192.168.100.200:20009
     database: 3
-    host: 192.168.100.200
-    hostName: 192.168.100.200
+    host: 172.30.100.200
+    hostName: 172.30.100.200
     port: 20009
     password: lwxxh@2021pwd
     timeout: 5000
@@ -46,7 +46,7 @@ spring:
         min-idle: 0
   redis2:
     database: 1
-    hostName: 192.168.100.200
+    hostName: 172.30.100.200
     port: 20009
     password: lwxxh@2021pwd
     timeout: 5000
@@ -82,7 +82,7 @@ toll:
 forest: 
   variables: 
     rescueUrl: http://36.200.1.153:7890/JXRescueApi/index.php/Server
-    cameraUrl: http://36.200.1.148:8999
+    cameraUrl: http://36.107.100.107:8012
     crossMonitorUrl: http://36.200.1.151:7777
     txmapUrl: http://36.200.1.153:7890/ws/direction/v1/driving/
     apploginUrl: http://36.200.1.148:8030/sso

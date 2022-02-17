@@ -1,0 +1,5 @@
+server:
+  port: 8094
+
+brain:
+  health-checkUrl: http://192.168.100.200:20002/healthCheck

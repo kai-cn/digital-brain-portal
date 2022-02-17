@@ -13,8 +13,8 @@ import lombok.Data;
 @ApiModel(description = "弹窗右侧面板")
 public class ServiceAreaPopupRightDto {
 
-    @ApiModelProperty("车流量及排名")
-    private ServiceAreaPopupTrafficFlowDto serviceAreaPopupTrafficFlowDto;
+    @ApiModelProperty("满意度")
+    private ServiceAreaTotalEvaluateDto serviceAreaTotalEvaluateDto;
 
     @ApiModelProperty("两客一危")
     private ServiceAreaPopupVehicleDto serviceAreaPopupVehicleDto;
