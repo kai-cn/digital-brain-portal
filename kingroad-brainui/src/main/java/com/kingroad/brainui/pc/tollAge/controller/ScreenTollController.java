@@ -340,9 +340,12 @@ public class ScreenTollController {
         cacheCurrentYearActualCharge.getCurrentYearMonthCharge()
                 .sort((o1, o2) -> Integer.parseInt(o1.getMonth().substring(0, o1.getMonth().length() - 1)) - Integer.parseInt(o2.getMonth().substring(0, o2.getMonth().length() - 1)));
 
-        //今年本月没有过完,所以今年本月不应显示,这里减去最后一个数据就是减去本月数据
-        cacheCurrentYearActualCharge.getCurrentYearMonthCharge().remove(cacheCurrentYearActualCharge.getCurrentYearMonthCharge().size()-1);
-
+        //更改为判断list长度和本月序号
+        Calendar instance = Calendar.getInstance();
+        int size = cacheCurrentYearActualCharge.getCurrentYearMonthCharge().size();
+        if(instance.get(Calendar.MONTH)+1 == size){
+            cacheCurrentYearActualCharge.getCurrentYearMonthCharge().remove(size-1);
+        }
         DetailsFeeDto detailsFeeDto = new DetailsFeeDto();
         detailsFeeDto.setCacheCurrentMonthActualCharge(cacheCurrentMonthActualCharge);
         detailsFeeDto.setCacheCurrentYearActualCharge(cacheCurrentYearActualCharge);
