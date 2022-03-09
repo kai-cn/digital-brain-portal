@@ -333,6 +333,10 @@ public class ScreenTollController {
         cacheCurrentMonthActualCharge.getCurrentMonthCharge()
                 .sort((o1, o2) -> Integer.parseInt(o1.getDay().substring(0, o1.getDay().length() - 1)) - Integer.parseInt(o2.getDay().substring(0, o2.getDay().length() - 1)));
 
+        cacheCurrentMonthActualCharge.getCurrentYearLastMonthCharge().sort(Comparator.comparing(x -> Integer.valueOf(x.getDay().replace("日",""))));
+        cacheCurrentMonthActualCharge.getLastYearLastMonthCharge().sort(Comparator.comparing(x -> Integer.valueOf(x.getDay().replace("日",""))));
+        cacheCurrentMonthActualCharge.getLastYearNextMonthCharge().sort(Comparator.comparing(x -> Integer.valueOf(x.getDay().replace("日",""))));
+
         CacheCurrentYearActualCharge cacheCurrentYearActualCharge = RedisCacheConvertUtils.getCache(CacheCurrentYearActualCharge.class);
 
         cacheCurrentYearActualCharge.getLastYearMonthCharge()
@@ -347,9 +351,34 @@ public class ScreenTollController {
             cacheCurrentYearActualCharge.getCurrentYearMonthCharge().remove(size-1);
         }
         DetailsFeeDto detailsFeeDto = new DetailsFeeDto();
+
+        /* 测试数据 */
+        /*cacheCurrentMonthActualCharge.setCurrentYearLastMonthCharge(getList(-1));
+        cacheCurrentMonthActualCharge.setLastYearLastMonthCharge(getList(-1));
+        cacheCurrentMonthActualCharge.setLastYearNextMonthCharge(getList(1));*/
+
         detailsFeeDto.setCacheCurrentMonthActualCharge(cacheCurrentMonthActualCharge);
         detailsFeeDto.setCacheCurrentYearActualCharge(cacheCurrentYearActualCharge);
         return JsonResult.ok(detailsFeeDto);
+    }
+
+    public List<LastYearMonthChargeDto> getList(int add){
+        List<LastYearMonthChargeDto> list = new ArrayList<>();
+        for (int i = 0; i < getDayOfMonth(add); i++) {
+            LastYearMonthChargeDto lastYearMonthChargeDto = new LastYearMonthChargeDto();
+            lastYearMonthChargeDto.setDay(i+1+"日");
+            int random = (int) (4000 + Math.random() * 2000);
+            lastYearMonthChargeDto.setMoney(random + "");
+            list.add(lastYearMonthChargeDto);
+        }
+        return list;
+    }
+
+    public int getDayOfMonth(int add){
+        Calendar aCalendar = Calendar.getInstance(Locale.CHINA);
+        aCalendar.set(Calendar.MONTH, aCalendar.get(Calendar.MONTH) + add);
+        int day=aCalendar.getActualMaximum(Calendar.DAY_OF_MONTH);
+        return day;
     }
 
 }

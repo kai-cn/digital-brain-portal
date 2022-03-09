@@ -40,4 +40,16 @@ public class CacheCurrentMonthActualCharge {
     @ApiModelProperty("去年本月")
     @RedisCacheField(value = "lastYearMonthCharge",type = RedisCacheFieldTypeEnum.LIST)
     private List<LastYearMonthChargeDto> lastYearMonthCharge;
+
+    @ApiModelProperty("本年上月")
+    @RedisCacheField(value = "currentYearLastMonthCharge",type = RedisCacheFieldTypeEnum.LIST)
+    private List<LastYearMonthChargeDto> currentYearLastMonthCharge;
+
+    @ApiModelProperty("去年上月")
+    @RedisCacheField(value = "lastYearLastMonthCharge",type = RedisCacheFieldTypeEnum.LIST)
+    private List<LastYearMonthChargeDto> lastYearLastMonthCharge;
+
+    @ApiModelProperty("去年下月")
+    @RedisCacheField(value = "lastYearNextMonthCharge",type = RedisCacheFieldTypeEnum.LIST)
+    private List<LastYearMonthChargeDto> lastYearNextMonthCharge;
 }
