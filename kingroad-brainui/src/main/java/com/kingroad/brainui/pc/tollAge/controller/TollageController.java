@@ -135,13 +135,17 @@ public class TollageController {
         long yearAverage = monthlyCache.getLongValue("yearAverage");
         JSONArray jsonArray = monthlyCache.getJSONArray("dayFlows");
 
+        // 获取上月总天数
+        int lastMonthDays = getDayOfMonth(-1);
         jsonArray.stream().forEach(item -> {
             Integer currentMonthTollFlowByTime = ((JSONObject) item).getInteger("currentFlow") == null ? 0 : ((JSONObject) item).getInteger("currentFlow");
             Integer lastMonthTollFlowByTime = ((JSONObject) item).getInteger("lastFlow") == null ? 0 : ((JSONObject) item).getInteger("lastFlow");
             Integer lastYearOfMonthTollFlowByTime = ((JSONObject) item).getInteger("lastYearFlow") == null ? 0 : ((JSONObject) item).getInteger("lastYearFlow");
             String day = ((JSONObject) item).getString("day");
             currentMonthTollFlow.add(currentMonthTollFlowByTime);
-            lastMonthTollFlow.add(lastMonthTollFlowByTime);
+            if(lastMonthTollFlow.size() < lastMonthDays){
+                lastMonthTollFlow.add(lastMonthTollFlowByTime);
+            }
             lastYearOfMonthTollFlow.add(lastYearOfMonthTollFlowByTime);
             /*环比*/
             compareLastMonth.add(getCompare(currentMonthTollFlowByTime, lastMonthTollFlowByTime));
@@ -172,7 +176,7 @@ public class TollageController {
         List<String> compareLastYear = Lists.newArrayList();
 
         List<String> time = Lists.newArrayList();
-        for (int i=1; i<=getDayOfMonth(); i++){
+        for (int i=1; i<=getDayOfMonth(0); i++){
             time.add(i+"");
         }
         Integer lastMonthTotal;
@@ -240,8 +244,14 @@ public class TollageController {
         }
     }
 
-    public int getDayOfMonth(){
+    /**
+     *
+     * @param add 0表示本月
+     * @return
+     */
+    public int getDayOfMonth(int add){
         Calendar aCalendar = Calendar.getInstance(Locale.CHINA);
+        aCalendar.set(Calendar.MONTH, aCalendar.get(Calendar.MONTH) + add);
         int day=aCalendar.getActualMaximum(Calendar.DAY_OF_MONTH);
         return day;
     }

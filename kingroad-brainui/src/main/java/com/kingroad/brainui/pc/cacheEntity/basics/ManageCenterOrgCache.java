@@ -30,4 +30,8 @@ public class ManageCenterOrgCache {
     @ApiModelProperty("机构排序")
     @RedisCacheField("orgSequence")
     private String orgSequence;
+
+    @ApiModelProperty("排序[底部数据管理中心排序]")
+    @RedisCacheField("orgSort")
+    private String orgSort;
 }

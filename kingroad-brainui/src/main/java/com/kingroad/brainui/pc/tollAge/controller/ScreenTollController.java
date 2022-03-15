@@ -333,6 +333,10 @@ public class ScreenTollController {
         cacheCurrentMonthActualCharge.getCurrentMonthCharge()
                 .sort((o1, o2) -> Integer.parseInt(o1.getDay().substring(0, o1.getDay().length() - 1)) - Integer.parseInt(o2.getDay().substring(0, o2.getDay().length() - 1)));
 
+        cacheCurrentMonthActualCharge.getCurrentYearLastMonthCharge().sort(Comparator.comparing(x -> Integer.valueOf(x.getDay().replace("日",""))));
+        cacheCurrentMonthActualCharge.getLastYearLastMonthCharge().sort(Comparator.comparing(x -> Integer.valueOf(x.getDay().replace("日",""))));
+        cacheCurrentMonthActualCharge.getLastYearNextMonthCharge().sort(Comparator.comparing(x -> Integer.valueOf(x.getDay().replace("日",""))));
+
         CacheCurrentYearActualCharge cacheCurrentYearActualCharge = RedisCacheConvertUtils.getCache(CacheCurrentYearActualCharge.class);
 
         cacheCurrentYearActualCharge.getLastYearMonthCharge()
@@ -340,13 +344,41 @@ public class ScreenTollController {
         cacheCurrentYearActualCharge.getCurrentYearMonthCharge()
                 .sort((o1, o2) -> Integer.parseInt(o1.getMonth().substring(0, o1.getMonth().length() - 1)) - Integer.parseInt(o2.getMonth().substring(0, o2.getMonth().length() - 1)));
 
-        //今年本月没有过完,所以今年本月不应显示,这里减去最后一个数据就是减去本月数据
-        cacheCurrentYearActualCharge.getCurrentYearMonthCharge().remove(cacheCurrentYearActualCharge.getCurrentYearMonthCharge().size()-1);
-
+        //更改为判断list长度和本月序号
+        Calendar instance = Calendar.getInstance();
+        int size = cacheCurrentYearActualCharge.getCurrentYearMonthCharge().size();
+        if(instance.get(Calendar.MONTH)+1 == size){
+            cacheCurrentYearActualCharge.getCurrentYearMonthCharge().remove(size-1);
+        }
         DetailsFeeDto detailsFeeDto = new DetailsFeeDto();
+
+        /* 测试数据 */
+        /*cacheCurrentMonthActualCharge.setCurrentYearLastMonthCharge(getList(-1));
+        cacheCurrentMonthActualCharge.setLastYearLastMonthCharge(getList(-1));
+        cacheCurrentMonthActualCharge.setLastYearNextMonthCharge(getList(1));*/
+
         detailsFeeDto.setCacheCurrentMonthActualCharge(cacheCurrentMonthActualCharge);
         detailsFeeDto.setCacheCurrentYearActualCharge(cacheCurrentYearActualCharge);
         return JsonResult.ok(detailsFeeDto);
+    }
+
+    public List<LastYearMonthChargeDto> getList(int add){
+        List<LastYearMonthChargeDto> list = new ArrayList<>();
+        for (int i = 0; i < getDayOfMonth(add); i++) {
+            LastYearMonthChargeDto lastYearMonthChargeDto = new LastYearMonthChargeDto();
+            lastYearMonthChargeDto.setDay(i+1+"日");
+            int random = (int) (4000 + Math.random() * 2000);
+            lastYearMonthChargeDto.setMoney(random + "");
+            list.add(lastYearMonthChargeDto);
+        }
+        return list;
+    }
+
+    public int getDayOfMonth(int add){
+        Calendar aCalendar = Calendar.getInstance(Locale.CHINA);
+        aCalendar.set(Calendar.MONTH, aCalendar.get(Calendar.MONTH) + add);
+        int day=aCalendar.getActualMaximum(Calendar.DAY_OF_MONTH);
+        return day;
     }
 
 }

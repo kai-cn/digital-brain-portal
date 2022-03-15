@@ -7,6 +7,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 @ApiModel(description = "新收费站收费业务")
 @RedisCacheData("CACHE_TOLL_FEE")
@@ -43,4 +45,7 @@ public class NewCacheTollFee {
     @ApiModelProperty("昨日实得收费")
     @RedisCacheField(value = "yesterdayObtainFee", type = RedisCacheFieldTypeEnum.FIELD)
     private String yesterdayObtainFee;
+
+    @ApiModelProperty("各管理中心昨日实得收费")
+    private List<CacheManageYesterdayObtainFee> orgYesFee;
 }

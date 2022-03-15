@@ -33,9 +33,9 @@ spring:
   #36.200.1.150:6379
   redis:
     database: 3
-    host: 172.30.100.200
-    hostName: 172.30.100.200
-    port: 20009
+    host: 36.200.1.150
+    hostName: 36.200.1.150
+    port: 6379
     password: lwxxh@2021pwd
     timeout: 5000
     jedis:
@@ -46,8 +46,8 @@ spring:
         min-idle: 0
   redis2:
     database: 1
-    hostName: 172.30.100.200
-    port: 20009
+    hostName: 36.200.1.150
+    port: 6379
     password: lwxxh@2021pwd
     timeout: 5000
     jedis:
@@ -80,14 +80,16 @@ toll:
     scheme: https://
 
 forest: 
-  variables: 
+  variables:
+    #http://36.200.1.148:8999
+    #http://36.200.20.13:8999
     rescueUrl: http://36.200.1.153:7890/JXRescueApi/index.php/Server
-    cameraUrl: http://36.107.100.107:8012
+    cameraUrl: http://36.200.1.148:8999
     crossMonitorUrl: http://36.200.1.151:7777
     txmapUrl: http://36.200.1.153:7890/ws/direction/v1/driving/
     apploginUrl: http://36.200.1.148:8030/sso
     hendaUrl: https://yhxt.jxgsgl.com:7031/8809/geoserver-pg/rest
-    brainFlowRankUrl: http://36.200.1.148:8999/brainFlowRank
+    brainFlowRankUrl: http://36.200.20.13/brainFlowRank
     locationPlatformUrl: http://36.200.0.115:8030
 
 tunnel: 

@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.kingroad.brainui.commons.CacheUtil;
 
+import java.util.Set;
+
 /**
  * @Author: jiaokunpeng
  * @Date: 2021/10/27 11:27
@@ -21,6 +23,13 @@ import com.kingroad.brainui.commons.CacheUtil;
 public class TestCache {
     @Autowired
     private CacheUtil cache;
+
+    @GetMapping("/getListKey")
+    public Set<String> getDeviceId(@Validated String cacheHash) {
+        JSONObject json = cache.getJsonByHash(cacheHash);
+        Set<String> keySet = json.keySet();
+        return keySet;
+    }
 
     @GetMapping("/getListByHash")
     public JSONObject testCacheByHash(@Validated String cacheHash) {

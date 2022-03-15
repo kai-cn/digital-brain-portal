@@ -1,8 +1,10 @@
 package com.kingroad.brainui.pc.safetySupervision.controller;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.kingroad.brainui.pc.cacheEntity.basics.ManageCenterOrgCache;
 import com.kingroad.brainui.pc.cacheEntity.business.*;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.*;
+import com.kingroad.brainui.pc.cacheEntity.toll.CacheManageYesterdayObtainFee;
 import com.kingroad.brainui.pc.cacheEntity.toll.NewCacheTollFee;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalDto;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalPointDto;
@@ -21,10 +23,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -155,6 +154,28 @@ public class SafetySupervisionController {
 		newCacheTollFee.setStriveFee(Optional.ofNullable(cache5.getStriveFee()).orElse("0"));
 		newCacheTollFee.setYesterdayObtainFee(Optional.ofNullable(cache5.getYesterdayObtainFee()).orElse("0"));
 		newCacheTollFee.setYoy(Optional.ofNullable(cache5.getYoy()).orElse("0"));
+
+		//新增管理中心昨日实得收费
+		List<CacheManageYesterdayObtainFee> orgYesFee = new ArrayList<>();
+		Map<String, CacheManageYesterdayObtainFee> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheManageYesterdayObtainFee.class);
+		Collection<CacheManageYesterdayObtainFee> values = cacheToMap.values();
+		Iterator<CacheManageYesterdayObtainFee> iterator = values.iterator();
+
+		//获取管理中心排序
+		Map<String, ManageCenterOrgCache> orgMap = RedisCacheConvertUtils.getCacheToMap(ManageCenterOrgCache.class);
+
+		while (iterator.hasNext()){
+			CacheManageYesterdayObtainFee next = iterator.next();
+			ManageCenterOrgCache manageCenterOrgCache = orgMap.get(next.getManageCode());
+			if (manageCenterOrgCache != null){
+				next.setOrgSort(manageCenterOrgCache.getOrgSort());
+			}else {
+				next.setOrgSort("999");
+			}
+			orgYesFee.add(next);
+		}
+		orgYesFee.sort(Comparator.comparing(x -> Integer.valueOf(x.getOrgSort())));
+		newCacheTollFee.setOrgYesFee(orgYesFee);
 		return newCacheTollFee;
 	}
 
