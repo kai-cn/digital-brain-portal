@@ -1,0 +1,73 @@
+表名：LOCATION_PLATFORM_EQUIPMENT
+类型：Hash
+键：车牌号
+说明：位置平台设备信息
+维护人员：焦鲲鹏
+"车牌号": {
+        "id": "主键",
+        "groupId": "所属设备分组编号",
+        "groupName": "所属设备分组名称",
+        "zdsbType": "终端设备类型（1车载设备；2锥桶设备；）",
+        "czsb": "设备名称",
+        "sccj": "生产厂家",
+        "sbxlh": "设备序列号",
+        "isZx": "是否在线（0否；1是；）",
+        "isGl": "是否关联车辆（0否；1是；）",
+        "carNo": "关联的车牌号码",
+        "otherParam": "设备的其他参数（json字符串，如车载后视镜的视频通道编号）",
+        "otherParamMap": {
+            设备的其他参数Map
+        },
+        "smallType": 关联的车辆种类,
+        "engineNo": "关联的车辆发动机号",
+        "fencieIds": "所属围栏编号，多个以逗号分割",
+        "vhcName": "所属围栏名称，多个以逗号分割",
+        "lng": 最新终端定位经度（高德地图、腾讯地图）,
+        "lat": 最新终端定位纬度（高德地图、腾讯地图）,
+        "lngBd": 最新终端定位经度（百度地图）,
+        "latBd": 最新终端定位纬度（百度地图）,
+        "oldLng": 上次终端定位经度（高德地图、腾讯地图）,
+        "oldLat": 上次终端定位纬度（高德地图、腾讯地图）,
+        "oldLngBd": 上次终端定位经度（百度地图）,
+        "oldLatBd": 上次终端定位纬度（百度地图）,
+        "uploadTime": "最新终端定位的采集时间",
+        "angle": 角度,
+        "type": 定位信息type=7,
+        "latitude": 纬度Gps84,
+        "longitude": 经度Gps84
+    }
+	
+	"赣A99999": {
+        "id": "163125705978728",
+        "groupId": "1442393959853719553",
+        "groupName": "新分组3",
+        "zdsbType": "1",
+        "czsb": "模拟终端",
+        "sccj": "建投物联",
+        "sbxlh": "1111",
+        "isZx": "0",
+        "isGl": "1",
+        "carNo": "赣A99999",
+        "otherParam": "{\"channel1\":\"9a33a32cded44f9f9f339bfb62c4ea2c\",\"channel2\":\"85cfce7ea15d4c83bb6718269c391e78\"}",
+        "otherParamMap": {
+            "channel1": "9a33a32cded44f9f9f339bfb62c4ea2c",
+            "channel2": "85cfce7ea15d4c83bb6718269c391e78"
+        },
+        "smallType": "拖车板拖",
+        "engineNo": "222",
+        "fencieIds": "1440987289755844608",
+        "vhcName": "测试围栏",
+        "lng": 115.905553,
+        "lat": 28.673991,
+        "lngBd": 115.911984,
+        "latBd": 28.680242,
+        "oldLng": 0.0,
+        "oldLat": 0.0,
+        "oldLngBd": 0.0,
+        "oldLatBd": 0.0,
+        "uploadTime": "2021-10-19 17:29:00",
+        "angle": 0.0,
+        "type": null,
+        "latitude": null,
+        "longitude": null
+    },
