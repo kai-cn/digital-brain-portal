@@ -118,7 +118,7 @@ public class CameraQueryServiceImpl implements ICameraQueryService {
 			});
 		});
 
-		// 将最小值得数据存入map 中
+		// 获取value的最小值，在查找对应的key
 		AtomicReference<Double> distance = new AtomicReference<>(0.0);
 		Optional<Double> first = map.values().stream().sorted().findFirst();
 		first.ifPresent(distance::set);
