@@ -251,8 +251,11 @@ public class TollageController {
      */
     public int getDayOfMonth(int add){
         Calendar aCalendar = Calendar.getInstance(Locale.CHINA);
+        // 设置月份
         aCalendar.set(Calendar.MONTH, aCalendar.get(Calendar.MONTH) + add);
-        int day=aCalendar.getActualMaximum(Calendar.DAY_OF_MONTH);
-        return day;
+        // 调到需要的月份  add 0:表示本月 -1-n: 上一个月到上N个月  1-n:下一个月到下N个月
+        aCalendar.add(Calendar.MONTH, add);
+        // 获取一个月最后一天的日期
+        return aCalendar.getActualMaximum(Calendar.DAY_OF_MONTH);
     }
 }
