@@ -191,10 +191,10 @@ public class SafetySupervisionController {
 			case "3":
 				slightCount++;
 				break;
-			case "1":
+			case "2":
 				generalCount++;
 				break;
-			case "2":
+			case "1":
 				seriousCount++;
 			}
 		}
@@ -231,11 +231,11 @@ public class SafetySupervisionController {
 		List<ElectromechanicalDetailDto> list1 = ReflectBeanUtil.copyList(pointList, ElectromechanicalDetailDto.class);
 		for (ElectromechanicalDetailDto dto : list1) {
 			if ("3".equals(dto.getLevel())) {
-				dto.setType("3");// 轻微(3)
+				dto.setType("2");// 轻微(机电level对应3,前端type对应2)
 			} else if ("1".equals(dto.getLevel())) {
-				dto.setType("1");// 一般(1)
+				dto.setType("3");// 一般
 			} else {
-				dto.setType("2");// 严重(2)
+				dto.setType("4");// 严重
 			}
 		}
 		List<ElectromechanicalDetailDto> list2 = ReflectBeanUtil.copyList(carList, ElectromechanicalDetailDto.class);
