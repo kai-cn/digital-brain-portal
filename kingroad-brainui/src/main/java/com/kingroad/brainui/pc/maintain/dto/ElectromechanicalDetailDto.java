@@ -30,7 +30,7 @@ public class ElectromechanicalDetailDto {
     @ApiModelProperty("设备名称")
     private String deviceName;
 
-    @ApiModelProperty("故障级别  [3:轻微,1:一般,2:严重] ")
+    @ApiModelProperty("故障级别  3:轻微,1:一般,2:严重 ")
     private String level;
 
     @ApiModelProperty("路段名称")
