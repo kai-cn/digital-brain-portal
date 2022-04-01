@@ -1,0 +1,142 @@
+package com.kingroad.brainui.pc.trafficIncident.service.impl;
+
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.enums.TrafficIncidentEnum;
+import com.kingroad.brainui.pc.trafficIncident.dto.*;
+import com.kingroad.brainui.pc.trafficIncident.service.TrafficIncidentService;
+import com.kingroad.brainui.utils.ReflectBeanUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+import static java.util.stream.Collectors.collectingAndThen;
+import static java.util.stream.Collectors.toCollection;
+
+/**
+ * @author yf
+ * @date 2022/3/30
+ **/
+@Slf4j
+@Service
+public class TrafficIncidentServiceImpl implements TrafficIncidentService {
+
+    @Autowired
+    private CacheUtil cache;
+
+    @Override
+    public List<TrafficIncidentListDto> getTrafficIncident() {
+        List<TrafficIncidentListDto> trafficIncidentInfos = new ArrayList<>();
+        // 获取交通事件缓存数据, 获取事故事件， 从新的缓存中获取 CACHE_GANTRY_BLOCK_MILEAGES
+        trafficIncidentInfos = this.getTrafficIncidentList(trafficIncidentInfos);
+        trafficIncidentInfos.addAll(this.getAccidentEvent());
+        return trafficIncidentInfos;
+    }
+
+    @Override
+    public TrafficIncidentInfoDto getTrafficIncident(TrafficIncidentParam param) {
+        String alarmId = param.getAlarmId();
+        String type = param.getType();
+        TrafficIncidentInfoDto trafficIncidentInfoDto = null;
+
+        if(TrafficIncidentEnum.ACCIDENT_EVENT.getType().equals(type)){
+            // TODO 从CACHE_GANTRY_BLOCK_MILEAGES缓存中获取事故
+            JSONObject json = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_GANTRY_BLOCK_MILEAGES, alarmId);
+            if(null != json){
+                // 转成对象返回数据
+                trafficIncidentInfoDto = JSONObject.parseObject(json.toJSONString(), TrafficIncidentInfoDto.class);
+            }
+        } else {
+            // 通过缓存获取数据
+            JSONObject json = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TRAFFIC_EVENT, alarmId);
+            if(null != json){
+                // 转成对象返回数据
+                TrafficIncidentDto trafficIncidentDto = JSONObject.parseObject(json.toJSONString(), TrafficIncidentDto.class);
+                if(null != trafficIncidentDto){
+                    trafficIncidentInfoDto = new TrafficIncidentInfoDto();
+                    // 复制
+                    ReflectBeanUtil.copy(trafficIncidentDto, trafficIncidentInfoDto);
+                    // 将图片和视频地址转换
+                    List<String> list = JSONArray.parseArray(trafficIncidentDto.getAlarmPics(), String.class);
+                    trafficIncidentInfoDto.setAlarmPics(list);
+
+                    // 设置经纬度
+                    trafficIncidentInfoDto.setLatitude(trafficIncidentDto.getCameraLatitude84());
+                    trafficIncidentInfoDto.setLongitude(trafficIncidentDto.getCameraLongitude84());
+                    // 获取枚举类型转换
+                    TrafficIncidentEnum trafficIncidentEnum = TrafficIncidentEnum.getType(trafficIncidentInfoDto.getAlarmType());
+                    trafficIncidentInfoDto.setAlarmType(trafficIncidentEnum == null ? null : trafficIncidentEnum.getType());
+                    trafficIncidentInfoDto.setAlarmTypeName(trafficIncidentEnum == null ? null : trafficIncidentEnum.getName());
+                }
+            }
+        }
+
+        return trafficIncidentInfoDto;
+    }
+
+
+    /**
+     * 获取交通事件缓存数据
+     */
+    private List<TrafficIncidentListDto> getTrafficIncidentList(List<TrafficIncidentListDto> trafficIncidentInfos){
+        // 交通事件缓存获取数据
+        JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TRAFFIC_EVENT);
+        Map<String, Object> innerMap = json.getInnerMap();
+        if(null != innerMap && innerMap.size() > 0) {
+            // 将缓存数据转成对应数据
+            List<TrafficIncidentDto> trafficIncidentList = innerMap.values().stream().map(v -> JSON.parseObject(JSON.toJSONString(v), TrafficIncidentDto.class)).collect(Collectors.toList());
+            if (CollUtil.isNotEmpty(trafficIncidentList)) {
+                // 返回数据
+                trafficIncidentInfos = trafficIncidentList.stream().map(v -> {
+                    TrafficIncidentListDto trafficIncidentListDto = new TrafficIncidentListDto();
+                    ReflectBeanUtil.copy(v, trafficIncidentListDto);
+                    // 设置经纬度
+                    trafficIncidentListDto.setLatitude(v.getCameraLatitude84());
+                    trafficIncidentListDto.setLongitude(v.getCameraLongitude84());
+                    // 转换类型
+                    TrafficIncidentEnum trafficIncidentEnum = TrafficIncidentEnum.getType(v.getAlarmType());
+                    trafficIncidentListDto.setAlarmType(trafficIncidentEnum == null ? null : trafficIncidentEnum.getType());
+                    return trafficIncidentListDto;
+                }).collect(collectingAndThen(
+                        toCollection(() -> new TreeSet<>(Comparator.comparing(o -> o.getAlarmType() + ";" + o.getLatitude() + ";" + o.getLongitude()))),ArrayList::new));
+            }
+        }
+
+        return trafficIncidentInfos;
+    }
+
+    /**
+     * 获取事故事件数据
+     */
+    private List<TrafficIncidentListDto> getAccidentEvent(){
+        List<TrafficIncidentListDto> trafficIncidentInfos = new ArrayList<>();
+        JSONObject jsonObject = cache.getJsonByHash(ElectromechanicalConstant.CACHE_GANTRY_BLOCK_MILEAGES);
+        Map<String, Object> map = jsonObject.getInnerMap();
+        if(null != map && map.size() > 0) {
+            // 将缓存数据转成对应数据
+            List<AccidentEventDto> accidentEventList = map.values().stream().map(v -> JSON.parseObject(JSON.toJSONString(v), AccidentEventDto.class)).collect(Collectors.toList());
+            if (CollUtil.isNotEmpty(accidentEventList)) {
+                List<TrafficIncidentListDto> trafficIncidentList = accidentEventList.stream().map(v -> {
+                    TrafficIncidentListDto trafficIncidentListDto = new TrafficIncidentListDto();
+                    trafficIncidentListDto.setAlarmId(v.getRescueNo());
+                    trafficIncidentListDto.setAlarmType(TrafficIncidentEnum.ACCIDENT_EVENT.getType());
+                    trafficIncidentListDto.setLatitude(v.getLatitude());
+                    trafficIncidentListDto.setLongitude(v.getLongitude());
+                    return trafficIncidentListDto;
+                }).collect(Collectors.toList());
+                // 加入list中
+                trafficIncidentInfos.addAll(trafficIncidentList);
+            }
+        }
+
+        return trafficIncidentInfos;
+    }
+}

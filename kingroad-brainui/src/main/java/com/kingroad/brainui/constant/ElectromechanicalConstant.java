@@ -411,4 +411,10 @@ public interface ElectromechanicalConstant {
 
 	/** 实得通行费路段排名*/
 	static final String SECTION_FEE_REAL_RANK_CACHE = "SECTION_FEE_REAL_RANK_CACHE";
+
+	/** 智慧检测交通事件缓存*/
+	static final String CACHE_TRAFFIC_EVENT = "CACHE_TRAFFIC_EVENT";
+
+	/** 救援工单详情*/
+	static final String CACHE_GANTRY_BLOCK_MILEAGES = "CACHE_GANTRY_BLOCK_MILEAGES";
 }
