@@ -26,8 +26,8 @@ public class ElectromechanicalPointDto {
 
 	@ApiModelProperty("管理中心名称")
 	private String orgName;
-	
-    @ApiModelProperty("故障级别  [0:正常,3:轻微,1:一般,2:严重] ")
+
+    @ApiModelProperty("故障级别  [0:正常,3:轻微,2:一般,1:严重] ")
     private String level;
 
 	@ApiModelProperty("设备id")

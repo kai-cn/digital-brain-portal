@@ -126,7 +126,8 @@ public class SafetySupervisionController {
 			log.error("getElectromechanicalDto():", e.getMessage());
 		}
 		EleStatisticsDto statistics = cache3.getStatistics();
-		EleBreakdownDetailDto eleBreakdownDetailDto = breakdownDetail();
+		//EleBreakdownDetailDto eleBreakdownDetailDto = breakdownDetail();
+		EleBreakdownDetailDto eleBreakdownDetailDto = cache3.getBreakdownDetail();
 		if(BeanUtil.isEmpty(statistics) || BeanUtil.isEmpty(eleBreakdownDetailDto)){
 			statistics = new EleStatisticsDto("","","");
 			eleBreakdownDetailDto = new EleBreakdownDetailDto("0","0","0");
@@ -187,13 +188,13 @@ public class SafetySupervisionController {
 		int seriousCount = 0;
 		for (ElectromechanicalDetailDto dto : breakDown) {
 			switch (dto.getType()) {
-			case "2":
+			case "3":
 				slightCount++;
 				break;
-			case "3":
+			case "2":
 				generalCount++;
 				break;
-			case "4":
+			case "1":
 				seriousCount++;
 			}
 		}
@@ -230,7 +231,7 @@ public class SafetySupervisionController {
 		List<ElectromechanicalDetailDto> list1 = ReflectBeanUtil.copyList(pointList, ElectromechanicalDetailDto.class);
 		for (ElectromechanicalDetailDto dto : list1) {
 			if ("3".equals(dto.getLevel())) {
-				dto.setType("2");// 轻微
+				dto.setType("2");// 轻微(机电level对应3,前端type对应2)
 			} else if ("1".equals(dto.getLevel())) {
 				dto.setType("3");// 一般
 			} else {

@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @ApiModel(description = "机电详情")
 public class ElectromechanicalDetailDto {
-	
+
 	@ApiModelProperty("故障id")
 	private String breakdownId;
 
@@ -30,7 +30,7 @@ public class ElectromechanicalDetailDto {
     @ApiModelProperty("设备名称")
     private String deviceName;
 
-    @ApiModelProperty("故障级别  [1:轻微,2:一般,3:严重] ")
+    @ApiModelProperty("故障级别  3:轻微,2:一般,1:严重 ")
     private String level;
 
     @ApiModelProperty("路段名称")
