@@ -1,5 +1,8 @@
 package com.kingroad.brainui.pc.tollAge.controller;
 
+import cn.hutool.core.date.DateField;
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.google.common.collect.Lists;
@@ -245,16 +248,18 @@ public class TollageController {
     }
 
     /**
-     *
-     * @param add 0表示本月
-     * @return
+     * 原：0 表示本月
+     * 先: 1表示本月
+     * 为不影响原调用方法，设置月份时 做 +1 操作
+     * @param add 1表示本月
+     * @return 最大天数
      */
     public int getDayOfMonth(int add){
-        Calendar aCalendar = Calendar.getInstance(Locale.CHINA);
+        Calendar aCalendar = Calendar.getInstance();
         // 设置月份
-        aCalendar.set(Calendar.MONTH, aCalendar.get(Calendar.MONTH) + add);
-        // 调到需要的月份  add 0:表示本月 -1-n: 上一个月到上N个月  1-n:下一个月到下N个月
-        aCalendar.add(Calendar.MONTH, add);
+        aCalendar.add(Calendar.MONTH, add + 1);
+        //获取这个月的前一天,即上个月的最后一天.
+        aCalendar.set(Calendar.DAY_OF_MONTH, 0);
         // 获取一个月最后一天的日期
         return aCalendar.getActualMaximum(Calendar.DAY_OF_MONTH);
     }
