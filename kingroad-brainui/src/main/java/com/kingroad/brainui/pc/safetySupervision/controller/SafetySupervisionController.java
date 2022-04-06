@@ -155,6 +155,7 @@ public class SafetySupervisionController {
 		newCacheTollFee.setStriveFee(Optional.ofNullable(cache5.getStriveFee()).orElse("0"));
 		newCacheTollFee.setYesterdayObtainFee(Optional.ofNullable(cache5.getYesterdayObtainFee()).orElse("0"));
 		newCacheTollFee.setYoy(Optional.ofNullable(cache5.getYoy()).orElse("0"));
+		newCacheTollFee.setCompletionTaskRate(Optional.ofNullable(cache5.getCompletionTaskRate()).orElse("0"));
 
 		//新增管理中心昨日实得收费
 		List<CacheManageYesterdayObtainFee> orgYesFee = new ArrayList<>();

@@ -48,4 +48,8 @@ public class NewCacheTollFee {
 
     @ApiModelProperty("各管理中心昨日实得收费")
     private List<CacheManageYesterdayObtainFee> orgYesFee;
+
+    @ApiModelProperty("任务完成百分比")
+    @RedisCacheField(value = "completionTaskRate", type = RedisCacheFieldTypeEnum.FIELD)
+    private String completionTaskRate;
 }
