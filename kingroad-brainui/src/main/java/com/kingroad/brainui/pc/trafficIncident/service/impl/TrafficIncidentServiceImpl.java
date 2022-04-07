@@ -49,7 +49,7 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
 
         if(TrafficIncidentEnum.ACCIDENT_EVENT.getType().equals(type)){
             // TODO 从CACHE_GANTRY_BLOCK_MILEAGES缓存中获取事故
-            JSONObject json = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_GANTRY_BLOCK_MILEAGES, alarmId);
+            JSONObject json = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL, alarmId);
             if(null != json){
                 // 转成对象返回数据
                 trafficIncidentInfoDto = JSONObject.parseObject(json.toJSONString(), TrafficIncidentInfoDto.class);
@@ -118,7 +118,7 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
      */
     private List<TrafficIncidentListDto> getAccidentEvent(){
         List<TrafficIncidentListDto> trafficIncidentInfos = new ArrayList<>();
-        JSONObject jsonObject = cache.getJsonByHash(ElectromechanicalConstant.CACHE_GANTRY_BLOCK_MILEAGES);
+        JSONObject jsonObject = cache.getJsonByHash(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL);
         Map<String, Object> map = jsonObject.getInnerMap();
         if(null != map && map.size() > 0) {
             // 将缓存数据转成对应数据

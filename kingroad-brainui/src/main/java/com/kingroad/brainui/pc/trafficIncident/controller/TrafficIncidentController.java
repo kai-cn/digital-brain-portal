@@ -1,8 +1,5 @@
 package com.kingroad.brainui.pc.trafficIncident.controller;
 
-import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaPopupVehicleDto;
-import com.kingroad.brainui.pc.servicearea.service.ServiceAreaBigScreenService;
-import com.kingroad.brainui.pc.trafficIncident.dto.TrafficIncidentDto;
 import com.kingroad.brainui.pc.trafficIncident.dto.TrafficIncidentInfoDto;
 import com.kingroad.brainui.pc.trafficIncident.dto.TrafficIncidentListDto;
 import com.kingroad.brainui.pc.trafficIncident.dto.TrafficIncidentParam;

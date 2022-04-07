@@ -53,6 +53,4 @@ public class AccidentEventDto {
     @ApiModelProperty("救援")
     private List<DispatchDto> dispath;
 
-
-
 }

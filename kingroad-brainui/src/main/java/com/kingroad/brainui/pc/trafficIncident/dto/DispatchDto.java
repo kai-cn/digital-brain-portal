@@ -14,25 +14,26 @@ import java.util.List;
 @ApiModel("救援信息")
 public class DispatchDto {
 
-    @ApiModelProperty("调度资源")
-    private String ointName;
 
-    @ApiModelProperty("救援队伍")
-    private String eamName;
+    @ApiModelProperty("队员名字")
+    private String dispatchmembernames;
 
     @ApiModelProperty("救援车辆")
-    private String isPatchVehicleName;
+    private String dispatchvehiclename;
 
-    @ApiModelProperty("救援人员")
-    private String isPatchMemberNames;
-
-    @ApiModelProperty("求援车辆类型")
-    private String ehicleType;
+    @ApiModelProperty("救援队伍")
+    private String teamname;
 
     @ApiModelProperty("派单时间")
-    private String reated;
+    private String created;
+
+    @ApiModelProperty("调度资源")
+    private String pointname;
+
+    @ApiModelProperty("求援车辆类型")
+    private String vehicleType;
 
     @ApiModelProperty("救援节点")
-    private List<RackDto> rack;
+    private List<RackDto> track;
 
 }
