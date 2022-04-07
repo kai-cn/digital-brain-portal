@@ -33,10 +33,9 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
 
     @Override
     public List<TrafficIncidentListDto> getTrafficIncident() {
-        List<TrafficIncidentListDto> trafficIncidentInfos = new ArrayList<>();
-        // 获取交通事件缓存数据, 获取事故事件， 从新的缓存中获取 CACHE_GANTRY_BLOCK_MILEAGES
-        trafficIncidentInfos = this.getTrafficIncidentList(trafficIncidentInfos);
-        trafficIncidentInfos.addAll(this.getAccidentEvent());
+        // 获取交通事件缓存数据, 获取事故事件， 从新的缓存中获取 CACHE_RESCUE_ORDER_DETAIL
+        List<TrafficIncidentListDto> trafficIncidentInfos = this.getAccidentEvent();
+        trafficIncidentInfos.addAll(this.getTrafficIncidentList(trafficIncidentInfos));
         return trafficIncidentInfos;
     }
 
@@ -123,11 +122,15 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
             List<AccidentEventDto> accidentEventList = map.values().stream().map(v -> JSON.parseObject(JSON.toJSONString(v), AccidentEventDto.class)).collect(Collectors.toList());
             if (CollUtil.isNotEmpty(accidentEventList)) {
                 List<TrafficIncidentListDto> trafficIncidentList = accidentEventList.stream().map(v -> {
+                    // 组装事故事件详情
+                    String desc = v.getRoadCode() + v.getRoadName() + " " + "K" + v.getMiles().replace(".","+");
                     TrafficIncidentListDto trafficIncidentListDto = new TrafficIncidentListDto();
                     trafficIncidentListDto.setAlarmId(v.getRescueNo());
                     trafficIncidentListDto.setAlarmType(TrafficIncidentEnum.ACCIDENT_EVENT.getType());
                     trafficIncidentListDto.setLatitude(v.getLatitude());
                     trafficIncidentListDto.setLongitude(v.getLongitude());
+                    trafficIncidentListDto.setAlarmDescription(desc);
+                    trafficIncidentListDto.setAlarmTime(v.getCreated());
                     return trafficIncidentListDto;
                 }).collect(Collectors.toList());
                 // 加入list中

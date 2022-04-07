@@ -107,7 +107,8 @@ public class ScreenTollController {
             double laneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getLaneCount());
             double inOpenLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getInLaneOpenNumber());
             double outOpenLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getOutLaneOpenNumber());
-            double TJLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getOutLaneTJNumber()) + Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getInLaneTJNumber());
+            double TJLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getOutLaneTJNumber() == null ? "0" : tollInfoMap.get(cacheToMap.get(key).getTollCode()).getOutLaneTJNumber())
+                    + Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getInLaneTJNumber() == null ? "0" : tollInfoMap.get(cacheToMap.get(key).getTollCode()).getInLaneTJNumber());
             if ((inOpenLaneCount + outOpenLaneCount + TJLaneCount) / laneCount == 1 || (inOpenLaneCount + outOpenLaneCount) / laneCount == 0) {
                 tollScreenInfoDto.setGkType("1");
             } else if ((inOpenLaneCount + outOpenLaneCount + TJLaneCount) / laneCount > 0.7) {
@@ -160,12 +161,12 @@ public class ScreenTollController {
 
         CacheTollInfo cacheTollInfo = tollInfoMap.get(key);
         //入口开放车道数量
-        BigDecimal inLaneOpenNumber = new BigDecimal(cacheTollInfo.getInLaneOpenNumber());
+        BigDecimal inLaneOpenNumber = new BigDecimal(cacheTollInfo.getInLaneOpenNumber() == null ? "0" : cacheTollInfo.getInLaneOpenNumber());
         //出口开放车道数量
-        BigDecimal outLaneOpenNumber = new BigDecimal(cacheTollInfo.getOutLaneOpenNumber());
-        BigDecimal inTJ = new BigDecimal(cacheTollInfo.getInLaneTJNumber());
-        BigDecimal outTJ = new BigDecimal(cacheTollInfo.getOutLaneTJNumber());
-        BigDecimal laneCount = new BigDecimal(cacheTollInfo.getLaneCount());
+        BigDecimal outLaneOpenNumber = new BigDecimal(cacheTollInfo.getOutLaneOpenNumber() == null ? "0" : cacheTollInfo.getOutLaneOpenNumber());
+        BigDecimal inTJ = new BigDecimal(cacheTollInfo.getInLaneTJNumber() == null ? "0" : cacheTollInfo.getInLaneTJNumber());
+        BigDecimal outTJ = new BigDecimal(cacheTollInfo.getOutLaneTJNumber() == null ? "0" : cacheTollInfo.getOutLaneTJNumber());
+        BigDecimal laneCount = new BigDecimal(cacheTollInfo.getLaneCount() == null ? "0" : cacheTollInfo.getLaneCount());
 
         BigDecimal bigDecimal = new BigDecimal("0");
 

@@ -15,8 +15,8 @@ public class TrafficIncidentListDto {
     @ApiModelProperty("报警事件ID")
     private String alarmId;
 
-//    @ApiModelProperty("报警时间")
-//    private String alarmTime;
+    @ApiModelProperty("报警时间")
+    private String alarmTime;
 
     @ApiModelProperty("报警类型 1:拥堵事件 2:违停事件 3:撞车事件 4:逆行事件 5:抛洒物事件 6:行人事件 7:烟火事件 8:塌方事件 9:违规变道 10:超速事件 11:低速事件 12:禁区占用 13:事件结束 14:事故事件")
     private String alarmType;
@@ -24,8 +24,8 @@ public class TrafficIncidentListDto {
 //    @ApiModelProperty("事件等级编码 1:轻度 2:中度 3:严重")
 //    private String alarmLevel;
 //
-//    @ApiModelProperty("报警事件描述")
-//    private String alarmDescription;
+    @ApiModelProperty("报警事件描述")
+    private String alarmDescription;
 //
 //    @ApiModelProperty("事件相关车牌")
 //    private String alarmLicensePlate;
