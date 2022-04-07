@@ -1,6 +1,5 @@
 package com.kingroad.brainui.pc.trafficIncident.service.impl;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
@@ -48,7 +47,6 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
         TrafficIncidentInfoDto trafficIncidentInfoDto = null;
 
         if(TrafficIncidentEnum.ACCIDENT_EVENT.getType().equals(type)){
-            // TODO 从CACHE_GANTRY_BLOCK_MILEAGES缓存中获取事故
             JSONObject json = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL, alarmId);
             if(null != json){
                 // 转成对象返回数据
