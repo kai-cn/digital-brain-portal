@@ -36,17 +36,32 @@ public class AccidentEventDto {
     @ApiModelProperty("救援类型（事故/故障）")
     private String typename;
 
+    @ApiModelProperty("站点")
+    private String station;
+
     @ApiModelProperty("所在位置")
     private String location;
 
     @ApiModelProperty("桩号")
     private String miles;
 
+    @ApiModelProperty("发布单位")
+    private String nickName;
+
     @ApiModelProperty("经度")
     private String longitude;
 
     @ApiModelProperty("维度")
     private String latitude;
+
+    @ApiModelProperty("救援队所在纬度")
+    private String startLat;
+
+    @ApiModelProperty("救援队所在经度")
+    private String startLon;
+
+    @ApiModelProperty("角度")
+    private String angle;
 
     @ApiModelProperty("状态(0:未工作,1:工作中)")
     private String status;

@@ -21,6 +21,9 @@ public class DispatchDto {
     @ApiModelProperty("救援车辆")
     private String dispatchvehiclename;
 
+    @ApiModelProperty("派遣单状态")
+    private String dispatchStatusname;
+
     @ApiModelProperty("救援队伍")
     private String teamname;
 
@@ -32,6 +35,9 @@ public class DispatchDto {
 
     @ApiModelProperty("求援车辆类型")
     private String vehicleType;
+
+    @ApiModelProperty("救援状态")
+    private String status;
 
     @ApiModelProperty("救援节点")
     private List<RackDto> track;

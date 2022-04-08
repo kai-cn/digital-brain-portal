@@ -7,8 +7,10 @@ import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.enums.TrafficIncidentEnum;
+import com.kingroad.brainui.pc.cacheEntity.business.CacheRescueCar;
 import com.kingroad.brainui.pc.trafficIncident.dto.*;
 import com.kingroad.brainui.pc.trafficIncident.service.TrafficIncidentService;
+import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.ReflectBeanUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,6 +52,23 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
             if(null != json){
                 // 转成对象返回数据
                 trafficIncidentInfoDto = JSONObject.parseObject(json.toJSONString(), TrafficIncidentInfoDto.class);
+                // 非空判断
+                if(null != trafficIncidentInfoDto){
+                    trafficIncidentInfoDto.setLocation(trafficIncidentInfoDto.getRoadCode() + trafficIncidentInfoDto.getRoadName() + trafficIncidentInfoDto.getStation() + "K"
+                            + trafficIncidentInfoDto.getMiles().replace(".", "+"));
+                    trafficIncidentInfoDto.setNickName("江西交投集团");
+                    // 获取救援车辆信息
+                    String rescueNo = trafficIncidentInfoDto.getRescueNo();
+                    Map<String, CacheRescueCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheRescueCar.class);
+                    List<CacheRescueCar> collect = cacheToMap.values().stream()
+                            .filter(car -> rescueNo.equals(car.getRescueno())).collect(Collectors.toList());
+                    if (!collect.isEmpty()) {
+                        CacheRescueCar cacheRescueCar = collect.get(0);
+                        trafficIncidentInfoDto.setStartLat(cacheRescueCar.getLatitude());
+                        trafficIncidentInfoDto.setStartLon(cacheRescueCar.getLongitude());
+                        trafficIncidentInfoDto.setAngle(cacheRescueCar.getAngle());
+                    }
+                }
             }
         } else {
             // 通过缓存获取数据
@@ -68,6 +87,7 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
                     // 设置经纬度
                     trafficIncidentInfoDto.setLatitude(trafficIncidentDto.getCameraLatitude84());
                     trafficIncidentInfoDto.setLongitude(trafficIncidentDto.getCameraLongitude84());
+
                     // 获取枚举类型转换
                     TrafficIncidentEnum trafficIncidentEnum = TrafficIncidentEnum.getType(trafficIncidentInfoDto.getAlarmType());
                     trafficIncidentInfoDto.setAlarmType(trafficIncidentEnum == null ? null : trafficIncidentEnum.getType());
@@ -124,7 +144,7 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
             if (CollUtil.isNotEmpty(accidentEventList)) {
                 List<TrafficIncidentListDto> trafficIncidentList = accidentEventList.stream().map(v -> {
                     // 组装事故事件详情
-                    String desc = v.getRoadCode() + v.getRoadName() + " " + "K" + v.getMiles().replace(".","+");
+                    String desc = v.getRoadCode() + v.getRoadName() + v.getStation() + "K" + v.getMiles().replace(".","+");
                     TrafficIncidentListDto trafficIncidentListDto = new TrafficIncidentListDto();
                     trafficIncidentListDto.setAlarmId(v.getRescueNo());
                     trafficIncidentListDto.setAlarmType(TrafficIncidentEnum.ACCIDENT_EVENT.getType());
