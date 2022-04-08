@@ -1,9 +1,6 @@
 package com.kingroad.brainui.pc.trafficIncident.service;
 
-import com.kingroad.brainui.pc.trafficIncident.dto.TrafficIncidentDto;
-import com.kingroad.brainui.pc.trafficIncident.dto.TrafficIncidentInfoDto;
-import com.kingroad.brainui.pc.trafficIncident.dto.TrafficIncidentListDto;
-import com.kingroad.brainui.pc.trafficIncident.dto.TrafficIncidentParam;
+import com.kingroad.brainui.pc.trafficIncident.dto.*;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -27,4 +24,12 @@ public interface TrafficIncidentService {
      * @return 交通事件信息
      */
     TrafficIncidentInfoDto getTrafficIncident(TrafficIncidentParam param);
+
+
+    /**
+     * 获取交通事件集合
+     * @return list的数据
+     */
+    AccidentEventStaticsDto getAccidentList();
+
 }

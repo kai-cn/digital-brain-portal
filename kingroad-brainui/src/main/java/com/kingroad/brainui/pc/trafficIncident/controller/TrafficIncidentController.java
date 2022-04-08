@@ -1,5 +1,6 @@
 package com.kingroad.brainui.pc.trafficIncident.controller;
 
+import com.kingroad.brainui.pc.trafficIncident.dto.AccidentEventStaticsDto;
 import com.kingroad.brainui.pc.trafficIncident.dto.TrafficIncidentInfoDto;
 import com.kingroad.brainui.pc.trafficIncident.dto.TrafficIncidentListDto;
 import com.kingroad.brainui.pc.trafficIncident.dto.TrafficIncidentParam;
@@ -40,5 +41,11 @@ public class TrafficIncidentController {
     @ApiOperation("单个智慧检测交通事件")
     public JsonResult<TrafficIncidentInfoDto> getTrafficIncident(@Validated TrafficIncidentParam param){
         return JsonResult.ok(this.service.getTrafficIncident(param));
+    }
+
+    @GetMapping("getAccidentEventStatics")
+    @ApiOperation("交通事故信息集合")
+    public JsonResult<AccidentEventStaticsDto> getAccidentEventStatics(){
+        return JsonResult.ok(this.service.getAccidentList());
     }
 }

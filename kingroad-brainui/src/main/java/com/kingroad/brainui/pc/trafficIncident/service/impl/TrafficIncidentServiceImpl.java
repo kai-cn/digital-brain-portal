@@ -8,6 +8,8 @@ import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.enums.TrafficIncidentEnum;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheRescueCar;
+import com.kingroad.brainui.pc.rescue.dto.RescueStaticsDto;
+import com.kingroad.brainui.pc.rescue.service.RescueStaticsService;
 import com.kingroad.brainui.pc.trafficIncident.dto.*;
 import com.kingroad.brainui.pc.trafficIncident.service.TrafficIncidentService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
@@ -32,6 +34,10 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
 
     @Autowired
     private CacheUtil cache;
+
+    @Autowired
+    private RescueStaticsService rescueStaticsService;
+
 
     @Override
     public List<TrafficIncidentListDto> getTrafficIncident() {
@@ -99,6 +105,14 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
         return trafficIncidentInfoDto;
     }
 
+    @Override
+    public AccidentEventStaticsDto getAccidentList() {
+        AccidentEventStaticsDto accidentEventStaticsDto = new AccidentEventStaticsDto();
+        accidentEventStaticsDto.setRescueStaticsDto(this.rescueStaticsService.getRescueStatics());
+        accidentEventStaticsDto.setTrafficIncidentListDtoList(this.getAccidentEvent());
+        return accidentEventStaticsDto;
+    }
+
 
     /**
      * 获取交通事件缓存数据
@@ -139,12 +153,11 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
         JSONObject jsonObject = cache.getJsonByHash(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL);
         Map<String, Object> map = jsonObject.getInnerMap();
         if(null != map && map.size() > 0) {
-            // 将缓存数据转成对应数据
-            List<AccidentEventDto> accidentEventList = map.values().stream().map(v -> JSON.parseObject(JSON.toJSONString(v), AccidentEventDto.class)).collect(Collectors.toList());
-            if (CollUtil.isNotEmpty(accidentEventList)) {
-                List<TrafficIncidentListDto> trafficIncidentList = accidentEventList.stream().map(v -> {
+            List<AccidentEventDto> accidentList = map.values().stream().map(v -> JSON.parseObject(JSON.toJSONString(v), AccidentEventDto.class)).collect(Collectors.toList());
+            if (CollUtil.isNotEmpty(accidentList)) {
+                List<TrafficIncidentListDto> trafficIncidentList = accidentList.stream().map(v -> {
                     // 组装事故事件详情
-                    String desc = v.getRoadCode() + v.getRoadName() + v.getStation() + "K" + v.getMiles().replace(".","+");
+                    String desc = v.getRoadCode() + v.getRoadName() + v.getStation() + "K" + v.getMiles().replace(".", "+");
                     TrafficIncidentListDto trafficIncidentListDto = new TrafficIncidentListDto();
                     trafficIncidentListDto.setAlarmId(v.getRescueNo());
                     trafficIncidentListDto.setAlarmType(TrafficIncidentEnum.ACCIDENT_EVENT.getType());
@@ -158,7 +171,6 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
                 trafficIncidentInfos.addAll(trafficIncidentList);
             }
         }
-
         return trafficIncidentInfos;
     }
 }
