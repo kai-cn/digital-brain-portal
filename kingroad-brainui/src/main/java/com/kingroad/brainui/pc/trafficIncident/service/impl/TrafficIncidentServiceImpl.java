@@ -35,7 +35,7 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
     public List<TrafficIncidentListDto> getTrafficIncident() {
         // 获取交通事件缓存数据, 获取事故事件， 从新的缓存中获取 CACHE_RESCUE_ORDER_DETAIL
         List<TrafficIncidentListDto> trafficIncidentInfos = this.getAccidentEvent();
-        trafficIncidentInfos.addAll(this.getTrafficIncidentList(trafficIncidentInfos));
+        trafficIncidentInfos.addAll(this.getTrafficIncidentList());
         return trafficIncidentInfos;
     }
 
@@ -83,7 +83,8 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
     /**
      * 获取交通事件缓存数据
      */
-    private List<TrafficIncidentListDto> getTrafficIncidentList(List<TrafficIncidentListDto> trafficIncidentInfos){
+    private List<TrafficIncidentListDto> getTrafficIncidentList(){
+        List<TrafficIncidentListDto> trafficIncidentInfos = new ArrayList<>();
         // 交通事件缓存获取数据
         JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TRAFFIC_EVENT);
         Map<String, Object> innerMap = json.getInnerMap();
