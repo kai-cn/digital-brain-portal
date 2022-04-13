@@ -1,13 +1,15 @@
 package com.kingroad.brainui.pc.bigScreen.controller;
 
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.pc.bigScreen.dto.MaintainInfoDto;
+import com.kingroad.brainui.pc.bigScreen.dto.PartyConstructDto;
 import com.kingroad.brainui.pc.bigScreen.dto.SectionYdDto;
 import com.kingroad.brainui.pc.bigScreen.dto.YdDto;
-import com.kingroad.brainui.pc.cacheEntity.basics.CacheDutyInfo;
-import com.kingroad.brainui.pc.cacheEntity.basics.RoadAsserCache;
-import com.kingroad.brainui.pc.cacheEntity.basics.SectionYdTimeRank;
+import com.kingroad.brainui.pc.cacheEntity.basics.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.DutyInfoDto;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.MonitorStatisticDto;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheConstructManage;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheEquipmentOnline;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheInvestmentProgress;
@@ -15,6 +17,10 @@ import com.kingroad.brainui.pc.cacheEntity.section.SectionYdStatistic;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.CacheAllCarFlow;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheScreenAllCarFlow;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollYDStatistic;
+import com.kingroad.brainui.pc.maintain.dto.*;
+import com.kingroad.brainui.pc.maintain.service.MaintainService;
+import com.kingroad.brainui.pc.monitor.dto.MonitorOnlineDto;
+import com.kingroad.brainui.pc.monitor.service.MonitorService;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenConstructDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenInvestmentDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenOnlineDto;
@@ -25,21 +31,23 @@ import com.kingroad.brainui.pc.servicearea.service.ServiceAreaVehicleService;
 import com.kingroad.brainui.pc.tollAge.dto.BigScreenLeftFlowDataDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import com.kingroad.brainui.utils.ReflectBeanUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.validation.constraints.NotEmpty;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -60,6 +68,12 @@ public class BigScreenController {
 
     @Autowired
     private ServiceAreaVehicleService serviceAreaVehicleService;
+
+    @Autowired
+    private MaintainService maintainService;
+
+    @Autowired
+    private MonitorService monitorService;
 
     @GetMapping("/getHighwayAssets")
     @ApiOperation("公路资产")
@@ -246,4 +260,60 @@ public class BigScreenController {
         String minute = num.remainder(new BigDecimal("60")).toString();
         return "0".equals(hour)?minute+"分钟":hour+"小时"+minute+"分钟";
     }
+
+
+    @GetMapping("/getMaintainStatistics")
+    @ApiOperation("获取土建养护统计")
+    public JsonResult<MaintainDto> getMaintainStatistics(){
+        return JsonResult.ok(this.maintainService.getBigScreenMaintainStatistics());
+    }
+
+
+    @GetMapping("/getMaintainInfoList")
+    @ApiOperation("获取养护信息")
+    public JsonResult<MaintainInfoDto> getMaintainInfoList(){
+        MaintainInfoDto maintainInfoDto = new MaintainInfoDto();
+        maintainInfoDto.setPatrolCarList(this.maintainService.getMaintainCar());
+        maintainInfoDto.setMaintainRepairDetailList(this.maintainService.getRepairDetail());
+        return JsonResult.ok(maintainInfoDto);
+    }
+
+    @GetMapping("/getMaintainCarDetails")
+    @ApiOperation("获取养护车辆详情")
+    public JsonResult<PatrolCarDto> getMaintainCarDetails(@Validated MaintainParam param){
+        String patrolCar = param.getPatrolCar();
+        return JsonResult.ok(this.maintainService.getMaintainCarDetail(patrolCar));
+    }
+
+
+    @GetMapping("/getMaintainRepairDetails")
+    @ApiOperation("获取维修作业点详情")
+    public JsonResult<MaintainRepairDetailDto> getMaintainRepairDetails(String maintainId){
+        if(StrUtil.isEmpty(maintainId)){
+            return JsonResult.error("参数不能为空");
+        }
+        return JsonResult.ok(this.maintainService.getRepairDetailDetail(maintainId));
+    }
+
+    @GetMapping("/getEquipmentOnline")
+    @ApiOperation("获取设备的在线率")
+    public JsonResult<EquipmentOnlineDto> getEquipmentOnline(){
+        return JsonResult.ok(this.maintainService.getEquipmentOnline());
+    }
+
+
+    @GetMapping("/getMonitorOnlineStatistic")
+    @ApiOperation("获取监控在线率")
+    public JsonResult<MonitorOnlineDto> getMonitorOnlineStatistic(){
+        return JsonResult.ok(this.monitorService.getMonitorOnlineStatistic());
+    }
+
+
+    @GetMapping("/getPartyConstruct")
+    @ApiOperation("获取党建信息")
+    public JsonResult<PartyConstructDto> getPartyConstruct(){
+        PartyConstructCache partyConstructCache = RedisCacheConvertUtils.getCache(PartyConstructCache.class);
+        return JsonResult.ok(ReflectBeanUtil.copy(partyConstructCache, PartyConstructDto.class));
+    }
+
 }

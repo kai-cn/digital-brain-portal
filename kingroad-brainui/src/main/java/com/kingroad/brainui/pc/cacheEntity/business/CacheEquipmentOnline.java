@@ -27,4 +27,8 @@ public class CacheEquipmentOnline {
     @ApiModelProperty("监控视频在线率")
     @RedisCacheField(value = "vedioOnlinRate", type = RedisCacheFieldTypeEnum.FIELD)
     private String vedioOnlinRate;
+
+    @ApiModelProperty("收费门架在线率")
+    @RedisCacheField(value = "chargeGantryOnlineRate")
+    private String chargeGantryOnlineRate;
 }

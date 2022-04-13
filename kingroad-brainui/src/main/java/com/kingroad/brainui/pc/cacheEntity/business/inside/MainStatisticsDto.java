@@ -28,4 +28,8 @@ public class MainStatisticsDto {
     @ApiModelProperty("日常维修")
     @RedisCacheField("dailyMaintain")
     private String dailyMaintain;
+
+    @ApiModelProperty("巡查车辆数")
+    @RedisCacheField("patrolCarNum")
+    private String patrolCarNum;
 }
