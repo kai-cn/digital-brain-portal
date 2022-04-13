@@ -5,14 +5,14 @@ import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.pc.bigScreen.dto.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.BoundaryFlowDto;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.CityFlowDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.DutyInfoDto;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.MonitorStatisticDto;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheConstructManage;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheEquipmentOnline;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheInvestmentProgress;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheNewConstructManage;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.inside.DayFlowsDto;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.inside.HourFlowDto;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.inside.YearFlowDto;
+import com.kingroad.brainui.pc.cacheEntity.business.*;
 import com.kingroad.brainui.pc.cacheEntity.section.SectionYdStatistic;
-import com.kingroad.brainui.pc.cacheEntity.servicearea.CacheAllCarFlow;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheScreenAllCarFlow;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollYDStatistic;
 import com.kingroad.brainui.pc.maintain.dto.*;
@@ -32,16 +32,15 @@ import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.ReflectBeanUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.validation.constraints.NotEmpty;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
@@ -78,6 +77,165 @@ public class BigScreenController {
     public JsonResult<RoadAsserCache> getHighwayAssets() {
         RoadAsserCache cache = RedisCacheConvertUtils.getCache(RoadAsserCache.class);
         return JsonResult.ok(cache);
+    }
+
+    @GetMapping("/getHighwayAssets/info")
+    @ApiOperation("(无缓存)公路资产-桥梁基础信息、技术状况评定")
+    public JsonResult<List<CacheBridgeInfo>> getHighwayAssetsInfo() {
+        List<CacheBridgeInfo> bridgeInfoList = new ArrayList<>();
+        Map<String, CacheBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheBridgeInfo.class);
+        cacheToMap.forEach((k,v) -> {
+            CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
+            bridgeInfoList.add(cacheBridgeInfo);
+        });
+
+        /*String[] pic = {"a.jpg","b.jpg"};
+        CacheBridgeInfo cacheBridgeInfo = new CacheBridgeInfo("G123123123213","高架桥","南昌西管理中心","03800000","116.31995637051689","27.960477044132954","金抚","K398+333","主线桥","一类桥","9000KM","2011.09","公路I级","2011.09","定期检查","2类","1类","2类","2类",pic);
+        CacheBridgeInfo cacheBridgeInfo2 = new CacheBridgeInfo("G123123123214","高架桥2","南昌管理中心","03800001","120.31995637051689","30.960477044132954","金抚","K398+333","主线桥","一类桥","9000KM","2011.09","公路I级","2011.09","定期检查","2类","1类","2类","2类",pic);
+        bridgeInfoList.add(cacheBridgeInfo);
+        bridgeInfoList.add(cacheBridgeInfo2);*/
+        return JsonResult.ok(bridgeInfoList);
+    }
+
+    @GetMapping("/getCarFlowData/{key}")
+    @ApiOperation("全路网车流量")
+    public JsonResult<FlowCacheDto> getCarFlowData(@ApiParam("1:中秋,2:清明,3:五一,4:春节,5:国庆,6:端午,7:元旦") @PathVariable int key){
+        FlowCacheDto result = new FlowCacheDto();
+        CarFlowCache cache = RedisCacheConvertUtils.getCache(CarFlowCache.class);
+        List<CacheHolDayFlow> holDayFlowData = getHolDayFlowData(key);
+        List<CacheHolDayFlow> holDayFlowList = ReflectBeanUtil.copyList(holDayFlowData, CacheHolDayFlow.class);
+
+        List<HourFlowDto> hourFlows = cache.getDailyCache().getHourFlows();
+        List<DayFlowsDto> dayFlows = cache.getMonthlyCache().getDayFlows();
+        List<YearFlowDto> yearlyCache = cache.getYearlyCache();
+        List<FlowCacheDaliy> daliyList = ReflectBeanUtil.copyList(hourFlows, FlowCacheDaliy.class);
+        List<FlowCacheMonthly> monthlyList = ReflectBeanUtil.copyList(dayFlows, FlowCacheMonthly.class);
+        List<FlowCacheYearly> yearlyList = ReflectBeanUtil.copyList(yearlyCache, FlowCacheYearly.class);
+
+        result.setDaliys(daliyList);
+        result.setMonthlies(monthlyList);
+        result.setYearlies(yearlyList);
+        result.setHolDayFlows(holDayFlowList);
+        return JsonResult.ok(result);
+    }
+
+    @GetMapping("/getHolDayFlowData")
+    @ApiOperation("全路网车流量(节假日)")
+    public List<CacheHolDayFlow> getHolDayFlowData(int key){
+        String holDayKey = null;
+        int dayCount = 0;
+        switch(key){
+            case 1:
+                holDayKey = "中秋_5";
+                dayCount = 3; break;
+            case 2:
+                holDayKey = "清明_2";
+                dayCount = 3; break;
+            case 3:
+                holDayKey = "五一_3";
+                dayCount = 7; break;
+            case 4:
+                holDayKey = "春节_1";
+                dayCount = 9; break;
+            case 5:
+                holDayKey = "国庆_6";
+                dayCount = 9; break;
+            case 6:
+                holDayKey = "端午_4";
+                dayCount = 4; break;
+            case 7:
+                holDayKey = "元旦_0";
+                dayCount = 5; break;
+        }
+        List<CacheHolDayFlow> resultList = new ArrayList<>();
+        Map<String, List<CacheHolDayFlow>> cacheToMap = RedisCacheConvertUtils.getCacheListToMap(CacheHolDayFlow.class);
+        String finalHolDayKey = holDayKey;
+        int finalDayCount = dayCount;
+        cacheToMap.keySet().forEach(k -> {
+            if(finalHolDayKey.equals(k)){
+                List<CacheHolDayFlow> list = cacheToMap.get(k);
+                //前一天,第一天...,后一天
+                for (int i = 0; i < list.size(); i++) {
+                    String day = null;
+                    switch (i){
+                        case 0:
+                            day = "前一天"; break;
+                        case 3:
+                        case 4:
+                        case 5:
+                        case 7:
+                        case 9:
+                            day = "后一天"; break;
+                        default:
+                            log.error("");
+                            break;
+                    }
+                    list.get(i).setDate(day);
+                }
+                resultList.addAll(list);
+            }
+        });
+        return resultList;
+    }
+
+    @GetMapping("/getBoundaryCityFlowRankData")
+    @ApiOperation("路网动态-省界总及出入口车流量")
+    public JsonResult<BoundaryCityFlowRankCache> getBoundaryCityFlowRankData(){
+        BoundaryCityFlowRankCache result = new BoundaryCityFlowRankCache();
+        BoundaryCityFlowRankCache cache = RedisCacheConvertUtils.getCache(BoundaryCityFlowRankCache.class);
+        List<BoundaryFlowDto> boundaryFlowDtos = cache.getBoundaryFlowList();
+        List<CityFlowDto> cityFlowDtos = cache.getCityFlowList();
+
+        result.setBoundaryFlowList(boundaryFlowDtos);
+        result.setCityFlowList(cityFlowDtos);
+        return JsonResult.ok(result);
+    }
+
+    @GetMapping("/getManageCenterFlowRankData")
+    @ApiOperation("路网动态-中心车流量")
+    public JsonResult<List<ManageCenterFlowRankCache>> getManageCenterFlowRankData(){
+        List<ManageCenterFlowRankCache> result = new ArrayList<>();
+        Map<String, ManageCenterFlowRankCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(ManageCenterFlowRankCache.class);
+        cacheToMap.forEach((k,v) -> {
+            ManageCenterFlowRankCache cache = cacheToMap.get(k);
+            result.add(cache);
+        });
+        return JsonResult.ok(result);
+    }
+
+    @GetMapping("/getSafetySupervisionData")
+    @ApiOperation("车辆救援")
+    public JsonResult<CacheSafetySupervision> getSafetySupervisionData(){
+        CacheSafetySupervision cache = RedisCacheConvertUtils.getCache(CacheSafetySupervision.class);
+        return JsonResult.ok(cache);
+    }
+
+    @GetMapping("/GantryBlockMileagesData")
+    @ApiOperation("区间车速")
+    public JsonResult<CacheGantryBlockMileages> getGantryBlockMileagesData(){
+        CacheGantryBlockMileages cache = RedisCacheConvertUtils.getCache(CacheGantryBlockMileages.class);
+        return JsonResult.ok(cache);
+    }
+
+    @GetMapping("/getCurrentCarFlowData")
+    @ApiOperation("实时路况(当日出、入口车流量)")
+    public JsonResult<CacheCarFlow> getCurrentCarFlowData(){
+        CacheCarFlow cache = RedisCacheConvertUtils.getCache(CacheCarFlow.class);
+        return JsonResult.ok(cache);
+    }
+
+    @GetMapping("/getCurrentCarFlowSectionData")
+    @ApiOperation("实时路况(区间车速描点示意道路拥堵情况及区间车速详情)")
+    public JsonResult<List<CacheGantryRangeSpeed>> getCurrentCarFlowSectionData(){
+        List<CacheGantryRangeSpeed> result = new ArrayList<>();
+//        JSONObject cache_gantry_range_speed = cacheUtil.getJsonByHash("CACHE_GANTRY_RANGE_SPEED");
+//        Object paths = cache_gantry_range_speed.get("paths");
+        Map<String, CacheGantryRangeSpeed> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheGantryRangeSpeed.class);
+        cacheToMap.forEach((k,v) -> {
+            CacheGantryRangeSpeed cacheGantryRangeSpeed = cacheToMap.get(k);
+            result.add(cacheGantryRangeSpeed);
+        });
+        return JsonResult.ok(result);
     }
 
     @GetMapping("/getPersonnelOnDuty")
