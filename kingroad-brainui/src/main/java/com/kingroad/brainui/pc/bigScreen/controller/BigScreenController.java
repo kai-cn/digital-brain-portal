@@ -3,16 +3,14 @@ package com.kingroad.brainui.pc.bigScreen.controller;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
-import com.kingroad.brainui.pc.bigScreen.dto.MaintainInfoDto;
-import com.kingroad.brainui.pc.bigScreen.dto.PartyConstructDto;
-import com.kingroad.brainui.pc.bigScreen.dto.SectionYdDto;
-import com.kingroad.brainui.pc.bigScreen.dto.YdDto;
+import com.kingroad.brainui.pc.bigScreen.dto.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.DutyInfoDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.MonitorStatisticDto;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheConstructManage;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheEquipmentOnline;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheInvestmentProgress;
+import com.kingroad.brainui.pc.cacheEntity.business.CacheNewConstructManage;
 import com.kingroad.brainui.pc.cacheEntity.section.SectionYdStatistic;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.CacheAllCarFlow;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheScreenAllCarFlow;
@@ -314,6 +312,13 @@ public class BigScreenController {
     public JsonResult<PartyConstructDto> getPartyConstruct(){
         PartyConstructCache partyConstructCache = RedisCacheConvertUtils.getCache(PartyConstructCache.class);
         return JsonResult.ok(ReflectBeanUtil.copy(partyConstructCache, PartyConstructDto.class));
+    }
+
+    @GetMapping("/newConstruct")
+    @ApiOperation("新建管工程")
+    public JsonResult<NewConstructManageDto> getNewConstruct() {
+        CacheNewConstructManage cache = RedisCacheConvertUtils.getCache(CacheNewConstructManage.class);
+        return JsonResult.ok(ReflectBeanUtil.copy(cache, NewConstructManageDto.class));
     }
 
 }
