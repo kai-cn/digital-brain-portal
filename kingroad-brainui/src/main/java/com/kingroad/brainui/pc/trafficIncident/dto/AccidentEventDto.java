@@ -78,4 +78,7 @@ public class AccidentEventDto {
     @ApiModelProperty("救援")
     private List<DispatchDto> dispath;
 
+    @ApiModelProperty("车道信息")
+    private List<LaneDto> lane;
+
 }

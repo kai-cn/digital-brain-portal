@@ -75,6 +75,42 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
                         trafficIncidentInfoDto.setStartLon(cacheRescueCar.getLongitude());
                         trafficIncidentInfoDto.setAngle(cacheRescueCar.getAngle());
                     }
+
+                    // 获取车道信息
+                    RoadlaneDto roadlane = trafficIncidentInfoDto.getRoadlane();
+                    int laneNum = Integer.parseInt(roadlane.getLaneNum());
+                    List<BlockDto> block = roadlane.getBlock();
+                    List<LaneDto> list = new ArrayList<>();
+                    for (int i = 0; i < laneNum; i++) {
+                        LaneDto laneDto = new LaneDto();
+                        laneDto.setName(i + 1 + "");
+                        // 是否有匝道
+                        if("1".equals(roadlane.getRamp())){
+                            if(laneNum == i + 1){
+                                laneDto.setName("匝道");
+                            }
+                            if(laneNum == i + 2){
+                                laneDto.setName("应急");
+                            }
+                        } else {
+                            // 是否有应急车道
+                            if("1".equals(roadlane.getEmergencyLane())){
+                                if(laneNum == i + 1){
+                                    laneDto.setName("应急");
+                                }
+                            }
+                        }
+                        list.add(laneDto);
+                    }
+
+                    // 将堵车路设置值
+                    block.forEach(v ->{
+                        int code = Integer.parseInt(v.getCdcode());
+                        LaneDto laneDto = list.get(code - 1);
+                        laneDto.setType(0);
+                    });
+
+                    trafficIncidentInfoDto.setLane(list);
                 }
             }
         } else {
