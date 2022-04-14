@@ -21,9 +21,9 @@ public class RescueStaticsDto {
     @ApiModelProperty("自建驻点数量")
     private String assistyCount;
 
-    @ApiModelProperty("")
+    @ApiModelProperty("全部队伍数量")
     private String all;
 
-    @ApiModelProperty("")
+    @ApiModelProperty("正在救援中的队伍数量")
     private String working;
 }

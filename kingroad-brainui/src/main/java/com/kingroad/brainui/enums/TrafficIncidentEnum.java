@@ -37,7 +37,9 @@ public enum TrafficIncidentEnum {
 
     END("事件结束", "13", "end"),
 
-    ACCIDENT_EVENT("事故事件", "14", "accidentEvent")
+    ACCIDENT_EVENT("事故事件", "14", "accidentEvent"),
+
+    RESCUE_CAR("救援车", "0", "RESCUE_CAR")
 
     ;
 

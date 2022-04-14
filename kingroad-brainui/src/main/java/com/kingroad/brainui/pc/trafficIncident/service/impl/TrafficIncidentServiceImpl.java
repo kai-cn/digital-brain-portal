@@ -1,6 +1,7 @@
 package com.kingroad.brainui.pc.trafficIncident.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
@@ -102,15 +103,33 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
             }
         }
 
+
+
         return trafficIncidentInfoDto;
     }
 
     @Override
     public AccidentEventStaticsDto getAccidentList() {
+        List<TrafficIncidentListDto> trafficIncidentListDtoList = this.getAccidentEvent();
+        trafficIncidentListDtoList.addAll(this.getRescueCar());
         AccidentEventStaticsDto accidentEventStaticsDto = new AccidentEventStaticsDto();
         accidentEventStaticsDto.setRescueStaticsDto(this.rescueStaticsService.getRescueStatics());
-        accidentEventStaticsDto.setTrafficIncidentListDtoList(this.getAccidentEvent());
+        accidentEventStaticsDto.setTrafficIncidentListDtoList(trafficIncidentListDtoList);
         return accidentEventStaticsDto;
+    }
+
+    /**
+     * 获取救援车信息
+     * @return 信息
+     */
+    private List<TrafficIncidentListDto> getRescueCar(){
+        Map<String, CacheRescueCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheRescueCar.class);
+        return cacheToMap.values().stream().filter(v -> StrUtil.isNotEmpty(v.getRescueno())).map(cacheRescueCar -> {
+            TrafficIncidentListDto trafficIncidentListDto = ReflectBeanUtil.copy(cacheRescueCar, TrafficIncidentListDto.class);
+            trafficIncidentListDto.setAlarmId(cacheRescueCar.getRescueno());
+            trafficIncidentListDto.setAlarmType(TrafficIncidentEnum.RESCUE_CAR.getType());
+            return trafficIncidentListDto;
+        }).collect(Collectors.toList());
     }
 
 
