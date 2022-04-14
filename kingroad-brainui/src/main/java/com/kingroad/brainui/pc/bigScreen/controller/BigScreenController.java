@@ -74,7 +74,7 @@ public class BigScreenController {
     private MonitorService monitorService;
 
     @GetMapping("/getHighwayAssets")
-    @ApiOperation("公路资产")
+    @ApiOperation("公路资产-数据统计")
     public JsonResult<RoadAsserCache> getHighwayAssets() {
         RoadAsserCache cache = RedisCacheConvertUtils.getCache(RoadAsserCache.class);
         return JsonResult.ok(cache);
@@ -114,7 +114,13 @@ public class BigScreenController {
             o.setLastYearFlow(Optional.ofNullable(o.getLastYearFlow()).orElse(0));
         });
 
+        result.setDayPercent(cache.getDailyCache().getDayPercent());
+        result.setLastDayFlow(cache.getDailyCache().getLastDayFlow());
         result.setDaliys(daliyList);
+        result.setLastMonthTotal(cache.getMonthlyCache().getLastMonthTotal());
+        result.setMonthTotalPercent(cache.getMonthlyCache().getMonthTotalPercent());
+        result.setMonthAverage(cache.getMonthlyCache().getMonthAverage());
+        result.setYearAverage(cache.getMonthlyCache().getYearAverage());
         result.setMonthlies(monthlyList);
         result.setYearlies(yearlyList);
         return JsonResult.ok(result);
@@ -122,7 +128,7 @@ public class BigScreenController {
 
     @GetMapping("/getHolDayFlowData/{key}")
     @ApiOperation("全路网车流量(节假日)")
-    public JsonResult<List<CacheHolDayFlow>> getHolDayFlowData(@ApiParam("1:中秋,2:清明,3:五一,4:春节,5:国庆,6:端午,7:元旦") @PathVariable int key){
+    public JsonResult<List<CacheHolDayFlow>> getHolDayFlowData(@ApiParam("1:中秋,2:清明,3:五一,4:春节,5:国庆,6:端午,7:元旦") @PathVariable(required = true) int key){
         String holDayKey = null;
         int dayCount = 0;
         switch(key){
@@ -259,9 +265,9 @@ public class BigScreenController {
     }
 
     @GetMapping("/getCurrentCarFlowSectionData")
-    @ApiOperation("实时路况(区间车速描点示意道路拥堵情况及区间车速详情)")
+    @ApiOperation("实时路况(区间车速列表)")
     public JsonResult<List<CacheGantryRangeSpeed>> getCurrentCarFlowSectionData(){
-        List<CacheGantryRangeSpeed> result = new ArrayList<>();
+        List<CacheGantryRangeSpeed> resultList = new ArrayList<>();
         Map<String, CacheGantryRangeSpeed> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheGantryRangeSpeed.class);
         cacheToMap.forEach((k,v) -> {
             CacheGantryRangeSpeed cacheGantryRangeSpeed = cacheToMap.get(k);
@@ -283,9 +289,42 @@ public class BigScreenController {
                 i++;
             }
             cacheGantryRangeSpeed.setPathList(pathList);
-            result.add(cacheGantryRangeSpeed);
+            resultList.add(cacheGantryRangeSpeed);
         });
-        return JsonResult.ok(result);
+        return JsonResult.ok(resultList);
+    }
+
+    @GetMapping("/getCurrentCarFlowSectionData/{startCode}/{endCode}")
+    @ApiOperation("实时路况(区间车速详情)")
+    public JsonResult<List<CacheGantryRangeSpeed>> getCurrentCarFlowSectionDetail(@PathVariable String startCode, @PathVariable String endCode){
+        List<CacheGantryRangeSpeed> resultList = new ArrayList<>();
+        String gantryCode = startCode.concat("_").concat(endCode);
+        Map<String, CacheGantryRangeSpeed> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheGantryRangeSpeed.class);
+        cacheToMap.keySet().forEach(k -> {
+            if(gantryCode.equals(k)){
+                CacheGantryRangeSpeed cacheGantryRangeSpeed = cacheToMap.get(k);
+                String paths = cacheGantryRangeSpeed.getPaths();
+                String newPaths = paths.replace("[", "").replace("]", "");
+                String[] split = newPaths.split(",");
+                List<String> list = Arrays.asList(split);
+                List<PathCoordinateDto> pathList = new ArrayList<>();
+                for (int i = 0; i < list.size(); i++) {
+                    PathCoordinateDto pathCoordinateDto = new PathCoordinateDto();
+                    if((i+2)%2==0){
+                        pathCoordinateDto.setLatitude(list.get(i));
+                        pathCoordinateDto.setLongitude(list.get(i+1));
+                    }else{
+                        pathCoordinateDto.setLongitude(list.get(i));
+                        pathCoordinateDto.setLatitude(list.get(i-1));
+                    }
+                    pathList.add(pathCoordinateDto);
+                    i++;
+                }
+                cacheGantryRangeSpeed.setPathList(pathList);
+                resultList.add(cacheGantryRangeSpeed);
+            }
+        });
+        return JsonResult.ok(resultList);
     }
 
     @GetMapping("/getPersonnelOnDuty")
