@@ -15,6 +15,12 @@ public class FlowCacheDaliy {
     @ApiModelProperty("去年本日流量")
     private Integer lastYearFlow;
 
+    @ApiModelProperty("昨日环比(%)")
+    private String lastDayPercent;
+
+    @ApiModelProperty("去年同比(%)")
+    private String lastYearPercent;
+
     @ApiModelProperty("小时")
     private String hour;
 }

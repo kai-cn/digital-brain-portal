@@ -1,10 +1,15 @@
 package com.kingroad.brainui.pc.cacheEntity.basics;
 
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.HousrSpeedDto;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.PathCoordinateDto;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
+import com.kingroad.brainui.tool.cache.enums.RedisCacheFieldTypeEnum;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+
+import java.util.List;
 
 @Data
 @ApiModel(description = "门架区间车速")
@@ -27,7 +32,6 @@ public class CacheGantryRangeSpeed {
     @RedisCacheField("startGantryName")
     private String endGantryName;
 
-    @ApiModelProperty("路径")
     @RedisCacheField("paths")
     private String paths;
 
@@ -48,6 +52,9 @@ public class CacheGantryRangeSpeed {
     private Integer flow;
 
     @ApiModelProperty("近两小时车速")
-    @RedisCacheField(value = "nearTowHousrSpeed")
-    private String nearTowHousrSpeed;
+    @RedisCacheField(value = "nearTowHousrSpeed", type = RedisCacheFieldTypeEnum.LIST)
+    private List<HousrSpeedDto> nearTowHousrSpeed;
+
+    @ApiModelProperty("路径")
+    private List<PathCoordinateDto> pathList;
 }

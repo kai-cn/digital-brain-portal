@@ -8,6 +8,7 @@ import com.kingroad.brainui.pc.cacheEntity.basics.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.BoundaryFlowDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.CityFlowDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.DutyInfoDto;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.PathCoordinateDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.inside.DayFlowsDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.inside.HourFlowDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.inside.YearFlowDto;
@@ -97,13 +98,11 @@ public class BigScreenController {
         return JsonResult.ok(bridgeInfoList);
     }
 
-    @GetMapping("/getCarFlowData/{key}")
-    @ApiOperation("全路网车流量")
-    public JsonResult<FlowCacheDto> getCarFlowData(@ApiParam("1:中秋,2:清明,3:五一,4:春节,5:国庆,6:端午,7:元旦") @PathVariable int key){
+    @GetMapping("/getCarFlowData")
+    @ApiOperation("全路网车流量(日月年)")
+    public JsonResult<FlowCacheDto> getCarFlowData(){
         FlowCacheDto result = new FlowCacheDto();
         CarFlowCache cache = RedisCacheConvertUtils.getCache(CarFlowCache.class);
-        List<CacheHolDayFlow> holDayFlowData = getHolDayFlowData(key);
-        List<CacheHolDayFlow> holDayFlowList = ReflectBeanUtil.copyList(holDayFlowData, CacheHolDayFlow.class);
 
         List<HourFlowDto> hourFlows = cache.getDailyCache().getHourFlows();
         List<DayFlowsDto> dayFlows = cache.getMonthlyCache().getDayFlows();
@@ -111,17 +110,19 @@ public class BigScreenController {
         List<FlowCacheDaliy> daliyList = ReflectBeanUtil.copyList(hourFlows, FlowCacheDaliy.class);
         List<FlowCacheMonthly> monthlyList = ReflectBeanUtil.copyList(dayFlows, FlowCacheMonthly.class);
         List<FlowCacheYearly> yearlyList = ReflectBeanUtil.copyList(yearlyCache, FlowCacheYearly.class);
+        monthlyList.forEach(o -> {
+            o.setLastYearFlow(Optional.ofNullable(o.getLastYearFlow()).orElse(0));
+        });
 
         result.setDaliys(daliyList);
         result.setMonthlies(monthlyList);
         result.setYearlies(yearlyList);
-        result.setHolDayFlows(holDayFlowList);
         return JsonResult.ok(result);
     }
 
-    @GetMapping("/getHolDayFlowData")
+    @GetMapping("/getHolDayFlowData/{key}")
     @ApiOperation("全路网车流量(节假日)")
-    public List<CacheHolDayFlow> getHolDayFlowData(int key){
+    public JsonResult<List<CacheHolDayFlow>> getHolDayFlowData(@ApiParam("1:中秋,2:清明,3:五一,4:春节,5:国庆,6:端午,7:元旦") @PathVariable int key){
         String holDayKey = null;
         int dayCount = 0;
         switch(key){
@@ -130,52 +131,85 @@ public class BigScreenController {
                 dayCount = 3; break;
             case 2:
                 holDayKey = "清明_2";
-                dayCount = 3; break;
+                dayCount = 1; break;
             case 3:
                 holDayKey = "五一_3";
-                dayCount = 7; break;
+                dayCount = 5; break;
             case 4:
                 holDayKey = "春节_1";
-                dayCount = 9; break;
+                dayCount = 7; break;
             case 5:
                 holDayKey = "国庆_6";
-                dayCount = 9; break;
+                dayCount = 7; break;
             case 6:
                 holDayKey = "端午_4";
-                dayCount = 4; break;
+                dayCount = 3; break;
             case 7:
                 holDayKey = "元旦_0";
-                dayCount = 5; break;
+                dayCount = 3; break;
         }
         List<CacheHolDayFlow> resultList = new ArrayList<>();
         Map<String, List<CacheHolDayFlow>> cacheToMap = RedisCacheConvertUtils.getCacheListToMap(CacheHolDayFlow.class);
-        String finalHolDayKey = holDayKey;
-        int finalDayCount = dayCount;
+        String finalHolDayKey = holDayKey;//节日名称
+        int finalDayCount = dayCount;//实际假期天数
         cacheToMap.keySet().forEach(k -> {
             if(finalHolDayKey.equals(k)){
                 List<CacheHolDayFlow> list = cacheToMap.get(k);
-                //前一天,第一天...,后一天
                 for (int i = 0; i < list.size(); i++) {
-                    String day = null;
+                    String day = null;//替换字段(前一天,第一天...,后一天)
                     switch (i){
                         case 0:
-                            day = "前一天"; break;
+                            day = "前一天";
+                            list.get(i).setDate(day); break;
+                        case 1:
+                            day = "第"+ arabicNumToChineseNum(i) +"天";
+                            list.get(i).setDate(day); break;
+                        case 2:
                         case 3:
                         case 4:
                         case 5:
+                        case 6:
                         case 7:
+                        case 8:
                         case 9:
-                            day = "后一天"; break;
+                            if(finalDayCount-i<0){
+                                day = "后一天";
+                            }else{
+                                day = "第"+ arabicNumToChineseNum(i) +"天";
+                            }
+                            list.get(i).setDate(day); break;
                         default:
-                            log.error("");
-                            break;
+                            log.error("假期天数超出限制"); break;
                     }
-                    list.get(i).setDate(day);
                 }
                 resultList.addAll(list);
             }
         });
-        return resultList;
+        return JsonResult.ok(resultList);
+    }
+
+    private char[] cnArr = new char[]{'一', '二', '三', '四', '五', '六', '七', '八', '九'};
+    public String arabicNumToChineseNum(int arabicNum) {
+        String si = String.valueOf(arabicNum);
+        String sd = "";
+        if (si.length() == 1) {
+            if (arabicNum == 0) {
+                return sd;
+            }
+            sd += cnArr[arabicNum - 1];
+            return sd;
+        }else if (si.length() == 2) {
+            if (si.substring(0, 1).equals("1")) {
+                sd += "十";
+                if (arabicNum % 10 == 0) {
+                    return sd;
+                }
+            } else {
+                sd += (cnArr[arabicNum / 10 - 1] + "十");
+            }
+            sd += arabicNumToChineseNum(arabicNum % 10);
+        }
+        return sd;
     }
 
     @GetMapping("/getBoundaryCityFlowRankData")
@@ -228,11 +262,27 @@ public class BigScreenController {
     @ApiOperation("实时路况(区间车速描点示意道路拥堵情况及区间车速详情)")
     public JsonResult<List<CacheGantryRangeSpeed>> getCurrentCarFlowSectionData(){
         List<CacheGantryRangeSpeed> result = new ArrayList<>();
-//        JSONObject cache_gantry_range_speed = cacheUtil.getJsonByHash("CACHE_GANTRY_RANGE_SPEED");
-//        Object paths = cache_gantry_range_speed.get("paths");
         Map<String, CacheGantryRangeSpeed> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheGantryRangeSpeed.class);
         cacheToMap.forEach((k,v) -> {
             CacheGantryRangeSpeed cacheGantryRangeSpeed = cacheToMap.get(k);
+            String paths = cacheGantryRangeSpeed.getPaths();
+            String newPaths = paths.replace("[", "").replace("]", "");
+            String[] split = newPaths.split(",");
+            List<String> list = Arrays.asList(split);
+            List<PathCoordinateDto> pathList = new ArrayList<>();
+            for (int i = 0; i < list.size(); i++) {
+                PathCoordinateDto pathCoordinateDto = new PathCoordinateDto();
+                if((i+2)%2==0){
+                    pathCoordinateDto.setLatitude(list.get(i));
+                    pathCoordinateDto.setLongitude(list.get(i+1));
+                }else{
+                    pathCoordinateDto.setLongitude(list.get(i));
+                    pathCoordinateDto.setLatitude(list.get(i-1));
+                }
+                pathList.add(pathCoordinateDto);
+                i++;
+            }
+            cacheGantryRangeSpeed.setPathList(pathList);
             result.add(cacheGantryRangeSpeed);
         });
         return JsonResult.ok(result);
@@ -271,12 +321,6 @@ public class BigScreenController {
         result.setLaneOnlinRate(cache.getLaneOnlinRate());
         result.setBoardOnlinRate(cache.getBoardOnlinRate());
         result.setVedioOnlinRate(cache.getVedioOnlinRate());
-
-        /*BigScreenOnlineDto result = new BigScreenOnlineDto();
-        result.setGantryOnlinRate("87.7%");
-        result.setLaneOnlinRate("72.4%");
-        result.setBoardOnlinRate("93.8%");
-        result.setVedioOnlinRate("68.5%");*/
         return JsonResult.ok(result);
     }
 
@@ -289,12 +333,6 @@ public class BigScreenController {
         result.setTotalMileage(cache.getTotalMileage());
         result.setProposeNum(cache.getProposeConstruct());
         result.setUnderConstruct(cache.getUnderConstruct());
-
-        /*BigScreenConstructDto result = new BigScreenConstructDto();
-        ConstructManageDto constructDetailDto = new ConstructManageDto("3", "3", "0");
-        result.setTotalMileage("1076");
-        result.setProposeNum(constructDetailDto);
-        result.setUnderConstruct(constructDetailDto);*/
         return JsonResult.ok(result);
     }
 
@@ -306,35 +344,6 @@ public class BigScreenController {
         BigScreenInvestmentDto result = new BigScreenInvestmentDto();
         result.setTotalInvestmentAmount(cache.getTotalInvestmentAmount());
         result.setMonthInvestmentAmountDto(cache.getMonthInvestmentAmount());
-
-        /*List<MonthInvestmentAmountDto> list = new ArrayList<>();
-        MonthInvestmentAmountDto dto1 = new MonthInvestmentAmountDto("一月", "90");
-        MonthInvestmentAmountDto dto2 = new MonthInvestmentAmountDto("二月", "100");
-        MonthInvestmentAmountDto dto3 = new MonthInvestmentAmountDto("三月", "20");
-        MonthInvestmentAmountDto dto4 = new MonthInvestmentAmountDto("四月", "50");
-        MonthInvestmentAmountDto dto5 = new MonthInvestmentAmountDto("五月", "80");
-        MonthInvestmentAmountDto dto6 = new MonthInvestmentAmountDto("六月", "60");
-        MonthInvestmentAmountDto dto7 = new MonthInvestmentAmountDto("七月", "90");
-        MonthInvestmentAmountDto dto8 = new MonthInvestmentAmountDto("八月", "100");
-        MonthInvestmentAmountDto dto9 = new MonthInvestmentAmountDto("九月", "20");
-        MonthInvestmentAmountDto dto10 = new MonthInvestmentAmountDto("十月", "50");
-        MonthInvestmentAmountDto dto11 = new MonthInvestmentAmountDto("十一月", "80");
-        MonthInvestmentAmountDto dto12 = new MonthInvestmentAmountDto("十二月", "60");
-        list.add(dto1);
-        list.add(dto2);
-        list.add(dto3);
-        list.add(dto4);
-        list.add(dto5);
-        list.add(dto6);
-        list.add(dto7);
-        list.add(dto8);
-        list.add(dto9);
-        list.add(dto10);
-        list.add(dto11);
-        list.add(dto12);
-        BigScreenInvestmentDto result = new BigScreenInvestmentDto();
-        result.setTotalInvestmentAmount("296.6");
-        result.setMonthInvestmentAmountDto(list);*/
         return JsonResult.ok(result);
     }
 

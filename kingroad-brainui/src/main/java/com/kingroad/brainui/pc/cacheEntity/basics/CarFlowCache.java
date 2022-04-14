@@ -28,6 +28,4 @@ public class CarFlowCache {
     @ApiModelProperty("当年车流量")
     @RedisCacheField(value = "YEARLY_CACHE", type = RedisCacheFieldTypeEnum.LIST)
     private List<YearFlowDto> yearlyCache;
-
-    private List<CacheHolDayFlow> cacheHolDayFlows;
 }

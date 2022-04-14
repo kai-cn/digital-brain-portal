@@ -15,6 +15,9 @@ public class FlowCacheMonthly {
     @ApiModelProperty("去年本月总车流量")
     private Integer lastYearFlow;
 
+    @ApiModelProperty("上月环比(%")
+    private String lastPencent;
+
     @ApiModelProperty("日期")
     private String day;
 
