@@ -200,39 +200,42 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
      * @return 车道信息集合
      */
     private List<LaneDto> getLane(TrafficIncidentInfoDto trafficIncidentInfoDto){
+        List<LaneDto> list = new ArrayList<>();
         // 获取车道信息
         RoadlaneDto roadlane = trafficIncidentInfoDto.getRoadlane();
-        int laneNum = Integer.parseInt(roadlane.getLaneNum());
-        List<BlockDto> block = roadlane.getBlock();
-        List<LaneDto> list = new ArrayList<>();
-        for (int i = 0; i < laneNum; i++) {
-            LaneDto laneDto = new LaneDto();
-            laneDto.setName(i + 1 + "");
-            // 是否有匝道
-            if("1".equals(roadlane.getRamp())){
-                if(laneNum == i + 1){
-                    laneDto.setName("匝道");
-                }
-                if(laneNum == i + 2){
-                    laneDto.setName("应急");
-                }
-            } else {
-                // 是否有应急车道
-                if("1".equals(roadlane.getEmergencyLane())){
+        String laneNumStr = roadlane.getLaneNum();
+        if(StrUtil.isNotEmpty(laneNumStr)){
+            int laneNum = Integer.parseInt(laneNumStr);
+            List<BlockDto> block = roadlane.getBlock();
+            for (int i = 0; i < laneNum; i++) {
+                LaneDto laneDto = new LaneDto();
+                laneDto.setName(i + 1 + "");
+                // 是否有匝道
+                if("1".equals(roadlane.getRamp())){
                     if(laneNum == i + 1){
+                        laneDto.setName("匝道");
+                    }
+                    if(laneNum == i + 2){
                         laneDto.setName("应急");
                     }
+                } else {
+                    // 是否有应急车道
+                    if("1".equals(roadlane.getEmergencyLane())){
+                        if(laneNum == i + 1){
+                            laneDto.setName("应急");
+                        }
+                    }
                 }
+                list.add(laneDto);
             }
-            list.add(laneDto);
-        }
 
-        // 将堵车路设置值
-        block.forEach(v ->{
-            int code = Integer.parseInt(v.getCdcode());
-            LaneDto laneDto = list.get(code - 1);
-            laneDto.setType(0);
-        });
+            // 将堵车道设置值
+            block.forEach(v ->{
+                int code = Integer.parseInt(v.getCdcode());
+                LaneDto laneDto = list.get(code - 1);
+                laneDto.setType(0);
+            });
+        }
 
         return list;
     }
