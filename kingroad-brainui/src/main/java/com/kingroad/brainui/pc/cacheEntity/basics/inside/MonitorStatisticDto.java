@@ -1,5 +1,6 @@
 package com.kingroad.brainui.pc.cacheEntity.basics.inside;
 
+import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -13,8 +14,10 @@ import lombok.Data;
 public class MonitorStatisticDto {
 
     @ApiModelProperty("总数")
+    @RedisCacheField("total")
     private Integer total;
 
     @ApiModelProperty("在线数")
+    @RedisCacheField("online")
     private Integer online;
 }
