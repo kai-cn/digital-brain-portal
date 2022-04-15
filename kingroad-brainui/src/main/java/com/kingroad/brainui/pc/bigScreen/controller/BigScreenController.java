@@ -477,8 +477,13 @@ public class BigScreenController {
     @ApiOperation("获取养护信息")
     public JsonResult<MaintainInfoDto> getMaintainInfoList(){
         MaintainInfoDto maintainInfoDto = new MaintainInfoDto();
+        // 获取土建信息
+        MaintainDto maintainStatistics = this.maintainService.getBigScreenMaintainStatistics();
+        // 获取救援车辆
         maintainInfoDto.setPatrolCarList(this.maintainService.getMaintainCar());
+        // 获取维修
         maintainInfoDto.setMaintainRepairDetailList(this.maintainService.getRepairDetail());
+        maintainInfoDto.setStatistics(maintainStatistics.getStatistics());
         return JsonResult.ok(maintainInfoDto);
     }
 
