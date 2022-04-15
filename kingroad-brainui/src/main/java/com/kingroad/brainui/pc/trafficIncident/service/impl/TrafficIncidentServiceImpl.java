@@ -54,7 +54,8 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
         String type = param.getType();
         TrafficIncidentInfoDto trafficIncidentInfoDto = null;
 
-        if(TrafficIncidentEnum.ACCIDENT_EVENT.getType().equals(type)){
+        if(TrafficIncidentEnum.ACCIDENT_EVENT.getType().equals(type) ||
+                TrafficIncidentEnum.RESCUE_CAR.getType().equals(type)){
             JSONObject json = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL, alarmId);
             if(null != json){
                 // 转成对象返回数据
