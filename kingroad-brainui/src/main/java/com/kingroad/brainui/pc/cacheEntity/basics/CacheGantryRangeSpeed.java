@@ -1,7 +1,6 @@
 package com.kingroad.brainui.pc.cacheEntity.basics;
 
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.HousrSpeedDto;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.PathCoordinateDto;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
 import com.kingroad.brainui.tool.cache.enums.RedisCacheFieldTypeEnum;
@@ -55,6 +54,4 @@ public class CacheGantryRangeSpeed {
     @RedisCacheField(value = "nearTowHousrSpeed", type = RedisCacheFieldTypeEnum.LIST)
     private List<HousrSpeedDto> nearTowHousrSpeed;
 
-    @ApiModelProperty("路径")
-    private List<PathCoordinateDto> pathList;
 }

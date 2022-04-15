@@ -295,8 +295,8 @@ public class BigScreenController {
 
     @GetMapping("/getCurrentCarFlowSectionData")
     @ApiOperation("实时路况(区间车速列表)")
-    public JsonResult<List<CacheGantryRangeSpeed>> getCurrentCarFlowSectionData(){
-        List<CacheGantryRangeSpeed> resultList = new ArrayList<>();
+    public JsonResult<List<GantryRangeSpeedDto>> getCurrentCarFlowSectionData(){
+        List<GantryRangeSpeedDto> resultList = new ArrayList<>();
         Map<String, CacheGantryRangeSpeed> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheGantryRangeSpeed.class);
         cacheToMap.forEach((k,v) -> {
             CacheGantryRangeSpeed cacheGantryRangeSpeed = cacheToMap.get(k);
@@ -317,19 +317,21 @@ public class BigScreenController {
                 pathList.add(pathCoordinateDto);
                 i++;
             }
-            cacheGantryRangeSpeed.setPathList(pathList);
-            resultList.add(cacheGantryRangeSpeed);
+            GantryRangeSpeedDto gantryRangeSpeedDto = new GantryRangeSpeedDto();
+            ReflectBeanUtil.copy(cacheGantryRangeSpeed,gantryRangeSpeedDto);
+            gantryRangeSpeedDto.setPaths(pathList);
+            resultList.add(gantryRangeSpeedDto);
         });
         return JsonResult.ok(resultList);
     }
 
     @GetMapping("/getCurrentCarFlowSectionData/{startCode}/{endCode}")
     @ApiOperation("实时路况(区间车速详情)")
-    public JsonResult<CacheGantryRangeSpeed> getCurrentCarFlowSectionDetail(@ApiParam("startCode:起始门架编码,endCode:终点门架编码") @PathVariable String startCode, @PathVariable String endCode){
+    public JsonResult<GantryRangeSpeedDto> getCurrentCarFlowSectionDetail(@ApiParam("startCode:起始门架编码,endCode:终点门架编码") @PathVariable String startCode, @PathVariable String endCode){
         if(StringUtils.isEmpty(startCode) || StringUtils.isEmpty(endCode)){
             return JsonResult.error("起始门架编码和终点门架编码不能为空");
         }
-        CacheGantryRangeSpeed result = new CacheGantryRangeSpeed();
+        GantryRangeSpeedDto result = new GantryRangeSpeedDto();
         String gantryCode = startCode.concat("_").concat(endCode);
         Map<String, CacheGantryRangeSpeed> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheGantryRangeSpeed.class);
         cacheToMap.keySet().forEach(k -> {
@@ -352,8 +354,8 @@ public class BigScreenController {
                     pathList.add(pathCoordinateDto);
                     i++;
                 }
-                cacheGantryRangeSpeed.setPathList(pathList);
                 ReflectBeanUtil.copy(cacheGantryRangeSpeed,result);
+                result.setPaths(pathList);
             }
         });
         return JsonResult.ok(result);
