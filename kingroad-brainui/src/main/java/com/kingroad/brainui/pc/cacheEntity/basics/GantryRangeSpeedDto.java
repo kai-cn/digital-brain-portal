@@ -23,7 +23,7 @@ public class GantryRangeSpeedDto {
     private String endGantryName;
 
     @ApiModelProperty("近两小时车速")
-    private List<PathCoordinateDto> paths;
+    private List<PathCoordinateDto> points;
 
     @ApiModelProperty("平均速度")
     private String avgSpeed;

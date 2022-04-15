@@ -5,10 +5,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.pc.bigScreen.dto.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.BoundaryFlowDto;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.CityFlowDto;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.DutyInfoDto;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.PathCoordinateDto;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.inside.DayFlowsDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.inside.HourFlowDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.inside.YearFlowDto;
@@ -319,7 +316,7 @@ public class BigScreenController {
             }
             GantryRangeSpeedDto gantryRangeSpeedDto = new GantryRangeSpeedDto();
             ReflectBeanUtil.copy(cacheGantryRangeSpeed,gantryRangeSpeedDto);
-            gantryRangeSpeedDto.setPaths(pathList);
+            gantryRangeSpeedDto.setPoints(pathList);
             resultList.add(gantryRangeSpeedDto);
         });
         return JsonResult.ok(resultList);
@@ -337,6 +334,10 @@ public class BigScreenController {
         cacheToMap.keySet().forEach(k -> {
             if(gantryCode.equals(k)){
                 CacheGantryRangeSpeed cacheGantryRangeSpeed = cacheToMap.get(k);
+                List<HousrSpeedDto> nearTowHousrSpeedList = cacheGantryRangeSpeed.getNearTowHousrSpeed();
+                nearTowHousrSpeedList.forEach(o -> {
+                    o.setTime(o.getTime().substring(10,16));
+                });
                 String paths = cacheGantryRangeSpeed.getPaths();
                 String newPaths = paths.replace("[", "").replace("]", "");
                 String[] split = newPaths.split(",");
@@ -355,7 +356,7 @@ public class BigScreenController {
                     i++;
                 }
                 ReflectBeanUtil.copy(cacheGantryRangeSpeed,result);
-                result.setPaths(pathList);
+                result.setPoints(pathList);
             }
         });
         return JsonResult.ok(result);
