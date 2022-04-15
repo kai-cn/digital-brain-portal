@@ -7,13 +7,13 @@ import lombok.Data;
 public class FlowCacheDaliy {
 
     @ApiModelProperty("今日总流量")
-    private Integer todayFlow;
+    private String todayFlow;
 
     @ApiModelProperty("昨日总流量")
-    private Integer lastDayFlow;
+    private String lastDayFlow;
 
     @ApiModelProperty("去年本日流量")
-    private Integer lastYearFlow;
+    private String lastYearFlow;
 
     @ApiModelProperty("昨日环比(%)")
     private String lastDayPercent;

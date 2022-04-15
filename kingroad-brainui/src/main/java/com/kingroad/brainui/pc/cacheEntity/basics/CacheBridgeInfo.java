@@ -28,11 +28,11 @@ public class CacheBridgeInfo {
     private String orgCode;
 
     @ApiModelProperty("经度")
-    @RedisCacheField("longitude")
+    @RedisCacheField("LON")
     private String longitude;
 
     @ApiModelProperty("纬度")
-    @RedisCacheField("latitude")
+    @RedisCacheField("LAT")
     private String latitude;
 
     @ApiModelProperty("路线名称")
@@ -89,5 +89,5 @@ public class CacheBridgeInfo {
 
     @ApiModelProperty("桥梁图片，数组")
     @RedisCacheField("bridgePic")
-    private String[] bridgePic;
+    private String bridgePic;
 }

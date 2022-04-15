@@ -7,10 +7,10 @@ import lombok.Data;
 public class FlowCacheYearly {
 
     @ApiModelProperty("本年总流量")
-    private Integer current;
+    private String current;
 
     @ApiModelProperty("去年总流量")
-    private Integer last;
+    private String last;
 
     @ApiModelProperty("月份")
     private String month;

@@ -39,7 +39,7 @@ public class CacheGantryRangeSpeed {
     @RedisCacheField("avgSpeed")
     private String avgSpeed;
 
-    @ApiModelProperty("拥堵级别（1:严重拥堵0<avgSpeed<15，2:拥堵15<avgSpeed<30，3:缓行30<avgSpeed<50，4:畅通avgSpeed>50）")
+    @ApiModelProperty("拥堵级别 [1:严重拥堵0<avgSpeed<15，2:拥堵15<avgSpeed<30，3:缓行30<avgSpeed<50，4:畅通avgSpeed>50]")
     @RedisCacheField("blockState")
     private String blockState;
 

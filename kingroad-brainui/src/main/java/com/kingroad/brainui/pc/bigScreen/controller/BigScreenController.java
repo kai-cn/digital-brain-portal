@@ -35,6 +35,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -81,7 +82,7 @@ public class BigScreenController {
     }
 
     @GetMapping("/getHighwayAssets/info")
-    @ApiOperation("(无缓存)公路资产-桥梁基础信息、技术状况评定")
+    @ApiOperation("公路资产-桥梁基础信息(列表)")
     public JsonResult<List<CacheBridgeInfo>> getHighwayAssetsInfo() {
         List<CacheBridgeInfo> bridgeInfoList = new ArrayList<>();
         Map<String, CacheBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheBridgeInfo.class);
@@ -89,13 +90,24 @@ public class BigScreenController {
             CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
             bridgeInfoList.add(cacheBridgeInfo);
         });
-
-        /*String[] pic = {"a.jpg","b.jpg"};
-        CacheBridgeInfo cacheBridgeInfo = new CacheBridgeInfo("G123123123213","高架桥","南昌西管理中心","03800000","116.31995637051689","27.960477044132954","金抚","K398+333","主线桥","一类桥","9000KM","2011.09","公路I级","2011.09","定期检查","2类","1类","2类","2类",pic);
-        CacheBridgeInfo cacheBridgeInfo2 = new CacheBridgeInfo("G123123123214","高架桥2","南昌管理中心","03800001","120.31995637051689","30.960477044132954","金抚","K398+333","主线桥","一类桥","9000KM","2011.09","公路I级","2011.09","定期检查","2类","1类","2类","2类",pic);
-        bridgeInfoList.add(cacheBridgeInfo);
-        bridgeInfoList.add(cacheBridgeInfo2);*/
         return JsonResult.ok(bridgeInfoList);
+    }
+
+    @GetMapping("/getHighwayAssets/info/{bridgeCode}")
+    @ApiOperation("公路资产-桥梁基础信息(详情)")
+    public JsonResult<CacheBridgeInfo> getHighwayAssetsDetail(@PathVariable String bridgeCode) {
+        if(StringUtils.isEmpty(bridgeCode)){
+            return JsonResult.error("桥梁编号不能为空");
+        }
+        CacheBridgeInfo result = new CacheBridgeInfo();
+        Map<String, CacheBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheBridgeInfo.class);
+        cacheToMap.forEach((k,v) -> {
+            if(bridgeCode.equals(k)){
+                CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
+                ReflectBeanUtil.copy(cacheBridgeInfo,result);
+            }
+        });
+        return JsonResult.ok(result);
     }
 
     @GetMapping("/getCarFlowData")
@@ -110,18 +122,35 @@ public class BigScreenController {
         List<FlowCacheDaliy> daliyList = ReflectBeanUtil.copyList(hourFlows, FlowCacheDaliy.class);
         List<FlowCacheMonthly> monthlyList = ReflectBeanUtil.copyList(dayFlows, FlowCacheMonthly.class);
         List<FlowCacheYearly> yearlyList = ReflectBeanUtil.copyList(yearlyCache, FlowCacheYearly.class);
+        daliyList.forEach(o -> {
+            o.setTodayFlow(Optional.ofNullable(o.getTodayFlow()).orElse(""));
+            o.setLastDayFlow(Optional.ofNullable(o.getLastDayFlow()).orElse(""));
+            o.setLastYearFlow(Optional.ofNullable(o.getLastYearFlow()).orElse(""));
+            o.setLastDayPercent(Optional.ofNullable(o.getLastDayPercent()).orElse(""));
+            o.setLastYearPercent(Optional.ofNullable(o.getLastYearPercent()).orElse(""));
+        });
         monthlyList.forEach(o -> {
-            o.setLastYearFlow(Optional.ofNullable(o.getLastYearFlow()).orElse(0));
+            o.setCurrentFlow(Optional.ofNullable(o.getCurrentFlow()).orElse(""));
+            o.setLastFlow(Optional.ofNullable(o.getLastFlow()).orElse(""));
+            o.setLastYearFlow(Optional.ofNullable(o.getLastYearFlow()).orElse("0"));
+            o.setLastPencent(Optional.ofNullable(o.getLastPencent()).orElse(""));
+        });
+        yearlyList.forEach(o -> {
+            o.setCurrent(Optional.ofNullable(o.getCurrent()).orElse(""));
+            o.setLast(Optional.ofNullable(o.getLast()).orElse(""));
         });
 
+        //日流量
         result.setDayPercent(cache.getDailyCache().getDayPercent());
         result.setLastDayFlow(cache.getDailyCache().getLastDayFlow());
         result.setDaliys(daliyList);
+        //月流量
         result.setLastMonthTotal(cache.getMonthlyCache().getLastMonthTotal());
         result.setMonthTotalPercent(cache.getMonthlyCache().getMonthTotalPercent());
         result.setMonthAverage(cache.getMonthlyCache().getMonthAverage());
         result.setYearAverage(cache.getMonthlyCache().getYearAverage());
         result.setMonthlies(monthlyList);
+        //年流量
         result.setYearlies(yearlyList);
         return JsonResult.ok(result);
     }
@@ -296,8 +325,11 @@ public class BigScreenController {
 
     @GetMapping("/getCurrentCarFlowSectionData/{startCode}/{endCode}")
     @ApiOperation("实时路况(区间车速详情)")
-    public JsonResult<List<CacheGantryRangeSpeed>> getCurrentCarFlowSectionDetail(@PathVariable String startCode, @PathVariable String endCode){
-        List<CacheGantryRangeSpeed> resultList = new ArrayList<>();
+    public JsonResult<CacheGantryRangeSpeed> getCurrentCarFlowSectionDetail(@ApiParam("startCode:起始门架编码,endCode:终点门架编码") @PathVariable String startCode, @PathVariable String endCode){
+        if(StringUtils.isEmpty(startCode) || StringUtils.isEmpty(endCode)){
+            return JsonResult.error("起始门架编码和终点门架编码不能为空");
+        }
+        CacheGantryRangeSpeed result = new CacheGantryRangeSpeed();
         String gantryCode = startCode.concat("_").concat(endCode);
         Map<String, CacheGantryRangeSpeed> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheGantryRangeSpeed.class);
         cacheToMap.keySet().forEach(k -> {
@@ -321,10 +353,10 @@ public class BigScreenController {
                     i++;
                 }
                 cacheGantryRangeSpeed.setPathList(pathList);
-                resultList.add(cacheGantryRangeSpeed);
+                ReflectBeanUtil.copy(cacheGantryRangeSpeed,result);
             }
         });
-        return JsonResult.ok(resultList);
+        return JsonResult.ok(result);
     }
 
     @GetMapping("/getPersonnelOnDuty")

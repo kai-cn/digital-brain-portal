@@ -7,13 +7,13 @@ import lombok.Data;
 public class FlowCacheMonthly {
 
     @ApiModelProperty("本月总车流量")
-    private Integer currentFlow;
+    private String currentFlow;
 
     @ApiModelProperty("上月总车流量")
-    private Integer lastFlow;
+    private String lastFlow;
 
     @ApiModelProperty("去年本月总车流量")
-    private Integer lastYearFlow;
+    private String lastYearFlow;
 
     @ApiModelProperty("上月环比(%")
     private String lastPencent;

@@ -19,7 +19,7 @@ public class HourFlowDto {
 
     @ApiModelProperty("去年本日流量")
     @RedisCacheField("lastYearFlow")
-    private Integer lastYearFlow;
+    private String lastYearFlow;
 
     @ApiModelProperty("去年同比(%)")
     @RedisCacheField("lastYearPercent")
@@ -27,11 +27,11 @@ public class HourFlowDto {
 
     @ApiModelProperty("昨日0点总流量")
     @RedisCacheField("lastDayFlow")
-    private Integer lastDayFlow;
+    private String lastDayFlow;
 
     @ApiModelProperty("今日0点总流量")
     @RedisCacheField("todayFlow")
-    private Integer todayFlow;
+    private String todayFlow;
 
     @ApiModelProperty("昨日环比(%)")
     @RedisCacheField("lastDayPercent")

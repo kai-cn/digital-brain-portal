@@ -15,11 +15,11 @@ public class YearFlowDto {
 
     @ApiModelProperty("当前年x月总流量")
     @RedisCacheField("current")
-    private Integer current;
+    private String current;
 
     @ApiModelProperty("去年x月总流量")
     @RedisCacheField("last")
-    private Integer last;
+    private String last;
 
     @ApiModelProperty("月份")
     @RedisCacheField("month")
