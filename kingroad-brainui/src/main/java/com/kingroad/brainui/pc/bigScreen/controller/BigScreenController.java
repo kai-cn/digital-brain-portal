@@ -510,16 +510,18 @@ public class BigScreenController {
 
     @GetMapping("/getMaintainInfoList")
     @ApiOperation("获取养护信息")
-    public JsonResult<MaintainInfoDto> getMaintainInfoList(){
-        MaintainInfoDto maintainInfoDto = new MaintainInfoDto();
-        // 获取土建信息
+    public JsonResult<MaintainInfoListDto> getMaintainInfoList(){
+        MaintainInfoListDto maintainInfoListDto = new MaintainInfoListDto();
+        // 获取统计信息
         MaintainDto maintainStatistics = this.maintainService.getBigScreenMaintainStatistics();
         // 获取救援车辆
-        maintainInfoDto.setPatrolCarList(this.maintainService.getMaintainCar());
+        List<MaintainInfoDto> maintainInfoList = this.maintainService.getRepairDetail();
+        List<String> patrolCarList = maintainInfoList.stream().map(MaintainInfoDto::getPatrolCar).distinct().collect(Collectors.toList());
         // 获取维修
-        maintainInfoDto.setMaintainRepairDetailList(this.maintainService.getRepairDetail());
-        maintainInfoDto.setStatistics(maintainStatistics.getStatistics());
-        return JsonResult.ok(maintainInfoDto);
+        maintainInfoList.addAll(this.maintainService.getMaintainCar(patrolCarList));
+        maintainInfoListDto.setMaintainInfoList(maintainInfoList);
+        maintainInfoListDto.setStatistics(maintainStatistics.getStatistics());
+        return JsonResult.ok(maintainInfoListDto);
     }
 
     @GetMapping("/getMaintainCarDetails")

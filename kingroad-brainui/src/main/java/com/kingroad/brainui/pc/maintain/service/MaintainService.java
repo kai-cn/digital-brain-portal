@@ -1,6 +1,7 @@
 package com.kingroad.brainui.pc.maintain.service;
 
 
+import com.kingroad.brainui.pc.bigScreen.dto.MaintainInfoDto;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheEquipmentOnline;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheMaintainRepairDetail;
 import com.kingroad.brainui.pc.maintain.dto.EquipmentOnlineDto;
@@ -31,7 +32,7 @@ public interface MaintainService {
      *
      * @return 巡查养护车辆信息
      */
-    List<PatrolCarDto> getMaintainCar();
+    List<MaintainInfoDto> getMaintainCar(List<String> patrolCarList);
 
 
     /**
@@ -48,7 +49,7 @@ public interface MaintainService {
      *
      * @return 集合信息
      */
-    List<MaintainRepairDetailDto> getRepairDetail();
+    List<MaintainInfoDto> getRepairDetail();
 
 
     /**

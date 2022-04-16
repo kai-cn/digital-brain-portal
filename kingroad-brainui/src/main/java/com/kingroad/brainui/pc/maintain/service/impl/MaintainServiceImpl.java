@@ -2,6 +2,7 @@ package com.kingroad.brainui.pc.maintain.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.pc.bigScreen.dto.MaintainInfoDto;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheEquipmentOnline;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheMaintain;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheMaintainCar;
@@ -37,10 +38,11 @@ public class MaintainServiceImpl implements MaintainService {
     }
 
     @Override
-    public List<PatrolCarDto> getMaintainCar() {
+    public List<MaintainInfoDto> getMaintainCar(List<String> patrolCarList) {
         Map<String, CacheMaintainCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheMaintainCar.class);
         List<CacheMaintainCar> cacheMaintainCarList = new ArrayList<>(cacheToMap.values());
-        return ReflectBeanUtil.copyList(cacheMaintainCarList, PatrolCarDto.class);
+        List<CacheMaintainCar> maintainCar = cacheMaintainCarList.stream().filter(v -> patrolCarList.contains(v.getPatrolCar())).collect(Collectors.toList());
+        return ReflectBeanUtil.copyList(maintainCar, MaintainInfoDto.class).stream().map(v -> {v.setType("2"); return v;}).collect(Collectors.toList());
     }
 
     @Override
@@ -50,15 +52,17 @@ public class MaintainServiceImpl implements MaintainService {
     }
 
     @Override
-    public List<MaintainRepairDetailDto> getRepairDetail() {
+    public List<MaintainInfoDto> getRepairDetail() {
         // 获取缓存数据
         Map<String, CacheMaintainRepairDetail> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheMaintainRepairDetail.class);
 
         // 返回数据
         return cacheToMap.entrySet().stream().map(v ->{
-            MaintainRepairDetailDto maintainRepairDetailDto = ReflectBeanUtil.copy(v, MaintainRepairDetailDto.class);
-            maintainRepairDetailDto.setMaintainId(v.getKey());
-            return maintainRepairDetailDto;
+            MaintainInfoDto maintainInfoDto = ReflectBeanUtil.copy(v.getValue(), MaintainInfoDto.class);
+            maintainInfoDto.setMaintainId(v.getKey());
+            maintainInfoDto.setType("1");
+            maintainInfoDto.setMaintainStatus("0");
+            return maintainInfoDto;
         }).collect(Collectors.toList());
     }
 

@@ -97,8 +97,12 @@ public class CacheMaintainRepairDetail {
     @RedisCacheField("repairEndPic")
     private String repairEndPic;
 
+    @ApiModelProperty("状态(最终)")
+    @RedisCacheField("finalState")
+    private String finalState;
+
     @ApiModelProperty("维修节点")
-    @RedisCacheField(value = "track", type = RedisCacheFieldTypeEnum.LIST)
+    @RedisCacheField(value = "track", type = RedisCacheFieldTypeEnum.OBJECT)
     private TrackDto track;
 
 }

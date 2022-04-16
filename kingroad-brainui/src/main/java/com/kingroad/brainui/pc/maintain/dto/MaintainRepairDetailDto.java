@@ -35,7 +35,7 @@ public class MaintainRepairDetailDto {
     @ApiModelProperty("车牌号")
     private String patrolCar;
 
-    @ApiModelProperty("巡查类型")
+    @ApiModelProperty("巡查类型(注：都是日常巡查 type值不会变) 0:日常巡查")
     private String type;
 
     @ApiModelProperty("巡查位置")
