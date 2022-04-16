@@ -87,7 +87,9 @@ public class CacheBridgeInfo {
     @RedisCacheField("substructureLevel")
     private String substructureLevel;
 
-    @ApiModelProperty("桥梁图片，数组")
     @RedisCacheField("bridgePic")
-    private String bridgePic;
+    private String bridgePicString;
+
+    @ApiModelProperty("桥梁图片，数组")
+    private String[] bridgePic;
 }

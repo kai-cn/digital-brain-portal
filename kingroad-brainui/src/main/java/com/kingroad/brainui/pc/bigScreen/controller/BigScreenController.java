@@ -85,7 +85,13 @@ public class BigScreenController {
         Map<String, CacheBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheBridgeInfo.class);
         cacheToMap.forEach((k,v) -> {
             CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
-            bridgeInfoList.add(cacheBridgeInfo);
+            if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgePicString())){
+                String[] split = cacheBridgeInfo.getBridgePicString().split(",");
+                cacheBridgeInfo.setBridgePic(split);
+            }
+            if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgeType())){
+                bridgeInfoList.add(cacheBridgeInfo);
+            }
         });
         return JsonResult.ok(bridgeInfoList);
     }
@@ -101,6 +107,10 @@ public class BigScreenController {
         cacheToMap.forEach((k,v) -> {
             if(bridgeCode.equals(k)){
                 CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
+                if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgePicString())){
+                    String[] split = cacheBridgeInfo.getBridgePicString().split(",");
+                    cacheBridgeInfo.setBridgePic(split);
+                }
                 ReflectBeanUtil.copy(cacheBridgeInfo,result);
             }
         });
