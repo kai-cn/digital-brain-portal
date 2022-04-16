@@ -121,20 +121,28 @@ public class BigScreenController {
         List<FlowCacheYearly> yearlyList = ReflectBeanUtil.copyList(yearlyCache, FlowCacheYearly.class);
         daliyList.forEach(o -> {
             o.setTodayFlow(Optional.ofNullable(o.getTodayFlow()).orElse(""));
+            if("0".equals(o.getTodayFlow())) o.setTodayFlow("");
             o.setLastDayFlow(Optional.ofNullable(o.getLastDayFlow()).orElse(""));
+            if("0".equals(o.getLastDayFlow())) o.setLastDayFlow("");
             o.setLastYearFlow(Optional.ofNullable(o.getLastYearFlow()).orElse(""));
+            if("0".equals(o.getLastYearFlow())) o.setLastYearFlow("");
             o.setLastDayPercent(Optional.ofNullable(o.getLastDayPercent()).orElse(""));
             o.setLastYearPercent(Optional.ofNullable(o.getLastYearPercent()).orElse(""));
         });
         monthlyList.forEach(o -> {
             o.setCurrentFlow(Optional.ofNullable(o.getCurrentFlow()).orElse(""));
+            if("0".equals(o.getCurrentFlow())) o.setCurrentFlow("");
             o.setLastFlow(Optional.ofNullable(o.getLastFlow()).orElse(""));
-            o.setLastYearFlow(Optional.ofNullable(o.getLastYearFlow()).orElse("0"));
+            if("0".equals(o.getLastFlow())) o.setLastFlow("");
+            o.setLastYearFlow(Optional.ofNullable(o.getLastYearFlow()).orElse(""));
+            if("0".equals(o.getLastYearFlow())) o.setLastYearFlow("");
             o.setLastPencent(Optional.ofNullable(o.getLastPencent()).orElse(""));
         });
         yearlyList.forEach(o -> {
             o.setCurrent(Optional.ofNullable(o.getCurrent()).orElse(""));
+            if("0".equals(o.getCurrent())) o.setCurrent("");
             o.setLast(Optional.ofNullable(o.getLast()).orElse(""));
+            if("0".equals(o.getLast())) o.setLast("");
         });
 
         //日流量
