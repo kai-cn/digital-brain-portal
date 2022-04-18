@@ -32,7 +32,7 @@ public interface MaintainService {
      *
      * @return 巡查养护车辆信息
      */
-    List<MaintainInfoDto> getMaintainCar(List<String> patrolCarList);
+    List<MaintainInfoDto> getMaintainCar();
 
 
     /**

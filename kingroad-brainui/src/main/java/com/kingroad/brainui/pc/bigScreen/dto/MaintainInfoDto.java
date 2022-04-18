@@ -3,6 +3,7 @@ package com.kingroad.brainui.pc.bigScreen.dto;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.MainStatisticsDto;
 import com.kingroad.brainui.pc.maintain.dto.MaintainRepairDetailDto;
 import com.kingroad.brainui.pc.maintain.dto.PatrolCarDto;
+import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -31,6 +32,9 @@ public class MaintainInfoDto {
 
     @ApiModelProperty("角度")
     private String angle;
+
+    @ApiModelProperty("状态(0:未工作,1:工作中)")
+    private String status;
 
     @ApiModelProperty("状态  0: 进行中 1:待验收")
     private String maintainStatus;

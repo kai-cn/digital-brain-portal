@@ -532,11 +532,10 @@ public class BigScreenController {
         MaintainInfoListDto maintainInfoListDto = new MaintainInfoListDto();
         // 获取统计信息
         MaintainDto maintainStatistics = this.maintainService.getBigScreenMaintainStatistics();
-        // 获取救援车辆
+        // 获取维修点
         List<MaintainInfoDto> maintainInfoList = this.maintainService.getRepairDetail();
-        List<String> patrolCarList = maintainInfoList.stream().map(MaintainInfoDto::getPatrolCar).distinct().collect(Collectors.toList());
-        // 获取维修
-        maintainInfoList.addAll(this.maintainService.getMaintainCar(patrolCarList));
+        // 获取救援车辆
+        maintainInfoList.addAll(this.maintainService.getMaintainCar());
         maintainInfoListDto.setMaintainInfoList(maintainInfoList);
         maintainInfoListDto.setStatistics(maintainStatistics.getStatistics());
         return JsonResult.ok(maintainInfoListDto);
