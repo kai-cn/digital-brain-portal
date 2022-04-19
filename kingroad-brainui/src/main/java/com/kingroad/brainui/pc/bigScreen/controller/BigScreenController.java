@@ -44,6 +44,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -129,6 +131,15 @@ public class BigScreenController {
         FlowCacheDto result = new FlowCacheDto();
         CarFlowCache cache = RedisCacheConvertUtils.getCache(CarFlowCache.class);
 
+        //获取当前时间
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd hh:mm");
+        LocalDate localDate = LocalDate.now();
+        Date date = Date.from(localDate.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant());
+        String dateStr = sdf.format(date);
+        String dayStr = dateStr.substring(8,10);
+        if(dayStr.startsWith("0")) dayStr = dayStr.substring(1);
+        String monthStr = dateStr.substring(5,7);
+
         List<HourFlowDto> hourFlows = cache.getDailyCache().getHourFlows();
         List<DayFlowsDto> dayFlows = cache.getMonthlyCache().getDayFlows();
         List<YearFlowDto> yearlyCache = cache.getYearlyCache();
@@ -145,9 +156,14 @@ public class BigScreenController {
             o.setLastDayPercent(Optional.ofNullable(o.getLastDayPercent()).orElse(""));
             o.setLastYearPercent(Optional.ofNullable(o.getLastYearPercent()).orElse(""));
         });
+        String finalDayStr = dayStr;
         monthlyList.forEach(o -> {
-            o.setCurrentFlow(Optional.ofNullable(o.getCurrentFlow()).orElse(""));
-            if("0".equals(o.getCurrentFlow())) o.setCurrentFlow("");
+            if(Integer.parseInt(finalDayStr) > Integer.parseInt(o.getDay())){
+                o.setCurrentFlow(Optional.ofNullable(o.getCurrentFlow()).orElse(""));
+                if("0".equals(o.getCurrentFlow())) o.setCurrentFlow("");
+            }else{
+                o.setCurrentFlow("");
+            }
             o.setLastFlow(Optional.ofNullable(o.getLastFlow()).orElse(""));
             if("0".equals(o.getLastFlow())) o.setLastFlow("");
             o.setLastYearFlow(Optional.ofNullable(o.getLastYearFlow()).orElse(""));
@@ -155,10 +171,16 @@ public class BigScreenController {
             o.setLastPencent(Optional.ofNullable(o.getLastPencent()).orElse(""));
         });
         yearlyList.forEach(o -> {
-            o.setCurrent(Optional.ofNullable(o.getCurrent()).orElse(""));
-            if("0".equals(o.getCurrent())) o.setCurrent("");
-            o.setLast(Optional.ofNullable(o.getLast()).orElse(""));
-            if("0".equals(o.getLast())) o.setLast("");
+            if(Integer.parseInt(monthStr)> Integer.parseInt(o.getMonth())){
+                o.setCurrent(Optional.ofNullable(o.getCurrent()).orElse(""));
+                if("0".equals(o.getCurrent())) o.setCurrent("");
+                o.setLast(Optional.ofNullable(o.getLast()).orElse(""));
+                if("0".equals(o.getLast())) o.setLast("");
+            }else{//设置为空
+                o.setCurrent("");
+                o.setLast(Optional.ofNullable(o.getLast()).orElse(""));
+                if("0".equals(o.getLast())) o.setLast("");
+            }
         });
 
         //日流量
