@@ -114,7 +114,7 @@ public class BigScreenController {
             if(bridgeCode.equals(k)){
                 CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
                 if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgePicString())){
-                    String[] split = cacheBridgeInfo.getBridgePicString().split(",");
+                    String[] split = cacheBridgeInfo.getBridgePicString().replace("[", "").replace("]", "").split(",");
                     cacheBridgeInfo.setBridgePic(split);
                 }
                 ReflectBeanUtil.copy(cacheBridgeInfo,result);
