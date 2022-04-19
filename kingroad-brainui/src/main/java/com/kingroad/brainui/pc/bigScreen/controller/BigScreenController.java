@@ -41,6 +41,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -75,6 +76,11 @@ public class BigScreenController {
     @ApiOperation("公路资产-数据统计")
     public JsonResult<RoadAsserCache> getHighwayAssets() {
         RoadAsserCache cache = RedisCacheConvertUtils.getCache(RoadAsserCache.class);
+        if(StrUtil.isNotEmpty(cache.getAccount())){
+            BigDecimal bigDecimal = new BigDecimal(cache.getAccount());
+            BigDecimal decimal = bigDecimal.multiply(new BigDecimal("100")).setScale(2, RoundingMode.HALF_UP);
+            cache.setAccount(decimal.toString());
+        }
         return JsonResult.ok(cache);
     }
 
@@ -277,14 +283,9 @@ public class BigScreenController {
 
     @GetMapping("/getManageCenterFlowRankData")
     @ApiOperation("路网动态-中心车流量")
-    public JsonResult<List<ManageCenterFlowRankCache>> getManageCenterFlowRankData(){
-        List<ManageCenterFlowRankCache> result = new ArrayList<>();
-        Map<String, ManageCenterFlowRankCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(ManageCenterFlowRankCache.class);
-        cacheToMap.forEach((k,v) -> {
-            ManageCenterFlowRankCache cache = cacheToMap.get(k);
-            result.add(cache);
-        });
-        return JsonResult.ok(result);
+    public JsonResult<List<ManageCenterFlowRankDto>> getManageCenterFlowRankData(){
+        ManageCenterFlowRankCache cacheToMap = RedisCacheConvertUtils.getCache(ManageCenterFlowRankCache.class);
+        return JsonResult.ok(cacheToMap.getManageCenterFlowRankDtoList());
     }
 
     @GetMapping("/getSafetySupervisionData")
