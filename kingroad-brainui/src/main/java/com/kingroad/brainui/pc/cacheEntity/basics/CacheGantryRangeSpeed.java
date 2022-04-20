@@ -28,7 +28,7 @@ public class CacheGantryRangeSpeed {
     private String endGantryCode;
 
     @ApiModelProperty("终点门架名称")
-    @RedisCacheField("startGantryName")
+    @RedisCacheField("endGantryName")
     private String endGantryName;
 
     @RedisCacheField("paths")
