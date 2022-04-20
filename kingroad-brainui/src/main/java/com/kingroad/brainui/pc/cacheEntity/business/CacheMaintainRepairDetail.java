@@ -1,6 +1,7 @@
 package com.kingroad.brainui.pc.cacheEntity.business;
 
 import com.kingroad.brainui.api.rescue.dto.TrackDto;
+import com.kingroad.brainui.pc.maintain.dto.RepairTrackDto;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
 import com.kingroad.brainui.tool.cache.enums.RedisCacheFieldTypeEnum;
@@ -105,6 +106,6 @@ public class CacheMaintainRepairDetail {
 
     @ApiModelProperty("维修节点")
     @RedisCacheField(value = "track", type = RedisCacheFieldTypeEnum.LIST)
-    private List<TrackDto> track;
+    private List<RepairTrackDto> track;
 
 }

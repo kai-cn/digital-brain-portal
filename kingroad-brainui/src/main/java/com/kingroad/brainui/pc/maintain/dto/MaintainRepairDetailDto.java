@@ -5,6 +5,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * @author yangfu
  * @date 2022/4/12 11:53
@@ -27,7 +29,7 @@ public class MaintainRepairDetailDto {
     private String tenderName;
 
     @ApiModelProperty("巡查单位")
-    private String patrolName;
+    private String inspectUnitName;
 
     @ApiModelProperty("巡查人员")
     private String usersNames;
@@ -35,7 +37,7 @@ public class MaintainRepairDetailDto {
     @ApiModelProperty("车牌号")
     private String patrolCar;
 
-    @ApiModelProperty("巡查类型(注：都是日常巡查 type值不会变) 0:日常巡查")
+    @ApiModelProperty("巡查类型 1：日常巡查 ，2应急，3：桥梁，4：隧道")
     private String type;
 
     @ApiModelProperty("巡查位置")
@@ -78,5 +80,5 @@ public class MaintainRepairDetailDto {
     private String repairEndPic;
 
     @ApiModelProperty("维修节点")
-    private TrackDto track;
+    private List<RepairTrackDto> track;
 }

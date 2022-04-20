@@ -41,7 +41,7 @@ public class MaintainServiceImpl implements MaintainService {
     public List<MaintainInfoDto> getMaintainCar() {
         Map<String, CacheMaintainCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheMaintainCar.class);
         List<CacheMaintainCar> cacheMaintainCarList = new ArrayList<>(cacheToMap.values());
-        return ReflectBeanUtil.copyList(cacheMaintainCarList, MaintainInfoDto.class).stream().filter(v -> "1".equals(v.getStatus())).map(v -> {v.setType("2"); return v;}).collect(Collectors.toList());
+        return ReflectBeanUtil.copyList(cacheMaintainCarList, MaintainInfoDto.class).stream().filter(v -> "1".equals(v.getStatus())).map(v -> {v.setType("2");v.setMaintainStatus("3"); return v;}).collect(Collectors.toList());
     }
 
     @Override
