@@ -93,6 +93,11 @@ public class BigScreenController {
             CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
             if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgePicString())){
                 String[] split = cacheBridgeInfo.getBridgePicString().split(",");
+                for (int i = 0; i < split.length; i++) {
+                    if("null".equals(split[i].trim())){
+                        split[i] = split[i].replace("null", "").trim();
+                    }
+                }
                 cacheBridgeInfo.setBridgePic(split);
             }
             if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgeType())){
@@ -104,7 +109,7 @@ public class BigScreenController {
 
     @GetMapping("/getHighwayAssets/info/{bridgeCode}")
     @ApiOperation("公路资产-桥梁基础信息(详情)")
-    public JsonResult<CacheBridgeInfo> getHighwayAssetsDetail(@PathVariable String bridgeCode) {
+    public JsonResult<CacheBridgeInfo> getHighwayAssetsDetail(@ApiParam(value = "桥梁编号", required = true) @PathVariable String bridgeCode) {
         if(StringUtils.isEmpty(bridgeCode)){
             return JsonResult.error("桥梁编号不能为空");
         }
@@ -115,6 +120,11 @@ public class BigScreenController {
                 CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
                 if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgePicString())){
                     String[] split = cacheBridgeInfo.getBridgePicString().replace("[", "").replace("]", "").split(",");
+                    for (int i = 0; i < split.length; i++) {
+                        if("null".equals(split[i].trim())){
+                            split[i] = split[i].replace("null", "").trim();
+                        }
+                    }
                     cacheBridgeInfo.setBridgePic(split);
                 }
                 ReflectBeanUtil.copy(cacheBridgeInfo,result);
@@ -193,7 +203,7 @@ public class BigScreenController {
 
     @GetMapping("/getHolDayFlowData/{key}")
     @ApiOperation("全路网车流量(节假日)")
-    public JsonResult<List<CacheHolDayFlow>> getHolDayFlowData(@ApiParam("1:中秋,2:清明,3:五一,4:春节,5:国庆,6:端午,7:元旦") @PathVariable(required = true) int key){
+    public JsonResult<List<CacheHolDayFlow>> getHolDayFlowData(@ApiParam(value = "1:中秋,2:清明,3:五一,4:春节,5:国庆,6:端午,7:元旦", required = true) @PathVariable int key){
         String holDayKey = null;
         int dayCount = 0;
         switch(key){
