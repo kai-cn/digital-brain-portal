@@ -40,4 +40,8 @@ public class MainRoadDto {
     @ApiModelProperty("路面PCI")
     @RedisCacheField("PCI")
     private String pci;
+
+    @ApiModelProperty("路面SRI")
+    @RedisCacheField("SRI")
+    private String sri;
 }

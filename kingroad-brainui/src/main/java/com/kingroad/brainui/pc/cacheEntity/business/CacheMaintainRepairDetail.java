@@ -8,6 +8,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * @author yangfu
  * @date 2022/4/12 10:36
@@ -41,7 +43,7 @@ public class CacheMaintainRepairDetail {
     @RedisCacheField("patrolCar")
     private String patrolCar;
 
-    @ApiModelProperty("巡查类型")
+    @ApiModelProperty("巡查类型 1: 日常查询 2应急，3：桥梁，4：隧道")
     @RedisCacheField("type")
     private String type;
 
@@ -98,11 +100,11 @@ public class CacheMaintainRepairDetail {
     private String repairEndPic;
 
     @ApiModelProperty("状态(最终)")
-    @RedisCacheField("finalState")
+    @RedisCacheField("STATUS")
     private String finalState;
 
     @ApiModelProperty("维修节点")
-    @RedisCacheField(value = "track", type = RedisCacheFieldTypeEnum.OBJECT)
-    private TrackDto track;
+    @RedisCacheField(value = "track", type = RedisCacheFieldTypeEnum.LIST)
+    private List<TrackDto> track;
 
 }
