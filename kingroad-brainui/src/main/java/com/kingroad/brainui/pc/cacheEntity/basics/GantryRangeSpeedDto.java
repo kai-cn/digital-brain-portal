@@ -37,6 +37,12 @@ public class GantryRangeSpeedDto {
     @ApiModelProperty("区间流量")
     private Integer flow;
 
+    @ApiModelProperty("方向")
+    private String direction;
+
+    @ApiModelProperty("所属路段")
+    private String sectionName;
+
     @ApiModelProperty("近两小时车速")
     private List<HousrSpeedDto> nearTowHousrSpeed;
 

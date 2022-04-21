@@ -50,6 +50,14 @@ public class CacheGantryRangeSpeed {
     @RedisCacheField("flow")
     private Integer flow;
 
+    @ApiModelProperty("方向")
+    @RedisCacheField("direction")
+    private String direction;
+
+    @ApiModelProperty("所属路段")
+    @RedisCacheField("sectionName")
+    private String sectionName;
+
     @ApiModelProperty("近两小时车速")
     @RedisCacheField(value = "nearTowHousrSpeed", type = RedisCacheFieldTypeEnum.LIST)
     private List<HousrSpeedDto> nearTowHousrSpeed;
