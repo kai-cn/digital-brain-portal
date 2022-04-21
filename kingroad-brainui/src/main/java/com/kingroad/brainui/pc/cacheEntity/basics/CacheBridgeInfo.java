@@ -47,6 +47,10 @@ public class CacheBridgeInfo {
     @RedisCacheField("functionType")
     private String functionType;
 
+    @ApiModelProperty("跨径类型  1：特大桥，2：大桥，3：中桥，4：小桥")
+    @RedisCacheField("spanType")
+    private String spanType;
+
     @ApiModelProperty("桥梁分类 1：一类、2：二类、3：三类、4：四类、5：五类")
     @RedisCacheField("bridgeType")
     private String bridgeType;
