@@ -10,6 +10,7 @@ import com.kingroad.brainui.pc.cacheEntity.basics.inside.inside.DayFlowsDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.inside.HourFlowDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.inside.YearFlowDto;
 import com.kingroad.brainui.pc.cacheEntity.business.*;
+import com.kingroad.brainui.pc.cacheEntity.business.inside.MainStatisticsDto;
 import com.kingroad.brainui.pc.cacheEntity.section.SectionYdStatistic;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheScreenAllCarFlow;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollYDStatistic;
@@ -558,6 +559,15 @@ public class BigScreenController {
         MaintainInfoListDto maintainInfoListDto = new MaintainInfoListDto();
         // 获取统计信息
         MaintainDto maintainStatistics = this.maintainService.getBigScreenMaintainStatistics();
+        MainStatisticsDto statistics = maintainStatistics.getStatistics();
+        if(null != statistics){
+            if(null != statistics.getPatrolCoverage()){
+                statistics.setPatrolCoverage(statistics.getPatrolCoverage().replace("%", ""));
+            }
+            if(null != statistics.getPatrolZrCoverage()){
+                statistics.setPatrolZrCoverage(statistics.getPatrolZrCoverage().replace("%", ""));
+            }
+        }
         // 获取维修点
         List<MaintainInfoDto> maintainInfoList = this.maintainService.getRepairDetail();
         // 获取救援车辆
