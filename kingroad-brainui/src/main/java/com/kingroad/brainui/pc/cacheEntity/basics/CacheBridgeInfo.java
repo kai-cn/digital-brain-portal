@@ -11,6 +11,9 @@ import lombok.Data;
 @RedisCacheData("CACHE_BRIDGE_INFO")
 public class CacheBridgeInfo {
 
+    @ApiModelProperty("主键")
+    private String keyCode;
+
     @ApiModelProperty("桥梁编号")
     @RedisCacheField("bridgeCode")
     private String bridgeCode;
