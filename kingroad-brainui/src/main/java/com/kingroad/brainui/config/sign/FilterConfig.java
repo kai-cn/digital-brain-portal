@@ -8,7 +8,7 @@ import javax.servlet.DispatcherType;
 
 @Configuration
 class FilterConfig {
-    @Bean
+/*    @Bean
     FilterRegistrationBean<ReusableRequestFilter> reusableRequestFilter() {
         FilterRegistrationBean<ReusableRequestFilter> frb = new FilterRegistrationBean<>();
         frb.setAsyncSupported(true);
@@ -19,5 +19,5 @@ class FilterConfig {
         frb.setOrder(1);
         frb.addUrlPatterns("/*");
         return frb;
-    }
+    }*/
 }
