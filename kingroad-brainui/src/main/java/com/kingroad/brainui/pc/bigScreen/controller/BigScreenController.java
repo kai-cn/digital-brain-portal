@@ -87,11 +87,12 @@ public class BigScreenController {
 
     @GetMapping("/getHighwayAssets/info")
     @ApiOperation("公路资产-桥梁基础信息(列表)")
-    public JsonResult<List<CacheBridgeInfo>> getHighwayAssetsInfo() {
+    public JsonResult<List<BridgeInfoDto>> getHighwayAssetsInfo() {
         List<CacheBridgeInfo> bridgeInfoList = new ArrayList<>();
         Map<String, CacheBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheBridgeInfo.class);
         cacheToMap.forEach((k,v) -> {
             CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
+            cacheBridgeInfo.setKeyCode(k);
             if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgePicString())){
                 String[] split = cacheBridgeInfo.getBridgePicString().split(",");
                 for (int i = 0; i < split.length; i++) {
@@ -105,19 +106,20 @@ public class BigScreenController {
                 bridgeInfoList.add(cacheBridgeInfo);
             }
         });
-        return JsonResult.ok(bridgeInfoList);
+        List<BridgeInfoDto> resultList = ReflectBeanUtil.copyList(bridgeInfoList, BridgeInfoDto.class);
+        return JsonResult.ok(resultList);
     }
 
-    @GetMapping("/getHighwayAssets/info/{bridgeCode}")
+    @GetMapping("/getHighwayAssets/info/{keyCode}")
     @ApiOperation("公路资产-桥梁基础信息(详情)")
-    public JsonResult<CacheBridgeInfo> getHighwayAssetsDetail(@ApiParam(value = "桥梁编号", required = true) @PathVariable String bridgeCode) {
-        if(StringUtils.isEmpty(bridgeCode)){
+    public JsonResult<CacheBridgeInfo> getHighwayAssetsDetail(@ApiParam(value = "桥梁编号", required = true) @PathVariable String keyCode) {
+        if(StringUtils.isEmpty(keyCode)){
             return JsonResult.error("桥梁编号不能为空");
         }
         CacheBridgeInfo result = new CacheBridgeInfo();
         Map<String, CacheBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheBridgeInfo.class);
         cacheToMap.forEach((k,v) -> {
-            if(bridgeCode.equals(k)){
+            if(keyCode.equals(k)){
                 CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
                 if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgePicString())){
                     String[] split = cacheBridgeInfo.getBridgePicString().replace("[", "").replace("]", "").split(",");
@@ -437,7 +439,7 @@ public class BigScreenController {
         CacheEquipmentOnline cache = RedisCacheConvertUtils.getCache(CacheEquipmentOnline.class);
         BigScreenOnlineDto result = new BigScreenOnlineDto();
         result.setGantryOnlinRate(cache.getGantryOnlinRate());
-        result.setLaneOnlinRate(cache.getLaneOnlinRate());
+        //result.setLaneOnlinRate(cache.getLaneOnlinRate());
         result.setBoardOnlinRate(cache.getBoardOnlinRate());
         result.setVedioOnlinRate(cache.getVedioOnlinRate());
         return JsonResult.ok(result);
