@@ -2,7 +2,7 @@ spring:
   datasource:
     type: com.alibaba.druid.pool.DruidDataSource
     driverClassName: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://36.200.1.150:3306/digital-brain-portal?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
+    url: jdbc:mysql://36.200.20.16:3306/digital-brain-portal?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
     username: dbportal
     password: dbportal@2021#!$
     initialSize: 1
@@ -29,8 +29,8 @@ spring:
     #useGlobalDataSourceStat: true
   redis:
     database: 3
-    host: 36.200.1.150
-    hostName: 36.200.1.150
+    host: 36.200.20.18
+    hostName: 36.200.20.18
     port: 6379
     password: lwxxh@2021pwd
     timeout: 5000
@@ -42,7 +42,7 @@ spring:
         min-idle: 0
   redis2:
     database: 1
-    hostName: 36.200.1.150
+    hostName: 36.200.20.18
     port: 6379
     password: lwxxh@2021pwd
     timeout: 5000
@@ -63,7 +63,7 @@ hengda:
   secret: b48381c4b98311ea90b100155d14fa3b
 
 toll:
-  video: 
+  video:
     videoSurveillance: 1
     defaultLeftId: 8aebd07eeaf34f86986e2d61d61e3b0c
     defaultRightId: 1adb061fa76a4aef954580f813a7a4bf
@@ -75,31 +75,32 @@ toll:
     secret: 1szWEVuHKDxcm1AGBlzu
     scheme: https://
 
-forest: 
-  variables: 
-    rescueUrl: http://36.200.1.153:7890/JXRescueApi/index.php/Server
-    cameraUrl: http://36.107.100.107:8012
-    crossMonitorUrl: http://36.200.1.151:7777
-    txmapUrl: http://36.200.1.153:7890/ws/direction/v1/driving/
+forest:
+  variables:
+    rescueUrl: https://jxgsqzjy.u-road.com/
+    cameraUrl: http://36.200.20.13:8999
+    crossMonitorUrl: http://36.200.20.14:7777
+    txmapUrl: https://apis.map.qq.com
     apploginUrl: http://36.200.1.148:8030/sso
     hendaUrl: https://yhxt.jxgsgl.com:7031/8809/geoserver-pg/rest
-    brainFlowRankUrl: http://36.200.1.148:8999/brainFlowRank
+    brainFlowRankUrl: http://36.200.20.13:8999/brainFlowRank
     locationPlatformUrl: http://36.200.0.115:8030
 
-tunnel: 
+tunnel:
   flag: false
   url: http://127.0.0.1:22333
 
-cross-monitor: 
+cross-monitor:
   secret-key: 3e382a53f994acb4dccaddc41f7d78a0
 
-sso: 
+# 手机端sso
+sso:
   mobile-url: http://106.225.147.187:7890/index.html
   mobile-error-url: http://106.225.147.187:7890/604.html
   app-login-client: 08d69c87-94fb-2579-c79a-522454000181
 
-app: 
-  ios: 
+app:
+  ios:
     version: 1.1.0
     url: https://service.dcloud.net.cn/build/download/69230890-1b73-11ec-af0a-896c80ce1cde
   android:
@@ -107,10 +108,10 @@ app:
     url: https://service.dcloud.net.cn/build/download/69477d80-1b73-11ec-b13d-e78952c46086
 
 
-kingroad: 
+kingroad:
   resource:
     path: /home/deployment/digital-brain/file
     profile: /profile
-    img: 
+    img:
       size: 20
       type: jpg,jpeg,gif,png,bmp
