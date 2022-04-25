@@ -207,33 +207,33 @@ public class BigScreenController {
     @GetMapping("/getHolDayFlowData/{key}")
     @ApiOperation("全路网车流量(节假日)")
     public JsonResult<List<CacheHolDayFlow>> getHolDayFlowData(@ApiParam(value = "1:中秋,2:清明,3:五一,4:春节,5:国庆,6:端午,7:元旦", required = true) @PathVariable int key){
+        Map<String, List<CacheHolDayFlow>> cacheToMap = RedisCacheConvertUtils.getCacheListToMap(CacheHolDayFlow.class);
         String holDayKey = null;
         int dayCount = 0;
         switch(key){
             case 1:
                 holDayKey = "中秋_5";
-                dayCount = 3; break;
+                dayCount = cacheToMap.get(holDayKey).size()-2; break;
             case 2:
                 holDayKey = "清明_2";
-                dayCount = 1; break;
+                dayCount = cacheToMap.get(holDayKey).size()-2; break;
             case 3:
                 holDayKey = "五一_3";
-                dayCount = 5; break;
+                dayCount = cacheToMap.get(holDayKey).size()-2; break;
             case 4:
                 holDayKey = "春节_1";
-                dayCount = 7; break;
+                dayCount = cacheToMap.get(holDayKey).size()-2; break;
             case 5:
                 holDayKey = "国庆_6";
-                dayCount = 7; break;
+                dayCount = cacheToMap.get(holDayKey).size()-2; break;
             case 6:
                 holDayKey = "端午_4";
-                dayCount = 3; break;
+                dayCount = cacheToMap.get(holDayKey).size()-2; break;
             case 7:
                 holDayKey = "元旦_0";
-                dayCount = 3; break;
+                dayCount = cacheToMap.get(holDayKey).size()-2; break;
         }
         List<CacheHolDayFlow> resultList = new ArrayList<>();
-        Map<String, List<CacheHolDayFlow>> cacheToMap = RedisCacheConvertUtils.getCacheListToMap(CacheHolDayFlow.class);
         String finalHolDayKey = holDayKey;//节日名称
         int finalDayCount = dayCount;//实际假期天数
         cacheToMap.keySet().forEach(k -> {
