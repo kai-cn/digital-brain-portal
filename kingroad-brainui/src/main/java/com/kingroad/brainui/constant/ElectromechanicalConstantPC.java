@@ -109,4 +109,10 @@ public interface ElectromechanicalConstantPC {
 
 	/**收费站车道总数*/
 	static final int TOLL_LANE_NUMBER = 2087;
+
+	/**权限**/
+	static final String PERMISSION_LW = "LW";
+	static final String PERMISSION_JT = "JT";
+	static final String PERMISSION_GY = "GY";
+	static final String PERMISSION_GLZX = "GLZX";
 }
