@@ -134,11 +134,11 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
         return trafficIncidentInfoDto;
     }
 
-    //交通事故信息集合
+    //交通事故信息集合(大屏,不做权限过滤)
     @Override
     public AccidentEventStaticsDto getAccidentList() {
-        List<TrafficIncidentListDto> trafficIncidentListDtoList = this.getAccidentEvent();
-        trafficIncidentListDtoList.addAll(this.getRescueCar());
+        List<TrafficIncidentListDto> trafficIncidentListDtoList = this.getAccidentEventNoAuth();//救援工单
+        trafficIncidentListDtoList.addAll(this.getRescueCar());//救援车
         AccidentEventStaticsDto accidentEventStaticsDto = new AccidentEventStaticsDto();
         accidentEventStaticsDto.setRescueStaticsDto(this.rescueStaticsService.getRescueStatics());
         accidentEventStaticsDto.setTrafficIncidentListDtoList(trafficIncidentListDtoList);
@@ -228,6 +228,33 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
                 }
                 return flag;
             });
+            if (CollUtil.isNotEmpty(accidentList)) {
+                List<TrafficIncidentListDto> trafficIncidentList = accidentList.stream().map(v -> {
+                    // 组装事故事件详情
+                    String desc = v.getRoadCode() + v.getRoadName() + v.getStation() + "K" + v.getMiles().replace(".", "+");
+                    TrafficIncidentListDto trafficIncidentListDto = new TrafficIncidentListDto();
+                    trafficIncidentListDto.setAlarmId(v.getRescueNo());
+                    trafficIncidentListDto.setAlarmType(TrafficIncidentEnum.ACCIDENT_EVENT.getType());
+                    trafficIncidentListDto.setLatitude(v.getLatitude());
+                    trafficIncidentListDto.setLongitude(v.getLongitude());
+                    trafficIncidentListDto.setAlarmDescription(desc);
+                    trafficIncidentListDto.setAlarmTime(v.getCreated());
+                    return trafficIncidentListDto;
+                }).collect(Collectors.toList());
+                // 加入list中
+                trafficIncidentInfos.addAll(trafficIncidentList);
+            }
+        }
+        return trafficIncidentInfos;
+    }
+
+    // 未根据权限过滤
+    private List<TrafficIncidentListDto> getAccidentEventNoAuth(){
+        List<TrafficIncidentListDto> trafficIncidentInfos = new ArrayList<>();
+        JSONObject jsonObject = cache.getJsonByHash(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL);
+        Map<String, Object> map = jsonObject.getInnerMap();
+        if(null != map && map.size() > 0) {
+            List<AccidentEventDto> accidentList = map.values().stream().map(v -> JSON.parseObject(JSON.toJSONString(v), AccidentEventDto.class)).collect(Collectors.toList());
             if (CollUtil.isNotEmpty(accidentList)) {
                 List<TrafficIncidentListDto> trafficIncidentList = accidentList.stream().map(v -> {
                     // 组装事故事件详情
