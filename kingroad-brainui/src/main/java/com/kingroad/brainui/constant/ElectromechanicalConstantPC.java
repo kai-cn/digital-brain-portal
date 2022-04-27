@@ -35,7 +35,7 @@ public interface ElectromechanicalConstantPC {
 	static final String CACHE_FEE = "CACHE_FEE";
 
 	/**收费站各管理中心昨日实得收费排名*/
-	static final String CACHE_MANAGE_YESTERDAY_OBTAIN_FEE = "CACHE_MANAGE_YESTERDAY_OBTAIN_FEE";
+	static final String CACHE_MANAGE_YESTERDAY_OBTAIN_FEE_SECTION = "CACHE_MANAGE_YESTERDAY_OBTAIN_FEE_SECTION";
 
 	/**收费站各路段昨日实得收费排名*/
 	static final String CACHE_SECTION_YESTERDAY_OBTAIN_FEE_SECTION = "CACHE_SECTION_YESTERDAY_OBTAIN_FEE_SECTION";

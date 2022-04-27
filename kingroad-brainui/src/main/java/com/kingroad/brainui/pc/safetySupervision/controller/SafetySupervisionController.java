@@ -182,12 +182,17 @@ public class SafetySupervisionController {
 		newCacheTollFee.setCompletionTaskRate(Optional.ofNullable(cache5.getCompletionTaskRate()).orElse("0"));
 
 		// JT/GY/GLZX昨日实得收费排名权限过滤
-
 		if(ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) || ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)){
 			List<CacheManageYesterdayObtainFee> orgYesFee = new ArrayList<>();
-			Map<String, CacheManageYesterdayObtainFee> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheManageYesterdayObtainFee.class);
 
-			Collection<CacheManageYesterdayObtainFee> values = cacheToMap.values();
+			JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_MANAGE_YESTERDAY_OBTAIN_FEE_SECTION);
+			CacheManageYesterdayObtainFee cacheManageYesterdayObtainFee = json.toJavaObject(CacheManageYesterdayObtainFee.class);
+			Collection<CacheManageYesterdayObtainFee> values = new ArrayList<>();
+			values.add(cacheManageYesterdayObtainFee);
+
+			/*Map<String, CacheManageYesterdayObtainFee> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheManageYesterdayObtainFee.class);
+			Collection<CacheManageYesterdayObtainFee> values = cacheToMap.values();*/
+
 			Iterator<CacheManageYesterdayObtainFee> iterator = values.iterator();
 
 			//获取管理中心排序
