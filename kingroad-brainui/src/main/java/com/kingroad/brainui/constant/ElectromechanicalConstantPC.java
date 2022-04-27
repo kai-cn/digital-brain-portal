@@ -31,6 +31,9 @@ public interface ElectromechanicalConstantPC {
 	/**收费站当日客车货车流量信息*/
 	static final String CACHE_TOLL_FEE = "CACHE_TOLL_FEE";
 
+	/**收费站当日客车货车流量信息(权限)*/
+	static final String CACHE_FEE = "CACHE_FEE";
+
 	/**路段信息*/
 	static final String SECTION_CACHE = "SECTION_CACHE";
 
