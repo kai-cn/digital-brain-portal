@@ -69,5 +69,9 @@ public class TrafficIncidentDto{
     @ApiModelProperty("摄像枪桩号")
     private String cameraPileNum;
 
+    @ApiModelProperty("路网路段名称")
+    private String sectionNameLw;
 
+    @ApiModelProperty("路网路段编码")
+    private String sectionCodeLw;
 }

@@ -7,6 +7,8 @@ import com.kingroad.brainui.pc.cacheEntity.business.*;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.SafPointDto;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalPointDto;
 import com.kingroad.brainui.pc.maintain.dto.*;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.safetySupervision.dto.RescueCarDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.RescueDetailDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.RescueDto;
@@ -33,11 +35,13 @@ public class MaintainController {
     @Autowired
     private CacheUtil cache;
 
+    @Autowired
+    private PermissionService permissionService;
+
     @GetMapping("/safetySupervision/rescueDetail")
     @ApiOperation("安监救援详情")
     public JsonResult<List<RescueDto>> getRescueDetail(){
         List<RescueDto> result = new ArrayList<>();
-
         //事故点(故障点)
         List<RescueDetailDto> pointList = getRescuePoint();
         //车辆
@@ -164,10 +168,15 @@ public class MaintainController {
     @GetMapping("/electromechanical/detail")
     @ApiOperation("机电详细信息")
     public JsonResult<List<ElectromechanicalDetailDto>> getElectromechanicalDetail(){
-        List<ElectromechanicalDetailDto> result = new ArrayList<>();
+        // 用户权限
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+        String orgLevel = permissionInfo.getOrgLevel();
+        List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
 
+        List<ElectromechanicalDetailDto> result = new ArrayList<>();
         //故障点
-        List<ElectromechanicalPointDto> pointList = getElectromechanicalPoint();
+        List<ElectromechanicalPointDto> pointList = getElectromechanicalPoint(sectionCodeList);
         //车辆
         List<com.kingroad.brainui.pc.electromechanical.dto.PatrolCarDto> carList = getElectromechanicalCar();
 
@@ -228,13 +237,14 @@ public class MaintainController {
     }
 
     /** 机电故障点 */
-    public List<ElectromechanicalPointDto> getElectromechanicalPoint(){
+    public List<ElectromechanicalPointDto> getElectromechanicalPoint(List<String> sectionCodeList){
         Map<String, List<CacheElectromechanicalDetail>> cacheListToMap = RedisCacheConvertUtils.getCacheListToMap(CacheElectromechanicalDetail.class);
         List<ElectromechanicalPointDto> pointList = new ArrayList<>();
         for (String key : cacheListToMap.keySet()) {
             List<ElectromechanicalPointDto> list = ReflectBeanUtil.copyList(cacheListToMap.get(key), ElectromechanicalPointDto.class);
             pointList.addAll(list);
         }
+        pointList.removeIf(x -> !sectionCodeList.contains(x.getSectionCodeLw()));
         return pointList;
     }
 

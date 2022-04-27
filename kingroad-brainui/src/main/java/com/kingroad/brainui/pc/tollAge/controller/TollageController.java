@@ -1,18 +1,17 @@
 package com.kingroad.brainui.pc.tollAge.controller;
 
-import cn.hutool.core.date.DateField;
-import cn.hutool.core.date.DateTime;
-import cn.hutool.core.date.DateUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.google.common.collect.Lists;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
-import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.tollAge.dto.MonthTollFlowDetailDto;
 import com.kingroad.brainui.pc.tollAge.dto.TodayTollFlowDetailDto;
 import com.kingroad.brainui.pc.tollAge.dto.TodayTollFlowSummaryDto;
 import com.kingroad.brainui.pc.tollAge.dto.YearTollFlowDetailDto;
+import com.kingroad.brainui.resultutils.JsonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -32,10 +31,15 @@ import java.util.*;
 public class TollageController {
     @Autowired
     private CacheUtil cache;
+    @Autowired
+    private PermissionService permissionService;
 
     @GetMapping("queryTodayTollFlowDetail")
     @ApiOperation("当日出入口总流量")
     public JsonResult<TodayTollFlowDetailDto> queryTodayTollFlowDetail() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
         TodayTollFlowDetailDto result = new TodayTollFlowDetailDto();
         List<Integer> todayDayTollFlow = Lists.newArrayList();
         List<Integer> yesterdayTollFlow = Lists.newArrayList();
@@ -43,7 +47,7 @@ public class TollageController {
         List<String> compareLastDay = Lists.newArrayList();
         List<String> compareLastYear = Lists.newArrayList();
         List<String> time = Lists.newArrayList();
-        JSONObject dailyCacheJson = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "DAILY_CACHE")).orElse(new JSONObject());
+        JSONObject dailyCacheJson = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + orgCode, "DAILY_CACHE")).orElse(new JSONObject());
 
         String dayPercent = dailyCacheJson.getString("dayPercent");
         Integer lastDayFlow = dailyCacheJson.getInteger("lastDayFlow");
@@ -81,13 +85,16 @@ public class TollageController {
     @GetMapping("queryYearTollFlowDetail")
     @ApiOperation("本年出入口总流量")
     public JsonResult<YearTollFlowDetailDto> queryYearTollFlowDetail() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
         YearTollFlowDetailDto result = new YearTollFlowDetailDto();
         List<Integer> currentYearTollFlow = Lists.newLinkedList();
         List<Integer> lastYearTollFlow = Lists.newLinkedList();
         List<String> time = Lists.newArrayList();
         String[] months = {"01","02","03","04","05","06","07","08","09","10","11","12"};
 
-        JSONArray yearlyCacheJsonArray = Optional.ofNullable(cache.getJsonArrByHashCache(ElectromechanicalConstant.FLOW_CACHE, "YEARLY_CACHE")).orElse(new JSONArray());
+        JSONArray yearlyCacheJsonArray = Optional.ofNullable(cache.getJsonArrByHashCache(ElectromechanicalConstant.FLOW_CACHE + orgCode, "YEARLY_CACHE")).orElse(new JSONArray());
 
         for (int i=0; i<12; i++) {
             time.add(months[i]+"月");
@@ -117,6 +124,9 @@ public class TollageController {
     @GetMapping("queryMonthTollFlowDetail")
     @ApiOperation("本月出入口总流量(31日)")
     public JsonResult<MonthTollFlowDetailDto> queryMonthTollFlowDetail() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
         MonthTollFlowDetailDto result = new MonthTollFlowDetailDto();
         List<Integer> currentMonthTollFlow = Lists.newArrayList();
         List<Integer> lastMonthTollFlow = Lists.newArrayList();
@@ -131,7 +141,7 @@ public class TollageController {
         Integer lastMonthTotal;
         String monthTotalPercent;
 
-        JSONObject monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "MONTHLY_CACHE")).orElse(new JSONObject());
+        JSONObject monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + orgCode, "MONTHLY_CACHE")).orElse(new JSONObject());
         monthTotalPercent = monthlyCache.getString("monthTotalPercent");
         lastMonthTotal = monthlyCache.getInteger("lastMonthTotal");
         long monthAverage = monthlyCache.getLongValue("monthAverage");
@@ -171,6 +181,9 @@ public class TollageController {
     @GetMapping("queryThisMonthTollFlowDetail")
     @ApiOperation("本月出入口总流量(当月)")
     public JsonResult<MonthTollFlowDetailDto> queryThisMonthTollFlowDetail() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
         MonthTollFlowDetailDto result = new MonthTollFlowDetailDto();
         List<Integer> currentMonthTollFlow = Lists.newArrayList();
         List<Integer> lastMonthTollFlow = Lists.newArrayList();
@@ -185,7 +198,7 @@ public class TollageController {
         Integer lastMonthTotal;
         String monthTotalPercent;
 
-        JSONObject monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "MONTHLY_CACHE")).orElse(new JSONObject());
+        JSONObject monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + orgCode, "MONTHLY_CACHE")).orElse(new JSONObject());
         monthTotalPercent = monthlyCache.getString("monthTotalPercent");
         lastMonthTotal = monthlyCache.getInteger("lastMonthTotal");
         JSONArray jsonArray = monthlyCache.getJSONArray("dayFlows");
@@ -218,10 +231,13 @@ public class TollageController {
     @GetMapping("queryTodayTollFlowSummary")
     @ApiOperation("出入口总流量概览")
     public JsonResult<TodayTollFlowSummaryDto> queryTodayTollFlowSummary() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
         TodayTollFlowSummaryDto result = new TodayTollFlowSummaryDto();
         List<Integer> todayDayTollFlow = Lists.newArrayList();
         List<String> time = Lists.newArrayList();
-        JSONObject dailyCacheJson = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "DAILY_CACHE")).orElse(new JSONObject());
+        JSONObject dailyCacheJson = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + orgCode, "DAILY_CACHE")).orElse(new JSONObject());
 
         JSONArray hourFlows = dailyCacheJson.getJSONArray("hourFlows");
         hourFlows.stream().forEach(hourFlow -> {

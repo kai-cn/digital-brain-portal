@@ -1,6 +1,5 @@
 package com.kingroad.brainui.pc.trafficIncident.dto;
 
-import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -74,6 +73,12 @@ public class AccidentEventDto {
 
     @ApiModelProperty("车道")
     private RoadlaneDto roadlane;
+
+    @ApiModelProperty("路网路段编码")
+    private String sectionCodeLw;
+
+    @ApiModelProperty("路网路段名称")
+    private String sectionNameLw;
 
     @ApiModelProperty("救援")
     private List<DispatchDto> dispath;

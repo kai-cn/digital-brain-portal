@@ -9,7 +9,8 @@ import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.enums.TrafficIncidentEnum;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheRescueCar;
-import com.kingroad.brainui.pc.rescue.dto.RescueStaticsDto;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.rescue.service.RescueStaticsService;
 import com.kingroad.brainui.pc.trafficIncident.dto.*;
 import com.kingroad.brainui.pc.trafficIncident.service.TrafficIncidentService;
@@ -39,6 +40,8 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
     @Autowired
     private RescueStaticsService rescueStaticsService;
 
+    @Autowired
+    private PermissionService permissionService;
 
     @Override
     public List<TrafficIncidentListDto> getTrafficIncident() {
@@ -50,18 +53,25 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
 
     @Override
     public TrafficIncidentInfoDto getTrafficIncident(TrafficIncidentParam param) {
+        // 用户权限
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+        String orgLevel = permissionInfo.getOrgLevel();
+        List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
+
         String alarmId = param.getAlarmId();
         String type = param.getType();
-        TrafficIncidentInfoDto trafficIncidentInfoDto = null;
+        TrafficIncidentInfoDto trafficIncidentInfoDto = new TrafficIncidentInfoDto();
 
         if(TrafficIncidentEnum.ACCIDENT_EVENT.getType().equals(type) ||
                 TrafficIncidentEnum.RESCUE_CAR.getType().equals(type)){
-            JSONObject json = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL, alarmId);
+            JSONObject json = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL, alarmId);//救援工单缓存
             if(null != json){
                 // 转成对象返回数据
                 trafficIncidentInfoDto = JSONObject.parseObject(json.toJSONString(), TrafficIncidentInfoDto.class);
-                // 非空判断
-                if(null != trafficIncidentInfoDto){
+                // 非空判断+权限过滤
+                //if(null != trafficIncidentInfoDto){
+                if(null != trafficIncidentInfoDto && sectionCodeList.contains(trafficIncidentInfoDto.getSectionCodeLw())){
                     trafficIncidentInfoDto.setLocation(trafficIncidentInfoDto.getRoadCode() + trafficIncidentInfoDto.getRoadName() + trafficIncidentInfoDto.getStation() + "K"
                             + trafficIncidentInfoDto.getMiles().replace(".", "+"));
                     trafficIncidentInfoDto.setNickName("江西交投集团");
@@ -82,12 +92,14 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
                 }
             }
         } else {
-            // 通过缓存获取数据
+            // 通过交通事件缓存获取数据
             JSONObject json = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TRAFFIC_EVENT, alarmId);
             if(null != json){
                 // 转成对象返回数据
                 TrafficIncidentDto trafficIncidentDto = JSONObject.parseObject(json.toJSONString(), TrafficIncidentDto.class);
-                if(null != trafficIncidentDto){
+                // 权限过滤
+                //if(null != trafficIncidentDto){
+                if(null != trafficIncidentDto && sectionCodeList.contains(trafficIncidentDto.getSectionCodeLw())){
                     trafficIncidentInfoDto = new TrafficIncidentInfoDto();
                     // 复制
                     ReflectBeanUtil.copy(trafficIncidentDto, trafficIncidentInfoDto);
@@ -139,6 +151,10 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
      */
     private List<TrafficIncidentListDto> getTrafficIncidentList(){
         List<TrafficIncidentListDto> trafficIncidentInfos = new ArrayList<>();
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+        String sectionCode = permissionInfo.getSectionCode();
+
         // 交通事件缓存获取数据
         JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TRAFFIC_EVENT);
         Map<String, Object> innerMap = json.getInnerMap();
@@ -169,11 +185,16 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
      * 获取事故事件数据
      */
     private List<TrafficIncidentListDto> getAccidentEvent(){
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgLevel = permissionInfo.getOrgLevel();
+        String orgCode = permissionInfo.getOrgCode();
+        List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
+
         List<TrafficIncidentListDto> trafficIncidentInfos = new ArrayList<>();
         JSONObject jsonObject = cache.getJsonByHash(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL);
         Map<String, Object> map = jsonObject.getInnerMap();
         if(null != map && map.size() > 0) {
-            List<AccidentEventDto> accidentList = map.values().stream().map(v -> JSON.parseObject(JSON.toJSONString(v), AccidentEventDto.class)).collect(Collectors.toList());
+            List<AccidentEventDto> accidentList = map.values().stream().map(v -> JSON.parseObject(JSON.toJSONString(v), AccidentEventDto.class)).filter(x -> sectionCodeList.contains(x.getSectionCodeLw())).collect(Collectors.toList());
             if (CollUtil.isNotEmpty(accidentList)) {
                 List<TrafficIncidentListDto> trafficIncidentList = accidentList.stream().map(v -> {
                     // 组装事故事件详情

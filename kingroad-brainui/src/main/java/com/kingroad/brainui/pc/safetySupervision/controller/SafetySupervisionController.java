@@ -1,6 +1,9 @@
 package com.kingroad.brainui.pc.safetySupervision.controller;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.basics.ManageCenterOrgCache;
 import com.kingroad.brainui.pc.cacheEntity.business.*;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.*;
@@ -10,6 +13,8 @@ import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalDto;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalPointDto;
 import com.kingroad.brainui.pc.maintain.dto.ElectromechanicalDetailDto;
 import com.kingroad.brainui.pc.maintain.dto.MaintainDto;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.safetySupervision.dto.CountDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.SafetySupervisionDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollFeeDto;
@@ -19,6 +24,7 @@ import com.kingroad.brainui.utils.ReflectBeanUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,27 +38,29 @@ import java.util.stream.Collectors;
 @RequestMapping("pc")
 public class SafetySupervisionController {
 
+	@Autowired
+	private CacheUtil cacheUtil;
+
+	@Autowired
+	private PermissionService permissionService;
+
 	@GetMapping("/count")
 	@ApiOperation("pc底部数据统计/大屏左侧安监车辆救援/大屏右侧土建养护数据")
 	public JsonResult<CountDto> getCount() {
-		CountDto countDto = new CountDto();
-		SafetySupervisionDto result = getSafetySupervisionDto();
-		MaintainDto result2 = getMaintainDto();
-		ElectromechanicalDto result3 = getElectromechanicalDto();
-		//新收费业务
-		NewCacheTollFee newCacheTollFee = getNewCacheTollFee();
 
-		/*//旧收费业务
-		TollFeeDto tollFeeDto = new TollFeeDto();
-		CacheTollFee cache4 = RedisCacheConvertUtils.getCache(CacheTollFee.class);
-		tollFeeDto.setYesterdayFee(Optional.ofNullable(cache4.getYesterdayFee().toString()).orElse("0"));
-		tollFeeDto.setTollTop1(Optional.ofNullable(cache4.getTollTop1()).orElse(""));
-		tollFeeDto.setTollTop1Fee(Optional.ofNullable(cache4.getTollTop1Fee().toString()).orElse("0"));
-		tollFeeDto.setSectionTop1(Optional.ofNullable(cache4.getSectionTop1()).orElse(""));
-		tollFeeDto.setSectionTop1Fee(Optional.ofNullable(cache4.getSectionTop1Fee().toString()).orElse("0"));
-		tollFeeDto.setEtcFee(Optional.ofNullable(cache4.getEtcFee().toString()).orElse("0"));
-		tollFeeDto.setOtherFee(Optional.ofNullable(cache4.getOtherFee().toString()).orElse("0"));
-		tollFeeDto.setUpOrDown(Optional.ofNullable(cache4.getUpOrDown().toString()).orElse("0%"));*/
+		// 用户权限
+		PermissionDto permissionInfo = permissionService.getPermissionInfo();
+		String orgCode = permissionInfo.getOrgCode();
+		String orgLevel = permissionInfo.getOrgLevel();
+		//String orgCode = "020000002";
+		//String orgLevel = "GLZX";
+
+		CountDto countDto = new CountDto();
+		SafetySupervisionDto result = getSafetySupervisionDto(orgCode, orgLevel);
+		MaintainDto result2 = getMaintainDto(orgCode, orgLevel);
+		ElectromechanicalDto result3 = getElectromechanicalDto(orgCode, orgLevel);
+		//新收费业务
+		NewCacheTollFee newCacheTollFee = getNewCacheTollFee(orgCode, orgLevel);
 
 		countDto.setSafetySupervisionDto(result);
 		countDto.setMaintainDto(result2);
@@ -63,14 +71,19 @@ public class SafetySupervisionController {
 		return JsonResult.ok(countDto);
 	}
 
-	//安监统计
-	private SafetySupervisionDto getSafetySupervisionDto(){
+	//安监救援统计
+	private SafetySupervisionDto getSafetySupervisionDto(String orgCode, String orgLevel){
 		SafetySupervisionDto result = new SafetySupervisionDto();
-		CacheSafetySupervision cache;
+		CacheSafetySupervision cache = new CacheSafetySupervision();
 		try {
-			cache = RedisCacheConvertUtils.getCache(CacheSafetySupervision.class);
+			if(ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) || ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)){
+				cache = RedisCacheConvertUtils.getCache(CacheSafetySupervision.class);
+			}else{
+				/*JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_SAFETY_SUPERVISION+"_"+orgCode);
+				cache = json.toJavaObject(CacheSafetySupervision.class);*/
+				cache = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheSafetySupervision.class), "_"+orgCode);
+			}
 		} catch (Exception e) {
-			cache = new CacheSafetySupervision();
 			log.error("getSafetySupervisionDto():", e.getMessage());
 		}
 		if(BeanUtil.isEmpty(cache)){
@@ -82,11 +95,15 @@ public class SafetySupervisionController {
 	}
 
 	//养护统计
-	private MaintainDto getMaintainDto(){
+	private MaintainDto getMaintainDto(String orgCode, String orgLevel){
 		MaintainDto result2 = new MaintainDto();
 		CacheMaintain cache2;
 		try {
-			cache2 = RedisCacheConvertUtils.getCache(CacheMaintain.class);
+			if(ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) || ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)){
+				cache2 = RedisCacheConvertUtils.getCache(CacheMaintain.class);
+			}else{
+				cache2 = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheMaintain.class),orgCode);
+			}
 		} catch (Exception e) {
 			List<MainOrgCoverages> orgList = new ArrayList<>();
 			MainOrgCoverages moc = new MainOrgCoverages("","","");
@@ -116,11 +133,15 @@ public class SafetySupervisionController {
 	}
 
 	//机电统计
-	private ElectromechanicalDto getElectromechanicalDto(){
+	private ElectromechanicalDto getElectromechanicalDto(String orgCode, String orgLevel){
 		ElectromechanicalDto result3 = new ElectromechanicalDto();
 		CacheElectromechanical cache3;
 		try {
-			cache3 = RedisCacheConvertUtils.getCache(CacheElectromechanical.class);
+			if(ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) || ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)){
+				cache3 = RedisCacheConvertUtils.getCache(CacheElectromechanical.class);
+			}else{
+				cache3 = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheElectromechanical.class), "_"+orgCode);
+			}
 		} catch (Exception e) {
 			cache3 = new CacheElectromechanical(new EleStatisticsDto(),new EleBreakdownDetailDto());
 			log.error("getElectromechanicalDto():", e.getMessage());
@@ -138,13 +159,17 @@ public class SafetySupervisionController {
 	}
 
 	//新收费业务统计
-	private NewCacheTollFee getNewCacheTollFee(){
+	private NewCacheTollFee getNewCacheTollFee(String orgCode, String orgLevel){
 		NewCacheTollFee newCacheTollFee = new NewCacheTollFee();
-		NewCacheTollFee cache5;
+		NewCacheTollFee cache5 = new NewCacheTollFee();;
 		try {
-			cache5 = RedisCacheConvertUtils.getCache(NewCacheTollFee.class);
+			if(ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) || ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)){
+				cache5 = RedisCacheConvertUtils.getCache(NewCacheTollFee.class);
+			}else{
+				JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_FEE+"_"+ orgCode);
+				cache5 = json.toJavaObject(NewCacheTollFee.class);
+			}
 		} catch (Exception e) {
-			cache5 = new NewCacheTollFee();
 			log.error("getNewCacheTollFee():", e.getMessage());
 		}
 		newCacheTollFee.setAsYearObtain2021(Optional.ofNullable(cache5.getAsYearObtain2021()).orElse("0"));
@@ -209,8 +234,7 @@ public class SafetySupervisionController {
 		List<ElectromechanicalDetailDto> result = new ArrayList<>();
 
 		// 故障点
-		Map<String, List<CacheElectromechanicalDetail>> cacheListToMap = RedisCacheConvertUtils
-				.getCacheListToMap(CacheElectromechanicalDetail.class);
+		Map<String, List<CacheElectromechanicalDetail>> cacheListToMap = RedisCacheConvertUtils.getCacheListToMap(CacheElectromechanicalDetail.class);
 		List<ElectromechanicalPointDto> pointList = new ArrayList<>();
 		for (String key : cacheListToMap.keySet()) {
 			List<ElectromechanicalPointDto> list = ReflectBeanUtil.copyList(cacheListToMap.get(key),
