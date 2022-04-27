@@ -170,8 +170,6 @@ public class MaintainController {
     public JsonResult<List<ElectromechanicalDetailDto>> getElectromechanicalDetail(){
         // 用户权限
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        String orgCode = permissionInfo.getOrgCode();
-        String orgLevel = permissionInfo.getOrgLevel();
         List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
 
         List<ElectromechanicalDetailDto> result = new ArrayList<>();
@@ -244,7 +242,17 @@ public class MaintainController {
             List<ElectromechanicalPointDto> list = ReflectBeanUtil.copyList(cacheListToMap.get(key), ElectromechanicalPointDto.class);
             pointList.addAll(list);
         }
-        pointList.removeIf(x -> !sectionCodeList.contains(x.getSectionCodeLw()));
+        // 权限过滤
+        pointList.removeIf(x -> {
+            boolean flag = true;
+            for (String s : sectionCodeList) {
+                if(s.equals(x.getSectionCodeLw())){
+                    flag = false;
+                    break;
+                }
+            }
+            return flag;
+        });
         return pointList;
     }
 

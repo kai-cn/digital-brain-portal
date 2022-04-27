@@ -1,4 +1,4 @@
-package com.kingroad.brainui.pc.cacheEntity.toll.gy;
+package com.kingroad.brainui.pc.cacheEntity.toll;
 
 import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
@@ -7,25 +7,17 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 @Data
-@ApiModel(description = "各管理中心昨日实得收费")
-@RedisCacheData("CACHE_MANAGE_YESTERDAY_OBTAIN_FEE_SECTION")
-public class GYCacheManageYesterdayObtainFee {
-
-    @ApiModelProperty("管理中心编码")
-    @RedisCacheField(value = "manageCode")
-    private String manageCode;
-
-    @ApiModelProperty("管理中心名称")
-    @RedisCacheField(value = "manageName")
-    private String manageName;
+@ApiModel(description = "各路段昨日实得收费")
+@RedisCacheData("CACHE_SECTION_YESTERDAY_OBTAIN_FEE_SECTION")
+public class CacheSectionYesterdayObtainFee {
 
     @ApiModelProperty("路段编码")
-    @RedisCacheField("sectionCode")
-    private String sectionCode;
+    @RedisCacheField(value = "sectionCode")
+    private String manageCode;
 
     @ApiModelProperty("路段名称")
     @RedisCacheField(value = "sectionName")
-    private String sectionName;
+    private String manageName;
 
     @ApiModelProperty("昨日实得收费（万元）")
     @RedisCacheField(value = "yesterdayObtainFee")

@@ -43,6 +43,7 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
     @Autowired
     private PermissionService permissionService;
 
+    //智慧检测交通事件集合
     @Override
     public List<TrafficIncidentListDto> getTrafficIncident() {
         // 获取交通事件缓存数据, 获取事故事件， 从新的缓存中获取 CACHE_RESCUE_ORDER_DETAIL
@@ -51,12 +52,11 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
         return trafficIncidentInfos;
     }
 
+    //单个智慧检测交通事件
     @Override
     public TrafficIncidentInfoDto getTrafficIncident(TrafficIncidentParam param) {
         // 用户权限
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        String orgCode = permissionInfo.getOrgCode();
-        String orgLevel = permissionInfo.getOrgLevel();
         List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
 
         String alarmId = param.getAlarmId();
@@ -69,9 +69,16 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
             if(null != json){
                 // 转成对象返回数据
                 trafficIncidentInfoDto = JSONObject.parseObject(json.toJSONString(), TrafficIncidentInfoDto.class);
-                // 非空判断+权限过滤
-                //if(null != trafficIncidentInfoDto){
-                if(null != trafficIncidentInfoDto && sectionCodeList.contains(trafficIncidentInfoDto.getSectionCodeLw())){
+                // 权限过滤
+                boolean flag = false;
+                for (String s : sectionCodeList) {
+                    if(s.equals(trafficIncidentInfoDto.getSectionCodeLw())){
+                        flag = true;
+                        break;
+                    }
+                }
+                // 非空判断
+                if(null != trafficIncidentInfoDto && flag){
                     trafficIncidentInfoDto.setLocation(trafficIncidentInfoDto.getRoadCode() + trafficIncidentInfoDto.getRoadName() + trafficIncidentInfoDto.getStation() + "K"
                             + trafficIncidentInfoDto.getMiles().replace(".", "+"));
                     trafficIncidentInfoDto.setNickName("江西交投集团");
@@ -98,8 +105,14 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
                 // 转成对象返回数据
                 TrafficIncidentDto trafficIncidentDto = JSONObject.parseObject(json.toJSONString(), TrafficIncidentDto.class);
                 // 权限过滤
-                //if(null != trafficIncidentDto){
-                if(null != trafficIncidentDto && sectionCodeList.contains(trafficIncidentDto.getSectionCodeLw())){
+                boolean flag = false;
+                for (String s : sectionCodeList) {
+                    if(s.equals(trafficIncidentDto.getSectionCodeLw())){
+                        flag = true;
+                        break;
+                    }
+                }
+                if(null != trafficIncidentDto && flag){
                     trafficIncidentInfoDto = new TrafficIncidentInfoDto();
                     // 复制
                     ReflectBeanUtil.copy(trafficIncidentDto, trafficIncidentInfoDto);
@@ -121,6 +134,7 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
         return trafficIncidentInfoDto;
     }
 
+    //交通事故信息集合
     @Override
     public AccidentEventStaticsDto getAccidentList() {
         List<TrafficIncidentListDto> trafficIncidentListDtoList = this.getAccidentEvent();
@@ -152,8 +166,7 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
     private List<TrafficIncidentListDto> getTrafficIncidentList(){
         List<TrafficIncidentListDto> trafficIncidentInfos = new ArrayList<>();
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        String orgCode = permissionInfo.getOrgCode();
-        String sectionCode = permissionInfo.getSectionCode();
+        List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
 
         // 交通事件缓存获取数据
         JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TRAFFIC_EVENT);
@@ -162,6 +175,17 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
             // 将缓存数据转成对应数据
             List<TrafficIncidentDto> trafficIncidentList = innerMap.values().stream().map(v -> JSON.parseObject(JSON.toJSONString(v), TrafficIncidentDto.class)).collect(Collectors.toList());
             if (CollUtil.isNotEmpty(trafficIncidentList)) {
+                // 权限过滤
+                trafficIncidentList.removeIf(x -> {
+                    boolean flag = true;
+                    for (String s : sectionCodeList) {
+                        if(s.equals(x.getSectionCodeLw())){
+                            flag = false;
+                            break;
+                        }
+                    }
+                    return flag;
+                });
                 // 返回数据
                 trafficIncidentInfos = trafficIncidentList.stream().map(v -> {
                     TrafficIncidentListDto trafficIncidentListDto = new TrafficIncidentListDto();
@@ -185,16 +209,25 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
      * 获取事故事件数据
      */
     private List<TrafficIncidentListDto> getAccidentEvent(){
+        // 用户权限
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        String orgLevel = permissionInfo.getOrgLevel();
-        String orgCode = permissionInfo.getOrgCode();
         List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
 
         List<TrafficIncidentListDto> trafficIncidentInfos = new ArrayList<>();
         JSONObject jsonObject = cache.getJsonByHash(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL);
         Map<String, Object> map = jsonObject.getInnerMap();
         if(null != map && map.size() > 0) {
-            List<AccidentEventDto> accidentList = map.values().stream().map(v -> JSON.parseObject(JSON.toJSONString(v), AccidentEventDto.class)).filter(x -> sectionCodeList.contains(x.getSectionCodeLw())).collect(Collectors.toList());
+            List<AccidentEventDto> accidentList = map.values().stream().map(v -> JSON.parseObject(JSON.toJSONString(v), AccidentEventDto.class)).collect(Collectors.toList());
+            accidentList.removeIf(x -> {
+                boolean flag = true;
+                for (String s : sectionCodeList) {
+                    if(s.equals(x.getSectionCodeLw())){
+                        flag = false;
+                        break;
+                    }
+                }
+                return flag;
+            });
             if (CollUtil.isNotEmpty(accidentList)) {
                 List<TrafficIncidentListDto> trafficIncidentList = accidentList.stream().map(v -> {
                     // 组装事故事件详情
