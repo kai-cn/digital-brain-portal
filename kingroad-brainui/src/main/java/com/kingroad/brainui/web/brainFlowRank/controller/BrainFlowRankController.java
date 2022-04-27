@@ -14,6 +14,9 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,6 +54,9 @@ public class BrainFlowRankController {
 
 	@Autowired
 	private BrainFlowRankClient brainFlowRankClient;
+
+	@Autowired
+	private PermissionService permissionService;
 
 	@Autowired
 	private CacheUtil cache;
@@ -306,11 +312,20 @@ public class BrainFlowRankController {
 	@ApiOperation("数据_流量列表")
 	public JsonResult<List<ResultListDto>> getList(@Validated QueryListDto dto){
 		TreeMap<String, Object> param = new TreeMap<>();
-
 		JsonResult<List<ResultListDto>> result = null;
+
+		// 获取权限信息
+		PermissionDto permissionInfo = permissionService.getPermissionInfo();
+		if(null == permissionInfo){
+			return JsonResult.ok(Collections.emptyList());
+		}
+		if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())
+				|| ElectromechanicalConstantPC.PERMISSION_GLZX.equals(permissionInfo.getOrgLevel())){
+			dto.setSectionCode(permissionInfo.getSectionCode());
+		}
 		param.put("orgCode", dto.getOrgCode());
 
-		if (dto.getDirection()!="" && dto.getDirection()!=null){
+		if (!"".equals(dto.getDirection()) && dto.getDirection()!=null){
 			if (dto.getFlowName().equals(SERVICE)){
 				param.put("direction", (Integer.parseInt(dto.getDirection())+1)+"");
 			}else {
@@ -332,11 +347,13 @@ public class BrainFlowRankController {
 				result = sendPostGetList(param, "getSectionList", "路段流量_列表",dto.getOrder().equals(ASC)?true:dto.getOrder().equals(DESC)?false:true,false);
 				break;
 			case BOUNDARY:
+				param.put("sectionCode", dto.getSectionCode());
 				param.put("gantryCode", dto.getGantryCode());
 				param.put("boundaryName", dto.getBoundaryName());
 				result = sendPostGetList(param, "getBoundaryList", "省界流量_列表",dto.getOrder().equals(ASC)?true:dto.getOrder().equals(DESC)?false:true,false);
 				break;
 			case TOLL:
+				param.put("sectionCode", dto.getSectionCode());
 				param.put("tollCode", dto.getTollCode());
 				result = sendPostGetList(param, "getTollList", "收费站流量_列表",dto.getOrder().equals(ASC)?true:dto.getOrder().equals(DESC)?false:true,false);
 				break;

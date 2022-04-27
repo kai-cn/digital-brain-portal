@@ -5,10 +5,15 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.enums.VideoTypeEnum;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.utils.DateUtils;
 import com.kingroad.brainui.web.video.dto.*;
+import com.kuiren.auth.AuthContext;
+import com.kuiren.auth.User;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.apache.commons.lang3.ObjectUtils;
@@ -40,11 +45,18 @@ public class PcVideoCloudController {
 
     @Autowired
     private CacheUtil cache;
+    @Autowired
+    private PermissionService permissionService;
 
     @GetMapping("videoInfo")
     @ApiOperation("列表_视频信息")
     public JsonResult<List<VideoCloudInfoDto>> getVideoInfo(@Validated VideoCloudInfoQueryDto dto) {
-        List<VideoCloudInfoDto> result = null;
+        List<VideoCloudInfoDto> result = new ArrayList<>();
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        if(null == permissionInfo){
+            return JsonResult.ok(result);
+        }
+
         switch (dto.getType()) {
             case ElectromechanicalConstant.VIDEO_ROAD://道路监控
                 result = getVideoRoadInfo(ElectromechanicalConstant.MONITOR_RESOURCE_LANE_CACHE,
@@ -74,6 +86,27 @@ public class PcVideoCloudController {
                 result = new ArrayList<>();
                 break;
         }
+
+        // 所管辖路段编号
+        String sectionCode = permissionInfo.getSectionCode();
+        // 根据用户权限筛选路段
+        if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())
+                || ElectromechanicalConstantPC.PERMISSION_GLZX.equals(permissionInfo.getOrgLevel())){
+            if(!dto.getType().equals(ElectromechanicalConstant.VIDEO_SERVICE)) {
+                result = result.stream().filter(v -> {
+                    String[] split = sectionCode.split(",");
+                    boolean flag = false;
+                    for (String code : split) {
+                        if (code.equals(v.getSectionCode())) {
+                            flag = true;
+                            break;
+                        }
+                    }
+                    return flag;
+                }).collect(Collectors.toList());
+            }
+        }
+
         return JsonResult.ok(result);
     }
 
@@ -99,6 +132,8 @@ public class PcVideoCloudController {
             //新增 监控资源类型 和 监控资源状态
             dto.setCameraType(jsonData.getJSONObject(key).getString("cameraType"));
             dto.setStatus(jsonData.getJSONObject(key).getString("status"));
+            dto.setSectionCode(jsonData.getJSONObject(key).getString("sectionCode"));
+            dto.setSectionName(jsonData.getJSONObject(key).getString("sectionName"));
             return dto;
         }).collect(Collectors.toList());
         return list;
@@ -123,6 +158,8 @@ public class PcVideoCloudController {
             dto.setLatitude(jsonData.getJSONObject(key).getString(latitudeKry));
             dto.setLongitude(jsonData.getJSONObject(key).getString(longitudeKey));
             dto.setOrgName(jsonData.getJSONObject(key).getString(orgNameKey));
+            dto.setSectionCode(jsonData.getJSONObject(key).getString("sectionCode"));
+            dto.setSectionName(jsonData.getJSONObject(key).getString("sectionName"));
             return dto;
         }).collect(Collectors.toList());
         return list;
@@ -149,6 +186,8 @@ public class PcVideoCloudController {
             dto.setLongitude(jsonData.getJSONObject(key).getString(longitudeKey));
             dto.setOrgName(jsonData.getJSONObject(key).getString(orgNameKey));
             dto.setLenType(jsonData.getJSONObject(key).getString("lenType"));
+            dto.setSectionCode(jsonData.getJSONObject(key).getString("sectionCode"));
+            dto.setSectionName(jsonData.getJSONObject(key).getString("sectionName"));
             dto.setGrayStatus(2);
             // 判断没有监控图标置灰
             JSONObject jsonObject = tunnelData.getJSONObject(key);

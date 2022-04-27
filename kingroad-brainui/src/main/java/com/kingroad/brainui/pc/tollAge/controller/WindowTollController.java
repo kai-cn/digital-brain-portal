@@ -1,13 +1,23 @@
 package com.kingroad.brainui.pc.tollAge.controller;
 
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.constant.LaneTypeConstant;
+import com.kingroad.brainui.enums.PermissionEnum;
+import com.kingroad.brainui.enums.RescueTrackEnum;
+import com.kingroad.brainui.enums.TrafficIncidentEnum;
 import com.kingroad.brainui.pc.cacheEntity.basics.TollYdBdCache;
 import com.kingroad.brainui.pc.cacheEntity.toll.*;
+import com.kingroad.brainui.pc.cacheEntity.toll.gy.GYCacheTollInAndOutFlowRank;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.tollAge.dto.*;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import com.kuiren.auth.AuthContext;
+import com.kuiren.auth.User;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -28,9 +38,24 @@ public class WindowTollController {
     @Autowired
     private CacheUtil cacheUtil;
 
+    @Autowired
+    private PermissionService permissionService;
+
     @GetMapping("/stableData")
     @ApiOperation("获取固定的数据")
     public JsonResult<TollStableDto> stableData(String tollCode) {
+        TollStableDto tollStableDto = new TollStableDto();
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        // 缓存中获取不到权限中路段的信息
+        if(null == permissionInfo){
+            return JsonResult.ok(tollStableDto);
+        }
+
+        // 所管辖路段编号
+        String sectionCode = permissionInfo.getSectionCode();
+        if(StrUtil.isEmpty(sectionCode)){
+            return JsonResult.ok(tollStableDto);
+        }
         //通过传进来的收费站编码拿到收费站的昨日收费信息（拿到了）
         CacheTollYesterdayFee tollYesterdayFee = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollYesterdayFee.class);
         //通过传进来的收费站编码拿到前一周客货车车流量（拿到了）
@@ -38,7 +63,16 @@ public class WindowTollController {
         //通用收费站编码拿到该收费站的信息
         CacheTollInfo cacheTollInfo = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollInfo.class);
 
-        TollStableDto tollStableDto = new TollStableDto();
+        // 设置排名
+        if(ElectromechanicalConstantPC.PERMISSION_LW.equals(permissionInfo.getOrgLevel())
+                || ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())){
+            tollYesterdayFee.setRank(tollYesterdayFee.getRankJT());
+        } else if (ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())){
+            tollYesterdayFee.setRank(tollYesterdayFee.getRankGY());
+        } else {
+            tollYesterdayFee.setRank(tollYesterdayFee.getRankZX());
+        }
+
         tollStableDto.setTollName(cacheTollInfo.getTollgateName());
         tollStableDto.setOrgName(cacheTollInfo.getOrgName());
         tollStableDto.setCacheTollYesterdayFee(tollYesterdayFee);
@@ -69,6 +103,18 @@ public class WindowTollController {
     @GetMapping("/oftenFlushData")
     @ApiOperation("获取频繁刷新的数据")
     public JsonResult<TollOftenFlushDataDto> getTollOftenFlushData(String tollCode) {
+        TollOftenFlushDataDto tollOftenFlushDataDto = new TollOftenFlushDataDto();
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        // 缓存中获取不到权限中路段的信息
+        if(null == permissionInfo){
+            return JsonResult.ok(tollOftenFlushDataDto);
+        }
+        // 所管辖路段编号
+        String sectionCode = permissionInfo.getSectionCode();
+        if(StrUtil.isEmpty(sectionCode)){
+            log.info("机构编码:{}", permissionInfo.getOrgCode());
+            return JsonResult.ok(tollOftenFlushDataDto);
+        }
 
         //获取收费站车道车流量
         JSONObject jsonByHash = cacheUtil.getJsonByHash("CACHE_TOLL_LANE_FLOW" + new SimpleDateFormat("yyyyMMdd").format(new Date()) + ":CACHE_TOLL_LANE_FLOW_" + tollCode);
@@ -77,17 +123,21 @@ public class WindowTollController {
         List<TollLaneDto> fixLanes = RedisCacheConvertUtils.getCacheListByKey(tollCode, TollLaneDto.class);
         //获取收费站详细信息
         CacheTollInfo tollInfo = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollInfo.class);
-        //获取收费站车流量排名
-        CacheTollInAndOutFlowRank carFlowRank = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollInAndOutFlowRank.class);
+        CacheTollInAndOutFlowRank carFlowRankCache;
+        if(ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())
+                || ElectromechanicalConstantPC.PERMISSION_LW.equals(permissionInfo.getOrgLevel())){
+            //获取收费站车流量排名
+            carFlowRankCache = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollInAndOutFlowRank.class);
+        } else {
+            GYCacheTollInAndOutFlowRank cache = RedisCacheConvertUtils.getCacheByKey(tollCode, GYCacheTollInAndOutFlowRank.class);
+            carFlowRankCache = this.getTollInAndOutFlowRank(permissionInfo.getOrgLevel(), cache);
+        }
+
         //获取收费站拥堵信息
         Map<String, TollYdBdCache> ydBdCacheMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
         //获取收费站当日出入口车流量
-
         JSONObject dayFlow = cacheUtil.getJsonByHash("CACHE_TOLL_ACTUAL_INANDOUT_FLOW" + new SimpleDateFormat("yyyyMMdd").format(new Date()) + ":CACHE_TOLL_ACTUAL_INANDOUT_FLOW_" + tollCode);
         TollDayFlowDto tollDayFlowDto = dayFlow.toJavaObject(TollDayFlowDto.class);
-
-
-        TollOftenFlushDataDto tollOftenFlushDataDto = new TollOftenFlushDataDto();
 
         //缓存中土建车道为的车道状态为-1，但是土建车道的封闭状态默认为开启，用-1前端无法判断，我们需要手动给状态赋值
 //        String[] arr = {"0", "1"};
@@ -147,8 +197,8 @@ public class WindowTollController {
         tollOftenFlushDataDto.setMtcLaneNumber(MTCNumber);
         tollOftenFlushDataDto.setInFlow(Integer.parseInt(Optional.ofNullable(tollDayFlowDto.getInCarFlow()).orElse("0")));
         tollOftenFlushDataDto.setOutFlow(Integer.parseInt(Optional.ofNullable(tollDayFlowDto.getOutCarFlow()).orElse("0")));
-        tollOftenFlushDataDto.setInFlowRank(Optional.ofNullable(carFlowRank.getInCarFlowRank()).orElse("292"));
-        tollOftenFlushDataDto.setOutFlowRank(Optional.ofNullable(carFlowRank.getOutCarFlowRank()).orElse("292"));
+        tollOftenFlushDataDto.setInFlowRank(Optional.ofNullable(carFlowRankCache.getInCarFlowRank()).orElse("292"));
+        tollOftenFlushDataDto.setOutFlowRank(Optional.ofNullable(carFlowRankCache.getOutCarFlowRank()).orElse("292"));
         //设置拥堵类型，根据缓存中的拥堵指数进行判断
         if (ydBdCacheMap.size() != 0) {
             for (String key : ydBdCacheMap.keySet()) {
@@ -181,5 +231,33 @@ public class WindowTollController {
             tollOftenFlushDataDto.setLength("");
         }
         return JsonResult.ok(tollOftenFlushDataDto);
+    }
+
+
+    /**
+     * 获取收费站出入口流量
+     * @param orgLevel 层级
+     */
+    private CacheTollInAndOutFlowRank getTollInAndOutFlowRank(String orgLevel, GYCacheTollInAndOutFlowRank carFlowRankCache){
+        CacheTollInAndOutFlowRank carFlowRank = new CacheTollInAndOutFlowRank();
+        switch (orgLevel){
+            case ElectromechanicalConstantPC.PERMISSION_LW:
+            case ElectromechanicalConstantPC.PERMISSION_JT:
+                carFlowRank.setOutCarFlowRank(Optional.ofNullable(carFlowRankCache.getOutCarFlowRankJT()).orElse("292"));
+                carFlowRank.setInCarFlowRank(Optional.ofNullable(carFlowRankCache.getInCarFlowRankJT()).orElse("292"));
+                break;
+            case ElectromechanicalConstantPC.PERMISSION_GY:
+                carFlowRank.setOutCarFlowRank(Optional.ofNullable(carFlowRankCache.getOutCarFlowRankGY()).orElse("292"));
+                carFlowRank.setInCarFlowRank(Optional.ofNullable(carFlowRankCache.getInCarFlowRankGY()).orElse("292"));
+                break;
+            case ElectromechanicalConstantPC.PERMISSION_GLZX:
+                carFlowRank.setOutCarFlowRank(Optional.ofNullable(carFlowRankCache.getOutCarFlowRankZX()).orElse("292"));
+                carFlowRank.setInCarFlowRank(Optional.ofNullable(carFlowRankCache.getInCarFlowRankZX()).orElse("292"));
+                break;
+            default:
+                carFlowRank.setInCarFlowRank("292");
+                carFlowRank.setOutCarFlowRank("292");
+        }
+        return carFlowRank;
     }
 }

@@ -30,4 +30,16 @@ public class CacheTollYesterdayFee {
     @ApiModelProperty("昨日总收入排名")
     @RedisCacheField(value = "rank",type = RedisCacheFieldTypeEnum.FIELD)
     private String rank;
+
+    @ApiModelProperty("集团排名")
+    @RedisCacheField(value = "rank_JT",type = RedisCacheFieldTypeEnum.FIELD)
+    private String rankJT;
+
+    @ApiModelProperty("赣粤排名")
+    @RedisCacheField(value = "rank_GY",type = RedisCacheFieldTypeEnum.FIELD)
+    private String rankGY;
+
+    @ApiModelProperty("管理中心排名")
+    @RedisCacheField(value = "rank_ZX",type = RedisCacheFieldTypeEnum.FIELD)
+    private String rankZX;
 }

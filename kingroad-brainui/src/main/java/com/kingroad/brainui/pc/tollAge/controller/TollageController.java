@@ -1,17 +1,21 @@
 package com.kingroad.brainui.pc.tollAge.controller;
 
+import cn.hutool.core.date.DateField;
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.google.common.collect.Lists;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
+import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.pc.tollAge.dto.MonthTollFlowDetailDto;
 import com.kingroad.brainui.pc.tollAge.dto.TodayTollFlowDetailDto;
 import com.kingroad.brainui.pc.tollAge.dto.TodayTollFlowSummaryDto;
 import com.kingroad.brainui.pc.tollAge.dto.YearTollFlowDetailDto;
-import com.kingroad.brainui.resultutils.JsonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -31,15 +35,13 @@ import java.util.*;
 public class TollageController {
     @Autowired
     private CacheUtil cache;
+
     @Autowired
     private PermissionService permissionService;
 
     @GetMapping("queryTodayTollFlowDetail")
     @ApiOperation("当日出入口总流量")
     public JsonResult<TodayTollFlowDetailDto> queryTodayTollFlowDetail() {
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        String orgCode = permissionInfo.getOrgCode();
-
         TodayTollFlowDetailDto result = new TodayTollFlowDetailDto();
         List<Integer> todayDayTollFlow = Lists.newArrayList();
         List<Integer> yesterdayTollFlow = Lists.newArrayList();
@@ -47,54 +49,78 @@ public class TollageController {
         List<String> compareLastDay = Lists.newArrayList();
         List<String> compareLastYear = Lists.newArrayList();
         List<String> time = Lists.newArrayList();
-        JSONObject dailyCacheJson = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + orgCode, "DAILY_CACHE")).orElse(new JSONObject());
+
+        // 获取用户权限信息
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        if(null == permissionInfo){
+            return JsonResult.ok(result);
+        }
+
+        JSONObject dailyCacheJson;
+        if(ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())
+                || ElectromechanicalConstantPC.PERMISSION_LW.equals(permissionInfo.getOrgLevel())){
+            dailyCacheJson = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "DAILY_CACHE")).orElse(new JSONObject());
+        } else {
+            dailyCacheJson = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + "_" + permissionInfo.getOrgCode(), "DAILY_CACHE")).orElse(new JSONObject());
+        }
 
         String dayPercent = dailyCacheJson.getString("dayPercent");
         Integer lastDayFlow = dailyCacheJson.getInteger("lastDayFlow");
         JSONArray hourFlows = dailyCacheJson.getJSONArray("hourFlows");
-        hourFlows.stream().forEach(hourFlow -> {
+        if(null != hourFlows){
+            hourFlows.stream().forEach(hourFlow -> {
+                Integer todayDayTollFlowByTime = ((JSONObject) hourFlow).getInteger("todayFlow") == null ? 0 : ((JSONObject) hourFlow).getInteger("todayFlow");
+                Integer yesterdayTollFlowByTime = ((JSONObject) hourFlow).getInteger("lastDayFlow") == null ? 0 : ((JSONObject) hourFlow).getInteger("lastDayFlow");
+                Integer lastYearOfTodayByTime = ((JSONObject) hourFlow).getInteger("lastYearFlow") == null ? 0 : ((JSONObject) hourFlow).getInteger("lastYearFlow");
+                String hour = ((JSONObject) hourFlow).getString("hour");
 
-            Integer todayDayTollFlowByTime = ((JSONObject) hourFlow).getInteger("todayFlow") == null ? 0 : ((JSONObject) hourFlow).getInteger("todayFlow");
-            Integer yesterdayTollFlowByTime = ((JSONObject) hourFlow).getInteger("lastDayFlow") == null ? 0 : ((JSONObject) hourFlow).getInteger("lastDayFlow");
-            Integer lastYearOfTodayByTime = ((JSONObject) hourFlow).getInteger("lastYearFlow") == null ? 0 : ((JSONObject) hourFlow).getInteger("lastYearFlow");
-            String hour = ((JSONObject) hourFlow).getString("hour");
+                if (todayDayTollFlowByTime != 0 || hour.equals("00:00")){
+                    todayDayTollFlow.add(todayDayTollFlowByTime);
+                }
+                yesterdayTollFlow.add(yesterdayTollFlowByTime);
+                lastYearOfToday.add(lastYearOfTodayByTime);
+                /*环比*/
+                compareLastDay.add(getCompare(todayDayTollFlowByTime, yesterdayTollFlowByTime));
+                /*同比*/
+                compareLastYear.add(getCompare(todayDayTollFlowByTime, lastYearOfTodayByTime));
+                time.add(hour);
 
-            if (todayDayTollFlowByTime != 0 || hour.equals("00:00")){
-                todayDayTollFlow.add(todayDayTollFlowByTime);
-            }
-            yesterdayTollFlow.add(yesterdayTollFlowByTime);
-            lastYearOfToday.add(lastYearOfTodayByTime);
-            /*环比*/
-            compareLastDay.add(getCompare(todayDayTollFlowByTime, yesterdayTollFlowByTime));
-            /*同比*/
-            compareLastYear.add(getCompare(todayDayTollFlowByTime, lastYearOfTodayByTime));
-            time.add(hour);
+            });
+        }
 
-        });
         result.setTodayDayTollFlow(todayDayTollFlow);
         result.setYesterdayTollFlow(yesterdayTollFlow);
         result.setLastYearOfToday(lastYearOfToday);
         result.setCompareLastDay(compareLastDay);
         result.setCompareLastYear(compareLastYear);
-        result.setDayPercent(dayPercent);
-        result.setLastDayFlow(lastDayFlow);
-        result.setTime(time.subList(0,time.size()-1));
+        result.setDayPercent(dayPercent == null ? "0" : dayPercent);
+        result.setLastDayFlow(lastDayFlow == null ? 0 : lastDayFlow);
+        result.setTime(time.size() == 0 ? time : time.subList(0,time.size()-1));
         return JsonResult.ok(result);
     }
 
     @GetMapping("queryYearTollFlowDetail")
     @ApiOperation("本年出入口总流量")
     public JsonResult<YearTollFlowDetailDto> queryYearTollFlowDetail() {
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        String orgCode = permissionInfo.getOrgCode();
-
         YearTollFlowDetailDto result = new YearTollFlowDetailDto();
         List<Integer> currentYearTollFlow = Lists.newLinkedList();
         List<Integer> lastYearTollFlow = Lists.newLinkedList();
         List<String> time = Lists.newArrayList();
         String[] months = {"01","02","03","04","05","06","07","08","09","10","11","12"};
 
-        JSONArray yearlyCacheJsonArray = Optional.ofNullable(cache.getJsonArrByHashCache(ElectromechanicalConstant.FLOW_CACHE + orgCode, "YEARLY_CACHE")).orElse(new JSONArray());
+        // 获取用户权限信息
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        if(null == permissionInfo){
+            return JsonResult.ok(result);
+        }
+
+        JSONArray yearlyCacheJsonArray;
+        if(ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())
+                || ElectromechanicalConstantPC.PERMISSION_LW.equals(permissionInfo.getOrgLevel())){
+             yearlyCacheJsonArray = Optional.ofNullable(cache.getJsonArrByHashCache(ElectromechanicalConstant.FLOW_CACHE, "YEARLY_CACHE")).orElse(new JSONArray());
+        } else {
+            yearlyCacheJsonArray = Optional.ofNullable(cache.getJsonArrByHashCache(ElectromechanicalConstant.FLOW_CACHE + "_" + permissionInfo.getOrgCode(), "YEARLY_CACHE")).orElse(new JSONArray());
+        }
 
         for (int i=0; i<12; i++) {
             time.add(months[i]+"月");
@@ -124,15 +150,18 @@ public class TollageController {
     @GetMapping("queryMonthTollFlowDetail")
     @ApiOperation("本月出入口总流量(31日)")
     public JsonResult<MonthTollFlowDetailDto> queryMonthTollFlowDetail() {
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        String orgCode = permissionInfo.getOrgCode();
-
         MonthTollFlowDetailDto result = new MonthTollFlowDetailDto();
         List<Integer> currentMonthTollFlow = Lists.newArrayList();
         List<Integer> lastMonthTollFlow = Lists.newArrayList();
         List<Integer> lastYearOfMonthTollFlow = Lists.newArrayList();
         List<String> compareLastMonth = Lists.newArrayList();
         List<String> compareLastYear = Lists.newArrayList();
+
+        // 获取用户权限信息
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        if(null == permissionInfo){
+            return JsonResult.ok(result);
+        }
 
         List<String> time = Lists.newArrayList();
         for (int i=1; i<=31; i++){
@@ -141,7 +170,14 @@ public class TollageController {
         Integer lastMonthTotal;
         String monthTotalPercent;
 
-        JSONObject monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + orgCode, "MONTHLY_CACHE")).orElse(new JSONObject());
+        JSONObject monthlyCache;
+        if(ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())
+                || ElectromechanicalConstantPC.PERMISSION_LW.equals(permissionInfo.getOrgLevel())){
+            monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "MONTHLY_CACHE")).orElse(new JSONObject());
+        } else {
+            monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + "_" + permissionInfo.getOrgCode(), "MONTHLY_CACHE")).orElse(new JSONObject());
+        }
+
         monthTotalPercent = monthlyCache.getString("monthTotalPercent");
         lastMonthTotal = monthlyCache.getInteger("lastMonthTotal");
         long monthAverage = monthlyCache.getLongValue("monthAverage");
@@ -150,29 +186,32 @@ public class TollageController {
 
         // 获取上月总天数
         int lastMonthDays = getDayOfMonth(-1);
-        jsonArray.stream().forEach(item -> {
-            Integer currentMonthTollFlowByTime = ((JSONObject) item).getInteger("currentFlow") == null ? 0 : ((JSONObject) item).getInteger("currentFlow");
-            Integer lastMonthTollFlowByTime = ((JSONObject) item).getInteger("lastFlow") == null ? 0 : ((JSONObject) item).getInteger("lastFlow");
-            Integer lastYearOfMonthTollFlowByTime = ((JSONObject) item).getInteger("lastYearFlow") == null ? 0 : ((JSONObject) item).getInteger("lastYearFlow");
-            String day = ((JSONObject) item).getString("day");
-            currentMonthTollFlow.add(currentMonthTollFlowByTime);
-            if(lastMonthTollFlow.size() < lastMonthDays){
-                lastMonthTollFlow.add(lastMonthTollFlowByTime);
-            }
-            lastYearOfMonthTollFlow.add(lastYearOfMonthTollFlowByTime);
-            /*环比*/
-            compareLastMonth.add(getCompare(currentMonthTollFlowByTime, lastMonthTollFlowByTime));
-            /*同比*/
-            compareLastYear.add(getCompare(currentMonthTollFlowByTime, lastYearOfMonthTollFlowByTime));
-        });
+        if(null != jsonArray){
+            jsonArray.stream().forEach(item -> {
+                Integer currentMonthTollFlowByTime = ((JSONObject) item).getInteger("currentFlow") == null ? 0 : ((JSONObject) item).getInteger("currentFlow");
+                Integer lastMonthTollFlowByTime = ((JSONObject) item).getInteger("lastFlow") == null ? 0 : ((JSONObject) item).getInteger("lastFlow");
+                Integer lastYearOfMonthTollFlowByTime = ((JSONObject) item).getInteger("lastYearFlow") == null ? 0 : ((JSONObject) item).getInteger("lastYearFlow");
+                String day = ((JSONObject) item).getString("day");
+                currentMonthTollFlow.add(currentMonthTollFlowByTime);
+                if(lastMonthTollFlow.size() < lastMonthDays){
+                    lastMonthTollFlow.add(lastMonthTollFlowByTime);
+                }
+                lastYearOfMonthTollFlow.add(lastYearOfMonthTollFlowByTime);
+                /*环比*/
+                compareLastMonth.add(getCompare(currentMonthTollFlowByTime, lastMonthTollFlowByTime));
+                /*同比*/
+                compareLastYear.add(getCompare(currentMonthTollFlowByTime, lastYearOfMonthTollFlowByTime));
+            });
+        }
+
         result.setCurrentMonthTollFlow(currentMonthTollFlow);
         result.setLastMonthTollFlow(lastMonthTollFlow);
         result.setLastYearOfMonthTollFlow(lastYearOfMonthTollFlow);
         result.setCompareLastMonth(compareLastMonth);
         result.setCompareLastYear(compareLastYear);
         result.setTime(time);
-        result.setLastMonthTotal(lastMonthTotal);
-        result.setMonthTotalPercent(monthTotalPercent);
+        result.setLastMonthTotal(lastMonthTotal == null ? 0 : lastMonthTotal);
+        result.setMonthTotalPercent(monthTotalPercent == null ? "0" : monthTotalPercent);
         result.setMonthAverage(new DecimalFormat("#######0.00").format(new BigDecimal(monthAverage).divide(new BigDecimal(10000))));
         result.setYearAverage(new DecimalFormat("#######0.00").format(new BigDecimal(yearAverage).divide(new BigDecimal(10000))));
         return JsonResult.ok(result);
@@ -181,9 +220,6 @@ public class TollageController {
     @GetMapping("queryThisMonthTollFlowDetail")
     @ApiOperation("本月出入口总流量(当月)")
     public JsonResult<MonthTollFlowDetailDto> queryThisMonthTollFlowDetail() {
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        String orgCode = permissionInfo.getOrgCode();
-
         MonthTollFlowDetailDto result = new MonthTollFlowDetailDto();
         List<Integer> currentMonthTollFlow = Lists.newArrayList();
         List<Integer> lastMonthTollFlow = Lists.newArrayList();
@@ -191,39 +227,52 @@ public class TollageController {
         List<String> compareLastMonth = Lists.newArrayList();
         List<String> compareLastYear = Lists.newArrayList();
 
+        // 获取用户权限信息
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        if(null == permissionInfo){
+            return JsonResult.ok(result);
+        }
+
         List<String> time = Lists.newArrayList();
         for (int i=1; i<=getDayOfMonth(0); i++){
             time.add(i+"");
         }
-        Integer lastMonthTotal;
-        String monthTotalPercent;
+        JSONObject monthlyCache;
+        if(ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())
+                || ElectromechanicalConstantPC.PERMISSION_LW.equals(permissionInfo.getOrgLevel())){
+            monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "MONTHLY_CACHE")).orElse(new JSONObject());
+        } else {
+            monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + "_" + permissionInfo.getOrgCode(), "MONTHLY_CACHE")).orElse(new JSONObject());
+        }
 
-        JSONObject monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + orgCode, "MONTHLY_CACHE")).orElse(new JSONObject());
-        monthTotalPercent = monthlyCache.getString("monthTotalPercent");
-        lastMonthTotal = monthlyCache.getInteger("lastMonthTotal");
+        String monthTotalPercent = monthlyCache.getString("monthTotalPercent");
+        Integer lastMonthTotal = monthlyCache.getInteger("lastMonthTotal");
         JSONArray jsonArray = monthlyCache.getJSONArray("dayFlows");
 
-        jsonArray.stream().forEach(item -> {
-            Integer currentMonthTollFlowByTime = ((JSONObject) item).getInteger("currentFlow") == null ? 0 : ((JSONObject) item).getInteger("currentFlow");
-            Integer lastMonthTollFlowByTime = ((JSONObject) item).getInteger("lastFlow") == null ? 0 : ((JSONObject) item).getInteger("lastFlow");
-            Integer lastYearOfMonthTollFlowByTime = ((JSONObject) item).getInteger("lastYearFlow") == null ? 0 : ((JSONObject) item).getInteger("lastYearFlow");
-            String day = ((JSONObject) item).getString("day");
-            currentMonthTollFlow.add(currentMonthTollFlowByTime);
-            lastMonthTollFlow.add(lastMonthTollFlowByTime);
-            lastYearOfMonthTollFlow.add(lastYearOfMonthTollFlowByTime);
-            /*环比*/
-            compareLastMonth.add(getCompare(currentMonthTollFlowByTime, lastMonthTollFlowByTime));
-            /*同比*/
-            compareLastYear.add(getCompare(currentMonthTollFlowByTime, lastYearOfMonthTollFlowByTime));
-        });
+        if(null != jsonArray){
+            jsonArray.stream().forEach(item -> {
+                Integer currentMonthTollFlowByTime = ((JSONObject) item).getInteger("currentFlow") == null ? 0 : ((JSONObject) item).getInteger("currentFlow");
+                Integer lastMonthTollFlowByTime = ((JSONObject) item).getInteger("lastFlow") == null ? 0 : ((JSONObject) item).getInteger("lastFlow");
+                Integer lastYearOfMonthTollFlowByTime = ((JSONObject) item).getInteger("lastYearFlow") == null ? 0 : ((JSONObject) item).getInteger("lastYearFlow");
+                String day = ((JSONObject) item).getString("day");
+                currentMonthTollFlow.add(currentMonthTollFlowByTime);
+                lastMonthTollFlow.add(lastMonthTollFlowByTime);
+                lastYearOfMonthTollFlow.add(lastYearOfMonthTollFlowByTime);
+                /*环比*/
+                compareLastMonth.add(getCompare(currentMonthTollFlowByTime, lastMonthTollFlowByTime));
+                /*同比*/
+                compareLastYear.add(getCompare(currentMonthTollFlowByTime, lastYearOfMonthTollFlowByTime));
+            });
+        }
+
         result.setCurrentMonthTollFlow(currentMonthTollFlow);
         result.setLastMonthTollFlow(lastMonthTollFlow);
         result.setLastYearOfMonthTollFlow(lastYearOfMonthTollFlow);
         result.setCompareLastMonth(compareLastMonth);
         result.setCompareLastYear(compareLastYear);
         result.setTime(time);
-        result.setLastMonthTotal(lastMonthTotal);
-        result.setMonthTotalPercent(monthTotalPercent);
+        result.setLastMonthTotal(lastMonthTotal == null ? 0 : lastMonthTotal);
+        result.setMonthTotalPercent(monthTotalPercent == null ? "0" : monthTotalPercent);
 
         return JsonResult.ok(result);
     }
@@ -237,7 +286,7 @@ public class TollageController {
         TodayTollFlowSummaryDto result = new TodayTollFlowSummaryDto();
         List<Integer> todayDayTollFlow = Lists.newArrayList();
         List<String> time = Lists.newArrayList();
-        JSONObject dailyCacheJson = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + orgCode, "DAILY_CACHE")).orElse(new JSONObject());
+        JSONObject dailyCacheJson = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + "_" + orgCode, "DAILY_CACHE")).orElse(new JSONObject());
 
         JSONArray hourFlows = dailyCacheJson.getJSONArray("hourFlows");
         hourFlows.stream().forEach(hourFlow -> {

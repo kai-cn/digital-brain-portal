@@ -6,12 +6,27 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.google.common.collect.Lists;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.pc.bigScreen.dto.FlowCacheDaliy;
+import com.kingroad.brainui.pc.bigScreen.dto.FlowCacheDto;
+import com.kingroad.brainui.pc.bigScreen.dto.FlowCacheMonthly;
+import com.kingroad.brainui.pc.bigScreen.dto.FlowCacheYearly;
+import com.kingroad.brainui.pc.cacheEntity.basics.CarFlowCache;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.inside.DayFlowsDto;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.inside.HourFlowDto;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.inside.YearFlowDto;
 import com.kingroad.brainui.pc.cacheEntity.toll.*;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.tollAge.dto.*;
+import com.kingroad.brainui.utils.ReflectBeanUtil;
+import com.kuiren.auth.AuthContext;
+import com.kuiren.auth.User;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,6 +41,7 @@ import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 
+@Slf4j
 @Api(tags = "主屏收费站")
 @RestController
 @RequestMapping("pc/screenToll")
@@ -34,10 +50,25 @@ public class ScreenTollController {
     @Autowired
     private CacheUtil cacheUtil;
 
+    @Autowired
+    private PermissionService permissionService;
+
     @GetMapping("/tollScreenData")
     @ApiOperation("收费站屏幕数据")
     public JsonResult<TollScreenDataDto> selectScreenTollData() {
-
+        TollScreenDataDto tollScreenDataDto = new TollScreenDataDto();
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        // 缓存中获取不到权限中路段的信息
+        if(null == permissionInfo){
+            log.info("缓存中不存在信息！！");
+            return JsonResult.ok(tollScreenDataDto);
+        }
+        // 所管辖路段编号
+        String sectionCode = permissionInfo.getSectionCode();
+        if(StrUtil.isEmpty(sectionCode)){
+            log.info("管辖路段编码不存在！");
+            return JsonResult.ok(tollScreenDataDto);
+        }
 
         //收费站封闭信息，用作统计收费站属于正常；出入口封闭；出口封闭入口封闭(有了)
         Map<String, CacheTollageCloseTotal> tollageCloseMap = RedisCacheConvertUtils.getCacheToMap(CacheTollageCloseTotal.class);
@@ -47,6 +78,23 @@ public class ScreenTollController {
         Map<String, CacheTollInfo> tollInfoMap = RedisCacheConvertUtils.getCacheToMap(CacheTollInfo.class);
         //收费站基础信息（有了）
         Map<String, TollStateCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(TollStateCache.class);
+        // 将收费站数据根据路段编号权限过滤
+        if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())
+                || ElectromechanicalConstantPC.PERMISSION_GLZX.equals(permissionInfo.getOrgLevel())){
+            cacheToMap = cacheToMap.entrySet().stream().filter(v -> {
+                TollStateCache tollStateCache = v.getValue();
+                String[] split = sectionCode.split(",");
+                boolean flag = false;
+                for (String code : split) {
+                    if (code.equals(tollStateCache.getSectionCode())) {
+                        flag = true;
+                        break;
+                    }
+                }
+                return flag;
+            }).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        }
+
         //收费站拥堵信息(有了)
         Map<String, TollYdBdCache> YDMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
         //收费站流量（有了），用作计算每个收费站车流量排名
@@ -125,7 +173,14 @@ public class ScreenTollController {
             tollScreenInfoDto.setTollCode(tollCache.getTollCode());
             tollScreenInfoDto.setTollName(tollCache.getTollName());
             //从收费站昨日收费缓存中拿到收费金额排名并设置
-            tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRank());
+            if(ElectromechanicalConstantPC.PERMISSION_LW.equals(permissionInfo.getOrgLevel())
+                    || ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())){
+                tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankJT());
+            } else if (ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())){
+                tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankGY());
+            } else {
+                tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankZX());
+            }
 
             //判断收费站是否为春运保障收费站，从春运保障中拿到则为是，反之为否
             if (focusToll.containsKey(cacheToMap.get(key).getTollCode())) {
@@ -135,7 +190,6 @@ public class ScreenTollController {
             list.add(tollScreenInfoDto);
         }
 
-        TollScreenDataDto tollScreenDataDto = new TollScreenDataDto();
         tollScreenDataDto.setTollList(list);
         tollScreenDataDto.setCloseNumber(String.valueOf(closeCount));
         tollScreenDataDto.setYdNumber(String.valueOf(YDMap.size()));
@@ -327,7 +381,24 @@ public class ScreenTollController {
     @GetMapping("/detailsFee")
     @ApiOperation("收费业务详情")
     public JsonResult<DetailsFeeDto> getDetailsFee() {
-        CacheCurrentMonthActualCharge cacheCurrentMonthActualCharge = RedisCacheConvertUtils.getCache(CacheCurrentMonthActualCharge.class);
+        DetailsFeeDto detailsFeeDto = new DetailsFeeDto();
+        // 获取权限数据
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        if(null == permissionInfo){
+            return JsonResult.ok(detailsFeeDto);
+        }
+        CacheCurrentMonthActualCharge cacheCurrentMonthActualCharge;
+        CacheCurrentYearActualCharge cacheCurrentYearActualCharge;
+        if(ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())
+                || ElectromechanicalConstantPC.PERMISSION_LW.equals(permissionInfo.getOrgLevel())){
+            //获取收费站车流量排名
+            cacheCurrentMonthActualCharge = RedisCacheConvertUtils.getCache(CacheCurrentMonthActualCharge.class);
+            cacheCurrentYearActualCharge = RedisCacheConvertUtils.getCache(CacheCurrentYearActualCharge.class);
+        } else {
+            cacheCurrentMonthActualCharge = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheCurrentMonthActualCharge.class), "_" + permissionInfo.getOrgCode());
+            cacheCurrentYearActualCharge = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheCurrentYearActualCharge.class), "_" + permissionInfo.getOrgCode());
+        }
+
         cacheCurrentMonthActualCharge.getLastYearMonthCharge()
                 .sort((o1, o2) -> Integer.parseInt(o1.getDay().substring(0, o1.getDay().length() - 1)) - Integer.parseInt(o2.getDay().substring(0, o2.getDay().length() - 1)));
 
@@ -338,7 +409,7 @@ public class ScreenTollController {
         cacheCurrentMonthActualCharge.getLastYearLastMonthCharge().sort(Comparator.comparing(x -> Integer.valueOf(x.getDay().replace("日",""))));
         cacheCurrentMonthActualCharge.getLastYearNextMonthCharge().sort(Comparator.comparing(x -> Integer.valueOf(x.getDay().replace("日",""))));
 
-        CacheCurrentYearActualCharge cacheCurrentYearActualCharge = RedisCacheConvertUtils.getCache(CacheCurrentYearActualCharge.class);
+
 
         cacheCurrentYearActualCharge.getLastYearMonthCharge()
                 .sort((o1, o2) -> Integer.parseInt(o1.getMonth().substring(0, o1.getMonth().length() - 1)) - Integer.parseInt(o2.getMonth().substring(0, o2.getMonth().length() - 1)));
@@ -351,7 +422,6 @@ public class ScreenTollController {
         if(instance.get(Calendar.MONTH)+1 == size){
             cacheCurrentYearActualCharge.getCurrentYearMonthCharge().remove(size-1);
         }
-        DetailsFeeDto detailsFeeDto = new DetailsFeeDto();
 
         /* 测试数据 */
         /*cacheCurrentMonthActualCharge.setCurrentYearLastMonthCharge(getList(-1));
@@ -381,5 +451,4 @@ public class ScreenTollController {
         int day=aCalendar.getActualMaximum(Calendar.DAY_OF_MONTH);
         return day;
     }
-
 }

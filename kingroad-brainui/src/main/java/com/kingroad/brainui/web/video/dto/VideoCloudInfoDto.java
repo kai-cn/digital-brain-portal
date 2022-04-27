@@ -37,4 +37,11 @@ public class VideoCloudInfoDto {
 
 	@ApiModelProperty("置灰状态 1：是 2: 否")
 	private Integer grayStatus;
+
+	@ApiModelProperty("路段编号")
+	private String sectionCode;
+
+	@ApiModelProperty("路段名称")
+	private String sectionName;
+
 }

@@ -30,7 +30,10 @@ public class PermissionServiceImpl implements PermissionService {
             throw new BusinessException("用户不存在");
         }
         // 获取权限信息
-        Map<String, PermissionDto> cacheToMap = RedisCacheConvertUtils.getCacheToMap(PermissionDto.class);
-        return cacheToMap.get(user.getSqOrgId());
+        PermissionDto permissionDto = new PermissionDto();
+        permissionDto.setOrgCode(user.getAuthOrgId());
+        permissionDto.setOrgLevel(user.getOrgLevel());
+        permissionDto.setSectionCode(user.getSectionCode());
+        return permissionDto;
     }
 }
