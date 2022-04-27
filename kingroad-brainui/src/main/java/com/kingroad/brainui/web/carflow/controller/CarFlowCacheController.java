@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 import cn.hutool.core.date.DateUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
@@ -68,12 +69,7 @@ public class CarFlowCacheController {
 		}
 
 		String sectionCode = permissionInfo.getSectionCode();
-		if(ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())
-				|| ElectromechanicalConstantPC.PERMISSION_LW.equals(permissionInfo.getOrgLevel())){
-			result = this.getJTAndLWCarFlow();
-		} else {
-			result = this.getGYAndGLZXCarFlow(sectionCode);
-		}
+		result = this.getCarFlow(sectionCode);
 
 		// 没进行权限区分
 //		JSONObject abJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_AB_VEHICLE);
@@ -222,11 +218,7 @@ public class CarFlowCacheController {
 	}
 
 
-	/**
-	 * 集团获取车流量
-	 * @return
-	 */
-	public CarFlowResultDto getJTAndLWCarFlow(){
+	public CarFlowResultDto getCarFlow(){
 		JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CAR_FLOW_ALL_HASH_CACHE_KEY);
 		BigDecimal startFlow = new BigDecimal(0);
 		CarFlowResultDto result;
@@ -248,10 +240,10 @@ public class CarFlowCacheController {
 	}
 
 	/**
-	 * 赣粤或管理中心的车流
+	 * 获取车流
 	 * @return
 	 */
-	public CarFlowResultDto getGYAndGLZXCarFlow(String sectionCode){
+	public CarFlowResultDto getCarFlow(String sectionCode){
 		JSONObject jsonObject = cache.getJsonByHash(ElectromechanicalConstant.CAR_FLOW_ALL_HASH_CACHE_KEY);
 		String yearMonthDay = DateUtil.format(new Date(), ServiceAreaConstant.YYYY_MM_DD);
 		BigDecimal startFlow = new BigDecimal(0);
@@ -262,15 +254,15 @@ public class CarFlowCacheController {
 		BigDecimal curServFlow = new BigDecimal(0);
 		CarFlowResultDto result = new CarFlowResultDto();
 		for (String code : split) {
-			JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CAR_FLOW_ALL_HASH_CACHE_KEY + "_" + code + "_" + yearMonthDay);
-			JSONObject flowJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_CAR_FLOW + "_" + code + "_" + yearMonthDay);
+			JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CAR_FLOW_ALL_HASH_CACHE_KEY + yearMonthDay + ":" + ElectromechanicalConstant.CAR_FLOW_ALL_HASH_CACHE_KEY + "_" + code + "_" + yearMonthDay);
+			JSONObject flowJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_CAR_FLOW + yearMonthDay + ":" + ElectromechanicalConstant.CACHE_CAR_FLOW + "_" + code + "_" + yearMonthDay);
 			if (null != json && !json.isEmpty()) {
-				curPassFlow = curPassFlow.add(json.getBigDecimal("cur_pass_flow"));
-				curServFlow = curServFlow.add(json.getBigDecimal("cur_serv_flow"));
+				curPassFlow = curPassFlow.add(Optional.ofNullable(json.getBigDecimal("day_pass_flow")).orElse(startFlow));
+				curServFlow = curServFlow.add(Optional.ofNullable(json.getBigDecimal("cur_pass_flow")).orElse(startFlow));
 			}
 			if (null != flowJson && !flowJson.isEmpty()) {
-				inCarFlow = inCarFlow.add(flowJson.getBigDecimal("in_car_flow"));
-				outCarFlow = outCarFlow.add(flowJson.getBigDecimal("out_car_flow"));
+				inCarFlow = inCarFlow.add(Optional.ofNullable(flowJson.getBigDecimal("in_car_flow")).orElse(startFlow));
+				outCarFlow = outCarFlow.add(Optional.ofNullable(flowJson.getBigDecimal("out_car_flow")).orElse(startFlow));
 			}
 		}
 
@@ -279,6 +271,15 @@ public class CarFlowCacheController {
 		result.setCurPassFlow(curPassFlow);
 		result.setCurServFlow(curServFlow);
 		result.setServiceFlowCapacity(jsonObject.getBigDecimal("serviceFlowCapacity"));
+
+		JSONObject abJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_AB_VEHICLE);
+		AbNormalCarDto carDto;
+		if(abJson == null || abJson.isEmpty()) {
+			carDto = createCarDefaultVal(startFlow);
+		}else {
+			carDto = copyToAbCarDto(abJson, startFlow);
+		}
+		result.setCarDto(carDto);
 
 		return result;
 	}

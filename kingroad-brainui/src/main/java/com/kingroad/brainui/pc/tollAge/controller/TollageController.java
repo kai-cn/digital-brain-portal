@@ -56,13 +56,7 @@ public class TollageController {
             return JsonResult.ok(result);
         }
 
-        JSONObject dailyCacheJson;
-        if(ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())
-                || ElectromechanicalConstantPC.PERMISSION_LW.equals(permissionInfo.getOrgLevel())){
-            dailyCacheJson = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "DAILY_CACHE")).orElse(new JSONObject());
-        } else {
-            dailyCacheJson = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + "_" + permissionInfo.getOrgCode(), "DAILY_CACHE")).orElse(new JSONObject());
-        }
+        JSONObject  dailyCacheJson = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + "_" + permissionInfo.getOrgCode(), "DAILY_CACHE")).orElse(new JSONObject());
 
         String dayPercent = dailyCacheJson.getString("dayPercent");
         Integer lastDayFlow = dailyCacheJson.getInteger("lastDayFlow");
@@ -114,13 +108,7 @@ public class TollageController {
             return JsonResult.ok(result);
         }
 
-        JSONArray yearlyCacheJsonArray;
-        if(ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())
-                || ElectromechanicalConstantPC.PERMISSION_LW.equals(permissionInfo.getOrgLevel())){
-             yearlyCacheJsonArray = Optional.ofNullable(cache.getJsonArrByHashCache(ElectromechanicalConstant.FLOW_CACHE, "YEARLY_CACHE")).orElse(new JSONArray());
-        } else {
-            yearlyCacheJsonArray = Optional.ofNullable(cache.getJsonArrByHashCache(ElectromechanicalConstant.FLOW_CACHE + "_" + permissionInfo.getOrgCode(), "YEARLY_CACHE")).orElse(new JSONArray());
-        }
+        JSONArray  yearlyCacheJsonArray = Optional.ofNullable(cache.getJsonArrByHashCache(ElectromechanicalConstant.FLOW_CACHE + "_" + permissionInfo.getOrgCode(), "YEARLY_CACHE")).orElse(new JSONArray());
 
         for (int i=0; i<12; i++) {
             time.add(months[i]+"月");
@@ -167,19 +155,11 @@ public class TollageController {
         for (int i=1; i<=31; i++){
             time.add(i+"");
         }
-        Integer lastMonthTotal;
-        String monthTotalPercent;
 
-        JSONObject monthlyCache;
-        if(ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())
-                || ElectromechanicalConstantPC.PERMISSION_LW.equals(permissionInfo.getOrgLevel())){
-            monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "MONTHLY_CACHE")).orElse(new JSONObject());
-        } else {
-            monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + "_" + permissionInfo.getOrgCode(), "MONTHLY_CACHE")).orElse(new JSONObject());
-        }
+        JSONObject monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + "_" + permissionInfo.getOrgCode(), "MONTHLY_CACHE")).orElse(new JSONObject());
 
-        monthTotalPercent = monthlyCache.getString("monthTotalPercent");
-        lastMonthTotal = monthlyCache.getInteger("lastMonthTotal");
+        String monthTotalPercent = monthlyCache.getString("monthTotalPercent");
+        Integer lastMonthTotal = monthlyCache.getInteger("lastMonthTotal");
         long monthAverage = monthlyCache.getLongValue("monthAverage");
         long yearAverage = monthlyCache.getLongValue("yearAverage");
         JSONArray jsonArray = monthlyCache.getJSONArray("dayFlows");
@@ -237,13 +217,8 @@ public class TollageController {
         for (int i=1; i<=getDayOfMonth(0); i++){
             time.add(i+"");
         }
-        JSONObject monthlyCache;
-        if(ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())
-                || ElectromechanicalConstantPC.PERMISSION_LW.equals(permissionInfo.getOrgLevel())){
-            monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE, "MONTHLY_CACHE")).orElse(new JSONObject());
-        } else {
-            monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + "_" + permissionInfo.getOrgCode(), "MONTHLY_CACHE")).orElse(new JSONObject());
-        }
+
+        JSONObject monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + "_" + permissionInfo.getOrgCode(), "MONTHLY_CACHE")).orElse(new JSONObject());
 
         String monthTotalPercent = monthlyCache.getString("monthTotalPercent");
         Integer lastMonthTotal = monthlyCache.getInteger("lastMonthTotal");

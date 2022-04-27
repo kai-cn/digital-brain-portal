@@ -387,17 +387,9 @@ public class ScreenTollController {
         if(null == permissionInfo){
             return JsonResult.ok(detailsFeeDto);
         }
-        CacheCurrentMonthActualCharge cacheCurrentMonthActualCharge;
-        CacheCurrentYearActualCharge cacheCurrentYearActualCharge;
-        if(ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())
-                || ElectromechanicalConstantPC.PERMISSION_LW.equals(permissionInfo.getOrgLevel())){
-            //获取收费站车流量排名
-            cacheCurrentMonthActualCharge = RedisCacheConvertUtils.getCache(CacheCurrentMonthActualCharge.class);
-            cacheCurrentYearActualCharge = RedisCacheConvertUtils.getCache(CacheCurrentYearActualCharge.class);
-        } else {
-            cacheCurrentMonthActualCharge = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheCurrentMonthActualCharge.class), "_" + permissionInfo.getOrgCode());
-            cacheCurrentYearActualCharge = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheCurrentYearActualCharge.class), "_" + permissionInfo.getOrgCode());
-        }
+
+        CacheCurrentMonthActualCharge cacheCurrentMonthActualCharge = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheCurrentMonthActualCharge.class), "_" + permissionInfo.getOrgCode());
+        CacheCurrentYearActualCharge cacheCurrentYearActualCharge = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheCurrentYearActualCharge.class), "_" + permissionInfo.getOrgCode());
 
         cacheCurrentMonthActualCharge.getLastYearMonthCharge()
                 .sort((o1, o2) -> Integer.parseInt(o1.getDay().substring(0, o1.getDay().length() - 1)) - Integer.parseInt(o2.getDay().substring(0, o2.getDay().length() - 1)));

@@ -121,15 +121,9 @@ public class WindowTollController {
         List<TollLaneDto> fixLanes = RedisCacheConvertUtils.getCacheListByKey(tollCode, TollLaneDto.class);
         //获取收费站详细信息
         CacheTollInfo tollInfo = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollInfo.class);
-        CacheTollInAndOutFlowRank carFlowRankCache;
-        if(ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())
-                || ElectromechanicalConstantPC.PERMISSION_LW.equals(permissionInfo.getOrgLevel())){
-            //获取收费站车流量排名
-            carFlowRankCache = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollInAndOutFlowRank.class);
-        } else {
-            GYCacheTollInAndOutFlowRank cache = RedisCacheConvertUtils.getCacheByKey(tollCode, GYCacheTollInAndOutFlowRank.class);
-            carFlowRankCache = this.getTollInAndOutFlowRank(permissionInfo.getOrgLevel(), cache);
-        }
+        // 获取收费站排名
+        GYCacheTollInAndOutFlowRank cache = RedisCacheConvertUtils.getCacheByKey(tollCode, GYCacheTollInAndOutFlowRank.class);
+        CacheTollInAndOutFlowRank carFlowRankCache = this.getTollInAndOutFlowRank(permissionInfo.getOrgLevel(), cache);
 
         //获取收费站拥堵信息
         Map<String, TollYdBdCache> ydBdCacheMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
