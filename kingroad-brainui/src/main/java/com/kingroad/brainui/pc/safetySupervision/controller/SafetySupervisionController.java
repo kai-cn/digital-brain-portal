@@ -7,7 +7,7 @@ import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.basics.ManageCenterOrgCache;
 import com.kingroad.brainui.pc.cacheEntity.business.*;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.*;
-import com.kingroad.brainui.pc.cacheEntity.toll.CacheManageYesterdayObtainFee;
+import com.kingroad.brainui.pc.cacheEntity.toll.CacheManageYesterdayObtainFeeSection;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheSectionYesterdayObtainFee;
 import com.kingroad.brainui.pc.cacheEntity.toll.NewCacheTollFee;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalDto;
@@ -75,13 +75,12 @@ public class SafetySupervisionController {
 		SafetySupervisionDto result = new SafetySupervisionDto();
 		CacheSafetySupervision cache = new CacheSafetySupervision();
 		try {
-			if(ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) || ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)){
+			cache = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheSafetySupervision.class), "_"+orgCode);
+			/*if(ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) || ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)){
 				cache = RedisCacheConvertUtils.getCache(CacheSafetySupervision.class);
 			}else{
-				/*JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_SAFETY_SUPERVISION+"_"+orgCode);
-				cache = json.toJavaObject(CacheSafetySupervision.class);*/
 				cache = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheSafetySupervision.class), "_"+orgCode);
-			}
+			}*/
 		} catch (Exception e) {
 			log.error("getSafetySupervisionDto():", e.getMessage());
 		}
@@ -98,11 +97,12 @@ public class SafetySupervisionController {
 		MaintainDto result2 = new MaintainDto();
 		CacheMaintain cache2;
 		try {
-			if(ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) || ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)){
+			cache2 = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheMaintain.class),"_"+orgCode);
+			/*if(ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) || ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)){
 				cache2 = RedisCacheConvertUtils.getCache(CacheMaintain.class);
 			}else{
-				cache2 = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheMaintain.class),orgCode);
-			}
+				cache2 = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheMaintain.class),"_"+orgCode);
+			}*/
 		} catch (Exception e) {
 			List<MainOrgCoverages> orgList = new ArrayList<>();
 			MainOrgCoverages moc = new MainOrgCoverages("","","");
@@ -136,11 +136,12 @@ public class SafetySupervisionController {
 		ElectromechanicalDto result3 = new ElectromechanicalDto();
 		CacheElectromechanical cache3;
 		try {
-			if(ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) || ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)){
+			cache3 = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheElectromechanical.class), "_"+orgCode);
+			/*if(ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) || ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)){
 				cache3 = RedisCacheConvertUtils.getCache(CacheElectromechanical.class);
 			}else{
 				cache3 = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheElectromechanical.class), "_"+orgCode);
-			}
+			}*/
 		} catch (Exception e) {
 			cache3 = new CacheElectromechanical(new EleStatisticsDto(),new EleBreakdownDetailDto());
 			log.error("getElectromechanicalDto():", e.getMessage());
@@ -160,14 +161,16 @@ public class SafetySupervisionController {
 	//新收费业务统计
 	private NewCacheTollFee getNewCacheTollFee(String orgCode, String orgLevel){
 		NewCacheTollFee newCacheTollFee = new NewCacheTollFee();
-		NewCacheTollFee cache5 = new NewCacheTollFee();;
+		NewCacheTollFee cache5 = new NewCacheTollFee();
 		try {
-			if(ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) || ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)){
+			JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_FEE+"_"+ orgCode);
+			cache5 = json.toJavaObject(NewCacheTollFee.class);
+			/*if(ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) || ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)){
 				cache5 = RedisCacheConvertUtils.getCache(NewCacheTollFee.class);
 			}else{
 				JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_FEE+"_"+ orgCode);
 				cache5 = json.toJavaObject(NewCacheTollFee.class);
-			}
+			}*/
 		} catch (Exception e) {
 			log.error("getNewCacheTollFee():", e.getMessage());
 		}
@@ -183,23 +186,18 @@ public class SafetySupervisionController {
 
 		// JT/GY/GLZX昨日实得收费排名权限过滤
 		if(ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) || ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)){
-			List<CacheManageYesterdayObtainFee> orgYesFee = new ArrayList<>();
+			List<CacheManageYesterdayObtainFeeSection> orgYesFee = new ArrayList<>();
 
-			JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_MANAGE_YESTERDAY_OBTAIN_FEE_SECTION);
-			CacheManageYesterdayObtainFee cacheManageYesterdayObtainFee = json.toJavaObject(CacheManageYesterdayObtainFee.class);
-			Collection<CacheManageYesterdayObtainFee> values = new ArrayList<>();
-			values.add(cacheManageYesterdayObtainFee);
+			Map<String, CacheManageYesterdayObtainFeeSection> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheManageYesterdayObtainFeeSection.class);
+			Collection<CacheManageYesterdayObtainFeeSection> values = cacheToMap.values();
 
-			/*Map<String, CacheManageYesterdayObtainFee> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheManageYesterdayObtainFee.class);
-			Collection<CacheManageYesterdayObtainFee> values = cacheToMap.values();*/
-
-			Iterator<CacheManageYesterdayObtainFee> iterator = values.iterator();
+			Iterator<CacheManageYesterdayObtainFeeSection> iterator = values.iterator();
 
 			//获取管理中心排序
 			Map<String, ManageCenterOrgCache> orgMap = RedisCacheConvertUtils.getCacheToMap(ManageCenterOrgCache.class);
 
 			while (iterator.hasNext()){
-				CacheManageYesterdayObtainFee next = iterator.next();
+				CacheManageYesterdayObtainFeeSection next = iterator.next();
 				ManageCenterOrgCache manageCenterOrgCache = orgMap.get(next.getManageCode());
 				if (manageCenterOrgCache != null){
 					next.setOrgSort(manageCenterOrgCache.getOrgSort());
@@ -218,7 +216,7 @@ public class SafetySupervisionController {
 				CacheSectionYesterdayObtainFee cacheSectionYesterdayObtainFee = cacheToMap.get(k);
 				sectionYesFee.add(cacheSectionYesterdayObtainFee);
 			});
-			List<CacheManageYesterdayObtainFee> orgYesFee = ReflectBeanUtil.copyList(sectionYesFee, CacheManageYesterdayObtainFee.class);
+			List<CacheManageYesterdayObtainFeeSection> orgYesFee = ReflectBeanUtil.copyList(sectionYesFee, CacheManageYesterdayObtainFeeSection.class);
 			newCacheTollFee.setOrgYesFee(orgYesFee);
 
 			//路段排序
