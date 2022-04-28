@@ -248,7 +248,7 @@ public class MaintainController {
             pointList.removeIf(x -> {
                 boolean flag = true;
                 for (String s : sectionCodeList) {
-                    if(s.equals(x.getSectionCodeLw())){
+                    if (s.equals(x.getSectionCodeLw())) {
                         flag = false;
                         break;
                     }
