@@ -53,13 +53,14 @@ public class SafetySupervisionController {
 		PermissionDto permissionInfo = permissionService.getPermissionInfo();
 		String orgCode = permissionInfo.getOrgCode();
 		String orgLevel = permissionInfo.getOrgLevel();
+		List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
 
 		CountDto countDto = new CountDto();
 		SafetySupervisionDto result = getSafetySupervisionDto(orgCode, orgLevel);
 		MaintainDto result2 = getMaintainDto(orgCode, orgLevel);
 		ElectromechanicalDto result3 = getElectromechanicalDto(orgCode, orgLevel);
 		//新收费业务
-		NewCacheTollFee newCacheTollFee = getNewCacheTollFee(orgCode, orgLevel);
+		NewCacheTollFee newCacheTollFee = getNewCacheTollFee(orgCode, orgLevel, sectionCodeList);
 
 		countDto.setSafetySupervisionDto(result);
 		countDto.setMaintainDto(result2);
@@ -159,7 +160,7 @@ public class SafetySupervisionController {
 	}
 
 	//新收费业务统计
-	private NewCacheTollFee getNewCacheTollFee(String orgCode, String orgLevel){
+	private NewCacheTollFee getNewCacheTollFee(String orgCode, String orgLevel, List<String> sectionCodeList){
 		NewCacheTollFee newCacheTollFee = new NewCacheTollFee();
 		NewCacheTollFee cache5 = new NewCacheTollFee();
 		try {
@@ -217,6 +218,16 @@ public class SafetySupervisionController {
 				sectionYesFee.add(cacheSectionYesterdayObtainFee);
 			});
 			List<CacheManageYesterdayObtainFeeSection> orgYesFee = ReflectBeanUtil.copyList(sectionYesFee, CacheManageYesterdayObtainFeeSection.class);
+			orgYesFee.removeIf(x -> {
+				boolean flag = true;
+				for (String s : sectionCodeList) {
+					if(s.equals(x.getManageCode())){
+						flag = false;
+						break;
+					}
+				}
+				return flag;
+			});
 			newCacheTollFee.setOrgYesFee(orgYesFee);
 
 			//路段排序

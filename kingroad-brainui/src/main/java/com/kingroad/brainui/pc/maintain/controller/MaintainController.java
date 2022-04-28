@@ -170,11 +170,12 @@ public class MaintainController {
     public JsonResult<List<ElectromechanicalDetailDto>> getElectromechanicalDetail(){
         // 用户权限
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgLevel = permissionInfo.getOrgLevel();
         List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
 
         List<ElectromechanicalDetailDto> result = new ArrayList<>();
         //故障点
-        List<ElectromechanicalPointDto> pointList = getElectromechanicalPoint(sectionCodeList);
+        List<ElectromechanicalPointDto> pointList = getElectromechanicalPoint(orgLevel, sectionCodeList);
         //车辆
         List<com.kingroad.brainui.pc.electromechanical.dto.PatrolCarDto> carList = getElectromechanicalCar();
 
@@ -235,7 +236,8 @@ public class MaintainController {
     }
 
     /** 机电故障点 */
-    public List<ElectromechanicalPointDto> getElectromechanicalPoint(List<String> sectionCodeList){
+    public List<ElectromechanicalPointDto> getElectromechanicalPoint(String orgLevel, List<String> sectionCodeList){
+        JSONObject jsonByHash = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_ELECTROMECHANICAL_DETAIL);
         Map<String, List<CacheElectromechanicalDetail>> cacheListToMap = RedisCacheConvertUtils.getCacheListToMap(CacheElectromechanicalDetail.class);
         List<ElectromechanicalPointDto> pointList = new ArrayList<>();
         for (String key : cacheListToMap.keySet()) {
@@ -243,16 +245,19 @@ public class MaintainController {
             pointList.addAll(list);
         }
         // 权限过滤
-        pointList.removeIf(x -> {
-            boolean flag = true;
-            for (String s : sectionCodeList) {
-                if(s.equals(x.getSectionCodeLw())){
-                    flag = false;
-                    break;
+        if(ElectromechanicalConstantPC.PERMISSION_GY.equals(orgLevel) || ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)){
+            pointList.removeIf(x -> {
+                boolean flag = true;
+                for (String s : sectionCodeList) {
+                    if(s.equals(x.getSectionCodeLw())){
+                        flag = false;
+                        break;
+                    }
                 }
-            }
-            return flag;
-        });
+                return flag;
+            });
+        }
+        
         return pointList;
     }
 
