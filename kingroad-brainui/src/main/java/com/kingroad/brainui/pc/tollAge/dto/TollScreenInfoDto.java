@@ -38,6 +38,9 @@ public class TollScreenInfoDto {
     @ApiModelProperty("收费站车流量排名")
     private String tollFlowRank;
 
+    @ApiModelProperty("车流")
+    private String flow;
+
     @ApiModelProperty("收费站昨日收费排名")
     private String tollFeeRank;
 

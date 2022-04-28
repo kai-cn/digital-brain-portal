@@ -3,6 +3,7 @@ package com.kingroad.brainui.pc.tollAge.controller;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -40,6 +41,8 @@ import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+
+import static java.util.Comparator.comparingInt;
 
 @Slf4j
 @Api(tags = "主屏收费站")
@@ -168,6 +171,7 @@ public class ScreenTollController {
             }
             //从收费站车流量缓存中拿到收费站排名
             tollScreenInfoDto.setTollFlowRank(tollFlow.get(cacheToMap.get(key).getTollCode()).getFlowRank());
+            tollScreenInfoDto.setFlow(tollFlow.get(cacheToMap.get(key).getTollCode()).getFlow());
             tollScreenInfoDto.setLongitude(tollCache.getLongitude());
             tollScreenInfoDto.setLatitude(tollCache.getLatitude());
             tollScreenInfoDto.setTollCode(tollCache.getTollCode());
@@ -188,6 +192,17 @@ public class ScreenTollController {
             }
 
             list.add(tollScreenInfoDto);
+        }
+
+        // 赣粤与管理中心收费站流量进行动态排序
+        if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())
+                || ElectromechanicalConstantPC.PERMISSION_GLZX.equals(permissionInfo.getOrgLevel()) ){
+            list.sort((o1, o2) -> Integer.parseInt(o2.getFlow()) - Integer.parseInt(o1.getFlow()));
+            AtomicInteger atomicInteger = new AtomicInteger(1);
+            list.forEach(v ->{
+                v.setTollFlowRank(atomicInteger.get() + "");
+                atomicInteger.incrementAndGet();
+            });
         }
 
         tollScreenDataDto.setTollList(list);
