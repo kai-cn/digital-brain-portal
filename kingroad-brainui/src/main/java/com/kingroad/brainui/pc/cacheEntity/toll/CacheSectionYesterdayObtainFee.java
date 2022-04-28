@@ -20,7 +20,7 @@ public class CacheSectionYesterdayObtainFee {
     private String manageName;
 
     @ApiModelProperty("昨日实得收费（万元）")
-    @RedisCacheField(value = "yesterdayObtainFee")
+    @RedisCacheField(value = "feelReal")
     private String yesterdayObtainFee;
 
     @ApiModelProperty("收费排名")
