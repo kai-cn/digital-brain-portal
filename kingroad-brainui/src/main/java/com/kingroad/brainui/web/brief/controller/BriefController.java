@@ -67,13 +67,13 @@ public class BriefController {
         result.setBulletin(bulletin == null ? new Bulletin() : bulletin.toJavaObject(Bulletin.class));
 
         if (sectionFlowList != null && !sectionFlowList.isEmpty()){
-            result.setSectionFlowList(sectionFlowList.toJavaList(FlowListSection.class));
+            result.setSectionFlowList(sectionFlowList.size() > 5 ? sectionFlowList.toJavaList(FlowListSection.class).subList(0,5) : sectionFlowList.toJavaList(FlowListSection.class));
         }
         if (boundaryFlowList != null && !boundaryFlowList.isEmpty()){
-            result.setBoundaryFlowList(boundaryFlowList.toJavaList(FlowListBoundary.class));
+            result.setBoundaryFlowList(boundaryFlowList.size() > 5 ? boundaryFlowList.toJavaList(FlowListBoundary.class).subList(0,5) : boundaryFlowList.toJavaList(FlowListBoundary.class));
         }
         if (tollFlowList != null && !tollFlowList.isEmpty()){
-            result.setTollFlowList(tollFlowList.toJavaList(FlowListToll.class));
+            result.setTollFlowList(tollFlowList.size() > 5 ? tollFlowList.toJavaList(FlowListToll.class).subList(0,5) : tollFlowList.toJavaList(FlowListToll.class));
         }
         /*JSONArray serviceFlowList = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_FLOW_BULLETIN,SERVICEFLOWLIST);
         if (serviceFlowList != null && !serviceFlowList.isEmpty()){
