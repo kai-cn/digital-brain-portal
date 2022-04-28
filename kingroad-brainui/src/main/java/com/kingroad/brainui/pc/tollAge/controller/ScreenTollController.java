@@ -114,6 +114,7 @@ public class ScreenTollController {
         //设置收费站关闭类型，以及计算收费站关闭收费站个数，除了正常都记录
         int closeCount = 0;
         int laneCloseCount = 0;
+        List<CacheTollLane> listTollLane = new ArrayList<>();
         for (String key : cacheToMap.keySet()) {
             TollScreenInfoDto tollScreenInfoDto = new TollScreenInfoDto();
             TollStateCache tollCache = cacheToMap.get(key);
@@ -128,6 +129,8 @@ public class ScreenTollController {
             } else {
                 tollScreenInfoDto.setCloseType("11");
             }
+
+            //
 
 
             //设置收费站的拥堵类型
@@ -194,6 +197,7 @@ public class ScreenTollController {
             list.add(tollScreenInfoDto);
         }
 
+        long tollLaneCount = tollLaneMap.size();
         // 赣粤与管理中心收费站流量进行动态排序
         if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())
                 || ElectromechanicalConstantPC.PERMISSION_GLZX.equals(permissionInfo.getOrgLevel()) ){
@@ -203,13 +207,20 @@ public class ScreenTollController {
                 v.setTollFlowRank(atomicInteger.get() + "");
                 atomicInteger.incrementAndGet();
             });
+
+            List<String> tollCodeList = list.stream().map(TollScreenInfoDto::getTollCode).collect(Collectors.toList());
+            // 获取key
+            tollLaneCount = tollLaneMap.keySet().stream().filter(key -> {
+                String substring = key.substring(0, key.indexOf("_"));
+                return tollCodeList.contains(substring);
+            }).count();
         }
 
         tollScreenDataDto.setTollList(list);
         tollScreenDataDto.setCloseNumber(String.valueOf(closeCount));
         tollScreenDataDto.setYdNumber(String.valueOf(YDMap.size()));
         //计算车道管控数量，直接用车道管控缓存的size
-        tollScreenDataDto.setControlRate(String.valueOf(Optional.ofNullable(tollLaneMap.size()).orElse(0)));
+        tollScreenDataDto.setControlRate(String.valueOf(Optional.ofNullable(tollLaneCount).orElse(0L)));
 
         return JsonResult.ok(tollScreenDataDto);
     }
