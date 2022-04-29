@@ -47,4 +47,6 @@ public class ElectricalMaintenanceDetailVo {
 	// 路网路段名称
 	private String sectionNameLw;
 
+	private String sectionId;
+
 }

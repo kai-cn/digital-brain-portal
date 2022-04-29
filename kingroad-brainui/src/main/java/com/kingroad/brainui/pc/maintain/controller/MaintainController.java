@@ -237,7 +237,6 @@ public class MaintainController {
 
     /** 机电故障点 */
     public List<ElectromechanicalPointDto> getElectromechanicalPoint(String orgLevel, List<String> sectionCodeList){
-        JSONObject jsonByHash = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_ELECTROMECHANICAL_DETAIL);
         Map<String, List<CacheElectromechanicalDetail>> cacheListToMap = RedisCacheConvertUtils.getCacheListToMap(CacheElectromechanicalDetail.class);
         List<ElectromechanicalPointDto> pointList = new ArrayList<>();
         for (String key : cacheListToMap.keySet()) {
@@ -249,7 +248,7 @@ public class MaintainController {
             pointList.removeIf(x -> {
                 boolean flag = true;
                 for (String s : sectionCodeList) {
-                    if(s.equals(x.getSectionCodeLw())){
+                    if (s.equals(x.getSectionCodeLw())) {
                         flag = false;
                         break;
                     }
@@ -257,7 +256,7 @@ public class MaintainController {
                 return flag;
             });
         }
-        
+
         return pointList;
     }
 
