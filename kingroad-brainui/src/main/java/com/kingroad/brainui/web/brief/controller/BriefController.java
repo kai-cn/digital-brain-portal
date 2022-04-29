@@ -82,7 +82,6 @@ public class BriefController {
         result.setServiceFlowList(new ArrayList<>());
         /*实得通行费路段排名*/
         List<FeeListService> feeListServiceList = new ArrayList<>();
-//        JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.SECTION_FEE_REAL_RANK_CACHE);
         JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_SECTION_YESTERDAY_OBTAIN_FEE_SECTION);
         for (String key:json.keySet()) {
             FeeListService feeListService = json.getJSONObject(key).toJavaObject(FeeListService.class);
@@ -108,10 +107,9 @@ public class BriefController {
         }
 
         List<FeeListService> collect = feeListServiceList.stream()
-                .sorted(Comparator.comparing(x -> Integer.valueOf(x.getRank())))
-                .filter(x ->  Integer.parseInt(x.getRank())<=5).collect(Collectors.toList());
+                .sorted(Comparator.comparing(x -> Integer.valueOf(x.getRank()))).collect(Collectors.toList());
 
-        result.setSectionFeeList(collect);
+        result.setSectionFeeList(collect.size() > 5 ? collect.subList(0, 5) : collect);
         return JsonResult.ok(result);
     }
 }
