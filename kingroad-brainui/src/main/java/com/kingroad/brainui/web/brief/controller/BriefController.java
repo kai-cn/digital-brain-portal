@@ -83,7 +83,7 @@ public class BriefController {
         /*实得通行费路段排名*/
         List<FeeListService> feeListServiceList = new ArrayList<>();
 //        JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.SECTION_FEE_REAL_RANK_CACHE);
-        JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.SECTION_FEE_REAL_RANK_CACHE_SECTION);
+        JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_SECTION_YESTERDAY_OBTAIN_FEE_SECTION);
         for (String key:json.keySet()) {
             FeeListService feeListService = json.getJSONObject(key).toJavaObject(FeeListService.class);
             feeListService.setFeelReal(new BigDecimal(feeListService.getFeelReal()).divide(new BigDecimal(10000),2,BigDecimal.ROUND_HALF_UP).toString());
