@@ -208,8 +208,6 @@ public class ScreenTollController {
                 v.setTollFlowRank(atomicInteger.get() + "");
                 atomicInteger.incrementAndGet();
             });
-            // 计算收费站总数
-            totalToll = list.stream().map(TollScreenInfoDto::getTollCodeMerge).distinct().count();
             // 过滤重复的收费站，用于计算车道管控数量
             List<String> tollCodeList = list.stream().map(TollScreenInfoDto::getTollCode).distinct().collect(Collectors.toList());
             // 获取key
