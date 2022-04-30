@@ -23,6 +23,9 @@ public class TollScreenInfoDto {
     @ApiModelProperty("收费站编码")
     private String tollCode;
 
+    @ApiModelProperty("收费站编码")
+    private String tollCodeMerge;
+
     @ApiModelProperty("收费站名称")
     private String tollName;
 

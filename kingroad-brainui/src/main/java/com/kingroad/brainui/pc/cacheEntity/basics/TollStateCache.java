@@ -31,6 +31,10 @@ public class TollStateCache {
     @RedisCacheField("tollCode")
     private String tollCode;
 
+    @ApiModelProperty("收费站编码")
+    @RedisCacheField("tollCodeMerge")
+    private String tollCodeMerge;
+
     @ApiModelProperty("收费站名称")
     @RedisCacheField("tollName")
     private String tollName;

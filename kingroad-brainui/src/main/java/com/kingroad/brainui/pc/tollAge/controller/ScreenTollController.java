@@ -82,21 +82,18 @@ public class ScreenTollController {
         //收费站基础信息（有了）
         Map<String, TollStateCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(TollStateCache.class);
         // 将收费站数据根据路段编号权限过滤
-        if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())
-                || ElectromechanicalConstantPC.PERMISSION_GLZX.equals(permissionInfo.getOrgLevel())){
-            cacheToMap = cacheToMap.entrySet().stream().filter(v -> {
-                TollStateCache tollStateCache = v.getValue();
-                String[] split = sectionCode.split(",");
-                boolean flag = false;
-                for (String code : split) {
-                    if (code.equals(tollStateCache.getSectionCode())) {
-                        flag = true;
-                        break;
-                    }
+        cacheToMap = cacheToMap.entrySet().stream().filter(v -> {
+            TollStateCache tollStateCache = v.getValue();
+            String[] split = sectionCode.split(",");
+            boolean flag = false;
+            for (String code : split) {
+                if (code.equals(tollStateCache.getSectionCode())) {
+                    flag = true;
+                    break;
                 }
-                return flag;
-            }).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-        }
+            }
+            return flag;
+        }).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
 
         //收费站拥堵信息(有了)
         Map<String, TollYdBdCache> YDMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
@@ -113,8 +110,7 @@ public class ScreenTollController {
         List<TollScreenInfoDto> list = new ArrayList<>();
         //设置收费站关闭类型，以及计算收费站关闭收费站个数，除了正常都记录
         int closeCount = 0;
-        int laneCloseCount = 0;
-        List<CacheTollLane> listTollLane = new ArrayList<>();
+        double laneTotalCount = 0;
         for (String key : cacheToMap.keySet()) {
             TollScreenInfoDto tollScreenInfoDto = new TollScreenInfoDto();
             TollStateCache tollCache = cacheToMap.get(key);
@@ -129,8 +125,6 @@ public class ScreenTollController {
             } else {
                 tollScreenInfoDto.setCloseType("11");
             }
-
-            //
 
 
             //设置收费站的拥堵类型
@@ -172,6 +166,9 @@ public class ScreenTollController {
             } else {
                 tollScreenInfoDto.setGkType("4");
             }
+
+            // 获取车道总数
+            laneTotalCount = laneTotalCount + laneCount;
             //从收费站车流量缓存中拿到收费站排名
             tollScreenInfoDto.setTollFlowRank(tollFlow.get(cacheToMap.get(key).getTollCode()).getFlowRank());
             tollScreenInfoDto.setFlow(tollFlow.get(cacheToMap.get(key).getTollCode()).getFlow());
@@ -179,6 +176,8 @@ public class ScreenTollController {
             tollScreenInfoDto.setLatitude(tollCache.getLatitude());
             tollScreenInfoDto.setTollCode(tollCache.getTollCode());
             tollScreenInfoDto.setTollName(tollCache.getTollName());
+            tollScreenInfoDto.setTollCodeMerge(tollCache.getTollCodeMerge());
+
             //从收费站昨日收费缓存中拿到收费金额排名并设置
             if(ElectromechanicalConstantPC.PERMISSION_LW.equals(permissionInfo.getOrgLevel())
                     || ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())){
@@ -197,6 +196,8 @@ public class ScreenTollController {
             list.add(tollScreenInfoDto);
         }
 
+        // 将收费站数量
+        long totalToll = list.stream().map(TollScreenInfoDto::getTollCodeMerge).distinct().count();
         long tollLaneCount = tollLaneMap.size();
         // 赣粤与管理中心收费站流量进行动态排序
         if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())
@@ -207,21 +208,23 @@ public class ScreenTollController {
                 v.setTollFlowRank(atomicInteger.get() + "");
                 atomicInteger.incrementAndGet();
             });
-
-            List<String> tollCodeList = list.stream().map(TollScreenInfoDto::getTollCode).collect(Collectors.toList());
+            // 计算收费站总数
+            totalToll = list.stream().map(TollScreenInfoDto::getTollCodeMerge).distinct().count();
+            // 过滤重复的收费站，用于计算车道管控数量
+            List<String> tollCodeList = list.stream().map(TollScreenInfoDto::getTollCode).distinct().collect(Collectors.toList());
             // 获取key
             tollLaneCount = tollLaneMap.keySet().stream().filter(key -> {
                 String substring = key.substring(0, key.indexOf("_"));
                 return tollCodeList.contains(substring);
             }).count();
         }
-
         tollScreenDataDto.setTollList(list);
         tollScreenDataDto.setCloseNumber(String.valueOf(closeCount));
         tollScreenDataDto.setYdNumber(String.valueOf(YDMap.size()));
         //计算车道管控数量，直接用车道管控缓存的size
         tollScreenDataDto.setControlRate(String.valueOf(Optional.ofNullable(tollLaneCount).orElse(0L)));
-
+        tollScreenDataDto.setTotalToll(totalToll);
+        tollScreenDataDto.setLaneTotalCount(laneTotalCount);
         return JsonResult.ok(tollScreenDataDto);
     }
 
