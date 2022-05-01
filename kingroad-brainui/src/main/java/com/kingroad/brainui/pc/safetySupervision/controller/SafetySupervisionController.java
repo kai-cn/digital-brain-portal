@@ -30,6 +30,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -215,6 +216,7 @@ public class SafetySupervisionController {
 
 			cacheToMap.forEach((k,v) -> {
 				CacheSectionYesterdayObtainFee cacheSectionYesterdayObtainFee = cacheToMap.get(k);
+				cacheSectionYesterdayObtainFee.setYesterdayObtainFee(new BigDecimal(cacheSectionYesterdayObtainFee.getYesterdayObtainFee()).divide(new BigDecimal(10000),2,BigDecimal.ROUND_HALF_UP).toString());
 				sectionYesFee.add(cacheSectionYesterdayObtainFee);
 			});
 			List<CacheManageYesterdayObtainFeeSection> orgYesFee = ReflectBeanUtil.copyList(sectionYesFee, CacheManageYesterdayObtainFeeSection.class);
