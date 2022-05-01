@@ -1,21 +1,17 @@
 package com.kingroad.brainui.pc.tollAge.controller;
 
-import cn.hutool.core.date.DateField;
-import cn.hutool.core.date.DateTime;
-import cn.hutool.core.date.DateUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.google.common.collect.Lists;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
-import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
-import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.pc.tollAge.dto.MonthTollFlowDetailDto;
 import com.kingroad.brainui.pc.tollAge.dto.TodayTollFlowDetailDto;
 import com.kingroad.brainui.pc.tollAge.dto.TodayTollFlowSummaryDto;
 import com.kingroad.brainui.pc.tollAge.dto.YearTollFlowDetailDto;
+import com.kingroad.brainui.resultutils.JsonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -117,7 +113,9 @@ public class TollageController {
                 Map mapValue = (HashMap) value;
                 if (months[finalI].equals(mapValue.get("month"))){
                     Integer current = mapValue.get("current") == null ? 0 : (Integer) mapValue.get("current");
+                    if(current==0) current=null;
                     Integer last = mapValue.get("last") == null ? 0 : (Integer) mapValue.get("last");
+                    if(last==0) last=null;
                     currentYearTollFlow.add(current);
                     lastYearTollFlow.add(last);
                 }
