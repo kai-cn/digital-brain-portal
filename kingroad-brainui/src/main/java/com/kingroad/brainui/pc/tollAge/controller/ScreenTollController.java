@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -203,9 +204,13 @@ public class ScreenTollController {
         if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())
                 || ElectromechanicalConstantPC.PERMISSION_GLZX.equals(permissionInfo.getOrgLevel()) ){
             list.sort((o1, o2) -> Integer.parseInt(o2.getFlow()) - Integer.parseInt(o1.getFlow()));
-            AtomicInteger atomicInteger = new AtomicInteger(1);
+            AtomicLong atomicInteger = new AtomicLong(1);
             list.forEach(v ->{
-                v.setTollFlowRank(atomicInteger.get() + "");
+                if(atomicInteger.get() >= totalToll){
+                    v.setTollFlowRank(totalToll + "");
+                } else {
+                    v.setTollFlowRank(atomicInteger.get() + "");
+                }
                 atomicInteger.incrementAndGet();
             });
             // 过滤重复的收费站，用于计算车道管控数量
