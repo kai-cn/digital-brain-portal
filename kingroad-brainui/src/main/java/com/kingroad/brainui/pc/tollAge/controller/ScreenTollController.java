@@ -184,6 +184,7 @@ public class ScreenTollController {
                     || ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())){
                 tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankJT());
             } else if (ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())){
+                String rankGY = yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankGY();
                 tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankGY());
             } else {
                 tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankZX());
@@ -210,6 +211,9 @@ public class ScreenTollController {
                     v.setTollFlowRank(totalToll + "");
                 } else {
                     v.setTollFlowRank(atomicInteger.get() + "");
+                }
+                if(totalToll < Long.parseLong(v.getTollFeeRank())){
+                    v.setTollFeeRank(totalToll + "");
                 }
                 atomicInteger.incrementAndGet();
             });
