@@ -31,7 +31,7 @@ public class PermissionServiceImpl implements PermissionService {
         }
         // 获取权限信息
         PermissionDto permissionDto = new PermissionDto();
-        permissionDto.setOrgCode(user.getAuthOrgId());
+        permissionDto.setOrgCode(user.getSqOrgId());
         permissionDto.setOrgLevel(user.getOrgLevel());
         permissionDto.setSectionCode(user.getSectionCode());
         return permissionDto;
