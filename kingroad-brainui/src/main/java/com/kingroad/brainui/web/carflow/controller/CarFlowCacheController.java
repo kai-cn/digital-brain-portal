@@ -11,10 +11,12 @@ import java.util.List;
 import java.util.Optional;
 
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.StrUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -42,6 +44,7 @@ import com.kingroad.brainui.web.carflow.dto.SpecialCarFlowInfoDto;
  * @author Qiuchen
  * @date 2021年3月25日
  */
+@Slf4j
 @Api(tags = "车流信息")
 @Validated
 @RestController
@@ -69,6 +72,10 @@ public class CarFlowCacheController {
 		}
 
 		String sectionCode = permissionInfo.getSectionCode();
+		if(StrUtil.isEmpty(sectionCode)){
+			log.info("机构编码:{}, 路段编号不存在！", permissionInfo.getOrgCode());
+			return JsonResult.ok(result);
+		}
 		result = this.getCarFlow(sectionCode);
 
 		// 没进行权限区分
