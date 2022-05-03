@@ -30,6 +30,8 @@ public interface ElectromechanicalConstant {
 	static final String LANE_CLOSE_STATIC_HASH_CACHE_KEY = "CACHE_OTHERS_LANE";
 	/** 总车流金额缓存key名 */
 	static final String CAR_FLOW_ALL_HASH_CACHE_KEY = "CACHE_ALL_CAR_FLOW";
+	/** 目前车流量 */
+	static final String CACHE_CURRENT_CAR_FLOW = "CACHE_CURRENT_CAR_FLOW";
 	/** 收费站信息缓存key名 */
 	static final String CACHE_TOLLAGE_INFO = "CACHE_TOLLAGE_INFO";
 	/** 收费站信息缓存key名（新） */

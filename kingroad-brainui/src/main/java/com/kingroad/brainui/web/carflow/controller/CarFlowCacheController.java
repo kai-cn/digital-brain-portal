@@ -254,11 +254,11 @@ public class CarFlowCacheController {
 		BigDecimal curServFlow = new BigDecimal(0);
 		CarFlowResultDto result = new CarFlowResultDto();
 		for (String code : split) {
-			JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CAR_FLOW_ALL_HASH_CACHE_KEY + yearMonthDay + ":" + ElectromechanicalConstant.CAR_FLOW_ALL_HASH_CACHE_KEY + "_" + code + "_" + yearMonthDay);
+			JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_CURRENT_CAR_FLOW + ":" + ElectromechanicalConstant.CACHE_CURRENT_CAR_FLOW + "_" + code);
 			JSONObject flowJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_CAR_FLOW + yearMonthDay + ":" + ElectromechanicalConstant.CACHE_CAR_FLOW + "_" + code + "_" + yearMonthDay);
 			if (null != json && !json.isEmpty()) {
-				curPassFlow = curPassFlow.add(Optional.ofNullable(json.getBigDecimal("day_pass_flow")).orElse(startFlow));
-				curServFlow = curServFlow.add(Optional.ofNullable(json.getBigDecimal("cur_pass_flow")).orElse(startFlow));
+				curPassFlow = curPassFlow.add(Optional.ofNullable(json.getBigDecimal("cur_pass_flow")).orElse(startFlow));
+//				curServFlow = curServFlow.add(Optional.ofNullable(json.getBigDecimal("cur_pass_flow")).orElse(startFlow));
 			}
 			if (null != flowJson && !flowJson.isEmpty()) {
 				inCarFlow = inCarFlow.add(Optional.ofNullable(flowJson.getBigDecimal("in_car_flow")).orElse(startFlow));
