@@ -126,6 +126,10 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             serviceAreaMainBoardDto.setServiceName(value.getServiceName());
             serviceAreaMainBoardDto.setLatitude(value.getLatitude());
             serviceAreaMainBoardDto.setLongitude(value.getLongitude());
+            serviceAreaMainBoardDto.setRankGy(serviceAreaRevenue.getRankGy());
+            serviceAreaMainBoardDto.setRankJt(serviceAreaRevenue.getRankJt());
+            serviceAreaMainBoardDto.setRankZx(serviceAreaRevenue.getRankZx());
+
             Double satisfaction = null;
             if(serviceAreaEvaluate != null && !StrUtil.isEmpty(serviceAreaEvaluate.getSatisfaction()) ){
                 satisfaction = Double.parseDouble(serviceAreaEvaluate.getSatisfaction().substring(0, serviceAreaEvaluate.getSatisfaction().indexOf("%")));

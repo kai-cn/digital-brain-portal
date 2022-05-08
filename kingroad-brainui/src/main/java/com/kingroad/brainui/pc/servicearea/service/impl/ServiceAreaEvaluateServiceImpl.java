@@ -10,12 +10,14 @@ import com.kingroad.brainui.enums.ServiceAreaEvaluateTypeEnum;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaEvaluate;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
 import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaEvaluateDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaTotalEvaluateDto;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaEvaluateService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kuiren.common.util.copy.BeanCopyUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
@@ -30,7 +32,8 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateService {
-
+    @Autowired
+    PermissionService permissionService;
 
     @Override
     public List<ServiceAreaEvaluateDto> getServiceAreaEvaluateList() {
@@ -105,7 +108,11 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
         }
         evaluate.setTotalComplaint(evaluate.getEnvironment() + evaluate.getService() + evaluate.getFacilities() + evaluate.getFood() + evaluate.getManage() + evaluate.getOther() + evaluate.getPark());
         evaluate.setComplainHandle(serviceAreaEvaluateMap.get("complainHandle") == null ? "0%" : String.valueOf(serviceAreaEvaluateMap.get("complainHandle")));
-        evaluate.setSatisfaction(serviceAreaEvaluateMap.get("satisfaction") == null ? "100%" : String.valueOf(serviceAreaEvaluateMap.get("satisfaction")));
+        //evaluate.setSatisfaction(serviceAreaEvaluateMap.get("satisfaction") == null ? "100%" : String.valueOf(serviceAreaEvaluateMap.get("satisfaction")));
+
+        String orgCode = permissionService.getPermissionInfo().getOrgCode();
+        JSONObject cacheServiceSatisfactionJsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_SATISFACTION+"_"+orgCode);
+        evaluate.setSatisfaction(String.valueOf(cacheServiceSatisfactionJsonObject.get("satisfaction")) == null ? "100%" : String.valueOf(cacheServiceSatisfactionJsonObject.get("satisfaction")));
         return evaluate;
     }
 

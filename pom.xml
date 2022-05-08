@@ -15,7 +15,7 @@
 		<maven.compiler.encoding>UTF-8</maven.compiler.encoding>
 
 		<project.version>1.0.0</project.version>
-		<framework.version>4.0.0-UUM-SNAPSHOT</framework.version>
+		<framework.version>4.0.1-UUM-SNAPSHOT</framework.version>
 		<kingroad.version>4.0.1-UUM-SNAPSHOT</kingroad.version>
 		<hibernate.version>5.2.10.Final</hibernate.version>
 		<druid-spring-boot-starter.version>1.1.23</druid-spring-boot-starter.version>

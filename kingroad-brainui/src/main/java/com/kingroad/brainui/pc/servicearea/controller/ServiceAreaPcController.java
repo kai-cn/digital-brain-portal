@@ -3,6 +3,7 @@ package com.kingroad.brainui.pc.servicearea.controller;
 import com.kingroad.brainui.pc.servicearea.dto.*;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaService;
 import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.utils.AuthFilterUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -25,11 +26,15 @@ public class ServiceAreaPcController {
 
     @Autowired
     private ServiceAreaService service;
+    @Autowired
+    AuthFilterUtil authFilterUtil;
 
     @GetMapping("mainBoard")
     @ApiOperation("首页_主页信息板")
     public JsonResult<ServiceAreaMainBoardVo> mainBoard(){
-        return JsonResult.ok(this.service.mainBoard());
+        ServiceAreaMainBoardVo serviceAreaMainBoardVo = this.service.mainBoard();
+        authFilterUtil.serviceAreaMainBoardVoFilter(serviceAreaMainBoardVo);
+        return JsonResult.ok(serviceAreaMainBoardVo);
     }
 
 

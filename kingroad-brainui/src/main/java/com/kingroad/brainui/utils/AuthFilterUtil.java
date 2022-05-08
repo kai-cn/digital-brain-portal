@@ -1,0 +1,82 @@
+package com.kingroad.brainui.utils;
+
+import com.google.common.collect.Lists;
+import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
+import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaRevenue;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
+import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaMainBoardDto;
+import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaMainBoardVo;
+import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaPopupLeftDto;
+import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import io.swagger.annotations.ApiModelProperty;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import sun.security.krb5.internal.AuthContext;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+@Service
+public class AuthFilterUtil {
+    @Autowired
+    private PermissionService permissionService;
+
+    //@ApiModelProperty("机构层级（JT:集团，LW:路网，GY:赣粤，GLZX:管理中心）")
+    public void serviceAreaMainBoardVoFilter(ServiceAreaMainBoardVo serviceAreaMainBoardVo){
+        PermissionDto permissionDto = permissionService.getPermissionInfo();
+        String sectionCodeWithComma = permissionDto.getSectionCode();
+        if(StringUtils.isEmpty(sectionCodeWithComma)){
+            return;
+        }
+        String orgLevel = permissionDto.getOrgLevel();
+        List<String> currentAuthProperties = Lists.newArrayList(sectionCodeWithComma.split(","));
+        Map<String, ServiceAreaInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
+
+        List<ServiceAreaMainBoardDto> serviceAreaMainBoardDtos = serviceAreaMainBoardVo.getServiceAreaMainBoardDtoList();
+        List<ServiceAreaMainBoardDto> dtos = serviceAreaMainBoardDtos.stream().filter(e->{
+            String idCard = e.getIdCard();
+            ServiceAreaInfo serviceAreaInfo = cacheToMap.get(idCard);
+            String sectionCode = serviceAreaInfo.getSectionCode();
+            if(currentAuthProperties.contains(sectionCode)){
+                return true;
+            }else{
+                return false;
+            }
+        }).peek(e->{
+            if(orgLevel.equals("JT")){
+                e.setCashYesterdayRank(e.getRankJt());
+            }else if(orgLevel.equals("LW")){
+                e.setCashYesterdayRank(e.getRankJt());
+            }else if(orgLevel.equals("GY")){
+                e.setCashYesterdayRank(e.getRankGy());
+            }else if(orgLevel.equals("GLZX")){
+                e.setCashYesterdayRank(e.getRankZx());
+            }
+        }).collect(Collectors.toList());
+        serviceAreaMainBoardVo.setServiceAreaMainBoardDtoList(dtos);
+    }
+
+    public void serviceAreaPopupLeftDtoFilter(ServiceAreaPopupLeftDto serviceAreaPopupLeftDto){
+        PermissionDto permissionDto = permissionService.getPermissionInfo();
+        String orgLevel = permissionDto.getOrgLevel();
+
+        ServiceAreaRevenue serviceAreaRevenue = serviceAreaPopupLeftDto.getServiceAreaRevenue();
+        BigDecimal cashYesterday = serviceAreaRevenue.getCashYesterday();
+        if(cashYesterday.compareTo(BigDecimal.ZERO) != 0){
+            if(orgLevel.equals("JT")){
+                serviceAreaRevenue.setCashYesterdayRank(serviceAreaRevenue.getRankJt());
+            }else if(orgLevel.equals("LW")){
+                serviceAreaRevenue.setCashYesterdayRank(serviceAreaRevenue.getRankJt());
+            }else if(orgLevel.equals("GY")){
+                serviceAreaRevenue.setCashYesterdayRank(serviceAreaRevenue.getRankGy());
+            }else if(orgLevel.equals("GLZX")){
+                serviceAreaRevenue.setCashYesterdayRank(serviceAreaRevenue.getRankZx());
+            }
+        }
+    }
+
+}

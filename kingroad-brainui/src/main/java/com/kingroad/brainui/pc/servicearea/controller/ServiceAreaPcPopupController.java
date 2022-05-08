@@ -7,6 +7,7 @@ import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaPopupLeftDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaPopupRightDto;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaPopupService;
 import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.utils.AuthFilterUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -30,6 +31,8 @@ public class ServiceAreaPcPopupController {
 
     @Autowired
     private ServiceAreaPopupService service;
+    @Autowired
+    AuthFilterUtil authFilterUtil;
 
     @GetMapping("getPopupLeft")
     @ApiOperation("弹窗左侧面板")
@@ -37,7 +40,9 @@ public class ServiceAreaPcPopupController {
         if (StrUtil.isEmpty(param.getIdCard())) {
             return JsonResult.error("请求参数不存在");
         }
-        return JsonResult.ok(this.service.getPopupLeft(param));
+        ServiceAreaPopupLeftDto serviceAreaPopupLeftDto = this.service.getPopupLeft(param);
+        authFilterUtil.serviceAreaPopupLeftDtoFilter(serviceAreaPopupLeftDto);
+        return JsonResult.ok(serviceAreaPopupLeftDto);
     }
 
     @GetMapping("getPopupRight")
