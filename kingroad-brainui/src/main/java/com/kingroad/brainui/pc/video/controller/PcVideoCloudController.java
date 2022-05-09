@@ -10,10 +10,7 @@ import com.kingroad.brainui.enums.VideoTypeEnum;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.resultutils.JsonResult;
-import com.kingroad.brainui.utils.DateUtils;
 import com.kingroad.brainui.web.video.dto.*;
-import com.kuiren.auth.AuthContext;
-import com.kuiren.auth.User;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.apache.commons.lang3.ObjectUtils;
@@ -27,7 +24,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -92,19 +88,17 @@ public class PcVideoCloudController {
         // 根据用户权限筛选路段
         if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())
                 || ElectromechanicalConstantPC.PERMISSION_GLZX.equals(permissionInfo.getOrgLevel())){
-            if(!dto.getType().equals(ElectromechanicalConstant.VIDEO_SERVICE)) {
-                result = result.stream().filter(v -> {
-                    String[] split = sectionCode.split(",");
-                    boolean flag = false;
-                    for (String code : split) {
-                        if (code.equals(v.getSectionCode())) {
-                            flag = true;
-                            break;
-                        }
+            result = result.stream().filter(v -> {
+                String[] split = sectionCode.split(",");
+                boolean flag = false;
+                for (String code : split) {
+                    if (code.equals(v.getSectionCode())) {
+                        flag = true;
+                        break;
                     }
-                    return flag;
-                }).collect(Collectors.toList());
-            }
+                }
+                return flag;
+            }).collect(Collectors.toList());
         }
 
         return JsonResult.ok(result);
