@@ -55,6 +55,13 @@ public class AuthFilterUtil {
                 e.setCashYesterdayRank(e.getRankZx());
             }
         }).collect(Collectors.toList());
+
+        int vehicleCount = (int)dtos.stream().filter(e ->  e.getVehicleStatus().intValue() != 0).count();
+        int warnCount = (int)dtos.stream().filter(e ->  e.getWarnStatus().intValue() > 0).count();
+
+        serviceAreaMainBoardVo.setVehicleCount(vehicleCount);
+        serviceAreaMainBoardVo.setWarnCount(warnCount);
+        serviceAreaMainBoardVo.setTotalCount(dtos.size());
         serviceAreaMainBoardVo.setServiceAreaMainBoardDtoList(dtos);
     }
 
