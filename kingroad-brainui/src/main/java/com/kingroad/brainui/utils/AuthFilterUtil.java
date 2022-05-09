@@ -9,11 +9,9 @@ import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaMainBoardDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaMainBoardVo;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaPopupLeftDto;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
-import io.swagger.annotations.ApiModelProperty;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import sun.security.krb5.internal.AuthContext;
 
 import java.math.BigDecimal;
 import java.util.List;

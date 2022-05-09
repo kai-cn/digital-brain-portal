@@ -125,5 +125,5 @@ public interface ElectromechanicalConstantPC {
 	static final String PERMISSION_GY = "GY";
 	static final String PERMISSION_GLZX = "GLZX";
 
-	String CACHE_SERVICE_SATISFACTION = "CACHE_SERVICE_SATISFACTION_A01";
+	String CACHE_SERVICE_SATISFACTION = "CACHE_SERVICE_SATISFACTION";
 }
