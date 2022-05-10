@@ -19,6 +19,7 @@ import com.kingroad.brainui.pc.servicearea.service.ServiceAreaEvaluateService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kuiren.common.util.copy.BeanCopyUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -97,8 +98,11 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
         serviceAreaEvaluateMap.entrySet().stream()
                 .filter(v -> !ServiceAreaConstant.COMPLAIN_HANDLE.equals(v.getKey()) && !ServiceAreaConstant.SATISFACTION.equals(v.getKey())).forEach(entity -> {
             List<String> sectionCodesOfServiceAreas = serviceAreaInfoMap.entrySet().stream()
-                    .filter(e-> entity.getKey().equals(e.getValue().getServiceCode()))
+                    .filter(e-> entity.getKey().equals(e.getValue().getServiceCode()) && StringUtils.isNotEmpty(e.getValue().getSectionCode()))
                     .collect(Collectors.mapping(e->e.getValue().getSectionCode(), Collectors.toList()));
+            if(sectionCodesOfServiceAreas == null && sectionCodesOfServiceAreas.size() == 0){
+                return;
+            }
 
             sectionCodesOfServiceAreas = sectionCodesOfServiceAreas.stream()
                     .collect(Collectors.collectingAndThen(Collectors
