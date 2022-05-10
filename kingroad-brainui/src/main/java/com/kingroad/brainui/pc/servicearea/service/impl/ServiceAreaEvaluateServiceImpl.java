@@ -19,7 +19,6 @@ import com.kingroad.brainui.pc.servicearea.service.ServiceAreaEvaluateService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kuiren.common.util.copy.BeanCopyUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -89,12 +88,7 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
 
         ServiceAreaTotalEvaluateDto evaluate = new ServiceAreaTotalEvaluateDto();
         JSONObject evaluateJsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_EVALUATE);
-        /*ServiceEvaluateDo serviceEvaluateDo = evaluateJsonObject.toJavaObject(ServiceEvaluateDo.class);
-        if(serviceEvaluateDo != null){
-            BeanCopyUtil.copyProperties(serviceEvaluateDo,evaluate);
-            evaluate.setTotalComplaint(serviceEvaluateDo.getEnvironment() + serviceEvaluateDo.getService() + serviceEvaluateDo.getFacilities()
-                    + serviceEvaluateDo.getFood() + serviceEvaluateDo.getManage() + serviceEvaluateDo.getOther() + serviceEvaluateDo.getPark());
-        }*/
+
         Map<String, Object> serviceAreaEvaluateMap = evaluateJsonObject.getInnerMap();
         if(MapUtil.isEmpty(serviceAreaEvaluateMap)){
             log.error("method:getServiceAreaTotalEvaluate(), 满意度数据不存在");
@@ -103,11 +97,9 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
         serviceAreaEvaluateMap.entrySet().stream()
                 .filter(v -> !ServiceAreaConstant.COMPLAIN_HANDLE.equals(v.getKey()) && !ServiceAreaConstant.SATISFACTION.equals(v.getKey())).forEach(entity -> {
             List<String> sectionCodesOfServiceAreas = serviceAreaInfoMap.entrySet().stream()
-                    .filter(e-> entity.getKey().equals(e.getValue().getServiceCode()) && StringUtils.isNotEmpty(e.getValue().getSectionCode()))
+                    .filter(e-> entity.getKey().equals(e.getValue().getServiceCode()))
                     .collect(Collectors.mapping(e->e.getValue().getSectionCode(), Collectors.toList()));
-            if(sectionCodesOfServiceAreas == null || sectionCodesOfServiceAreas.size() == 0){
-                return;
-            }
+
             sectionCodesOfServiceAreas = sectionCodesOfServiceAreas.stream()
                     .collect(Collectors.collectingAndThen(Collectors
                             .toCollection(() -> new TreeSet<>(Comparator.comparing(e -> e.hashCode()))), ArrayList::new));
