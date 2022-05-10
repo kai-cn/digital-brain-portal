@@ -88,12 +88,7 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
 
         ServiceAreaTotalEvaluateDto evaluate = new ServiceAreaTotalEvaluateDto();
         JSONObject evaluateJsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_EVALUATE);
-        /*ServiceEvaluateDo serviceEvaluateDo = evaluateJsonObject.toJavaObject(ServiceEvaluateDo.class);
-        if(serviceEvaluateDo != null){
-            BeanCopyUtil.copyProperties(serviceEvaluateDo,evaluate);
-            evaluate.setTotalComplaint(serviceEvaluateDo.getEnvironment() + serviceEvaluateDo.getService() + serviceEvaluateDo.getFacilities()
-                    + serviceEvaluateDo.getFood() + serviceEvaluateDo.getManage() + serviceEvaluateDo.getOther() + serviceEvaluateDo.getPark());
-        }*/
+
         Map<String, Object> serviceAreaEvaluateMap = evaluateJsonObject.getInnerMap();
         if(MapUtil.isEmpty(serviceAreaEvaluateMap)){
             log.error("method:getServiceAreaTotalEvaluate(), 满意度数据不存在");
@@ -102,7 +97,7 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
         serviceAreaEvaluateMap.entrySet().stream()
                 .filter(v -> !ServiceAreaConstant.COMPLAIN_HANDLE.equals(v.getKey()) && !ServiceAreaConstant.SATISFACTION.equals(v.getKey())).forEach(entity -> {
             List<String> sectionCodesOfServiceAreas = serviceAreaInfoMap.entrySet().stream()
-                    .filter(e-> entity.getKey().equals(e.getValue().getSectionCode()))
+                    .filter(e-> entity.getKey().equals(e.getValue().getServiceCode()))
                     .collect(Collectors.mapping(e->e.getValue().getSectionCode(), Collectors.toList()));
 
             sectionCodesOfServiceAreas = sectionCodesOfServiceAreas.stream()
