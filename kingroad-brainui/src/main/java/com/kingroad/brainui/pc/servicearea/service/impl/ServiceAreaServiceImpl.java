@@ -19,12 +19,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.stream.Collectors;
-
-import static java.util.Arrays.sort;
 
 /**
  * @author yf
@@ -106,7 +105,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             // 预警状态
             Object statusObject = cacheJsonObject.get(value.getServiceCode());
             // 转成营收实体类
-            ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.get(value.getServiceCode());
+            ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.size()==0 ? null:serviceAreaRevenueMap.get(value.getServiceCode());
             // 当日车流量排名
             Object rankObject = rankingObject.get(value.getServiceCode());
             // 满意度对象
@@ -126,9 +125,9 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             serviceAreaMainBoardDto.setServiceName(value.getServiceName());
             serviceAreaMainBoardDto.setLatitude(value.getLatitude());
             serviceAreaMainBoardDto.setLongitude(value.getLongitude());
-            serviceAreaMainBoardDto.setRankGy(serviceAreaRevenue.getRankGy());
-            serviceAreaMainBoardDto.setRankJt(serviceAreaRevenue.getRankJt());
-            serviceAreaMainBoardDto.setRankZx(serviceAreaRevenue.getRankZx());
+            serviceAreaMainBoardDto.setRankGy(serviceAreaRevenue==null ? 0:serviceAreaRevenue.getRankGy());
+            serviceAreaMainBoardDto.setRankJt(serviceAreaRevenue==null ? 0:serviceAreaRevenue.getRankJt());
+            serviceAreaMainBoardDto.setRankZx(serviceAreaRevenue==null ? 0:serviceAreaRevenue.getRankZx());
 
             Double satisfaction = null;
             if(serviceAreaEvaluate != null && !StrUtil.isEmpty(serviceAreaEvaluate.getSatisfaction()) ){

@@ -7,6 +7,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.*;
 import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.servicearea.dto.*;
 import com.kingroad.brainui.pc.servicearea.service.*;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
@@ -36,6 +37,8 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
     private ServiceAreaEvaluateService serviceAreaEvaluateService;
     @Autowired
     private ServiceAreaEnergyService serviceAreaEnergyService;
+    @Autowired
+    private PermissionService permissionService;
 
     @Override
     public ServiceAreaRevenue getPopupRevenue(String serviceCode) {
@@ -76,8 +79,30 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
             serviceAreaPopupLeftDto.setServiceAreaFlowInfo(cacheListByKey.get(serviceAreaInfo.getServiceCode()));
 
             // 昨日车流量及排名
-            Map<String, ServiceAreaFlowRankDetail> yesterdayCacheListByKey = RedisCacheConvertUtils.getCacheToMap(ServiceAreaFlowRankDetail.class);
-            serviceAreaPopupLeftDto.setServiceAreaFlowRankDetail(yesterdayCacheListByKey.get(serviceAreaInfo.getServiceCode()));
+            /*Map<String, ServiceAreaFlowRankDetail> yesterdayCacheListByKey = RedisCacheConvertUtils.getCacheToMap(ServiceAreaFlowRankDetail.class);
+            serviceAreaPopupLeftDto.setServiceAreaFlowRankDetail(yesterdayCacheListByKey.get(serviceAreaInfo.getServiceCode()));*/
+            // 根据登录角色取昨日车流排名
+            String orgLevel = permissionService.getPermissionInfo().getOrgLevel();
+            String flowRank = null;
+            if(ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) || ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)) flowRank="flowRank_JT";
+            if(ElectromechanicalConstantPC.PERMISSION_GY.equals(orgLevel)) flowRank="flowRank_GY";
+            if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)) flowRank="flowRank_GLZX";
+            JSONObject json = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_YESTERDAY_CAR_FLOW_RANK_SECTION);//todo:昨日车流排名测试
+            ServiceAreaFlowRankDetail serviceAreaFlowRankDetail = null;
+            if(json.size() == 0){
+                serviceAreaFlowRankDetail = new ServiceAreaFlowRankDetail();
+                serviceAreaFlowRankDetail.setServiceCode(serviceAreaInfo.getServiceCode());
+                log.warn("trafficFlow or ranking is not data");
+            }else{
+                JSONObject serviceAreaFlowRankDetailJson = json.getJSONObject(serviceAreaInfo.getServiceCode());
+                serviceAreaFlowRankDetail = serviceAreaFlowRankDetailJson==null? new ServiceAreaFlowRankDetail():serviceAreaFlowRankDetailJson.toJavaObject(ServiceAreaFlowRankDetail.class);//
+                Object yesterdayRankObject = serviceAreaFlowRankDetailJson.get(flowRank);
+                Object flowObject = serviceAreaFlowRankDetailJson.get("flow");
+                serviceAreaFlowRankDetail.setRank(yesterdayRankObject == null ? 0 : Integer.parseInt(String.valueOf(yesterdayRankObject)));
+                serviceAreaFlowRankDetail.setFlow(flowObject == null ? 0 : Integer.parseInt(String.valueOf(flowObject)));
+                serviceAreaFlowRankDetail.setServiceCode(serviceAreaInfo.getServiceCode());
+            }
+            serviceAreaPopupLeftDto.setServiceAreaFlowRankDetail(serviceAreaFlowRankDetail);
         }
         return serviceAreaPopupLeftDto;
     }
@@ -95,8 +120,14 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
         // 从redis中获取数据
         String yearMonthDay = DateUtil.format(new Date(), ServiceAreaConstant.YYYY_MM_DD);
         ServiceAreaPopupTrafficFlowDto serviceAreaPopupTrafficFlowDto = new ServiceAreaPopupTrafficFlowDto();
-        JSONObject trafficFlowObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_UNLATERAL_DAY_CAR_FLOW_COPY + yearMonthDay);
-        JSONObject rankingObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_DAY_CAR_FLOW_RANK_COPY);
+        JSONObject trafficFlowObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_UNLATERAL_DAY_CAR_FLOW_COPY + yearMonthDay);//todo:当日累积车流量测试
+        // 根据用户角色取当日车流排名数据
+        String orgLevel = permissionService.getPermissionInfo().getOrgLevel();
+        String flowRank = null;
+        if(ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) || ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)) flowRank="flowRank_JT";
+        if(ElectromechanicalConstantPC.PERMISSION_GY.equals(orgLevel)) flowRank="flowRank_GY";
+        if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)) flowRank="flowRank_GLZX";
+        JSONObject rankingObject = RedisCacheConvertUtils.getCacheJsonObject("CACHE_SERVICE_DAY_CAR_FLOW_RANK_SECTION");//todo:当日车流排名测试 CACHE_SERVICE_DAY_CAR_FLOW_RANK_SECTION
         if(trafficFlowObject == null || rankingObject == null){
             log.warn("trafficFlow or ranking is not data");
             return serviceAreaPopupTrafficFlowDto;
@@ -109,6 +140,8 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
             }
         }
         Object rankObject = rankingObject.get(serviceCode);
+        //Map<String, Object> innerMap = rankingObject.getInnerMap();
+        //Object rankObject1 = rankingObject.getJSONObject(serviceCode).get(flowRank);
         serviceAreaPopupTrafficFlowDto.setDailyFlow(complainHandleAtomic.get());
         serviceAreaPopupTrafficFlowDto.setRanking( rankObject == null ? 0 : Integer.parseInt(String.valueOf(rankObject)));
         return serviceAreaPopupTrafficFlowDto;

@@ -1,6 +1,26 @@
 package com.kingroad.brainui.web.carflow.controller;
 
 
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
+import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.web.carflow.dto.*;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
@@ -9,34 +29,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-
-import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.util.StrUtil;
-import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
-import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
-import com.kingroad.brainui.pc.permission.dto.PermissionDto;
-import com.kingroad.brainui.pc.permission.service.PermissionService;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import com.alibaba.fastjson.JSONArray;
-import com.alibaba.fastjson.JSONObject;
-
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import com.kingroad.brainui.commons.CacheUtil;
-import com.kingroad.brainui.constant.ElectromechanicalConstant;
-import com.kingroad.brainui.resultutils.JsonResult;
-import com.kingroad.brainui.web.carflow.dto.AbNormalCarDto;
-import com.kingroad.brainui.web.carflow.dto.CarFlowQueryDto;
-import com.kingroad.brainui.web.carflow.dto.CarFlowResultDto;
-import com.kingroad.brainui.web.carflow.dto.CarFlowTrendDto;
-import com.kingroad.brainui.web.carflow.dto.FlowDataInfoDto;
-import com.kingroad.brainui.web.carflow.dto.SpecialCarFlowInfoDto;
 
 
 /**
@@ -50,13 +42,13 @@ import com.kingroad.brainui.web.carflow.dto.SpecialCarFlowInfoDto;
 @RestController
 @RequestMapping("carFlow")
 public class CarFlowCacheController {
-	
+
 	@Autowired
 	private CacheUtil cache;
 
 	@Autowired
 	private PermissionService permissionService;
-	
+
 	/**
 	 * 获取总车流及金额信息
 	 * @return 车流金额信息
@@ -129,8 +121,8 @@ public class CarFlowCacheController {
 		result.setServiceFlowCapacity(json.getBigDecimal("serviceFlowCapacity"));
 		return result;
 	}
-	
-	
+
+
 	/**
 	 * 格式化金额
 	 * @param value
@@ -143,7 +135,7 @@ public class CarFlowCacheController {
 		DecimalFormat decimalFormat = new DecimalFormat("###.00");
 		return decimalFormat.format(new BigDecimal(value.toString()).divide(new BigDecimal(100), 2, RoundingMode.HALF_UP));
 	}
-	
+
 	@GetMapping("specialCarFlow")
 	@ApiOperation("详情_重点车流量信息")
 	public JsonResult<SpecialCarFlowInfoDto> getSpecialCarFlowData(){
@@ -163,7 +155,7 @@ public class CarFlowCacheController {
 		}
 		return JsonResult.ok(info);
 	}
-	
+
 	@GetMapping("carFlowTrend")
 	@ApiOperation("详情_车流量变化信息")
 	public JsonResult<CarFlowTrendDto> getCarFlowTrendData(CarFlowQueryDto dto){
@@ -197,7 +189,7 @@ public class CarFlowCacheController {
 		}
 		FlowDataInfoDto flowDataInfoDto = new FlowDataInfoDto();
 		flowDataInfoDto.setValue(flow);
-		List<FlowDataInfoDto> flow2 = new ArrayList<>(1);	
+		List<FlowDataInfoDto> flow2 = new ArrayList<>(1);
 		flow2.add(flowDataInfoDto);
 		info.setFlow(flow2);
 		info.setTime(time);
@@ -251,18 +243,20 @@ public class CarFlowCacheController {
 	 * @return
 	 */
 	public CarFlowResultDto getCarFlow(String sectionCode){
-		JSONObject jsonObject = cache.getJsonByHash(ElectromechanicalConstant.CAR_FLOW_ALL_HASH_CACHE_KEY);
 		String yearMonthDay = DateUtil.format(new Date(), ServiceAreaConstant.YYYY_MM_DD);
+
 		BigDecimal startFlow = new BigDecimal(0);
 		String[] split = sectionCode.split(",");
 		BigDecimal inCarFlow = new BigDecimal(0);
 		BigDecimal outCarFlow = new BigDecimal(0);
 		BigDecimal curPassFlow = new BigDecimal(0);
 		BigDecimal curServFlow = new BigDecimal(0);
+		BigDecimal serviceFlowCapacity = new BigDecimal(0);
 		CarFlowResultDto result = new CarFlowResultDto();
 		for (String code : split) {
 			JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_CURRENT_CAR_FLOW + ":" + ElectromechanicalConstant.CACHE_CURRENT_CAR_FLOW + "_" + code);
 			JSONObject flowJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_CAR_FLOW + yearMonthDay + ":" + ElectromechanicalConstant.CACHE_CAR_FLOW + "_" + code + "_" + yearMonthDay);
+			JSONObject jsonObject = cache.getJsonByHash(ElectromechanicalConstant.CAR_FLOW_ALL_HASH_CACHE_KEY + yearMonthDay + ":" + ElectromechanicalConstant.CAR_FLOW_ALL_HASH_CACHE_KEY + "_" + code + "_" + yearMonthDay);//todo:服务区服务能力测试
 			if (null != json && !json.isEmpty()) {
 				curPassFlow = curPassFlow.add(Optional.ofNullable(json.getBigDecimal("cur_pass_flow")).orElse(startFlow));
 //				curServFlow = curServFlow.add(Optional.ofNullable(json.getBigDecimal("cur_pass_flow")).orElse(startFlow));
@@ -271,13 +265,16 @@ public class CarFlowCacheController {
 				inCarFlow = inCarFlow.add(Optional.ofNullable(flowJson.getBigDecimal("in_car_flow")).orElse(startFlow));
 				outCarFlow = outCarFlow.add(Optional.ofNullable(flowJson.getBigDecimal("out_car_flow")).orElse(startFlow));
 			}
+			if (null != jsonObject && !jsonObject.isEmpty()) {
+				serviceFlowCapacity = serviceFlowCapacity.add(Optional.ofNullable(jsonObject.getBigDecimal("serviceFlowCapacity")).orElse(serviceFlowCapacity));
+			}
 		}
 
 		result.setDayPassFlow(inCarFlow);
 		result.setDayServFlow(outCarFlow);
 		result.setCurPassFlow(curPassFlow);
 		result.setCurServFlow(curServFlow);
-		result.setServiceFlowCapacity(jsonObject.getBigDecimal("serviceFlowCapacity"));
+		result.setServiceFlowCapacity(serviceFlowCapacity);
 
 		JSONObject abJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_AB_VEHICLE);
 		AbNormalCarDto carDto;

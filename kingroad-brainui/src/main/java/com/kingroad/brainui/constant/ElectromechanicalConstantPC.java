@@ -111,7 +111,17 @@ public interface ElectromechanicalConstantPC {
 
 	static final String CACHE_SERVICE_UNLATERAL_DAY_CAR_FLOW_COPY = "CACHE_SERVICE_UNLATERAL_DAY_CAR_FLOW_COPY_";
 
+	/**服务区当日车流排名*/
 	static final String CACHE_SERVICE_DAY_CAR_FLOW_RANK_COPY = "CACHE_SERVICE_DAY_CAR_FLOW_RANK_COPY";
+
+	/**服务区当日车流排名(权限拆分)*/
+	static final String CACHE_SERVICE_DAY_CAR_FLOW_RANK_SECTION = "CACHE_SERVICE_DAY_CAR_FLOW_RANK_SECTION";
+
+	/**服务区昨日车流排名*/
+	static final String CACHE_SERVICE_YESTERDAY_CAR_FLOW_RANK_NEW = "CACHE_SERVICE_YESTERDAY_CAR_FLOW_RANK_NEW";
+
+	/**服务区昨日车流排名(权限拆分)*/
+	static final String CACHE_SERVICE_YESTERDAY_CAR_FLOW_RANK_SECTION = "CACHE_SERVICE_YESTERDAY_CAR_FLOW_RANK_SECTION";
 
 	/**服务区日流量信息*/
 	static final String SERVICE_AREA_FLOW = "SERVICE_AREA_FLOW";
