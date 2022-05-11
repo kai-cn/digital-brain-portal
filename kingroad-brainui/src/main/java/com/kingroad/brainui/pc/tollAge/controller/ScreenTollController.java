@@ -1,49 +1,31 @@
 package com.kingroad.brainui.pc.tollAge.controller;
 
-import java.math.BigDecimal;
-import java.text.DecimalFormat;
-import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
-import com.google.common.collect.Lists;
+import com.google.common.base.Objects;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
-import com.kingroad.brainui.pc.bigScreen.dto.FlowCacheDaliy;
-import com.kingroad.brainui.pc.bigScreen.dto.FlowCacheDto;
-import com.kingroad.brainui.pc.bigScreen.dto.FlowCacheMonthly;
-import com.kingroad.brainui.pc.bigScreen.dto.FlowCacheYearly;
-import com.kingroad.brainui.pc.cacheEntity.basics.CarFlowCache;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.inside.DayFlowsDto;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.inside.HourFlowDto;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.inside.YearFlowDto;
+import com.kingroad.brainui.pc.cacheEntity.basics.TollStateCache;
+import com.kingroad.brainui.pc.cacheEntity.basics.TollYdBdCache;
 import com.kingroad.brainui.pc.cacheEntity.toll.*;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.tollAge.dto.*;
-import com.kingroad.brainui.utils.ReflectBeanUtil;
-import com.kuiren.auth.AuthContext;
-import com.kuiren.auth.User;
+import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.google.common.base.Objects;
-import com.kingroad.brainui.pc.cacheEntity.basics.TollStateCache;
-import com.kingroad.brainui.pc.cacheEntity.basics.TollYdBdCache;
-import com.kingroad.brainui.resultutils.JsonResult;
-import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
-
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-
-import static java.util.Comparator.comparingInt;
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Api(tags = "主屏收费站")
@@ -88,6 +70,10 @@ public class ScreenTollController {
             String[] split = sectionCode.split(",");
             boolean flag = false;
             for (String code : split) {
+                if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel()) && "马回岭收费站".equals(tollStateCache.getTollName())){
+                    flag = true;
+                    break;
+                }
                 if (code.equals(tollStateCache.getSectionCode())) {
                     flag = true;
                     break;
@@ -104,6 +90,12 @@ public class ScreenTollController {
         Map<String, List<TollLaneDto>> tollLaneListMap = RedisCacheConvertUtils.getCacheListToMap(TollLaneDto.class);
         //收费站昨日收费金额，拿到收费站收费排名
         Map<String, CacheTollYesterdayFee> yesterdayFee = RedisCacheConvertUtils.getCacheToMap(CacheTollYesterdayFee.class);
+        cacheToMap.values().forEach(v -> {
+            if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel()) && "马回岭收费站".equals(v.getTollName())){
+                yesterdayFee.put(v.getTollCode(),yesterdayFee.get(v.getTollCode()));
+            }
+        });
+
         //春运保障收费站缓存
         JSONObject jsonByHash = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.TOLL_FOCUS_CACHE);
         Map focusToll = jsonByHash.toJavaObject(Map.class);
@@ -186,6 +178,15 @@ public class ScreenTollController {
             } else if (ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())){
                 String rankGY = yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankGY();
                 tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankGY());
+                //马回岭
+                Map<String, TollStateCache> finalCacheToMap = cacheToMap;
+                yesterdayFee.values().forEach(v -> {
+                    finalCacheToMap.values().forEach(o -> {
+                        if("马回岭收费站".equals(o.getTollName())){
+                            tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(finalCacheToMap.get(key).getTollCode()).getRankJT());
+                        }
+                    });
+                });
             } else {
                 tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankZX());
             }

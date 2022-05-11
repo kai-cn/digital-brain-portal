@@ -92,6 +92,10 @@ public class PcVideoCloudController {
                 String[] split = sectionCode.split(",");
                 boolean flag = false;
                 for (String code : split) {
+                    if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel()) && "马回岭收费站".equals(v.getName())){
+                        flag = true;
+                        break;
+                    }
                     if (code.equals(v.getSectionCode())) {
                         flag = true;
                         break;
