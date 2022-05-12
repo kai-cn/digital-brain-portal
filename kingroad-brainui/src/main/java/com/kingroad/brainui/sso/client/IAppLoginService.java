@@ -2,6 +2,7 @@ package com.kingroad.brainui.sso.client;
 
 import com.alibaba.fastjson.JSONObject;
 import com.dtflys.forest.annotation.Get;
+import com.dtflys.forest.annotation.Headers;
 import com.dtflys.forest.annotation.Post;
 import com.dtflys.forest.annotation.Query;
 /**
@@ -16,6 +17,7 @@ public interface IAppLoginService {
 	 * @param body
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Get(url = "${apploginUrl}/appPasswordLogin")
 	public JSONObject appLogin(@Query("loginName") String loginName, @Query("passWord") String passWord, @Query("clientId") String clientId);
 	
@@ -26,6 +28,7 @@ public interface IAppLoginService {
 	 * @param clientId
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post(url = "${apploginUrl}/appPhoneSendSms")
 	public JSONObject appPhoneSendSms(@Query("phone") String phone, @Query("type") String type, @Query("clientId") String clientId);
 	
@@ -37,6 +40,7 @@ public interface IAppLoginService {
 	 * @param clientId
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post(url = "${apploginUrl}/appPhoneSendSmsVer")
 	public JSONObject appPhoneSendSmsVer(@Query("phone") String phone, @Query("sendSmsCode") String sendSmsCode, @Query("type") String type, @Query("clientId") String clientId);
 	
@@ -48,6 +52,7 @@ public interface IAppLoginService {
 	 * @param clientId
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post(url = "${apploginUrl}/appResetPwd")
 	public JSONObject appResetPwd(@Query("phone") String phone, @Query("newPwd") String newPwd,  @Query("pNewPwd") String pNewPwd, @Query("clientId") String clientId);
 }

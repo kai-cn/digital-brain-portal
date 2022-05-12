@@ -20,6 +20,7 @@ import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaTotalRevenueDto;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaRevenueService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -92,13 +93,13 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
         AtomicReference<BigDecimal> totalCash = new AtomicReference<>(new BigDecimal("0.00"));
         serviceAreaRevenueMap.forEach((key, value) -> {
             List<String> sectionCodesOfServiceAreas = serviceAreaInfoMap.entrySet().stream()
-                    .filter(e-> key.equals(e.getValue().getSectionCode()))
+                    .filter(e-> key.equals(e.getValue().getServiceCode()) && StringUtils.isNotEmpty(e.getValue().getSectionCode()))
                     .collect(Collectors.mapping(e->e.getValue().getSectionCode(), Collectors.toList()));
 
             sectionCodesOfServiceAreas = sectionCodesOfServiceAreas.stream()
                     .collect(Collectors.collectingAndThen(Collectors
                             .toCollection(() -> new TreeSet<>(Comparator.comparing(e -> e.hashCode()))), ArrayList::new));
-            String sectionCodeOfServiceArea = sectionCodesOfServiceAreas.stream().findFirst().get();
+            String sectionCodeOfServiceArea = sectionCodesOfServiceAreas.stream().findFirst().orElse("");
 
             if(currentAuthProperties.contains(sectionCodeOfServiceArea) && !BeanUtil.isEmpty(value)){
                 totalCash.updateAndGet(v -> v.add(value.getCashYesterday()));

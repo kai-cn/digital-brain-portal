@@ -1,6 +1,7 @@
 package com.fxkj.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.google.common.collect.Lists;
 import lombok.Data;
 
@@ -21,6 +22,12 @@ public class DailyBusinessDo {
     private Date operDate;
     private int weekOfYear;
     private int year;
+    @JsonProperty("rank_JT")
+    private int rankJT;
+    @JsonProperty("rank_GY")
+    private int rankGY;
+    @JsonProperty("rank_ZX")
+    private int rankZX;
 
     public static class DayAndMoney{
         private String day;

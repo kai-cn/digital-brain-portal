@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 @Service
@@ -56,6 +57,32 @@ public class AuthFilterUtil {
             }
         }).collect(Collectors.toList());
 
+        int noZeroCount = Long.valueOf(dtos.stream().filter(e->e.getCashYesterdayRank()!=0).count()).intValue();
+        AtomicInteger noZeroCountValue = new AtomicInteger(noZeroCount + 1);
+        dtos.stream().peek(e->{
+            if(orgLevel.equals("JT")){
+                int rankJt = e.getRankJt().intValue();
+                if(rankJt == 0){
+                    e.setCashYesterdayRank(noZeroCountValue.getAndIncrement());
+                }
+            }else if(orgLevel.equals("LW")){
+                int rankJt = e.getRankJt().intValue();
+                if(rankJt == 0){
+                    e.setCashYesterdayRank(noZeroCountValue.getAndIncrement());
+                }
+            }else if(orgLevel.equals("GY")){
+                int rankGy = e.getRankGy().intValue();
+                if(rankGy == 0){
+                    e.setCashYesterdayRank(noZeroCountValue.getAndIncrement());
+                }
+            }else if(orgLevel.equals("GLZX")){
+                int rankZx = e.getRankZx().intValue();
+                if(rankZx == 0){
+                    e.setCashYesterdayRank(noZeroCountValue.getAndIncrement());
+                }
+            }
+        }).collect(Collectors.toList());
+
         int vehicleCount = (int)dtos.stream().filter(e ->  e.getVehicleStatus().intValue() != 0).count();
         int warnCount = (int)dtos.stream().filter(e ->  e.getWarnStatus().intValue() > 0).count();
 
@@ -73,13 +100,13 @@ public class AuthFilterUtil {
         BigDecimal cashYesterday = serviceAreaRevenue.getCashYesterday();
         if(cashYesterday.compareTo(BigDecimal.ZERO) != 0){
             if(orgLevel.equals("JT")){
-                serviceAreaRevenue.setCashYesterdayRank(serviceAreaRevenue.getRankJt());
+                serviceAreaRevenue.setCashYesterdayRank(serviceAreaRevenue.getRankJT());
             }else if(orgLevel.equals("LW")){
-                serviceAreaRevenue.setCashYesterdayRank(serviceAreaRevenue.getRankJt());
+                serviceAreaRevenue.setCashYesterdayRank(serviceAreaRevenue.getRankJT());
             }else if(orgLevel.equals("GY")){
-                serviceAreaRevenue.setCashYesterdayRank(serviceAreaRevenue.getRankGy());
+                serviceAreaRevenue.setCashYesterdayRank(serviceAreaRevenue.getRankGY());
             }else if(orgLevel.equals("GLZX")){
-                serviceAreaRevenue.setCashYesterdayRank(serviceAreaRevenue.getRankZx());
+                serviceAreaRevenue.setCashYesterdayRank(serviceAreaRevenue.getRankZX());
             }
         }
     }

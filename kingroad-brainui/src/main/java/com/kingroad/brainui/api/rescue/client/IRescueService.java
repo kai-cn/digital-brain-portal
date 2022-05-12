@@ -1,6 +1,7 @@
 package com.kingroad.brainui.api.rescue.client;
 
 import com.dtflys.forest.annotation.Body;
+import com.dtflys.forest.annotation.Headers;
 import com.dtflys.forest.annotation.Post;
 
 /**
@@ -16,6 +17,7 @@ public interface IRescueService {
 	 * 
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post(url = "${rescueUrl}/getPointInfo", contentType = "text/plain")
 	public String getPointInfo(@Body String body);
 
@@ -24,6 +26,7 @@ public interface IRescueService {
 	 * 
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post(url = "${rescueUrl}/getRescueList", contentType = "text/plain", timeout = 5000)
 	public String getRescueList(@Body String body);
 
@@ -32,6 +35,7 @@ public interface IRescueService {
 	 * 
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post(url = "${rescueUrl}/getRescueInfo", contentType = "text/plain")
 	public String getRescueInfo(@Body String body);
 
@@ -40,6 +44,7 @@ public interface IRescueService {
 	 * 
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post(url = "${rescueUrl}/onSave", contentType = "text/plain", timeout = 5000)
 	public String onSave(@Body String body);
 	
@@ -48,6 +53,7 @@ public interface IRescueService {
 	 * 
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post(url = "${rescueUrl}/getTaskRescueData", contentType = "text/plain")
 	public String getTaskRescueData(@Body String body);
 
@@ -56,6 +62,7 @@ public interface IRescueService {
 	 *
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post(url = "${rescueUrl}/llToPositionInfo", contentType = "text/plain")
 	public String llToPositionInfo(@Body String body);
 
@@ -64,6 +71,7 @@ public interface IRescueService {
 	 *
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post(url = "${rescueUrl}/getRescueCost", contentType = "text/plain")
 	public String getRescueCost(@Body String body);
 	
@@ -72,6 +80,7 @@ public interface IRescueService {
 	 * @param body
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post(url = "${rescueUrl}/paymentCallback", contentType = "text/plain")
 	public String paymentCallback(@Body String body);
 	
@@ -80,6 +89,7 @@ public interface IRescueService {
 	 * @param body
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post(url = "${rescueUrl}/applyRefund", contentType = "text/plain")
 	public String applyRefund(@Body String body);
 	
@@ -88,6 +98,7 @@ public interface IRescueService {
 	 * @param body
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post(url = "${rescueUrl}/applyRefund", contentType = "text/plain")
 	public String getApplyRefundVerify(@Body String body);
 	
@@ -96,6 +107,7 @@ public interface IRescueService {
 	 * @param body
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post(url = "${rescueUrl}/refundNotic", contentType = "text/plain")
 	public String refundNotic(@Body String body);
 	
@@ -104,6 +116,7 @@ public interface IRescueService {
 	 * @param body
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post(url = "${rescueUrl}/getAllRescueList", contentType = "text/plain")
 	public String getAllRescueList(@Body String body);
 	
@@ -112,6 +125,7 @@ public interface IRescueService {
 	 * @param body
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post(url = "${rescueUrl}/getRescueInfoV1", contentType = "text/plain")
 	public String getRescueInfoV1(@Body String body);
 

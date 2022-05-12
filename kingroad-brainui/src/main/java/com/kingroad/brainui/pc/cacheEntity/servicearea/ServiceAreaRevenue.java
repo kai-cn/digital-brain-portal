@@ -38,14 +38,14 @@ public class ServiceAreaRevenue {
     private List<JSONObject> currentYearWeek;
 
     @ApiModelProperty("昨日营业额集团排名")
-    @RedisCacheField(value = "rank_JT")
-    private Integer rankJt;
+    @RedisCacheField(value = "rankJT")
+    private Integer rankJT;
 
     @ApiModelProperty("昨日营业额赣粤排名")
-    @RedisCacheField(value = "rank_GY")
-    private Integer rankGy;
+    @RedisCacheField(value = "rankGY")
+    private Integer rankGY;
 
     @ApiModelProperty("昨日营业额管理中心排名")
-    @RedisCacheField(value = "rank_ZX")
-    private Integer rankZx;
+    @RedisCacheField(value = "rankZX")
+    private Integer rankZX;
 }
