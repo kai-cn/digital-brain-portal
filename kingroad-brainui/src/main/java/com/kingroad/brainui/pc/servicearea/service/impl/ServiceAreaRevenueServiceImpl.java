@@ -75,7 +75,6 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
         }).collect(Collectors.toList());
     }
 
-
     @Override
     public ServiceAreaTotalRevenueDto getServiceAreaTotalRevenue() {
         PermissionDto permissionDto = permissionService.getPermissionInfo();
@@ -91,7 +90,14 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
         }
 
         AtomicReference<BigDecimal> totalCash = new AtomicReference<>(new BigDecimal("0.00"));
+        DateTime yesterdayTime = DateUtil.offset(new Date(), DateField.DAY_OF_YEAR, -1);
+        String yesterdayStr = DateUtil.format(yesterdayTime, "yyyy-MM-dd");
         serviceAreaRevenueMap.forEach((key, value) -> {
+            int isExistsYesterdayRevenue = Long.valueOf(value.getCurrentYearWeek().stream().filter(e->e.getString("day").equals(yesterdayStr)).count()).intValue();
+            if(isExistsYesterdayRevenue <= 0){
+                return;
+            }
+
             List<String> sectionCodesOfServiceAreas = serviceAreaInfoMap.entrySet().stream()
                     .filter(e-> key.equals(e.getValue().getServiceCode()) && StringUtils.isNotEmpty(e.getValue().getSectionCode()))
                     .collect(Collectors.mapping(e->e.getValue().getSectionCode(), Collectors.toList()));
