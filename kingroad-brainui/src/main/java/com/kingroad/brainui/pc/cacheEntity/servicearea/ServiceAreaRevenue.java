@@ -36,4 +36,16 @@ public class ServiceAreaRevenue {
     @ApiModelProperty("本年近一周收银流水")
     @RedisCacheField(value = "currentYearWeek", type = RedisCacheFieldTypeEnum.LIST)
     private List<JSONObject> currentYearWeek;
+
+    @ApiModelProperty("昨日营业额集团排名")
+    @RedisCacheField(value = "rankJT")
+    private Integer rankJT;
+
+    @ApiModelProperty("昨日营业额赣粤排名")
+    @RedisCacheField(value = "rankGY")
+    private Integer rankGY;
+
+    @ApiModelProperty("昨日营业额管理中心排名")
+    @RedisCacheField(value = "rankZX")
+    private Integer rankZX;
 }

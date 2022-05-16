@@ -2,6 +2,7 @@ package com.kingroad.brainui.web.brainFlowRank.client;
 
 import com.alibaba.fastjson.JSONObject;
 import com.dtflys.forest.annotation.Header;
+import com.dtflys.forest.annotation.Headers;
 import com.dtflys.forest.annotation.JSONBody;
 import com.dtflys.forest.annotation.Post;
 
@@ -17,6 +18,7 @@ public interface BrainFlowRankClient {
 	 * @param param
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post("${brainFlowRankUrl}/section/getSectionList")
 	public JSONObject getSectionList(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 
@@ -28,6 +30,7 @@ public interface BrainFlowRankClient {
 	 * @param param
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post("${brainFlowRankUrl}/section/getSectionRatio")
 	public JSONObject getSectionRatio(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 
@@ -39,6 +42,7 @@ public interface BrainFlowRankClient {
 	 * @param param
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post("${brainFlowRankUrl}/section/getSectionChange")
 	public JSONObject getSectionChange(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 
@@ -50,6 +54,7 @@ public interface BrainFlowRankClient {
 	 * @param param
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post("${brainFlowRankUrl}/boundary/getBoundaryList")
 	public JSONObject getBoundaryList(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 
@@ -61,6 +66,7 @@ public interface BrainFlowRankClient {
 	 * @param param
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post("${brainFlowRankUrl}/boundary/getBoundaryRatio")
 	public JSONObject getBoundaryRatio(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 
@@ -72,6 +78,7 @@ public interface BrainFlowRankClient {
 	 * @param param
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post("${brainFlowRankUrl}/boundary/getBoundaryChange")
 	public JSONObject getBoundaryChange(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 
@@ -83,6 +90,7 @@ public interface BrainFlowRankClient {
 	 * @param param
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post("${brainFlowRankUrl}/toll/getTollList")
 	public JSONObject getTollList(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 
@@ -94,6 +102,7 @@ public interface BrainFlowRankClient {
 	 * @param param
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post("${brainFlowRankUrl}/toll/getTollRatio")
 	public JSONObject getTollRatio(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 
@@ -105,6 +114,7 @@ public interface BrainFlowRankClient {
 	 * @param param
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post("${brainFlowRankUrl}/toll/getTollChange")
 	public JSONObject getTollChange(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 
@@ -116,6 +126,7 @@ public interface BrainFlowRankClient {
 	 * @param param
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post("${brainFlowRankUrl}/service/getServiceList")
 	public JSONObject getServiceList(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 
@@ -127,6 +138,7 @@ public interface BrainFlowRankClient {
 	 * @param param
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post("${brainFlowRankUrl}/service/getServiceRatio")
 	public JSONObject getServiceRatio(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 
@@ -138,6 +150,7 @@ public interface BrainFlowRankClient {
 	 * @param param
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post("${brainFlowRankUrl}/service/getServiceChange")
 	public JSONObject getServiceChange(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 }

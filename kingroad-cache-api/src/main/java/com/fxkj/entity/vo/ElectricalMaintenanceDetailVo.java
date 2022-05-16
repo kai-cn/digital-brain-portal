@@ -4,7 +4,7 @@ import lombok.Data;
 
 /**
  * 机电详情信息vo
- * 
+ *
  * @author yashon
  * @description TODO
  * @date 2021-12-18 11:22
@@ -42,5 +42,11 @@ public class ElectricalMaintenanceDetailVo {
 	private String direction;
 	// 方向名称
 	private String directionName;
+	// 路网路段编码
+	private String sectionCodeLw;
+	// 路网路段名称
+	private String sectionNameLw;
+
+	private String sectionId;
 
 }

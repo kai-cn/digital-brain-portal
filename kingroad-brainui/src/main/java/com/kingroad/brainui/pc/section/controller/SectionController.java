@@ -1,13 +1,15 @@
 package com.kingroad.brainui.pc.section.controller;
 
-import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
-import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.basics.SectionCache;
 import com.kingroad.brainui.pc.cacheEntity.section.*;
 import com.kingroad.brainui.pc.cacheEntity.section.inside.BoundaryCityInsideDto;
 import com.kingroad.brainui.pc.cacheEntity.section.inside.FirstInsideDto;
-import com.kingroad.brainui.pc.section.dto.*;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
+import com.kingroad.brainui.pc.section.dto.SectionInfoDto;
+import com.kingroad.brainui.pc.section.dto.SectionResultDto;
+import com.kingroad.brainui.pc.section.dto.SectionRightDto;
+import com.kingroad.brainui.pc.section.dto.SectionTypeDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import io.swagger.annotations.Api;
@@ -37,6 +39,8 @@ import java.util.stream.Collectors;
 public class SectionController {
     @Autowired
     private CacheUtil cache;
+    @Autowired
+    private PermissionService permissionService;
 
     @Value("${section.flow.one}")
     Integer flowOne;
@@ -195,9 +199,13 @@ public class SectionController {
     public JsonResult<SectionRightDto> rightBoard() {
         SectionRightDto result = new SectionRightDto();
 
+        //权限过滤
+        String orgCode = permissionService.getPermissionInfo().getOrgCode();
+
         SectionYesterdayFirstFlowCache firstFlowCache = RedisCacheConvertUtils.getCache(SectionYesterdayFirstFlowCache.class);
         SectionYesterdayFirstCache firstCache = RedisCacheConvertUtils.getCache(SectionYesterdayFirstCache.class);
-        BoundaryCityFlowRankCache bcCache = RedisCacheConvertUtils.getCache(BoundaryCityFlowRankCache.class);
+        //BoundaryCityFlowRankCache bcCache = RedisCacheConvertUtils.getCache(BoundaryCityFlowRankCache.class);
+        BoundaryFlowRankCache bcCache = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(BoundaryFlowRankCache.class),"_"+orgCode);
         FirstInsideDto firstInsideDto = new FirstInsideDto();
         firstInsideDto.setFirstNum(firstFlowCache.getFirstNum());
         firstInsideDto.setTotal(firstFlowCache.getTotal());

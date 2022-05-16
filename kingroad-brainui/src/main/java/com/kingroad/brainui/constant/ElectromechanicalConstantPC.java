@@ -31,6 +31,15 @@ public interface ElectromechanicalConstantPC {
 	/**收费站当日客车货车流量信息*/
 	static final String CACHE_TOLL_FEE = "CACHE_TOLL_FEE";
 
+	/**收费站管理中心昨日实得收费*/
+	static final String CACHE_FEE = "CACHE_FEE";
+
+	/**收费站各管理中心昨日实得收费排名*/
+	static final String CACHE_MANAGE_YESTERDAY_OBTAIN_FEE_SECTION = "CACHE_MANAGE_YESTERDAY_OBTAIN_FEE_SECTION";
+
+	/**收费站各路段昨日实得收费排名*/
+	static final String CACHE_SECTION_YESTERDAY_OBTAIN_FEE_SECTION = "CACHE_SECTION_YESTERDAY_OBTAIN_FEE_SECTION";
+
 	/**路段信息*/
 	static final String SECTION_CACHE = "SECTION_CACHE";
 
@@ -102,11 +111,29 @@ public interface ElectromechanicalConstantPC {
 
 	static final String CACHE_SERVICE_UNLATERAL_DAY_CAR_FLOW_COPY = "CACHE_SERVICE_UNLATERAL_DAY_CAR_FLOW_COPY_";
 
+	/**服务区当日车流排名*/
 	static final String CACHE_SERVICE_DAY_CAR_FLOW_RANK_COPY = "CACHE_SERVICE_DAY_CAR_FLOW_RANK_COPY";
+
+	/**服务区当日车流排名(权限拆分)*/
+	static final String CACHE_SERVICE_DAY_CAR_FLOW_RANK_SECTION = "CACHE_SERVICE_DAY_CAR_FLOW_RANK_SECTION";
+
+	/**服务区昨日车流排名*/
+	static final String CACHE_SERVICE_YESTERDAY_CAR_FLOW_RANK_NEW = "CACHE_SERVICE_YESTERDAY_CAR_FLOW_RANK_NEW";
+
+	/**服务区昨日车流排名(权限拆分)*/
+	static final String CACHE_SERVICE_YESTERDAY_CAR_FLOW_RANK_SECTION = "CACHE_SERVICE_YESTERDAY_CAR_FLOW_RANK_SECTION";
 
 	/**服务区日流量信息*/
 	static final String SERVICE_AREA_FLOW = "SERVICE_AREA_FLOW";
 
 	/**收费站车道总数*/
 	static final int TOLL_LANE_NUMBER = 2087;
+
+	/**权限**/
+	static final String PERMISSION_LW = "LW";
+	static final String PERMISSION_JT = "JT";
+	static final String PERMISSION_GY = "GY";
+	static final String PERMISSION_GLZX = "GLZX";
+
+	String CACHE_SERVICE_SATISFACTION = "CACHE_SERVICE_SATISFACTION";
 }

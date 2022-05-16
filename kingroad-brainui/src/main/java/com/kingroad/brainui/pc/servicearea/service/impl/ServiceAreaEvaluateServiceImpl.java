@@ -5,22 +5,25 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.fxkj.entity.ServiceEvaluateDo;
+import com.google.common.collect.Lists;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.enums.ServiceAreaEvaluateTypeEnum;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaEvaluate;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
 import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaEvaluateDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaTotalEvaluateDto;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaEvaluateService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kuiren.common.util.copy.BeanCopyUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -30,7 +33,8 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateService {
-
+    @Autowired
+    PermissionService permissionService;
 
     @Override
     public List<ServiceAreaEvaluateDto> getServiceAreaEvaluateList() {
@@ -78,8 +82,14 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
 
     @Override
     public ServiceAreaTotalEvaluateDto getServiceAreaTotalEvaluate() {
+        PermissionDto permissionDto = permissionService.getPermissionInfo();
+        String sectionCodeWithComma = permissionDto.getSectionCode();
+        List<String> currentAuthProperties = Lists.newArrayList(sectionCodeWithComma.split(","));
+        Map<String, ServiceAreaInfo> serviceAreaInfoMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
+
         ServiceAreaTotalEvaluateDto evaluate = new ServiceAreaTotalEvaluateDto();
         JSONObject evaluateJsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_EVALUATE);
+
         Map<String, Object> serviceAreaEvaluateMap = evaluateJsonObject.getInnerMap();
         if(MapUtil.isEmpty(serviceAreaEvaluateMap)){
             log.error("method:getServiceAreaTotalEvaluate(), 满意度数据不存在");
@@ -87,8 +97,19 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
         }
         serviceAreaEvaluateMap.entrySet().stream()
                 .filter(v -> !ServiceAreaConstant.COMPLAIN_HANDLE.equals(v.getKey()) && !ServiceAreaConstant.SATISFACTION.equals(v.getKey())).forEach(entity -> {
+            List<String> sectionCodesOfServiceAreas = serviceAreaInfoMap.entrySet().stream()
+                    .filter(e-> entity.getKey().equals(e.getValue().getServiceCode()) && StringUtils.isNotEmpty(e.getValue().getSectionCode()))
+                    .collect(Collectors.mapping(e->e.getValue().getSectionCode(), Collectors.toList()));
+            if(sectionCodesOfServiceAreas == null && sectionCodesOfServiceAreas.size() == 0){
+                return;
+            }
+
+            sectionCodesOfServiceAreas = sectionCodesOfServiceAreas.stream()
+                    .collect(Collectors.collectingAndThen(Collectors
+                            .toCollection(() -> new TreeSet<>(Comparator.comparing(e -> e.hashCode()))), ArrayList::new));
+            String sectionCodeOfServiceArea = sectionCodesOfServiceAreas.stream().findFirst().orElse(null);
             ServiceEvaluateDo serviceAreaEvaluate = (ServiceEvaluateDo)entity.getValue();
-            if(!BeanUtil.isEmpty(serviceAreaEvaluate)){
+            if(currentAuthProperties.contains(sectionCodeOfServiceArea) && !BeanUtil.isEmpty(serviceAreaEvaluate)){
                 this.fillEvaluate(evaluate);
                 evaluate.setService(evaluate.getService() + serviceAreaEvaluate.getService());
                 evaluate.setEnvironment(evaluate.getEnvironment() + serviceAreaEvaluate.getEnvironment());
@@ -105,7 +126,11 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
         }
         evaluate.setTotalComplaint(evaluate.getEnvironment() + evaluate.getService() + evaluate.getFacilities() + evaluate.getFood() + evaluate.getManage() + evaluate.getOther() + evaluate.getPark());
         evaluate.setComplainHandle(serviceAreaEvaluateMap.get("complainHandle") == null ? "0%" : String.valueOf(serviceAreaEvaluateMap.get("complainHandle")));
-        evaluate.setSatisfaction(serviceAreaEvaluateMap.get("satisfaction") == null ? "100%" : String.valueOf(serviceAreaEvaluateMap.get("satisfaction")));
+        //evaluate.setSatisfaction(serviceAreaEvaluateMap.get("satisfaction") == null ? "100%" : String.valueOf(serviceAreaEvaluateMap.get("satisfaction")));
+
+        String orgCode = permissionService.getPermissionInfo().getOrgCode();
+        JSONObject cacheServiceSatisfactionJsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_SATISFACTION+"_"+orgCode);
+        evaluate.setSatisfaction(String.valueOf(cacheServiceSatisfactionJsonObject.get("satisfaction")) == null ? "100%" : String.valueOf(cacheServiceSatisfactionJsonObject.get("satisfaction")));
         return evaluate;
     }
 

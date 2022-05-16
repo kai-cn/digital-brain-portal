@@ -42,4 +42,12 @@ public interface ICameraQueryService {
 	 */
 	public List<CameraResultDto> batch(List<LngLatDto> lonlats, String limit);
 
+	/**
+	 * 获取最近一条在线的摄像头设备
+	 * @param cameraResultList
+	 * @param list
+	 * @return
+	 */
+	List<CameraResultDto> getCameraResult(List<CameraResultDto> cameraResultList, List<LngLatDto> list);
+
 }

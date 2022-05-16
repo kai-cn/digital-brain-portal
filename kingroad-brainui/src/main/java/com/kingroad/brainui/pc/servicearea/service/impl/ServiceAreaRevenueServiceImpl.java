@@ -8,15 +8,20 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.map.MapUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.google.common.collect.Lists;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaRevenue;
 import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.servicearea.dto.BaseRequestParam;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaRevenueDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaTotalRevenueDto;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaRevenueService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -31,6 +36,8 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService {
+    @Autowired
+    PermissionService permissionService;
 
 
     @Override
@@ -68,9 +75,13 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
         }).collect(Collectors.toList());
     }
 
-
     @Override
     public ServiceAreaTotalRevenueDto getServiceAreaTotalRevenue() {
+        PermissionDto permissionDto = permissionService.getPermissionInfo();
+        String sectionCodeWithComma = permissionDto.getSectionCode();
+        List<String> currentAuthProperties = Lists.newArrayList(sectionCodeWithComma.split(","));
+        Map<String, ServiceAreaInfo> serviceAreaInfoMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
+
         ServiceAreaTotalRevenueDto serviceAreaTotalRevenue = new ServiceAreaTotalRevenueDto();
         Map<String, ServiceAreaRevenue> serviceAreaRevenueMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaRevenue.class);
         if(MapUtil.isEmpty(serviceAreaRevenueMap)){
@@ -79,8 +90,24 @@ public class ServiceAreaRevenueServiceImpl implements ServiceAreaRevenueService 
         }
 
         AtomicReference<BigDecimal> totalCash = new AtomicReference<>(new BigDecimal("0.00"));
+        DateTime yesterdayTime = DateUtil.offset(new Date(), DateField.DAY_OF_YEAR, -1);
+        String yesterdayStr = DateUtil.format(yesterdayTime, "yyyy-MM-dd");
         serviceAreaRevenueMap.forEach((key, value) -> {
-            if(!BeanUtil.isEmpty(value)){
+            int isExistsYesterdayRevenue = Long.valueOf(value.getCurrentYearWeek().stream().filter(e->e.getString("day").equals(yesterdayStr)).count()).intValue();
+            if(isExistsYesterdayRevenue <= 0){
+                return;
+            }
+
+            List<String> sectionCodesOfServiceAreas = serviceAreaInfoMap.entrySet().stream()
+                    .filter(e-> key.equals(e.getValue().getServiceCode()) && StringUtils.isNotEmpty(e.getValue().getSectionCode()))
+                    .collect(Collectors.mapping(e->e.getValue().getSectionCode(), Collectors.toList()));
+
+            sectionCodesOfServiceAreas = sectionCodesOfServiceAreas.stream()
+                    .collect(Collectors.collectingAndThen(Collectors
+                            .toCollection(() -> new TreeSet<>(Comparator.comparing(e -> e.hashCode()))), ArrayList::new));
+            String sectionCodeOfServiceArea = sectionCodesOfServiceAreas.stream().findFirst().orElse("");
+
+            if(currentAuthProperties.contains(sectionCodeOfServiceArea) && !BeanUtil.isEmpty(value)){
                 totalCash.updateAndGet(v -> v.add(value.getCashYesterday()));
             }
         });

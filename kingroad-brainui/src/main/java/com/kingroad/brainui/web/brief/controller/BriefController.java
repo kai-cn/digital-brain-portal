@@ -1,7 +1,11 @@
 package com.kingroad.brainui.web.brief.controller;
 
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -32,6 +36,9 @@ public class BriefController {
     @Autowired
     private CacheUtil cache;
 
+    @Autowired
+    private PermissionService permissionService;
+
     static final String BULLETIN = "bulletin";
     static final String SECTIONFLOWLIST = "sectionFlowList";
     static final String BOUNDARYFLOWLIST = "boundaryFlowList";
@@ -43,21 +50,30 @@ public class BriefController {
     @ApiOperation("昨日简介_车流量")
     public JsonResult<BriefCarDto> carFlow() {
         BriefCarDto result = new BriefCarDto();
-        JSONObject bulletin = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_FLOW_BULLETIN,BULLETIN);
-        if (bulletin != null && !bulletin.isEmpty()){
-            result.setBulletin(bulletin.toJavaObject(Bulletin.class));
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        if(null == permissionInfo){
+            return JsonResult.ok(result);
         }
-        JSONArray sectionFlowList = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_FLOW_BULLETIN,SECTIONFLOWLIST);
+
+        // 简报
+        JSONObject bulletin = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_FLOW_BULLETIN + "_" + permissionInfo.getOrgCode(),BULLETIN);
+        // 路段
+        JSONArray sectionFlowList = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_FLOW_BULLETIN  + "_" + permissionInfo.getOrgCode(),SECTIONFLOWLIST);
+        // 省界
+        JSONArray boundaryFlowList = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_FLOW_BULLETIN  + "_" + permissionInfo.getOrgCode(),BOUNDARYFLOWLIST);
+        // 收费站
+        JSONArray tollFlowList = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_FLOW_BULLETIN  + "_" + permissionInfo.getOrgCode(),TOLLFLOWLIST);
+
+        result.setBulletin(bulletin == null ? new Bulletin() : bulletin.toJavaObject(Bulletin.class));
+
         if (sectionFlowList != null && !sectionFlowList.isEmpty()){
-            result.setSectionFlowList(sectionFlowList.toJavaList(FlowListSection.class));
+            result.setSectionFlowList(sectionFlowList.size() > 5 ? sectionFlowList.toJavaList(FlowListSection.class).subList(0,5) : sectionFlowList.toJavaList(FlowListSection.class));
         }
-        JSONArray boundaryFlowList = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_FLOW_BULLETIN,BOUNDARYFLOWLIST);
         if (boundaryFlowList != null && !boundaryFlowList.isEmpty()){
-            result.setBoundaryFlowList(boundaryFlowList.toJavaList(FlowListBoundary.class));
+            result.setBoundaryFlowList(boundaryFlowList.size() > 5 ? boundaryFlowList.toJavaList(FlowListBoundary.class).subList(0,5) : boundaryFlowList.toJavaList(FlowListBoundary.class));
         }
-        JSONArray tollFlowList = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_FLOW_BULLETIN,TOLLFLOWLIST);
         if (tollFlowList != null && !tollFlowList.isEmpty()){
-            result.setTollFlowList(tollFlowList.toJavaList(FlowListToll.class));
+            result.setTollFlowList(tollFlowList.size() > 5 ? tollFlowList.toJavaList(FlowListToll.class).subList(0,5) : tollFlowList.toJavaList(FlowListToll.class));
         }
         /*JSONArray serviceFlowList = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_FLOW_BULLETIN,SERVICEFLOWLIST);
         if (serviceFlowList != null && !serviceFlowList.isEmpty()){
@@ -66,14 +82,34 @@ public class BriefController {
         result.setServiceFlowList(new ArrayList<>());
         /*实得通行费路段排名*/
         List<FeeListService> feeListServiceList = new ArrayList<>();
-        JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.SECTION_FEE_REAL_RANK_CACHE);
+        JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_SECTION_YESTERDAY_OBTAIN_FEE_SECTION);
         for (String key:json.keySet()) {
             FeeListService feeListService = json.getJSONObject(key).toJavaObject(FeeListService.class);
             feeListService.setFeelReal(new BigDecimal(feeListService.getFeelReal()).divide(new BigDecimal(10000),2,BigDecimal.ROUND_HALF_UP).toString());
             feeListServiceList.add(feeListService);
         }
-        List<FeeListService> collect = feeListServiceList.stream().sorted(Comparator.comparing(x -> Integer.valueOf(x.getRank()))).filter(x -> Integer.valueOf(x.getRank())<=5).collect(Collectors.toList());
-        result.setSectionFeeList(collect);
+        if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())
+                || ElectromechanicalConstantPC.PERMISSION_GLZX.equals(permissionInfo.getOrgLevel())){
+            feeListServiceList = feeListServiceList.stream().filter(v -> {
+                boolean flag = false;
+                String sectionCode = permissionInfo.getSectionCode();
+                if(StrUtil.isNotEmpty(sectionCode)){
+                    String[] split = sectionCode.split(",");
+                    for (String code : split) {
+                        if(code.equals(v.getSectionCode())){
+                            flag = true;
+                            break;
+                        }
+                    }
+                }
+                return flag;
+            }).collect(Collectors.toList());
+        }
+
+        List<FeeListService> collect = feeListServiceList.stream()
+                .sorted(Comparator.comparing(x -> Integer.valueOf(x.getRank()))).collect(Collectors.toList());
+
+        result.setSectionFeeList(collect.size() > 5 ? collect.subList(0, 5) : collect);
         return JsonResult.ok(result);
     }
 }

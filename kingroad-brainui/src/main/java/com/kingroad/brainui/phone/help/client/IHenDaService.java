@@ -2,6 +2,7 @@ package com.kingroad.brainui.phone.help.client;
 
 import com.alibaba.fastjson.JSONObject;
 import com.dtflys.forest.annotation.Get;
+import com.dtflys.forest.annotation.Headers;
 import com.dtflys.forest.annotation.Query;
 
 /**
@@ -17,6 +18,7 @@ public interface IHenDaService {
 	 * @param param 参数
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Get(url = "${hendaUrl}/getLonLatByPos")
 	public JSONObject getLonLatByPos(@Query("params") String params, @Query("appid") String appid, @Query("nonce") String nonce,
 								@Query("signature") String signature, @Query("timestamp") String timestamp);

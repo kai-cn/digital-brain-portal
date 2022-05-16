@@ -4,6 +4,7 @@ import java.util.Map;
 
 import com.alibaba.fastjson.JSONObject;
 import com.dtflys.forest.annotation.Header;
+import com.dtflys.forest.annotation.Headers;
 import com.dtflys.forest.annotation.JSONBody;
 import com.dtflys.forest.annotation.Post;
 
@@ -14,6 +15,7 @@ public interface ICameraService {
 	 * 
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post("${cameraUrl}/app/V1/monitor/resource/get")
 	public JSONObject get(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 	
@@ -22,6 +24,7 @@ public interface ICameraService {
 	 * 
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post("${cameraUrl}/app/V1/monitor/resource/batch")
 	public JSONObject batch(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 	
@@ -33,6 +36,7 @@ public interface ICameraService {
 	 * @param param
 	 * @return
 	 */
+	@Headers({ "Connection:close"})
 	@Post("${cameraUrl}/handle/area/resource/get")
 	public JSONObject getResource(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 	

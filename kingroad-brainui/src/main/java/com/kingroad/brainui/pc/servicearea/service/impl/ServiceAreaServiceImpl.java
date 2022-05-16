@@ -3,6 +3,7 @@ package com.kingroad.brainui.pc.servicearea.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.enums.ServiceAreaEvaluateTypeEnum;
@@ -10,21 +11,22 @@ import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaEvaluate;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaRevenue;
 import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.servicearea.dto.*;
 import com.kingroad.brainui.pc.servicearea.service.*;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kuiren.common.util.copy.BeanCopyUtil;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.stream.Collectors;
-
-import static java.util.Arrays.sort;
 
 /**
  * @author yf
@@ -44,6 +46,8 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
     private ServiceAreaEvaluateService serviceAreaEvaluateService;
     @Autowired
     private ServiceAreaEnergyService serviceAreaEnergyService;
+    @Autowired
+    private PermissionService permissionService;
 
 
     @Override
@@ -83,6 +87,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
 
     @Override
     public ServiceAreaMainBoardVo mainBoard() {
+        String orgLevel = permissionService.getPermissionInfo().getOrgLevel();
         ServiceAreaMainBoardVo serviceAreaMainBoardVo = new ServiceAreaMainBoardVo();
         // 获取服务区营收数据
         Map<String, ServiceAreaRevenue> serviceAreaRevenueMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaRevenue.class);
@@ -91,7 +96,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         // 获取服务器预警状态数据
         JSONObject cacheJsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_STATUS);
         // 服务区当日车流量排名
-        JSONObject rankingObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_DAY_CAR_FLOW_RANK_COPY);
+        JSONObject rankingObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_DAY_CAR_FLOW_RANK_SECTION);
         // 查询服务区基础信息
         Map<String, ServiceAreaInfo> serviceAreaInfoMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
         if (MapUtil.isEmpty(serviceAreaInfoMap)){
@@ -106,9 +111,21 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             // 预警状态
             Object statusObject = cacheJsonObject.get(value.getServiceCode());
             // 转成营收实体类
-            ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.get(value.getServiceCode());
+            ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.size()==0 ? null:serviceAreaRevenueMap.get(value.getServiceCode());
             // 当日车流量排名
-            Object rankObject = rankingObject.get(value.getServiceCode());
+            JSONObject rankObject = rankingObject.getJSONObject(value.getServiceCode());
+            Integer rankOfCarFlow = 0;
+            if(orgLevel.equals("LW")){
+                rankOfCarFlow = rankObject.getInteger("flowRank_JT");
+            }else if(orgLevel.equals("JT")){
+                rankOfCarFlow = rankObject.getInteger("flowRank_JT");
+            }else if(orgLevel.equals("GY")){
+                rankOfCarFlow = rankObject.getInteger("flowRank_GY");
+            }else if(orgLevel.equals("GLZX")){
+                rankOfCarFlow = rankObject.getInteger("flowRank_ZX");
+            }
+            rankOfCarFlow = rankOfCarFlow == null ? -1 : rankOfCarFlow.intValue();
+
             // 满意度对象
             ServiceAreaEvaluate serviceAreaEvaluate = null;
             JSONObject jsonObjectEvaluate = evaluateJsonObject.getJSONObject(value.getServiceCode());
@@ -120,12 +137,16 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             serviceAreaMainBoardDto.setCashYesterdayRank(serviceAreaRevenue == null ? -1: serviceAreaRevenue.getCashYesterdayRank());
             serviceAreaMainBoardDto.setSatisfaction(serviceAreaEvaluate == null ? "100%" : serviceAreaEvaluate.getSatisfaction());
             serviceAreaMainBoardDto.setServiceCode(value.getServiceCode());
-            serviceAreaMainBoardDto.setCarFlowRank(rankObject == null ? -1 : Integer.parseInt(String.valueOf(rankObject)));
+            serviceAreaMainBoardDto.setCarFlowRank(rankOfCarFlow);
             serviceAreaMainBoardDto.setDirection(value.getDirection());
             serviceAreaMainBoardDto.setIdCard(value.getIdCard());
             serviceAreaMainBoardDto.setServiceName(value.getServiceName());
             serviceAreaMainBoardDto.setLatitude(value.getLatitude());
             serviceAreaMainBoardDto.setLongitude(value.getLongitude());
+            serviceAreaMainBoardDto.setRankGy(serviceAreaRevenue==null ? 0:serviceAreaRevenue.getRankGY());
+            serviceAreaMainBoardDto.setRankJt(serviceAreaRevenue==null ? 0:serviceAreaRevenue.getRankJT());
+            serviceAreaMainBoardDto.setRankZx(serviceAreaRevenue==null ? 0:serviceAreaRevenue.getRankZX());
+
             Double satisfaction = null;
             if(serviceAreaEvaluate != null && !StrUtil.isEmpty(serviceAreaEvaluate.getSatisfaction()) ){
                 satisfaction = Double.parseDouble(serviceAreaEvaluate.getSatisfaction().substring(0, serviceAreaEvaluate.getSatisfaction().indexOf("%")));

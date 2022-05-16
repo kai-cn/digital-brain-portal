@@ -30,6 +30,8 @@ public interface ElectromechanicalConstant {
 	static final String LANE_CLOSE_STATIC_HASH_CACHE_KEY = "CACHE_OTHERS_LANE";
 	/** 总车流金额缓存key名 */
 	static final String CAR_FLOW_ALL_HASH_CACHE_KEY = "CACHE_ALL_CAR_FLOW";
+	/** 目前车流量 */
+	static final String CACHE_CURRENT_CAR_FLOW = "CACHE_CURRENT_CAR_FLOW";
 	/** 收费站信息缓存key名 */
 	static final String CACHE_TOLLAGE_INFO = "CACHE_TOLLAGE_INFO";
 	/** 收费站信息缓存key名（新） */
@@ -411,4 +413,16 @@ public interface ElectromechanicalConstant {
 
 	/** 实得通行费路段排名*/
 	static final String SECTION_FEE_REAL_RANK_CACHE = "SECTION_FEE_REAL_RANK_CACHE";
+
+	/** 权限区分  实得通行费路段排名*/
+	static final String CACHE_SECTION_YESTERDAY_OBTAIN_FEE_SECTION = "CACHE_SECTION_YESTERDAY_OBTAIN_FEE_SECTION";
+
+	/** 智慧检测交通事件缓存*/
+	static final String CACHE_TRAFFIC_EVENT = "CACHE_TRAFFIC_EVENT";
+
+	/** 救援工单详情*/
+	static final String CACHE_RESCUE_ORDER_DETAIL = "CACHE_RESCUE_ORDER_DETAIL";
+
+	/** 事故救援统计（大屏） **/
+	static final String CACHE_RESCUE_STATICS = "CACHE_RESCUE_STATICS";
 }

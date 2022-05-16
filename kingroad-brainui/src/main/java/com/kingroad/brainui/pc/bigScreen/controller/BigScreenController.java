@@ -1,20 +1,23 @@
 package com.kingroad.brainui.pc.bigScreen.controller;
 
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
-import com.kingroad.brainui.pc.bigScreen.dto.SectionYdDto;
-import com.kingroad.brainui.pc.bigScreen.dto.YdDto;
-import com.kingroad.brainui.pc.cacheEntity.basics.CacheDutyInfo;
-import com.kingroad.brainui.pc.cacheEntity.basics.RoadAsserCache;
-import com.kingroad.brainui.pc.cacheEntity.basics.SectionYdTimeRank;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.DutyInfoDto;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheConstructManage;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheEquipmentOnline;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheInvestmentProgress;
+import com.kingroad.brainui.pc.bigScreen.dto.*;
+import com.kingroad.brainui.pc.cacheEntity.basics.*;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.*;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.inside.DayFlowsDto;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.inside.HourFlowDto;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.inside.YearFlowDto;
+import com.kingroad.brainui.pc.cacheEntity.business.*;
+import com.kingroad.brainui.pc.cacheEntity.business.inside.MainStatisticsDto;
 import com.kingroad.brainui.pc.cacheEntity.section.SectionYdStatistic;
-import com.kingroad.brainui.pc.cacheEntity.servicearea.CacheAllCarFlow;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheScreenAllCarFlow;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollYDStatistic;
+import com.kingroad.brainui.pc.maintain.dto.*;
+import com.kingroad.brainui.pc.maintain.service.MaintainService;
+import com.kingroad.brainui.pc.monitor.dto.MonitorOnlineDto;
+import com.kingroad.brainui.pc.monitor.service.MonitorService;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenConstructDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenInvestmentDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenOnlineDto;
@@ -25,21 +28,24 @@ import com.kingroad.brainui.pc.servicearea.service.ServiceAreaVehicleService;
 import com.kingroad.brainui.pc.tollAge.dto.BigScreenLeftFlowDataDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import com.kingroad.brainui.utils.ReflectBeanUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -61,11 +67,346 @@ public class BigScreenController {
     @Autowired
     private ServiceAreaVehicleService serviceAreaVehicleService;
 
+    @Autowired
+    private MaintainService maintainService;
+
+    @Autowired
+    private MonitorService monitorService;
+
     @GetMapping("/getHighwayAssets")
-    @ApiOperation("公路资产")
+    @ApiOperation("公路资产-数据统计")
     public JsonResult<RoadAsserCache> getHighwayAssets() {
         RoadAsserCache cache = RedisCacheConvertUtils.getCache(RoadAsserCache.class);
+        if(StrUtil.isNotEmpty(cache.getAccount())){
+            BigDecimal bigDecimal = new BigDecimal(cache.getAccount());
+            BigDecimal decimal = bigDecimal.multiply(new BigDecimal("100")).setScale(2, RoundingMode.HALF_UP);
+            cache.setAccount(decimal.toString());
+        }
         return JsonResult.ok(cache);
+    }
+
+    @GetMapping("/getHighwayAssets/info")
+    @ApiOperation("公路资产-桥梁基础信息(列表)")
+    public JsonResult<List<BridgeInfoDto>> getHighwayAssetsInfo() {
+        List<CacheBridgeInfo> bridgeInfoList = new ArrayList<>();
+        Map<String, CacheBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheBridgeInfo.class);
+        cacheToMap.forEach((k,v) -> {
+            CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
+            cacheBridgeInfo.setKeyCode(k);
+            if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgePicString())){
+                String[] split = cacheBridgeInfo.getBridgePicString().split(",");
+                for (int i = 0; i < split.length; i++) {
+                    if("null".equals(split[i].trim())){
+                        split[i] = split[i].replace("null", "").trim();
+                    }
+                }
+                cacheBridgeInfo.setBridgePic(split);
+            }
+            if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgeType())){
+                bridgeInfoList.add(cacheBridgeInfo);
+            }
+        });
+        List<BridgeInfoDto> resultList = ReflectBeanUtil.copyList(bridgeInfoList, BridgeInfoDto.class);
+        return JsonResult.ok(resultList);
+    }
+
+    @GetMapping("/getHighwayAssets/info/{keyCode}")
+    @ApiOperation("公路资产-桥梁基础信息(详情)")
+    public JsonResult<CacheBridgeInfo> getHighwayAssetsDetail(@ApiParam(value = "桥梁编号", required = true) @PathVariable String keyCode) {
+        if(StringUtils.isEmpty(keyCode)){
+            return JsonResult.error("桥梁编号不能为空");
+        }
+        CacheBridgeInfo result = new CacheBridgeInfo();
+        Map<String, CacheBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheBridgeInfo.class);
+        cacheToMap.forEach((k,v) -> {
+            if(keyCode.equals(k)){
+                CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
+                if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgePicString())){
+                    String[] split = cacheBridgeInfo.getBridgePicString().replace("[", "").replace("]", "").split(",");
+                    for (int i = 0; i < split.length; i++) {
+                        if("null".equals(split[i].trim())){
+                            split[i] = split[i].replace("null", "").trim();
+                        }
+                    }
+                    cacheBridgeInfo.setBridgePic(split);
+                }
+                ReflectBeanUtil.copy(cacheBridgeInfo,result);
+            }
+        });
+        return JsonResult.ok(result);
+    }
+
+    @GetMapping("/getCarFlowData")
+    @ApiOperation("全路网车流量(日月年)")
+    public JsonResult<FlowCacheDto> getCarFlowData(){
+        FlowCacheDto result = new FlowCacheDto();
+        CarFlowCache cache = RedisCacheConvertUtils.getCache(CarFlowCache.class);
+
+        //获取当前时间
+        Calendar instance = Calendar.getInstance();
+        int monthInt = instance.get(Calendar.MONTH)+1;
+        int dayInt = instance.get(Calendar.DAY_OF_MONTH);
+
+        List<HourFlowDto> hourFlows = cache.getDailyCache().getHourFlows();
+        List<DayFlowsDto> dayFlows = cache.getMonthlyCache().getDayFlows();
+        List<YearFlowDto> yearlyCache = cache.getYearlyCache();
+        List<FlowCacheDaliy> daliyList = ReflectBeanUtil.copyList(hourFlows, FlowCacheDaliy.class);
+        List<FlowCacheMonthly> monthlyList = ReflectBeanUtil.copyList(dayFlows, FlowCacheMonthly.class);
+        List<FlowCacheYearly> yearlyList = ReflectBeanUtil.copyList(yearlyCache, FlowCacheYearly.class);
+        daliyList.forEach(o -> {
+            o.setTodayFlow(Optional.ofNullable(o.getTodayFlow()).orElse(""));
+            if("0".equals(o.getTodayFlow())) o.setTodayFlow("");
+            o.setLastDayFlow(Optional.ofNullable(o.getLastDayFlow()).orElse(""));
+            if("0".equals(o.getLastDayFlow())) o.setLastDayFlow("");
+            o.setLastYearFlow(Optional.ofNullable(o.getLastYearFlow()).orElse(""));
+            if("0".equals(o.getLastYearFlow())) o.setLastYearFlow("");
+            o.setLastDayPercent(Optional.ofNullable(o.getLastDayPercent()).orElse(""));
+            o.setLastYearPercent(Optional.ofNullable(o.getLastYearPercent()).orElse(""));
+        });
+        monthlyList.forEach(o -> {
+            if(dayInt > Integer.parseInt(o.getDay())){
+                o.setCurrentFlow(Optional.ofNullable(o.getCurrentFlow()).orElse(""));
+                if("0".equals(o.getCurrentFlow())) o.setCurrentFlow("");
+            }else{
+                o.setCurrentFlow("");
+            }
+            o.setLastFlow(Optional.ofNullable(o.getLastFlow()).orElse(""));
+            if("0".equals(o.getLastFlow())) o.setLastFlow("");
+            o.setLastYearFlow(Optional.ofNullable(o.getLastYearFlow()).orElse(""));
+            if("0".equals(o.getLastYearFlow())) o.setLastYearFlow("");
+            o.setLastPencent(Optional.ofNullable(o.getLastPencent()).orElse(""));
+        });
+        yearlyList.forEach(o -> {
+            if(monthInt > Integer.parseInt(o.getMonth())){
+                o.setCurrent(Optional.ofNullable(o.getCurrent()).orElse(""));
+                if("0".equals(o.getCurrent())) o.setCurrent("");
+                o.setLast(Optional.ofNullable(o.getLast()).orElse(""));
+                if("0".equals(o.getLast())) o.setLast("");
+            }else{//设置为空
+                o.setCurrent("");
+                o.setLast(Optional.ofNullable(o.getLast()).orElse(""));
+                if("0".equals(o.getLast())) o.setLast("");
+            }
+        });
+
+        //日流量
+        result.setDayPercent(cache.getDailyCache().getDayPercent());
+        result.setLastDayFlow(cache.getDailyCache().getLastDayFlow());
+        result.setDaliys(daliyList);
+        //月流量
+        result.setLastMonthTotal(cache.getMonthlyCache().getLastMonthTotal());
+        result.setMonthTotalPercent(cache.getMonthlyCache().getMonthTotalPercent());
+        result.setMonthAverage(cache.getMonthlyCache().getMonthAverage());
+        result.setYearAverage(cache.getMonthlyCache().getYearAverage());
+        result.setMonthlies(monthlyList);
+        //年流量
+        result.setYearlies(yearlyList);
+        return JsonResult.ok(result);
+    }
+
+    @GetMapping("/getHolDayFlowData/{key}")
+    @ApiOperation("全路网车流量(节假日)")
+    public JsonResult<List<CacheHolDayFlow>> getHolDayFlowData(@ApiParam(value = "1:中秋,2:清明,3:五一,4:春节,5:国庆,6:端午,7:元旦", required = true) @PathVariable int key){
+        Map<String, List<CacheHolDayFlow>> cacheToMap = RedisCacheConvertUtils.getCacheListToMap(CacheHolDayFlow.class);
+        String holDayKey = null;
+        int dayCount = 0;
+        switch(key){
+            case 1:
+                holDayKey = "中秋_5";
+                dayCount = cacheToMap.get(holDayKey).size()-2; break;
+            case 2:
+                holDayKey = "清明_2";
+                dayCount = cacheToMap.get(holDayKey).size()-2; break;
+            case 3:
+                holDayKey = "五一_3";
+                dayCount = cacheToMap.get(holDayKey).size()-2; break;
+            case 4:
+                holDayKey = "春节_1";
+                dayCount = cacheToMap.get(holDayKey).size()-2; break;
+            case 5:
+                holDayKey = "国庆_6";
+                dayCount = cacheToMap.get(holDayKey).size()-2; break;
+            case 6:
+                holDayKey = "端午_4";
+                dayCount = cacheToMap.get(holDayKey).size()-2; break;
+            case 7:
+                holDayKey = "元旦_0";
+                dayCount = cacheToMap.get(holDayKey).size()-2; break;
+        }
+        List<CacheHolDayFlow> resultList = new ArrayList<>();
+        String finalHolDayKey = holDayKey;//节日名称
+        int finalDayCount = dayCount;//实际假期天数
+        cacheToMap.keySet().forEach(k -> {
+            if(finalHolDayKey.equals(k)){
+                List<CacheHolDayFlow> list = cacheToMap.get(k);
+                for (int i = 0; i < list.size(); i++) {
+                    String day = null;//替换字段(前一天,第一天...,后一天)
+                    switch (i){
+                        case 0:
+                            day = "前一天";
+                            list.get(i).setDate(day); break;
+                        case 1:
+                            day = "第"+ arabicNumToChineseNum(i) +"天";
+                            list.get(i).setDate(day); break;
+                        case 2:
+                        case 3:
+                        case 4:
+                        case 5:
+                        case 6:
+                        case 7:
+                        case 8:
+                        case 9:
+                            if(finalDayCount-i<0){
+                                day = "后一天";
+                            }else{
+                                day = "第"+ arabicNumToChineseNum(i) +"天";
+                            }
+                            list.get(i).setDate(day); break;
+                        default:
+                            log.error("假期天数超出限制"); break;
+                    }
+                }
+                resultList.addAll(list);
+            }
+        });
+        return JsonResult.ok(resultList);
+    }
+
+    private char[] cnArr = new char[]{'一', '二', '三', '四', '五', '六', '七', '八', '九'};
+    public String arabicNumToChineseNum(int arabicNum) {
+        String si = String.valueOf(arabicNum);
+        String sd = "";
+        if (si.length() == 1) {
+            if (arabicNum == 0) {
+                return sd;
+            }
+            sd += cnArr[arabicNum - 1];
+            return sd;
+        }else if (si.length() == 2) {
+            if (si.substring(0, 1).equals("1")) {
+                sd += "十";
+                if (arabicNum % 10 == 0) {
+                    return sd;
+                }
+            } else {
+                sd += (cnArr[arabicNum / 10 - 1] + "十");
+            }
+            sd += arabicNumToChineseNum(arabicNum % 10);
+        }
+        return sd;
+    }
+
+    @GetMapping("/getBoundaryCityFlowRankData")
+    @ApiOperation("路网动态-省界总及出入口车流量")
+    public JsonResult<BoundaryCityFlowRankCache> getBoundaryCityFlowRankData(){
+        BoundaryCityFlowRankCache result = new BoundaryCityFlowRankCache();
+        BoundaryCityFlowRankCache cache = RedisCacheConvertUtils.getCache(BoundaryCityFlowRankCache.class);
+        List<BoundaryFlowDto> boundaryFlowDtos = cache.getBoundaryFlowList();
+        List<CityFlowDto> cityFlowDtos = cache.getCityFlowList();
+
+        result.setBoundaryFlowList(boundaryFlowDtos);
+        result.setCityFlowList(cityFlowDtos);
+        return JsonResult.ok(result);
+    }
+
+    @GetMapping("/getManageCenterFlowRankData")
+    @ApiOperation("路网动态-中心车流量")
+    public JsonResult<List<ManageCenterFlowRankDto>> getManageCenterFlowRankData(){
+        ManageCenterFlowRankCache cacheToMap = RedisCacheConvertUtils.getCache(ManageCenterFlowRankCache.class);
+        return JsonResult.ok(cacheToMap.getManageCenterFlowRankDtoList());
+    }
+
+    @GetMapping("/getSafetySupervisionData")
+    @ApiOperation("车辆救援")
+    public JsonResult<CacheSafetySupervision> getSafetySupervisionData(){
+        CacheSafetySupervision cache = RedisCacheConvertUtils.getCache(CacheSafetySupervision.class);
+        return JsonResult.ok(cache);
+    }
+
+    @GetMapping("/GantryBlockMileagesData")
+    @ApiOperation("区间车速")
+    public JsonResult<CacheGantryBlockMileages> getGantryBlockMileagesData(){
+        CacheGantryBlockMileages cache = RedisCacheConvertUtils.getCache(CacheGantryBlockMileages.class);
+        return JsonResult.ok(cache);
+    }
+
+    @GetMapping("/getCurrentCarFlowData")
+    @ApiOperation("实时路况(当日出、入口车流量)")
+    public JsonResult<CacheCarFlow> getCurrentCarFlowData(){
+        CacheCarFlow cache = RedisCacheConvertUtils.getCache(CacheCarFlow.class);
+        return JsonResult.ok(cache);
+    }
+
+    @GetMapping("/getCurrentCarFlowSectionData")
+    @ApiOperation("实时路况(区间车速列表)")
+    public JsonResult<List<GantryRangeSpeedDto>> getCurrentCarFlowSectionData(){
+        List<GantryRangeSpeedDto> resultList = new ArrayList<>();
+        Map<String, CacheGantryRangeSpeed> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheGantryRangeSpeed.class);
+        cacheToMap.forEach((k,v) -> {
+            CacheGantryRangeSpeed cacheGantryRangeSpeed = cacheToMap.get(k);
+            String paths = cacheGantryRangeSpeed.getPaths();
+            String newPaths = paths.replace("[", "").replace("]", "");
+            String[] split = newPaths.split(",");
+            List<String> list = Arrays.asList(split);
+            List<PathCoordinateDto> pathList = new ArrayList<>();
+            for (int i = 0; i < list.size(); i++) {
+                PathCoordinateDto pathCoordinateDto = new PathCoordinateDto();
+                if((i+2)%2==0){
+                    pathCoordinateDto.setLatitude(list.get(i));
+                    pathCoordinateDto.setLongitude(list.get(i+1));
+                }else{
+                    pathCoordinateDto.setLongitude(list.get(i));
+                    pathCoordinateDto.setLatitude(list.get(i-1));
+                }
+                pathList.add(pathCoordinateDto);
+                i++;
+            }
+            GantryRangeSpeedDto gantryRangeSpeedDto = new GantryRangeSpeedDto();
+            ReflectBeanUtil.copy(cacheGantryRangeSpeed,gantryRangeSpeedDto);
+            gantryRangeSpeedDto.setPoints(pathList);
+            resultList.add(gantryRangeSpeedDto);
+        });
+        return JsonResult.ok(resultList);
+    }
+
+    @GetMapping("/getCurrentCarFlowSectionData/{startCode}/{endCode}")
+    @ApiOperation("实时路况(区间车速详情)")
+    public JsonResult<GantryRangeSpeedDto> getCurrentCarFlowSectionDetail(@ApiParam("startCode:起始门架编码,endCode:终点门架编码") @PathVariable String startCode, @PathVariable String endCode){
+        if(StringUtils.isEmpty(startCode) || StringUtils.isEmpty(endCode)){
+            return JsonResult.error("起始门架编码和终点门架编码不能为空");
+        }
+        GantryRangeSpeedDto result = new GantryRangeSpeedDto();
+        String gantryCode = startCode.concat("_").concat(endCode);
+        Map<String, CacheGantryRangeSpeed> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheGantryRangeSpeed.class);
+        cacheToMap.keySet().forEach(k -> {
+            if(gantryCode.equals(k)){
+                CacheGantryRangeSpeed cacheGantryRangeSpeed = cacheToMap.get(k);
+                List<HousrSpeedDto> nearTowHousrSpeedList = cacheGantryRangeSpeed.getNearTowHousrSpeed();
+                nearTowHousrSpeedList.forEach(o -> {
+                    o.setTime(o.getTime().substring(10,16));
+                });
+                String paths = cacheGantryRangeSpeed.getPaths();
+                String newPaths = paths.replace("[", "").replace("]", "");
+                String[] split = newPaths.split(",");
+                List<String> list = Arrays.asList(split);
+                List<PathCoordinateDto> pathList = new ArrayList<>();
+                for (int i = 0; i < list.size(); i++) {
+                    PathCoordinateDto pathCoordinateDto = new PathCoordinateDto();
+                    if((i+2)%2==0){
+                        pathCoordinateDto.setLatitude(list.get(i));
+                        pathCoordinateDto.setLongitude(list.get(i+1));
+                    }else{
+                        pathCoordinateDto.setLongitude(list.get(i));
+                        pathCoordinateDto.setLatitude(list.get(i-1));
+                    }
+                    pathList.add(pathCoordinateDto);
+                    i++;
+                }
+                ReflectBeanUtil.copy(cacheGantryRangeSpeed,result);
+                result.setPoints(pathList);
+            }
+        });
+        return JsonResult.ok(result);
     }
 
     @GetMapping("/getPersonnelOnDuty")
@@ -98,15 +439,9 @@ public class BigScreenController {
         CacheEquipmentOnline cache = RedisCacheConvertUtils.getCache(CacheEquipmentOnline.class);
         BigScreenOnlineDto result = new BigScreenOnlineDto();
         result.setGantryOnlinRate(cache.getGantryOnlinRate());
-        result.setLaneOnlinRate(cache.getLaneOnlinRate());
+        //result.setLaneOnlinRate(cache.getLaneOnlinRate());
         result.setBoardOnlinRate(cache.getBoardOnlinRate());
         result.setVedioOnlinRate(cache.getVedioOnlinRate());
-
-        /*BigScreenOnlineDto result = new BigScreenOnlineDto();
-        result.setGantryOnlinRate("87.7%");
-        result.setLaneOnlinRate("72.4%");
-        result.setBoardOnlinRate("93.8%");
-        result.setVedioOnlinRate("68.5%");*/
         return JsonResult.ok(result);
     }
 
@@ -119,12 +454,6 @@ public class BigScreenController {
         result.setTotalMileage(cache.getTotalMileage());
         result.setProposeNum(cache.getProposeConstruct());
         result.setUnderConstruct(cache.getUnderConstruct());
-
-        /*BigScreenConstructDto result = new BigScreenConstructDto();
-        ConstructManageDto constructDetailDto = new ConstructManageDto("3", "3", "0");
-        result.setTotalMileage("1076");
-        result.setProposeNum(constructDetailDto);
-        result.setUnderConstruct(constructDetailDto);*/
         return JsonResult.ok(result);
     }
 
@@ -136,35 +465,6 @@ public class BigScreenController {
         BigScreenInvestmentDto result = new BigScreenInvestmentDto();
         result.setTotalInvestmentAmount(cache.getTotalInvestmentAmount());
         result.setMonthInvestmentAmountDto(cache.getMonthInvestmentAmount());
-
-        /*List<MonthInvestmentAmountDto> list = new ArrayList<>();
-        MonthInvestmentAmountDto dto1 = new MonthInvestmentAmountDto("一月", "90");
-        MonthInvestmentAmountDto dto2 = new MonthInvestmentAmountDto("二月", "100");
-        MonthInvestmentAmountDto dto3 = new MonthInvestmentAmountDto("三月", "20");
-        MonthInvestmentAmountDto dto4 = new MonthInvestmentAmountDto("四月", "50");
-        MonthInvestmentAmountDto dto5 = new MonthInvestmentAmountDto("五月", "80");
-        MonthInvestmentAmountDto dto6 = new MonthInvestmentAmountDto("六月", "60");
-        MonthInvestmentAmountDto dto7 = new MonthInvestmentAmountDto("七月", "90");
-        MonthInvestmentAmountDto dto8 = new MonthInvestmentAmountDto("八月", "100");
-        MonthInvestmentAmountDto dto9 = new MonthInvestmentAmountDto("九月", "20");
-        MonthInvestmentAmountDto dto10 = new MonthInvestmentAmountDto("十月", "50");
-        MonthInvestmentAmountDto dto11 = new MonthInvestmentAmountDto("十一月", "80");
-        MonthInvestmentAmountDto dto12 = new MonthInvestmentAmountDto("十二月", "60");
-        list.add(dto1);
-        list.add(dto2);
-        list.add(dto3);
-        list.add(dto4);
-        list.add(dto5);
-        list.add(dto6);
-        list.add(dto7);
-        list.add(dto8);
-        list.add(dto9);
-        list.add(dto10);
-        list.add(dto11);
-        list.add(dto12);
-        BigScreenInvestmentDto result = new BigScreenInvestmentDto();
-        result.setTotalInvestmentAmount("296.6");
-        result.setMonthInvestmentAmountDto(list);*/
         return JsonResult.ok(result);
     }
 
@@ -246,4 +546,82 @@ public class BigScreenController {
         String minute = num.remainder(new BigDecimal("60")).toString();
         return "0".equals(hour)?minute+"分钟":hour+"小时"+minute+"分钟";
     }
+
+
+    @GetMapping("/getMaintainStatistics")
+    @ApiOperation("获取土建养护统计")
+    public JsonResult<MaintainDto> getMaintainStatistics(){
+        return JsonResult.ok(this.maintainService.getBigScreenMaintainStatistics());
+    }
+
+
+    @GetMapping("/getMaintainInfoList")
+    @ApiOperation("获取养护信息")
+    public JsonResult<MaintainInfoListDto> getMaintainInfoList(){
+        MaintainInfoListDto maintainInfoListDto = new MaintainInfoListDto();
+        // 获取统计信息
+        MaintainDto maintainStatistics = this.maintainService.getBigScreenMaintainStatistics();
+        MainStatisticsDto statistics = maintainStatistics.getStatistics();
+        if(null != statistics){
+            if(null != statistics.getPatrolCoverage()){
+                statistics.setPatrolCoverage(statistics.getPatrolCoverage().replace("%", ""));
+            }
+            if(null != statistics.getPatrolZrCoverage()){
+                statistics.setPatrolZrCoverage(statistics.getPatrolZrCoverage().replace("%", ""));
+            }
+        }
+        // 获取维修点
+        List<MaintainInfoDto> maintainInfoList = this.maintainService.getRepairDetail();
+        // 获取救援车辆
+        maintainInfoList.addAll(this.maintainService.getMaintainCar());
+        maintainInfoListDto.setMaintainInfoList(maintainInfoList);
+        maintainInfoListDto.setStatistics(maintainStatistics.getStatistics());
+        return JsonResult.ok(maintainInfoListDto);
+    }
+
+    @GetMapping("/getMaintainCarDetails")
+    @ApiOperation("获取养护车辆详情")
+    public JsonResult<PatrolCarDto> getMaintainCarDetails(@Validated MaintainParam param){
+        String patrolCar = param.getPatrolCar();
+        return JsonResult.ok(this.maintainService.getMaintainCarDetail(patrolCar));
+    }
+
+
+    @GetMapping("/getMaintainRepairDetails")
+    @ApiOperation("获取维修作业点详情")
+    public JsonResult<MaintainRepairDetailDto> getMaintainRepairDetails(String maintainId){
+        if(StrUtil.isEmpty(maintainId)){
+            return JsonResult.error("参数不能为空");
+        }
+        return JsonResult.ok(this.maintainService.getRepairDetailDetail(maintainId));
+    }
+
+    @GetMapping("/getEquipmentOnline")
+    @ApiOperation("获取设备的在线率")
+    public JsonResult<EquipmentOnlineDto> getEquipmentOnline(){
+        return JsonResult.ok(this.maintainService.getEquipmentOnline());
+    }
+
+
+    @GetMapping("/getMonitorOnlineStatistic")
+    @ApiOperation("获取监控在线率")
+    public JsonResult<MonitorOnlineDto> getMonitorOnlineStatistic(){
+        return JsonResult.ok(this.monitorService.getMonitorOnlineStatistic());
+    }
+
+
+    @GetMapping("/getPartyConstruct")
+    @ApiOperation("获取党建信息")
+    public JsonResult<PartyConstructDto> getPartyConstruct(){
+        PartyConstructCache partyConstructCache = RedisCacheConvertUtils.getCache(PartyConstructCache.class);
+        return JsonResult.ok(ReflectBeanUtil.copy(partyConstructCache, PartyConstructDto.class));
+    }
+
+    @GetMapping("/newConstruct")
+    @ApiOperation("新建管工程")
+    public JsonResult<NewConstructManageDto> getNewConstruct() {
+        CacheNewConstructManage cache = RedisCacheConvertUtils.getCache(CacheNewConstructManage.class);
+        return JsonResult.ok(ReflectBeanUtil.copy(cache, NewConstructManageDto.class));
+    }
+
 }

@@ -65,7 +65,9 @@ public class PcVideoController {
 			lngLatDto.setLatitude(params[i+1]);
 			list.add(lngLatDto);
 		}
-		return JsonResult.ok(cameraQueryService.batch(list));
+		// 获取摄像头设备信息
+		List<CameraResultDto> cameraResultList = cameraQueryService.batch(list);
+		return JsonResult.ok(cameraQueryService.getCameraResult(cameraResultList, list));
 	}
 
 	@GetMapping("videoData")

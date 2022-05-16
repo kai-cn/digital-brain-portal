@@ -51,4 +51,8 @@ public class ServiceAreaMainBoardDto extends BaseDto{
     public void setRankType(Integer rankType) {
         this.rankType = rankType;
     }
+
+    private Integer rankJt;
+    private Integer rankGy;
+    private Integer rankZx;
 }
