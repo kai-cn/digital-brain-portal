@@ -129,6 +129,19 @@ public interface ElectromechanicalConstantPC {
 	/**收费站车道总数*/
 	static final int TOLL_LANE_NUMBER = 2087;
 
+	/**管理里程*/
+	static final String CACHE_MANAGE_MILEAGE = "CACHE_MANAGE_MILEAGE";
+	/**救援大队*/
+	static final String CACHE_RESCUE_BRIGADE = "CACHE_RESCUE_BRIGADE";
+	/**待命人车*/
+	static final String CACHE_STANDBY_CAR_AND_PERSON = "CACHE_STANDBY_CAR_AND_PERSON";
+	/**救援人员构成*/
+	static final String CACHE_RESCUE_PERSON_COMPOSE = "CACHE_RESCUE_PERSON_COMPOSE";
+	/**救援车辆构成*/
+	static final String CACHE_RESCUE_CAR_COMPOSE = "CACHE_RESCUE_CAR_COMPOSE";
+	/**救援工单概况*/
+	static final String CACHE_RESCUE_WORK_ORDER_SUMMARY = "CACHE_RESCUE_WORK_ORDER_SUMMARY";
+
 	/**权限**/
 	static final String PERMISSION_LW = "LW";
 	static final String PERMISSION_JT = "JT";
