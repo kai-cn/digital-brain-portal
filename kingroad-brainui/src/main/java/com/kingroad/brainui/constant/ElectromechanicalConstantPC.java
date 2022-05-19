@@ -142,6 +142,36 @@ public interface ElectromechanicalConstantPC {
 	/**救援工单概况*/
 	static final String CACHE_RESCUE_WORK_ORDER_SUMMARY = "CACHE_RESCUE_WORK_ORDER_SUMMARY";
 
+	/**
+	 * 救援实时统计数据
+	 */
+	String CACHE_REAL_TIME_STATISTIC = "CACHE_REAL_TIME_STATISTIC";
+
+	/**
+	 * 频发时段统计
+	 */
+	String CACHE_FREQUENT_TIME_COUNT = "CACHE_FREQUENT_TIME_COUNT";
+
+	/**
+	 * 救援处理时长分布
+	 */
+	String CACHE_RESCUE_DURATION_DISTRIBUTION = "CACHE_RESCUE_DURATION_DISTRIBUTION";
+
+	/**
+	 * 重大救援事件类型
+	 */
+	String CACHE_MAJOR_RESCUE_EVENTS = "CACHE_MAJOR_RESCUE_EVENTS";
+
+	/**
+	 * 事件车辆类型构成
+	 */
+	String CACHE_ACCIDENT_COUNT_BY_CAR = "CACHE_ACCIDENT_COUNT_BY_CAR";
+
+	/**
+	 * 频发路段统计
+	 */
+	String CACHE_FREQUENT_SECTION_COUNT = "CACHE_FREQUENT_SECTION_COUNT";
+
 	/**权限**/
 	static final String PERMISSION_LW = "LW";
 	static final String PERMISSION_JT = "JT";
