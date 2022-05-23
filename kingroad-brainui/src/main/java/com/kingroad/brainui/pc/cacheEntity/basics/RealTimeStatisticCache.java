@@ -14,7 +14,7 @@ import lombok.Data;
  */
 @Data
 @ApiModel(description = "清障救援——救援实时统计数据")
-@RedisCacheData("CACHE_REAL_TIME_STATISTIC")
+@RedisCacheData("CACHE_SAFETY_SUPERVISION")
 public class RealTimeStatisticCache {
 
     @ApiModelProperty("2分钟接单率")

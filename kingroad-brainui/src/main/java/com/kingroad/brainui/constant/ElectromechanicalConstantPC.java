@@ -61,7 +61,7 @@ public interface ElectromechanicalConstantPC {
 	/**道路监控点资源信息*/
 	static final String MONITOR_RESOURCE_LANE = "MONITOR_RESOURCE_LANE";
 
-	/**安监数据统计*/
+	/**安监数据统计 救援实时统计数据*/
 	static final String CACHE_SAFETY_SUPERVISION = "CACHE_SAFETY_SUPERVISION";
 
 	/**救援详细信息*/
@@ -141,11 +141,6 @@ public interface ElectromechanicalConstantPC {
 	static final String CACHE_RESCUE_CAR_COMPOSE = "CACHE_RESCUE_CAR_COMPOSE";
 	/**救援工单概况*/
 	static final String CACHE_RESCUE_WORK_ORDER_SUMMARY = "CACHE_RESCUE_WORK_ORDER_SUMMARY";
-
-	/**
-	 * 救援实时统计数据
-	 */
-	String CACHE_REAL_TIME_STATISTIC = "CACHE_REAL_TIME_STATISTIC";
 
 	/**
 	 * 频发时段统计
