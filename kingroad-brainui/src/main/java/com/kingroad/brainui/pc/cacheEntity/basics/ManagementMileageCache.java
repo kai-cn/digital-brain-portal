@@ -4,11 +4,15 @@ import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @ApiModel(description = "管理里程")
 @RedisCacheData("CACHE_MANAGE_MILEAGE")
+@NoArgsConstructor
+@AllArgsConstructor
 public class ManagementMileageCache {
 
     @ApiModelProperty("管理总里程")
