@@ -140,6 +140,7 @@ public class TollageController {
         List<Integer> currentMonthTollFlow = Lists.newArrayList();
         List<Integer> lastMonthTollFlow = Lists.newArrayList();
         List<Integer> lastYearOfMonthTollFlow = Lists.newArrayList();
+        List<Integer> netChargeFlows = Lists.newArrayList();
         List<String> compareLastMonth = Lists.newArrayList();
         List<String> compareLastYear = Lists.newArrayList();
 
@@ -169,12 +170,14 @@ public class TollageController {
                 Integer currentMonthTollFlowByTime = ((JSONObject) item).getInteger("currentFlow") == null ? 0 : ((JSONObject) item).getInteger("currentFlow");
                 Integer lastMonthTollFlowByTime = ((JSONObject) item).getInteger("lastFlow") == null ? 0 : ((JSONObject) item).getInteger("lastFlow");
                 Integer lastYearOfMonthTollFlowByTime = ((JSONObject) item).getInteger("lastYearFlow") == null ? 0 : ((JSONObject) item).getInteger("lastYearFlow");
+                Integer netChargeFlowsByTime = ((JSONObject) item).getInteger("netChargeFlows") == null ? 0 : ((JSONObject) item).getInteger("netChargeFlows");
                 String day = ((JSONObject) item).getString("day");
                 currentMonthTollFlow.add(currentMonthTollFlowByTime);
                 if(lastMonthTollFlow.size() < lastMonthDays){
                     lastMonthTollFlow.add(lastMonthTollFlowByTime);
                 }
                 lastYearOfMonthTollFlow.add(lastYearOfMonthTollFlowByTime);
+                netChargeFlows.add(netChargeFlowsByTime);
                 /*环比*/
                 compareLastMonth.add(getCompare(currentMonthTollFlowByTime, lastMonthTollFlowByTime));
                 /*同比*/
@@ -185,6 +188,7 @@ public class TollageController {
         result.setCurrentMonthTollFlow(currentMonthTollFlow);
         result.setLastMonthTollFlow(lastMonthTollFlow);
         result.setLastYearOfMonthTollFlow(lastYearOfMonthTollFlow);
+        result.setNetChargeFlows(netChargeFlows);
         result.setCompareLastMonth(compareLastMonth);
         result.setCompareLastYear(compareLastYear);
         result.setTime(time);
@@ -202,6 +206,7 @@ public class TollageController {
         List<Integer> currentMonthTollFlow = Lists.newArrayList();
         List<Integer> lastMonthTollFlow = Lists.newArrayList();
         List<Integer> lastYearOfMonthTollFlow = Lists.newArrayList();
+        List<Integer> netChargeFlows = Lists.newArrayList();
         List<String> compareLastMonth = Lists.newArrayList();
         List<String> compareLastYear = Lists.newArrayList();
 
@@ -227,10 +232,12 @@ public class TollageController {
                 Integer currentMonthTollFlowByTime = ((JSONObject) item).getInteger("currentFlow") == null ? 0 : ((JSONObject) item).getInteger("currentFlow");
                 Integer lastMonthTollFlowByTime = ((JSONObject) item).getInteger("lastFlow") == null ? 0 : ((JSONObject) item).getInteger("lastFlow");
                 Integer lastYearOfMonthTollFlowByTime = ((JSONObject) item).getInteger("lastYearFlow") == null ? 0 : ((JSONObject) item).getInteger("lastYearFlow");
+                Integer netChargeFlowsByTime = ((JSONObject) item).getInteger("netChargeFlows") == null ? 0 : ((JSONObject) item).getInteger("netChargeFlows");
                 String day = ((JSONObject) item).getString("day");
                 currentMonthTollFlow.add(currentMonthTollFlowByTime);
                 lastMonthTollFlow.add(lastMonthTollFlowByTime);
                 lastYearOfMonthTollFlow.add(lastYearOfMonthTollFlowByTime);
+                netChargeFlows.add(netChargeFlowsByTime);
                 /*环比*/
                 compareLastMonth.add(getCompare(currentMonthTollFlowByTime, lastMonthTollFlowByTime));
                 /*同比*/
@@ -241,6 +248,7 @@ public class TollageController {
         result.setCurrentMonthTollFlow(currentMonthTollFlow);
         result.setLastMonthTollFlow(lastMonthTollFlow);
         result.setLastYearOfMonthTollFlow(lastYearOfMonthTollFlow);
+        result.setNetChargeFlows(netChargeFlows);
         result.setCompareLastMonth(compareLastMonth);
         result.setCompareLastYear(compareLastYear);
         result.setTime(time);

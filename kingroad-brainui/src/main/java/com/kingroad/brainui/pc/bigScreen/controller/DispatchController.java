@@ -39,8 +39,8 @@ public class DispatchController {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
 
-        //ManagementMileageCache result = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(ManagementMileageCache.class), "_" + orgCode);
-        ManagementMileageCache result = new ManagementMileageCache("5457.8","2909.3","2548.5","53:47");
+        ManagementMileageCache result = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(ManagementMileageCache.class), "_" + orgCode);
+//        ManagementMileageCache result = new ManagementMileageCache("5457.8","2909.3","2548.5","53:47");
         return JsonResult.ok(result);
     }
 
@@ -50,8 +50,8 @@ public class DispatchController {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
 
-        //RescueTeamCache result = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(RescueTeamCache.class), "_" + orgCode);
-        RescueTeamCache result = new RescueTeamCache("14","49","47","96");
+        RescueTeamCache result = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(RescueTeamCache.class), "_" + orgCode);
+//        RescueTeamCache result = new RescueTeamCache("14","49","47","96");
         return JsonResult.ok(result);
     }
 
@@ -61,8 +61,8 @@ public class DispatchController {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
 
-        //StandbyCarAndPersonCache result = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(StandbyCarAndPersonCache.class), "_" + orgCode);
-        StandbyCarAndPersonCache result = new StandbyCarAndPersonCache("14","49","47","96","2022-05-19");
+        StandbyCarAndPersonCache result = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(StandbyCarAndPersonCache.class), "_" + orgCode);
+//        StandbyCarAndPersonCache result = new StandbyCarAndPersonCache("14","49","47","96","2022-05-19");
         return JsonResult.ok(result);
     }
 
@@ -82,7 +82,7 @@ public class DispatchController {
 
         RescuePersonCompositionCache result = new RescuePersonCompositionCache();
         result.setPersonStatisticsList(personStaticsList);
-        return JsonResult.ok(result);
+        return JsonResult.ok(cacheWithSuffix);
     }
 
     @GetMapping("/getRescueCarComposition")
@@ -100,7 +100,7 @@ public class DispatchController {
 
         RescueCarCompositionCache result = new RescueCarCompositionCache();
         result.setCarStatisticsList(carStatisticsList);
-        return JsonResult.ok(result);
+        return JsonResult.ok(cacheWithSuffix);
     }
 
     @GetMapping("/getRescueWorkOrderCondition")

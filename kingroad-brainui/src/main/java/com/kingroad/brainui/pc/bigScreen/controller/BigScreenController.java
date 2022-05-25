@@ -160,6 +160,8 @@ public class BigScreenController {
             if("0".equals(o.getLastDayFlow())) o.setLastDayFlow("");
             o.setLastYearFlow(Optional.ofNullable(o.getLastYearFlow()).orElse(""));
             if("0".equals(o.getLastYearFlow())) o.setLastYearFlow("");
+            o.setNetChargeFlows(Optional.ofNullable(o.getNetChargeFlows()).orElse(""));
+            if("0".equals(o.getNetChargeFlows())) o.setNetChargeFlows("");
             o.setLastDayPercent(Optional.ofNullable(o.getLastDayPercent()).orElse(""));
             o.setLastYearPercent(Optional.ofNullable(o.getLastYearPercent()).orElse(""));
         });
