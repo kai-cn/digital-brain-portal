@@ -1,5 +1,6 @@
 package com.kingroad.brainui.pc.tollAge.controller;
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.google.common.collect.Lists;
@@ -59,10 +60,10 @@ public class TollageController {
         JSONArray hourFlows = dailyCacheJson.getJSONArray("hourFlows");
         if(null != hourFlows){
             hourFlows.stream().forEach(hourFlow -> {
-                Integer todayDayTollFlowByTime = ((JSONObject) hourFlow).getInteger("todayFlow") == null ? 0 : ((JSONObject) hourFlow).getInteger("todayFlow");
-                Integer yesterdayTollFlowByTime = ((JSONObject) hourFlow).getInteger("lastDayFlow") == null ? 0 : ((JSONObject) hourFlow).getInteger("lastDayFlow");
-                Integer lastYearOfTodayByTime = ((JSONObject) hourFlow).getInteger("lastYearFlow") == null ? 0 : ((JSONObject) hourFlow).getInteger("lastYearFlow");
-                String hour = ((JSONObject) hourFlow).getString("hour");
+                Integer todayDayTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(hourFlow)).getInteger("todayFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(hourFlow)).getInteger("todayFlow");
+                Integer yesterdayTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(hourFlow)).getInteger("lastDayFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(hourFlow)).getInteger("lastDayFlow");
+                Integer lastYearOfTodayByTime = JSONObject.parseObject(JSON.toJSONString(hourFlow)).getInteger("lastYearFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(hourFlow)).getInteger("lastYearFlow");
+                String hour = JSONObject.parseObject(JSON.toJSONString(hourFlow)).getString("hour");
 
                 if (todayDayTollFlowByTime != 0 || hour.equals("00:00")){
                     todayDayTollFlow.add(todayDayTollFlowByTime);
@@ -167,11 +168,14 @@ public class TollageController {
         int lastMonthDays = getDayOfMonth(-1);
         if(null != jsonArray){
             jsonArray.stream().forEach(item -> {
-                Integer currentMonthTollFlowByTime = ((JSONObject) item).getInteger("currentFlow") == null ? 0 : ((JSONObject) item).getInteger("currentFlow");
-                Integer lastMonthTollFlowByTime = ((JSONObject) item).getInteger("lastFlow") == null ? 0 : ((JSONObject) item).getInteger("lastFlow");
-                Integer lastYearOfMonthTollFlowByTime = ((JSONObject) item).getInteger("lastYearFlow") == null ? 0 : ((JSONObject) item).getInteger("lastYearFlow");
-                Integer netChargeFlowsByTime = ((JSONObject) item).getInteger("netChargeFlows") == null ? 0 : ((JSONObject) item).getInteger("netChargeFlows");
-                String day = ((JSONObject) item).getString("day");
+                Integer currentMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("currentFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("currentFlow");
+                Integer lastMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastFlow");
+                Integer lastYearOfMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastYearFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastYearFlow");
+                Integer netChargeFlowsByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("netChargeFlows") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("netChargeFlows");
+                if(netChargeFlowsByTime==0){
+                    netChargeFlowsByTime=null;
+                }
+                String day = JSONObject.parseObject(JSON.toJSONString(item)).getString("day");
                 currentMonthTollFlow.add(currentMonthTollFlowByTime);
                 if(lastMonthTollFlow.size() < lastMonthDays){
                     lastMonthTollFlow.add(lastMonthTollFlowByTime);
@@ -229,11 +233,14 @@ public class TollageController {
 
         if(null != jsonArray){
             jsonArray.stream().forEach(item -> {
-                Integer currentMonthTollFlowByTime = ((JSONObject) item).getInteger("currentFlow") == null ? 0 : ((JSONObject) item).getInteger("currentFlow");
-                Integer lastMonthTollFlowByTime = ((JSONObject) item).getInteger("lastFlow") == null ? 0 : ((JSONObject) item).getInteger("lastFlow");
-                Integer lastYearOfMonthTollFlowByTime = ((JSONObject) item).getInteger("lastYearFlow") == null ? 0 : ((JSONObject) item).getInteger("lastYearFlow");
-                Integer netChargeFlowsByTime = ((JSONObject) item).getInteger("netChargeFlows") == null ? 0 : ((JSONObject) item).getInteger("netChargeFlows");
-                String day = ((JSONObject) item).getString("day");
+                Integer currentMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("currentFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("currentFlow");
+                Integer lastMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastFlow");
+                Integer lastYearOfMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastYearFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastYearFlow");
+                Integer netChargeFlowsByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("netChargeFlows") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("netChargeFlows");
+                if(netChargeFlowsByTime==0){
+                    netChargeFlowsByTime=null;
+                }
+                String day = JSONObject.parseObject(JSON.toJSONString(item)).getString("day");
                 currentMonthTollFlow.add(currentMonthTollFlowByTime);
                 lastMonthTollFlow.add(lastMonthTollFlowByTime);
                 lastYearOfMonthTollFlow.add(lastYearOfMonthTollFlowByTime);
@@ -272,8 +279,8 @@ public class TollageController {
         JSONArray hourFlows = dailyCacheJson.getJSONArray("hourFlows");
         hourFlows.stream().forEach(hourFlow -> {
 
-            Integer todayDayTollFlowByTime = ((JSONObject) hourFlow).getInteger("todayFlow") == null ? 0 : ((JSONObject) hourFlow).getInteger("todayFlow");
-            String hour = ((JSONObject) hourFlow).getString("hour");
+            Integer todayDayTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(hourFlow)).getInteger("todayFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(hourFlow)).getInteger("todayFlow");
+            String hour = JSONObject.parseObject(JSON.toJSONString(hourFlow)).getString("hour");
 
             todayDayTollFlow.add(todayDayTollFlowByTime);
             time.add(hour);

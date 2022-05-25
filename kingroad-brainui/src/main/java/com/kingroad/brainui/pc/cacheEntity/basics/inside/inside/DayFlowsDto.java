@@ -28,7 +28,7 @@ public class DayFlowsDto {
     @RedisCacheField("lastPencent")
     private String lastPencent;
 
-    @ApiModelProperty("联网充电车辆")
+    @ApiModelProperty("联网收费车辆")
     @RedisCacheField("netChargeFlows")
     private String netChargeFlows;
 
