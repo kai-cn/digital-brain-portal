@@ -1,25 +1,25 @@
 package com.kingroad.brainui.pc.bigScreen.controller;
 
 import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.enums.AccidentEnum;
+import com.kingroad.brainui.enums.PeriodEnum;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.CarStatistics;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.PersonStatics;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.StagnationPointInfo;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.*;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 @Slf4j
 @Api(tags = "大屏调度云")
@@ -150,26 +150,51 @@ public class DispatchController {
      * 频发时段统计
      * @return JsonResult
      */
-    @GetMapping("/getFrequentTimeCountCache")
+    @GetMapping("/getFrequentTimeCountCache/{period}")
     @ApiOperation("频发时段统计")
-    public JsonResult<FrequentTimeCountCache> getFrequentTimeCountCache() {
+    public JsonResult<Map<String, List<TimeCountDto>>> getFrequentTimeCountCache(@ApiParam(name = "period", value = "year:年,month:月,day:日")@PathVariable String period) {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
 
         FrequentTimeCountCache result =
                 RedisCacheConvertUtils.getCacheWithSuffix(() ->
                         RedisCacheConvertUtils.getCache(FrequentTimeCountCache.class), "_" + orgCode);
-
-        return JsonResult.ok(result);
+        Map<String, List<TimeCountDto>> rtn = new HashMap<>();
+        if (null != result) {
+            if (PeriodEnum.YEAR.getCode().equals(period)) {
+                List<TimeCountDto> countAccidentByYear = result.getCountAccidentByYear();
+                List<TimeCountDto> countFaultByYear = result.getCountFaultByYear();
+                List<TimeCountDto> countTotalByYear = result.getCountTotalByYear();
+                rtn.put(AccidentEnum.ACCIDENT.getCode(), countAccidentByYear);
+                rtn.put(AccidentEnum.FAULT.getCode(), countFaultByYear);
+                rtn.put(AccidentEnum.TOTAL.getCode(), countTotalByYear);
+            } else if (PeriodEnum.MONTH.getCode().equals(period)) {
+                List<TimeCountDto> countAccidentByYear = result.getCountAccidentByMonth();
+                List<TimeCountDto> countFaultByYear = result.getCountFaultByMonth();
+                List<TimeCountDto> countTotalByYear = result.getCountTotalByMonth();
+                rtn.put(AccidentEnum.ACCIDENT.getCode(), countAccidentByYear);
+                rtn.put(AccidentEnum.FAULT.getCode(), countFaultByYear);
+                rtn.put(AccidentEnum.TOTAL.getCode(), countTotalByYear);
+            } else if (PeriodEnum.DAY.getCode().equals(period)) {
+                List<TimeCountDto> countAccidentByYear = result.getCountAccidentByDay();
+                List<TimeCountDto> countFaultByYear = result.getCountFaultByDay();
+                List<TimeCountDto> countTotalByYear = result.getCountTotalByDay();
+                rtn.put(AccidentEnum.ACCIDENT.getCode(), countAccidentByYear);
+                rtn.put(AccidentEnum.FAULT.getCode(), countFaultByYear);
+                rtn.put(AccidentEnum.TOTAL.getCode(), countTotalByYear);
+            }
+        }
+        return JsonResult.ok(rtn);
     }
 
     /**
      * 救援处理时长分布
      * @return JsonResult
      */
-    @GetMapping("/getRescueDurDistCache")
+    @GetMapping("/getRescueDurDistCache/{period}/{accident}")
     @ApiOperation("救援处理时长分布")
-    public JsonResult<RescueDurDistCache> getRescueDurDistCache() {
+    public JsonResult<List<DurationDisDto>> getRescueDurDistCache(@ApiParam(name = "period", value = "year:年,month:月") @PathVariable String period,
+                                                                @ApiParam(name = "accident", value = "accident:事故,fault:故障") @PathVariable String accident) {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
 
@@ -177,7 +202,20 @@ public class DispatchController {
                 RedisCacheConvertUtils.getCacheWithSuffix(() ->
                         RedisCacheConvertUtils.getCache(RescueDurDistCache.class), "_" + orgCode);
 
-        return JsonResult.ok(result);
+        List<DurationDisDto> rtn = new ArrayList<>();
+        if(null != result)
+        {
+            if (PeriodEnum.YEAR.getCode().equals(period) && AccidentEnum.ACCIDENT.getCode().equals(accident)) {
+                rtn = result.getCountByYearWithAccident();
+            } else if (PeriodEnum.YEAR.getCode().equals(period) && AccidentEnum.FAULT.getCode().equals(accident)) {
+                rtn = result.getCountByYearWithFault();
+            } else if (PeriodEnum.MONTH.getCode().equals(period) && AccidentEnum.ACCIDENT.getCode().equals(accident)) {
+                rtn = result.getCountByMonthWithAccident();
+            } else if (PeriodEnum.MONTH.getCode().equals(period) && AccidentEnum.FAULT.getCode().equals(accident)) {
+                rtn = result.getCountByMonthWithFault();
+            }
+        }
+        return JsonResult.ok(rtn);
     }
 
     /**
@@ -201,9 +239,10 @@ public class DispatchController {
      * 事件车辆类型构成
      * @return JsonResult
      */
-    @GetMapping("/getAccidentCountByCarCache")
+    @GetMapping("/getAccidentCountByCarCache/{period}/{accident}")
     @ApiOperation("事件车辆类型构成")
-    public JsonResult<AccidentCountByCarCache> getAccidentCountByCarCache() {
+    public JsonResult<List<CarTypeDto>> getAccidentCountByCarCache(@ApiParam(name = "period", value = "year:年,month:月") @PathVariable String period,
+                                                                          @ApiParam(name = "accident", value = "accident:事故,fault:故障") @PathVariable String accident) {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
 
@@ -211,16 +250,30 @@ public class DispatchController {
                 RedisCacheConvertUtils.getCacheWithSuffix(() ->
                         RedisCacheConvertUtils.getCache(AccidentCountByCarCache.class), "_" + orgCode);
 
-        return JsonResult.ok(result);
+        List<CarTypeDto> rtn = new ArrayList<>();
+        if(null != result)
+        {
+            if (PeriodEnum.YEAR.getCode().equals(period) && AccidentEnum.ACCIDENT.getCode().equals(accident)) {
+                rtn = result.getCountByYearWithAccident();
+            } else if (PeriodEnum.YEAR.getCode().equals(period) && AccidentEnum.FAULT.getCode().equals(accident)) {
+                rtn = result.getCountByYearWithFault();
+            } else if (PeriodEnum.MONTH.getCode().equals(period) && AccidentEnum.ACCIDENT.getCode().equals(accident)) {
+                rtn = result.getCountByMonthWithAccident();
+            } else if (PeriodEnum.MONTH.getCode().equals(period) && AccidentEnum.FAULT.getCode().equals(accident)) {
+                rtn = result.getCountByMonthWithFault();
+            }
+        }
+        return JsonResult.ok(rtn);
     }
 
     /**
      * 频发路段统计
      * @return JsonResult
      */
-    @GetMapping("/getFrequentSectionCountCache")
+    @GetMapping("/getFrequentSectionCountCache/{period}/{accident}")
     @ApiOperation("频发路段统计")
-    public JsonResult<FrequentSectionCountCache> getFrequentSectionCountCache() {
+    public JsonResult<List<SectionCountDto>> getFrequentSectionCountCache(@ApiParam(name = "period", value = "year:年,month:月") @PathVariable String period,
+                                                                              @ApiParam(name = "accident", value = "accident:事故,fault:故障") @PathVariable String accident) {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
 
@@ -228,7 +281,20 @@ public class DispatchController {
                 RedisCacheConvertUtils.getCacheWithSuffix(() ->
                         RedisCacheConvertUtils.getCache(FrequentSectionCountCache.class), "_" + orgCode);
 
-        return JsonResult.ok(result);
+        List<SectionCountDto> rtn = new ArrayList<>();
+        if(null != result)
+        {
+            if (PeriodEnum.YEAR.getCode().equals(period) && AccidentEnum.ACCIDENT.getCode().equals(accident)) {
+                rtn = result.getCountByYearWithAccident();
+            } else if (PeriodEnum.YEAR.getCode().equals(period) && AccidentEnum.FAULT.getCode().equals(accident)) {
+                rtn = result.getCountByYearWithFault();
+            } else if (PeriodEnum.MONTH.getCode().equals(period) && AccidentEnum.ACCIDENT.getCode().equals(accident)) {
+                rtn = result.getCountByMonthWithAccident();
+            } else if (PeriodEnum.MONTH.getCode().equals(period) && AccidentEnum.FAULT.getCode().equals(accident)) {
+                rtn = result.getCountByMonthWithFault();
+            }
+        }
+        return JsonResult.ok(rtn);
     }
 
 }
