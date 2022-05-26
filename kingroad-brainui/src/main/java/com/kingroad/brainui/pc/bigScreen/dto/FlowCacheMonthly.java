@@ -18,6 +18,9 @@ public class FlowCacheMonthly {
     @ApiModelProperty("上月环比(%")
     private String lastPencent;
 
+    @ApiModelProperty("联网收费车辆")
+    private String netChargeFlows;
+
     @ApiModelProperty("日期")
     private String day;
 

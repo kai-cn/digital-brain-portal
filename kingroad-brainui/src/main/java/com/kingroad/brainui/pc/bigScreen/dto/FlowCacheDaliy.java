@@ -21,9 +21,6 @@ public class FlowCacheDaliy {
     @ApiModelProperty("去年同比(%)")
     private String lastYearPercent;
 
-    @ApiModelProperty("联网收费车辆")
-    private String netChargeFlows;
-
     @ApiModelProperty("小时")
     private String hour;
 }
