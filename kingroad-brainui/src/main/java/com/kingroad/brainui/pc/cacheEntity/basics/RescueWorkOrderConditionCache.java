@@ -1,6 +1,6 @@
 package com.kingroad.brainui.pc.cacheEntity.basics;
 
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.StagnationPointInfo;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.RescueWorkOrderConditionDetail;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
 import com.kingroad.brainui.tool.cache.enums.RedisCacheFieldTypeEnum;
@@ -10,8 +10,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.List;
-
 @Data
 @ApiModel(description = "救援工单概况")
 @RedisCacheData("CACHE_RESCUE_WORK_ORDER_SUMMARY")
@@ -19,7 +17,19 @@ import java.util.List;
 @AllArgsConstructor
 public class RescueWorkOrderConditionCache {
 
-    @ApiModelProperty("按年统计")
+    @ApiModelProperty("一级驻点")
+    @RedisCacheField(value = "1", type = RedisCacheFieldTypeEnum.OBJECT)
+    private RescueWorkOrderConditionDetail levelOne;
+
+    @ApiModelProperty("二级驻点")
+    @RedisCacheField(value = "2", type = RedisCacheFieldTypeEnum.OBJECT)
+    private RescueWorkOrderConditionDetail levelTwo;
+
+    @ApiModelProperty("三级驻点")
+    @RedisCacheField(value = "3", type = RedisCacheFieldTypeEnum.OBJECT)
+    private RescueWorkOrderConditionDetail levelThree;
+
+    /*@ApiModelProperty("按年统计")
     @RedisCacheField(value = "statisticsByYear", type = RedisCacheFieldTypeEnum.LIST)
     private List<StagnationPointInfo> statisticsByYears;
 
@@ -29,5 +39,5 @@ public class RescueWorkOrderConditionCache {
 
     @ApiModelProperty("按日统计")
     @RedisCacheField(value = "statisticsByDay", type = RedisCacheFieldTypeEnum.LIST)
-    private List<StagnationPointInfo> statisticsByDays;
+    private List<StagnationPointInfo> statisticsByDays;*/
 }

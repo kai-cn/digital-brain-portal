@@ -1,8 +1,12 @@
 package com.kingroad.brainui.pc.bigScreen.controller;
 
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.enums.AccidentEnum;
 import com.kingroad.brainui.enums.PeriodEnum;
+import com.kingroad.brainui.pc.bigScreen.dto.RescueOrderDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.*;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
@@ -14,12 +18,16 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Api(tags = "大屏调度云")
@@ -39,8 +47,10 @@ public class DispatchController {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
 
-        ManagementMileageCache result = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(ManagementMileageCache.class), "_" + orgCode);
-//        ManagementMileageCache result = new ManagementMileageCache("5457.8","2909.3","2548.5","53:47");
+        ManagementMileageCache result =
+                RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                        RedisCacheConvertUtils.getCache(ManagementMileageCache.class), "_" + orgCode);
+
         return JsonResult.ok(result);
     }
 
@@ -50,8 +60,10 @@ public class DispatchController {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
 
-        RescueTeamCache result = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(RescueTeamCache.class), "_" + orgCode);
-//        RescueTeamCache result = new RescueTeamCache("14","49","47","96");
+        RescueTeamCache result =
+                RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                        RedisCacheConvertUtils.getCache(RescueTeamCache.class), "_" + orgCode);
+
         return JsonResult.ok(result);
     }
 
@@ -61,8 +73,10 @@ public class DispatchController {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
 
-        StandbyCarAndPersonCache result = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(StandbyCarAndPersonCache.class), "_" + orgCode);
-//        StandbyCarAndPersonCache result = new StandbyCarAndPersonCache("14","49","47","96","2022-05-19");
+        StandbyCarAndPersonCache result =
+                RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                        RedisCacheConvertUtils.getCache(StandbyCarAndPersonCache.class), "_" + orgCode);
+
         return JsonResult.ok(result);
     }
 
@@ -72,16 +86,10 @@ public class DispatchController {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
 
-        RescuePersonCompositionCache cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(RescuePersonCompositionCache.class), "_" + orgCode);
+        RescuePersonCompositionCache cacheWithSuffix =
+                RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                        RedisCacheConvertUtils.getCache(RescuePersonCompositionCache.class), "_" + orgCode);
 
-        List<PersonStatics> personStaticsList = new ArrayList<>();
-        personStaticsList.add(new PersonStatics("1","司机","127"));
-        personStaticsList.add(new PersonStatics("2","调度员","92"));
-        personStaticsList.add(new PersonStatics("3","救援员","92"));
-        personStaticsList.add(new PersonStatics("4","救援辅助人员","238"));
-
-        RescuePersonCompositionCache result = new RescuePersonCompositionCache();
-        result.setPersonStatisticsList(personStaticsList);
         return JsonResult.ok(cacheWithSuffix);
     }
 
@@ -91,42 +99,42 @@ public class DispatchController {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
 
-        RescueCarCompositionCache cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(RescueCarCompositionCache.class), "_" + orgCode);
+        RescueCarCompositionCache cacheWithSuffix =
+                RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                        RedisCacheConvertUtils.getCache(RescueCarCompositionCache.class), "_" + orgCode);
 
-        List<CarStatistics> carStatisticsList = new ArrayList<>();
-        carStatisticsList.add(new CarStatistics("46","216","21.2%","1","3吨折叠式平板清障车"));
-        carStatisticsList.add(new CarStatistics("106","216","49.1%","2","3吨折叠式拖车"));
-        carStatisticsList.add(new CarStatistics("64","216","29.6%","3","3吨折叠式抢修车"));
-
-        RescueCarCompositionCache result = new RescueCarCompositionCache();
-        result.setCarStatisticsList(carStatisticsList);
         return JsonResult.ok(cacheWithSuffix);
     }
 
     @GetMapping("/getRescueWorkOrderCondition")
     @ApiOperation("救援工单概况")
-    public JsonResult<RescueWorkOrderConditionCache> getRescueWorkOrderCondition() {
+    public JsonResult<List<StagnationPointInfo>> getRescueWorkOrderCondition(@Validated RescueOrderDto params) {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
 
-        RescueWorkOrderConditionCache cache = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(RescueWorkOrderConditionCache.class), "_" + orgCode);
-        List<StagnationPointInfo> statisticsByYears = cache.getStatisticsByYears();
-        List<StagnationPointInfo> statisticsByMonths = cache.getStatisticsByMonths();
-        List<StagnationPointInfo> statisticsByDays = cache.getStatisticsByDays();
+        if (StrUtil.isEmpty(params.getCodeType()) || params.getTimeType()==null) {
+            return JsonResult.error("请求参数不能为空");
+        }
 
-        String strId = UUID.randomUUID().toString();
-        String strId2 = UUID.randomUUID().toString();
-        List<StagnationPointInfo> statisticsByYears1 = new ArrayList<>();
-        statisticsByYears1.add(new StagnationPointInfo(strId,"赣州一级驻点","4623"));
-        statisticsByYears1.add(new StagnationPointInfo(strId2,"九江一级驻点","7105"));
-        List<StagnationPointInfo> statisticsByMonths1 = new ArrayList<>();
-        statisticsByMonths1.add(new StagnationPointInfo(strId,"赣州一级驻点","764"));
-        statisticsByMonths1.add(new StagnationPointInfo(strId2,"九江一级驻点","1354"));
-        List<StagnationPointInfo> statisticsByDays1 = new ArrayList<>();
-        statisticsByDays1.add(new StagnationPointInfo(strId,"赣州一级驻点","99"));
-        statisticsByDays1.add(new StagnationPointInfo(strId2,"九江一级驻点","154"));
-        RescueWorkOrderConditionCache result = new RescueWorkOrderConditionCache(statisticsByYears1,statisticsByMonths1,statisticsByDays1);
-        return JsonResult.ok(result);
+        JSONObject jsonByHash = cacheUtil.getJsonByHashCache(ElectromechanicalConstantPC.CACHE_RESCUE_WORK_ORDER_SUMMARY + "_" + orgCode, params.getCodeType());
+        RescueWorkOrderConditionDetail result = jsonByHash.toJavaObject(RescueWorkOrderConditionDetail.class);
+
+        List<StagnationPointInfo> resultList = new ArrayList<>();
+        switch (params.getTimeType()){
+            case 1:
+                resultList.addAll(result.getStatisticsByYears());
+                break;
+            case 2:
+                resultList.addAll(result.getStatisticsByMonths());
+                break;
+            case 3:
+                resultList.addAll(result.getStatisticsByDays());
+                break;
+            default:
+                return JsonResult.error("日期参数错误");
+        }
+
+        return JsonResult.ok(resultList);
     }
 
     /**
@@ -194,7 +202,7 @@ public class DispatchController {
     @GetMapping("/getRescueDurDistCache/{period}/{accident}")
     @ApiOperation("救援处理时长分布")
     public JsonResult<List<DurationDisDto>> getRescueDurDistCache(@ApiParam(name = "period", value = "year:年,month:月") @PathVariable String period,
-                                                                @ApiParam(name = "accident", value = "accident:事故,fault:故障") @PathVariable String accident) {
+                                                                  @ApiParam(name = "accident", value = "accident:事故,fault:故障") @PathVariable String accident) {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
 
