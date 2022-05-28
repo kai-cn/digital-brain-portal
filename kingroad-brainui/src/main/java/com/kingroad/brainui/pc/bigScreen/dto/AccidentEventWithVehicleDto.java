@@ -1,8 +1,5 @@
 package com.kingroad.brainui.pc.bigScreen.dto;
 
-import com.kingroad.brainui.pc.trafficIncident.dto.DispatchDto;
-import com.kingroad.brainui.pc.trafficIncident.dto.LaneDto;
-import com.kingroad.brainui.pc.trafficIncident.dto.RoadlaneDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -29,6 +26,9 @@ public class AccidentEventWithVehicleDto {
     @ApiModelProperty("救援类型（事故/故障）")
     private String typename;
 
+    @ApiModelProperty("救援类型（1事故/2故障）")
+    private String typeCode;
+
     @ApiModelProperty("站点")
     private String station;
 
@@ -43,6 +43,9 @@ public class AccidentEventWithVehicleDto {
 
     @ApiModelProperty("状态(0:未工作,1:工作中)")
     private String status;
+
+    @ApiModelProperty("路网路段编码")
+    private String sectionCodeLw;
 
     @ApiModelProperty("车辆")
     private List<DispatchDto> dispath;

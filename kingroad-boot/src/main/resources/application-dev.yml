@@ -132,3 +132,9 @@ kingroad:
     img:
       size: 20
       type: jpg,jpeg,gif,png,bmp
+
+rescue:
+  cms:
+    url: http://cms.dasikj.com:88
+    account: xsgk
+    password: '000000'

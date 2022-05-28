@@ -167,6 +167,11 @@ public interface ElectromechanicalConstantPC {
 	 */
 	String CACHE_FREQUENT_SECTION_COUNT = "CACHE_FREQUENT_SECTION_COUNT";
 
+	/**
+	 * cms jsession
+	 */
+	String CMS_JSESSION = "CMS_JSESSION";
+
 	/**权限**/
 	static final String PERMISSION_LW = "LW";
 	static final String PERMISSION_JT = "JT";

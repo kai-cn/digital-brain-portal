@@ -1,22 +1,21 @@
 package com.kingroad.brainui.pc.bigScreen.controller;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
-import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.enums.AccidentEnum;
 import com.kingroad.brainui.enums.PeriodEnum;
+import com.kingroad.brainui.pc.bigScreen.dto.AccidentEventWithVehicleDetailDto;
 import com.kingroad.brainui.pc.bigScreen.dto.AccidentEventWithVehicleDto;
 import com.kingroad.brainui.pc.bigScreen.dto.RescueOrderDto;
+import com.kingroad.brainui.pc.bigScreen.service.IDisPatchService;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.*;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
-import com.kingroad.brainui.pc.trafficIncident.dto.AccidentEventDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import io.swagger.annotations.Api;
@@ -30,6 +29,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -44,6 +44,9 @@ public class DispatchController {
 
     @Autowired
     private PermissionService permissionService;
+
+    @Resource
+    private IDisPatchService disPatchService;
 
     @GetMapping("/getManagementMileage")
     @ApiOperation("管理里程")
@@ -299,12 +302,28 @@ public class DispatchController {
         {
             if (PeriodEnum.YEAR.getCode().equals(period) && AccidentEnum.ACCIDENT.getCode().equals(accident)) {
                 rtn = result.getCountByYearWithAccident();
+                if(CollectionUtil.isNotEmpty(rtn))
+                {
+                    rtn.sort((o1, o2) -> (Integer.parseInt(o1.getTheNum()) > Integer.parseInt(o2.getTheNum()) ? -1 : 1));
+                }
             } else if (PeriodEnum.YEAR.getCode().equals(period) && AccidentEnum.FAULT.getCode().equals(accident)) {
                 rtn = result.getCountByYearWithFault();
+                if(CollectionUtil.isNotEmpty(rtn))
+                {
+                    rtn.sort((o1, o2) -> (Integer.parseInt(o1.getTheNum()) > Integer.parseInt(o2.getTheNum()) ? -1 : 1));
+                }
             } else if (PeriodEnum.MONTH.getCode().equals(period) && AccidentEnum.ACCIDENT.getCode().equals(accident)) {
                 rtn = result.getCountByMonthWithAccident();
+                if(CollectionUtil.isNotEmpty(rtn))
+                {
+                    rtn.sort((o1, o2) -> (Integer.parseInt(o1.getTheNum()) > Integer.parseInt(o2.getTheNum()) ? -1 : 1));
+                }
             } else if (PeriodEnum.MONTH.getCode().equals(period) && AccidentEnum.FAULT.getCode().equals(accident)) {
                 rtn = result.getCountByMonthWithFault();
+                if(CollectionUtil.isNotEmpty(rtn))
+                {
+                    rtn.sort((o1, o2) -> (Integer.parseInt(o1.getTheNum()) > Integer.parseInt(o2.getTheNum()) ? -1 : 1));
+                }
             }
         }
         return JsonResult.ok(rtn);
@@ -314,28 +333,25 @@ public class DispatchController {
      * 事故及救援车辆列表
      * @return json
      */
+    @ApiOperation("事故及救援车辆列表")
     @GetMapping("/getAccAndRescueCar")
     public JsonResult<List<AccidentEventWithVehicleDto>> getRescueCar() {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
+        List<AccidentEventWithVehicleDto> rtn = disPatchService.getAccidentEventWithVehicle(permissionInfo);
+        return JsonResult.ok(rtn);
+    }
 
-        List<AccidentEventWithVehicleDto> rtn = new ArrayList<>();
-        if (CollectionUtil.isNotEmpty(sectionCodeList)) {
-            JSONObject rescueCar = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL);
-            Map<String, Object> map = rescueCar.getInnerMap();
-            if (null != map && map.size() > 0) {
-                List<AccidentEventDto> accidentList =
-                        map.values()
-                                .stream()
-                                .map(v -> JSON.parseObject(JSON.toJSONString(v), AccidentEventDto.class))
-                                .collect(Collectors.toList());
-                accidentList.removeIf(x -> !sectionCodeList.contains(x.getSectionCodeLw()));
-                rtn = accidentList.stream()
-                        .map(i -> {
-                            AccidentEventWithVehicleDto temp = new AccidentEventWithVehicleDto();
-                            BeanUtil.copyProperties(i, temp);
-                            return temp;
-                        }).collect(Collectors.toList());
+    @ApiOperation("救援工单详情")
+    @GetMapping("/getAccAndRescueCarDetail/{rescueNo}")
+    public JsonResult<Object> getRescueCarDetail(@ApiParam(name = "rescueNo", value = "救援工单号")@PathVariable String rescueNo)
+    {
+        AccidentEventWithVehicleDetailDto rtn = new AccidentEventWithVehicleDetailDto();
+        if(StrUtil.isNotEmpty(rescueNo))
+        {
+            JSONObject rescue = cacheUtil.getJsonByHashCache(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL, rescueNo);
+            if(null != rescue)
+            {
+                rtn = rescue.toJavaObject(AccidentEventWithVehicleDetailDto.class);
             }
         }
         return JsonResult.ok(rtn);
