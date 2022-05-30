@@ -1,5 +1,6 @@
 package com.kingroad.brainui.pc.bigScreen.controller;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
@@ -30,8 +31,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Api(tags = "大屏调度云")
@@ -127,15 +130,20 @@ public class DispatchController {
         RescueWorkOrderConditionDetail result = jsonByHash.toJavaObject(RescueWorkOrderConditionDetail.class);
 
         List<StagnationPointInfo> resultList = new ArrayList<>();
+        if(BeanUtil.isEmpty(result)){
+            resultList.add(new StagnationPointInfo());
+            return JsonResult.ok(resultList);
+        }
+
         switch (params.getTimeType()){
             case 1:
-                resultList.addAll(result.getStatisticsByYears());
+                resultList.addAll(result.getStatisticsByYear());
                 break;
             case 2:
-                resultList.addAll(result.getStatisticsByMonths());
+                resultList.addAll(result.getStatisticsByMonth());
                 break;
             case 3:
-                resultList.addAll(result.getStatisticsByDays());
+                resultList.addAll(result.getStatisticsByDay());
                 break;
             default:
                 return JsonResult.error("日期参数错误");

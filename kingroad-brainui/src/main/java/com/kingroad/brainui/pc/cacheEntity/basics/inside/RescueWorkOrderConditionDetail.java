@@ -18,13 +18,13 @@ public class RescueWorkOrderConditionDetail {
 
     @ApiModelProperty("按年统计")
     @RedisCacheField(value = "statisticsByYear", type = RedisCacheFieldTypeEnum.LIST)
-    private List<StagnationPointInfo> statisticsByYears;
+    private List<StagnationPointInfo> statisticsByYear;
 
     @ApiModelProperty("按月统计")
     @RedisCacheField(value = "statisticsByMonth", type = RedisCacheFieldTypeEnum.LIST)
-    private List<StagnationPointInfo> statisticsByMonths;
+    private List<StagnationPointInfo> statisticsByMonth;
 
     @ApiModelProperty("按日统计")
     @RedisCacheField(value = "statisticsByDay", type = RedisCacheFieldTypeEnum.LIST)
-    private List<StagnationPointInfo> statisticsByDays;
+    private List<StagnationPointInfo> statisticsByDay;
 }
