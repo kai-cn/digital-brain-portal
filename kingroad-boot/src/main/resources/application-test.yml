@@ -101,3 +101,12 @@ kingroad:
     img: 
       size: 20
       type: jpg,jpeg,gif,png,bmp
+
+rescue:
+  cms:
+    url: http://cms.dasikj.com:88
+    account: xsgk
+    password: 000000
+  aMap:
+    url: https://restapi.amap.com
+    key: 5b803b7347d910d62dd4e4e6bca71260

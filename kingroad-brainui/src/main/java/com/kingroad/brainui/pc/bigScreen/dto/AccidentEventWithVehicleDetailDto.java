@@ -1,11 +1,13 @@
 package com.kingroad.brainui.pc.bigScreen.dto;
 
 import com.kingroad.brainui.pc.trafficIncident.dto.LaneDto;
+import com.kingroad.brainui.pc.trafficIncident.dto.RoadlaneDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author yf
@@ -19,6 +21,9 @@ public class AccidentEventWithVehicleDetailDto {
 
     @ApiModelProperty("被救援人姓名")
     private String callhelpname;
+
+    @ApiModelProperty("被救援人车牌")
+    private String callhelplicence;
 
     @ApiModelProperty("救援录音")
     private String rescueSoundUrl;
@@ -47,6 +52,9 @@ public class AccidentEventWithVehicleDetailDto {
     @ApiModelProperty("桩号")
     private String miles;
 
+    @ApiModelProperty("救援位置")
+    private String location;
+
     @ApiModelProperty("经度")
     private String longitude;
 
@@ -56,6 +64,15 @@ public class AccidentEventWithVehicleDetailDto {
     @ApiModelProperty("状态(0:未工作,1:工作中)")
     private String status;
 
+    @ApiModelProperty("到达现场时间")
+    private String arriveTime;
+
+    @ApiModelProperty("到达现场里程")
+    private String arriveMile;
+
+    @ApiModelProperty("原始车道")
+    private RoadlaneDto roadlane;
+
     @ApiModelProperty("车道信息")
     private List<LaneDto> lane;
 
@@ -63,8 +80,8 @@ public class AccidentEventWithVehicleDetailDto {
     private List<DispatchDetailDto> dispath;
 
     @ApiModelProperty("历史轨迹")
-    private List<String> historyTrack;
+    private List<Map<String, String>> historyTrack;
 
     @ApiModelProperty("规划轨迹")
-    private List<String> planTrack;
+    private List<Map<String, String>> planTrack;
 }

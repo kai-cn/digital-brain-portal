@@ -56,4 +56,42 @@ public interface ICmsApi {
     @Post(url = "/StandardApiAction_vehicleStatus.action", contentType = "text/plain", timeout = 8000)
     String getNowLocation(@Query(value = "jsession") String jsession, @Query(value = "vehiIdno") String vehiIdno, @Query(value = "toMap")String toMap);
 
+    /**
+     * 获取车辆设备id
+     * {
+     *   "result": 0,
+     *   "devices":[
+     *     {
+     *       "vid":"50000000000",
+     *       "type":1,
+     *       "did":"1234"
+     *     },
+     *     {
+     *       "vid":"50000000000",
+     *       "type":0,
+     *       "did":"dsdasd21116"
+     *     }
+     *   ]
+     * }
+     * @param jsession 登录后的令牌
+     * @param vehiIdno 车牌 可以是多个，以','分割
+     * @return jsonString
+     */
+    @Post(url = "/StandardApiAction_getDeviceByVehicle.action", contentType = "text/plain", timeout = 8000)
+    String getDevice(@Query(value = "jsession") String jsession, @Query(value = "vehiIdno") String vehiIdno);
+
+    /**
+     * 获取历史轨迹
+     * @param jsession 登录后的令牌
+     * @param devIdno 设备id
+     * @param begintime 开始时间
+     * @param endtime 结束时间
+     * @param toMap 地图经纬度转换 1表示经纬度转换为谷歌地图经纬度，2表示经纬度转换为百度地图经纬度
+     * @return jsonString
+     */
+    @Post(url = "/StandardApiAction_queryTrackDetail.action", contentType = "text/plain", timeout = 8000)
+    String getHisLocation(@Query(value = "jsession") String jsession, @Query(value = "devIdno") String devIdno,
+                          @Query(value = "begintime") String begintime, @Query(value = "endtime")String endtime,
+                          @Query(value = "toMap")String toMap);
+
 }
