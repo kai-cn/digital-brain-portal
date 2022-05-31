@@ -49,6 +49,9 @@ public class DisPatchServiceImpl implements IDisPatchService {
     @Value("${rescue.cms.password}")
     private String password;
 
+    @Value("${rescue.cms.url}")
+    private String cmsUrl;
+
     @Value("${rescue.aMap.key}")
     private String key;
 
@@ -128,6 +131,14 @@ public class DisPatchServiceImpl implements IDisPatchService {
                         endTime = rackDto.getUploadTime();
                     }
                 }
+
+                try {
+                    String videoUrl = cmsUrl + "/808gps/open/player/video.html?lang=zh&account=" + account + "&password=" + password +
+                            "&vehiIdno=" + URLEncoder.encode(cp, "utf-8");
+                    rtn.setVideoUrl(videoUrl);
+                } catch (UnsupportedEncodingException e) {
+                    throw new RuntimeException(e);
+                }
                 if (StrUtil.isNotEmpty(startTime) && StrUtil.isNotEmpty(cp)) {
                     if (StrUtil.isEmpty(endTime)) {
                         endTime = DateUtil.format(DateUtil.date(), DatePattern.NORM_DATETIME_PATTERN);
@@ -201,7 +212,7 @@ public class DisPatchServiceImpl implements IDisPatchService {
         /*
          * 重新缓存jsession
          */
-        refreshJs(jsession);
+        refreshJs();
         return rtn;
     }
 
@@ -237,7 +248,8 @@ public class DisPatchServiceImpl implements IDisPatchService {
                                 JSONObject temp = tracks.getJSONObject(i);
                                 String mlat = temp.getString("mlat");
                                 String mlng = temp.getString("mlng");
-                                if(StrUtil.isNotEmpty(mlat) && StrUtil.isNotEmpty(mlng))
+                                if((StrUtil.isNotEmpty(mlat) && StrUtil.isNotEmpty(mlng)) &&
+                                        (!("0").equals(mlat) || !("0").equals(mlng)))
                                 {
                                     Map<String, String> posMap = new HashMap<>();
                                     posMap.put("latitude", mlat);
@@ -254,7 +266,7 @@ public class DisPatchServiceImpl implements IDisPatchService {
         /*
          * 重新缓存jsession
          */
-        refreshJs(jsession);
+        refreshJs();
         return rtn;
     }
 
@@ -303,7 +315,7 @@ public class DisPatchServiceImpl implements IDisPatchService {
         /*
          * 重新缓存jsession
          */
-        refreshJs(jsession);
+        refreshJs();
         return rtn;
     }
 
@@ -319,7 +331,8 @@ public class DisPatchServiceImpl implements IDisPatchService {
         if (null != jsonObject) {
             String jsession = jsonObject.getString("jsession");
             if (StrUtil.isNotEmpty(jsession)) {
-                long expireTime = DateUtil.offset(DateUtil.date(), DateField.HOUR, 1).getTime();
+                redisUtil.del(ElectromechanicalConstantPC.CMS_JSESSION);
+                long expireTime = 3600;
                 redisUtil.set(ElectromechanicalConstantPC.CMS_JSESSION, jsession, expireTime);
                 session = jsession;
             }
@@ -327,15 +340,17 @@ public class DisPatchServiceImpl implements IDisPatchService {
         return session;
     }
 
-    private void refreshJs(String jsession)
+    private void refreshJs()
     {
-        /*
-         * 重新缓存jsession
-         */
-        if (StrUtil.isNotEmpty(jsession)) {
+        Object value = redisUtil.get(ElectromechanicalConstantPC.CMS_JSESSION);
+        String jsession = null;
+        if (null != value) {
+            jsession = value.toString();
             redisUtil.del(ElectromechanicalConstantPC.CMS_JSESSION);
-            long expireTime = DateUtil.offset(DateUtil.date(), DateField.HOUR, 1).getTime();
+            long expireTime = 3600;
             redisUtil.set(ElectromechanicalConstantPC.CMS_JSESSION, jsession, expireTime);
+        } else {
+            loginCms();
         }
     }
 
@@ -458,11 +473,11 @@ public class DisPatchServiceImpl implements IDisPatchService {
                     List<Map<String, String>> trackList = collect.stream().map(s -> {
                         String[] split = s.split(",");
                         double[] doubles = GPSUtil.gcj02_To_Gps84(Double.parseDouble(split[1]), Double.parseDouble(split[0]));
-                        String lati = BigDecimal.valueOf(doubles[1]).setScale(6, RoundingMode.UP).toString();
-                        String longu = BigDecimal.valueOf(doubles[0]).setScale(6, RoundingMode.UP).toString();
+                        String lati = BigDecimal.valueOf(doubles[0]).setScale(6, RoundingMode.UP).toString();
+                        String longu = BigDecimal.valueOf(doubles[1]).setScale(6, RoundingMode.UP).toString();
                         Map<String, String> map = new HashMap<>();
-                        map.put("lati", lati);
-                        map.put("long", longu);
+                        map.put("latitude", lati);
+                        map.put("longitude", longu);
                         return map;
                     }).collect(Collectors.toList());
                     rtn.setPlanTrack(trackList);

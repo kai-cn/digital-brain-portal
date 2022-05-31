@@ -28,6 +28,9 @@ public class AccidentEventWithVehicleDetailDto {
     @ApiModelProperty("救援录音")
     private String rescueSoundUrl;
 
+    @ApiModelProperty("车载监控")
+    private String videoUrl;
+
     @ApiModelProperty("报警时间")
     private String alarmtime;
 
