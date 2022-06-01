@@ -124,6 +124,10 @@ public class DisPatchServiceImpl implements IDisPatchService {
             if (CollectionUtil.isNotEmpty(track)) {
                 String startTime = null;
                 String endTime = null;
+
+                /*
+                 * 获取出发、到达的节点时间用于获取历史轨迹
+                 */
                 for (RackDto rackDto : track) {
                     if ("出发".equals(rackDto.getNodeName())) {
                         startTime = rackDto.getUploadTime();
@@ -132,13 +136,35 @@ public class DisPatchServiceImpl implements IDisPatchService {
                     }
                 }
 
+                /*
+                 * 获取车载监控的地址
+                 */
                 try {
+                    // html
                     String videoUrl = cmsUrl + "/808gps/open/player/video.html?lang=zh&account=" + account + "&password=" + password +
-                            "&vehiIdno=" + URLEncoder.encode(cp, "utf-8");
-                    rtn.setVideoUrl(videoUrl);
+                            "&vehiIdno=" + URLEncoder.encode(cp, "utf-8") + "&channel=1&chns=#ch";
+                    ArrayList<String> list = new ArrayList<>();
+
+                    for (int i = 0; i < 4; i++) {
+                        list.add(videoUrl.replace("#ch", String.valueOf(i)));
+                    }
+                    rtn.setVideoUrl(list);
+
+                    // m3u8
+                    String jsession = getSession();
+                    String deviceId = deviceId(cp);
+                    String videoMu = cmsUrl + "/hls/1_" + deviceId + "_#ch_1.m3u8?JSESSIONID=" + jsession;
+                    ArrayList<String> list1 = new ArrayList<>();
+                    for (int i = 0; i < 4; i++) {
+                        list1.add(videoMu.replace("#ch", String.valueOf(i)));
+                    }
+                    rtn.setVideoUrl(list1);
                 } catch (UnsupportedEncodingException e) {
                     throw new RuntimeException(e);
                 }
+                /*
+                 * 判断车辆是否到达，未到达这需要规划出后续路径
+                 */
                 if (StrUtil.isNotEmpty(startTime) && StrUtil.isNotEmpty(cp)) {
                     if (StrUtil.isEmpty(endTime)) {
                         endTime = DateUtil.format(DateUtil.date(), DatePattern.NORM_DATETIME_PATTERN);
@@ -155,6 +181,9 @@ public class DisPatchServiceImpl implements IDisPatchService {
                         }
                     }
                 }
+                /*
+                 * 获取历史轨迹
+                 */
                 List<Map<String, String>> historyLoca = getHistoryLoca(cp, startTime, endTime);
                 if (CollectionUtil.isNotEmpty(historyLoca)) {
                     rtn.setHistoryTrack(historyLoca);
@@ -174,14 +203,7 @@ public class DisPatchServiceImpl implements IDisPatchService {
         StringBuffer sb = new StringBuffer();
         Map<String, Map<String, String>> rtn = new HashMap<>();
         int i = 0;
-
-        Object value = redisUtil.get(ElectromechanicalConstantPC.CMS_JSESSION);
-        String jsession = null;
-        if (null != value) {
-            jsession = value.toString();
-        } else {
-            jsession = loginCms();
-        }
+        String jsession = getSession();
 
         for (String s : list) {
             if (i > 0) {
@@ -197,9 +219,11 @@ public class DisPatchServiceImpl implements IDisPatchService {
                     rtn.putAll(location);
                 }
                 sb = new StringBuffer();
+            }else
+            {
+                i++;
             }
             sb.append(s);
-            i++;
         }
 
         if (StrUtil.isNotEmpty(sb.toString())) {
@@ -219,14 +243,7 @@ public class DisPatchServiceImpl implements IDisPatchService {
     @Override
     public List<Map<String, String>> getHistoryLoca(String dispatchvehiclename, String beginTime, String endTime) {
         List<Map<String, String>> rtn = new ArrayList<>();
-
-        Object value = redisUtil.get(ElectromechanicalConstantPC.CMS_JSESSION);
-        String jsession = null;
-        if (null != value) {
-            jsession = value.toString();
-        } else {
-            jsession = loginCms();
-        }
+        String jsession = getSession();
 
         String device = cmsApi.getDevice(jsession, dispatchvehiclename);
         JSONObject rtnJson = handlerCmsResult(device);
@@ -340,6 +357,9 @@ public class DisPatchServiceImpl implements IDisPatchService {
         return session;
     }
 
+    /**
+     * 刷新session缓存
+     */
     private void refreshJs()
     {
         Object value = redisUtil.get(ElectromechanicalConstantPC.CMS_JSESSION);
@@ -352,6 +372,22 @@ public class DisPatchServiceImpl implements IDisPatchService {
         } else {
             loginCms();
         }
+    }
+
+    /**
+     * 获取session缓存
+     * @return session
+     */
+    private String getSession()
+    {
+        Object value = redisUtil.get(ElectromechanicalConstantPC.CMS_JSESSION);
+        String jsession = null;
+        if (null != value) {
+            jsession = value.toString();
+        } else {
+            jsession = loginCms();
+        }
+        return jsession;
     }
 
     /**
@@ -423,6 +459,12 @@ public class DisPatchServiceImpl implements IDisPatchService {
         return list;
     }
 
+    /**
+     * 查询规划路径
+     * @param start 起点经纬度
+     * @param end 终点经纬度
+     * @param rtn 返回实体
+     */
     private void getTracksFromAMap(String start, String end, AccidentEventWithVehicleDetailDto rtn)
     {
         if(!start.equals(end))
@@ -488,4 +530,27 @@ public class DisPatchServiceImpl implements IDisPatchService {
             }
         }
     }
+
+    /**
+     * 获取车辆设备id
+     * @param dispatchvehiclename 车牌
+     * @return 设备id
+     */
+    private String deviceId(String dispatchvehiclename)
+    {
+        String deviceId = null;
+
+        String device = cmsApi.getDevice(getSession(), dispatchvehiclename);
+        JSONObject rtnJson = handlerCmsResult(device);
+        if (null != rtnJson) {
+            JSONArray infos = rtnJson.getJSONArray("devices");
+            if (CollectionUtil.isNotEmpty(infos)) {
+                JSONObject dev = infos.getJSONObject(0);
+                deviceId = dev.getString("did");
+            }
+        }
+
+        return deviceId;
+    }
+
 }

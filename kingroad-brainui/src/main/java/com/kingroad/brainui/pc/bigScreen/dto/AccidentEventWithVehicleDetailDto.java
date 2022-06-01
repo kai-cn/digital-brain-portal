@@ -28,8 +28,8 @@ public class AccidentEventWithVehicleDetailDto {
     @ApiModelProperty("救援录音")
     private String rescueSoundUrl;
 
-    @ApiModelProperty("车载监控")
-    private String videoUrl;
+    @ApiModelProperty("车载监控,默认通道4个——0车前、1车后、2车内、3车顶")
+    private List<String> videoUrl;
 
     @ApiModelProperty("报警时间")
     private String alarmtime;
