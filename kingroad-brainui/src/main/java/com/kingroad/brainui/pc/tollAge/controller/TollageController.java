@@ -169,14 +169,17 @@ public class TollageController {
         if(null != jsonArray){
             jsonArray.stream().forEach(item -> {
                 Integer currentMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("currentFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("currentFlow");
+                Integer currentMonthTollFlowByTime1 = currentMonthTollFlowByTime;
                 if(currentMonthTollFlowByTime==0){
                     currentMonthTollFlowByTime=null;
                 }
                 Integer lastMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastFlow");
+                Integer lastMonthTollFlowByTime1 = lastMonthTollFlowByTime;
                 if(lastMonthTollFlowByTime==0){
                     lastMonthTollFlowByTime=null;
                 }
                 Integer lastYearOfMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastYearFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastYearFlow");
+                Integer lastYearOfMonthTollFlowByTime1 = lastYearOfMonthTollFlowByTime;
                 if(lastYearOfMonthTollFlowByTime==0){
                     lastYearOfMonthTollFlowByTime=null;
                 }
@@ -192,9 +195,9 @@ public class TollageController {
                 lastYearOfMonthTollFlow.add(lastYearOfMonthTollFlowByTime);
                 netChargeFlows.add(netChargeFlowsByTime);
                 /*环比*/
-                compareLastMonth.add(getCompare(currentMonthTollFlowByTime, lastMonthTollFlowByTime));
+                compareLastMonth.add(getCompare(currentMonthTollFlowByTime1, lastMonthTollFlowByTime1));
                 /*同比*/
-                compareLastYear.add(getCompare(currentMonthTollFlowByTime, lastYearOfMonthTollFlowByTime));
+                compareLastYear.add(getCompare(currentMonthTollFlowByTime1, lastYearOfMonthTollFlowByTime1));
             });
         }
 
@@ -243,14 +246,17 @@ public class TollageController {
         if(null != jsonArray){
             jsonArray.stream().forEach(item -> {
                 Integer currentMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("currentFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("currentFlow");
+                Integer currentMonthTollFlowByTime1 = currentMonthTollFlowByTime;
                 if(currentMonthTollFlowByTime==0){
                     currentMonthTollFlowByTime=null;
                 }
                 Integer lastMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastFlow");
+                Integer lastMonthTollFlowByTime1 = lastMonthTollFlowByTime;
                 if(lastMonthTollFlowByTime==0){
                     lastMonthTollFlowByTime=null;
                 }
                 Integer lastYearOfMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastYearFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastYearFlow");
+                Integer lastYearOfMonthTollFlowByTime1 = lastYearOfMonthTollFlowByTime;
                 if(lastYearOfMonthTollFlowByTime==0){
                     lastYearOfMonthTollFlowByTime=null;
                 }
@@ -264,9 +270,9 @@ public class TollageController {
                 lastYearOfMonthTollFlow.add(lastYearOfMonthTollFlowByTime);
                 netChargeFlows.add(netChargeFlowsByTime);
                 /*环比*/
-                compareLastMonth.add(getCompare(currentMonthTollFlowByTime, lastMonthTollFlowByTime));
+                compareLastMonth.add(getCompare(currentMonthTollFlowByTime1, lastMonthTollFlowByTime1));
                 /*同比*/
-                compareLastYear.add(getCompare(currentMonthTollFlowByTime, lastYearOfMonthTollFlowByTime));
+                compareLastYear.add(getCompare(currentMonthTollFlowByTime1, lastYearOfMonthTollFlowByTime1));
             });
         }
 
