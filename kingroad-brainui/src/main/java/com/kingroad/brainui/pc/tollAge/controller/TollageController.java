@@ -169,8 +169,17 @@ public class TollageController {
         if(null != jsonArray){
             jsonArray.stream().forEach(item -> {
                 Integer currentMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("currentFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("currentFlow");
+                if(currentMonthTollFlowByTime==0){
+                    currentMonthTollFlowByTime=null;
+                }
                 Integer lastMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastFlow");
+                if(lastMonthTollFlowByTime==0){
+                    lastMonthTollFlowByTime=null;
+                }
                 Integer lastYearOfMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastYearFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastYearFlow");
+                if(lastYearOfMonthTollFlowByTime==0){
+                    lastYearOfMonthTollFlowByTime=null;
+                }
                 Integer netChargeFlowsByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("netChargeFlows") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("netChargeFlows");
                 if(netChargeFlowsByTime==0){
                     netChargeFlowsByTime=null;
@@ -234,8 +243,17 @@ public class TollageController {
         if(null != jsonArray){
             jsonArray.stream().forEach(item -> {
                 Integer currentMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("currentFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("currentFlow");
+                if(currentMonthTollFlowByTime==0){
+                    currentMonthTollFlowByTime=null;
+                }
                 Integer lastMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastFlow");
+                if(lastMonthTollFlowByTime==0){
+                    lastMonthTollFlowByTime=null;
+                }
                 Integer lastYearOfMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastYearFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastYearFlow");
+                if(lastYearOfMonthTollFlowByTime==0){
+                    lastYearOfMonthTollFlowByTime=null;
+                }
                 Integer netChargeFlowsByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("netChargeFlows") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("netChargeFlows");
                 if(netChargeFlowsByTime==0){
                     netChargeFlowsByTime=null;
