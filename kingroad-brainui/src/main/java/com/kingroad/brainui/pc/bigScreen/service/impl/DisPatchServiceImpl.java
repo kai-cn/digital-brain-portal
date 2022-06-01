@@ -52,6 +52,9 @@ public class DisPatchServiceImpl implements IDisPatchService {
     @Value("${rescue.cms.url}")
     private String cmsUrl;
 
+    @Value("${rescue.cms.videoUrl}")
+    private String cmsVideoUrl;
+
     @Value("${rescue.aMap.key}")
     private String key;
 
@@ -139,29 +142,29 @@ public class DisPatchServiceImpl implements IDisPatchService {
                 /*
                  * 获取车载监控的地址
                  */
-                try {
+//                try {
                     // html
-                    String videoUrl = cmsUrl + "/808gps/open/player/video.html?lang=zh&account=" + account + "&password=" + password +
-                            "&vehiIdno=" + URLEncoder.encode(cp, "utf-8") + "&channel=1&chns=#ch";
-                    ArrayList<String> list = new ArrayList<>();
+//                    String videoUrl = cmsUrl + "/808gps/open/player/video.html?lang=zh&account=" + account + "&password=" + password +
+//                            "&vehiIdno=" + URLEncoder.encode(cp, "utf-8") + "&channel=1&chns=#ch";
+//                    ArrayList<String> list = new ArrayList<>();
+//
+//                    for (int i = 0; i < 4; i++) {
+//                        list.add(videoUrl.replace("#ch", String.valueOf(i)));
+//                    }
+//                    rtn.setVideoUrl(list);
 
-                    for (int i = 0; i < 4; i++) {
-                        list.add(videoUrl.replace("#ch", String.valueOf(i)));
-                    }
-                    rtn.setVideoUrl(list);
-
-                    // m3u8
-                    String jsession = getSession();
-                    String deviceId = deviceId(cp);
-                    String videoMu = cmsUrl + "/hls/1_" + deviceId + "_#ch_1.m3u8?JSESSIONID=" + jsession;
-                    ArrayList<String> list1 = new ArrayList<>();
-                    for (int i = 0; i < 4; i++) {
-                        list1.add(videoMu.replace("#ch", String.valueOf(i)));
-                    }
-                    rtn.setVideoUrl(list1);
-                } catch (UnsupportedEncodingException e) {
-                    throw new RuntimeException(e);
+                // m3u8
+                String jsession = getSession();
+                String deviceId = deviceId(cp);
+                String videoMu = cmsVideoUrl + "/hls/1_" + deviceId + "_#ch_1.m3u8?JSESSIONID=" + jsession;
+                ArrayList<String> list1 = new ArrayList<>();
+                for (int i = 0; i < 4; i++) {
+                    list1.add(videoMu.replace("#ch", String.valueOf(i)));
                 }
+                rtn.setVideoUrl(list1);
+//                } catch (UnsupportedEncodingException e) {
+//                    throw new RuntimeException(e);
+//                }
                 /*
                  * 判断车辆是否到达，未到达这需要规划出后续路径
                  */

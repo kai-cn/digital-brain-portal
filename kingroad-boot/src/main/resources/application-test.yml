@@ -105,6 +105,7 @@ kingroad:
 rescue:
   cms:
     url: http://cms.dasikj.com:88
+    videoUrl: http://cms.dasikj.com:6604
     account: xsgk
     password: '000000'
   aMap:
