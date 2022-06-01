@@ -2,6 +2,8 @@ package com.kingroad.brainui.pc.bigScreen.controller;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.DatePattern;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
@@ -11,12 +13,14 @@ import com.kingroad.brainui.enums.AccidentEnum;
 import com.kingroad.brainui.enums.PeriodEnum;
 import com.kingroad.brainui.pc.bigScreen.dto.AccidentEventWithVehicleDetailDto;
 import com.kingroad.brainui.pc.bigScreen.dto.AccidentEventWithVehicleDto;
+import com.kingroad.brainui.pc.bigScreen.dto.DispatchDetailDto;
 import com.kingroad.brainui.pc.bigScreen.dto.RescueOrderDto;
 import com.kingroad.brainui.pc.bigScreen.service.IDisPatchService;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.*;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
+import com.kingroad.brainui.pc.trafficIncident.dto.*;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import io.swagger.annotations.Api;
@@ -351,15 +355,18 @@ public class DispatchController {
 
     @ApiOperation("救援工单详情")
     @GetMapping("/getAccAndRescueCarDetail/{rescueNo}")
-    public JsonResult<Object> getRescueCarDetail(@ApiParam(name = "rescueNo", value = "救援工单号")@PathVariable String rescueNo)
+    public JsonResult<AccidentEventWithVehicleDetailDto> getRescueCarDetail(@ApiParam(name = "rescueNo", value = "救援工单号")@PathVariable String rescueNo)
     {
         AccidentEventWithVehicleDetailDto rtn = new AccidentEventWithVehicleDetailDto();
         if(StrUtil.isNotEmpty(rescueNo))
         {
             JSONObject rescue = cacheUtil.getJsonByHashCache(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL, rescueNo);
-            if(null != rescue)
-            {
+            if (null != rescue) {
                 rtn = rescue.toJavaObject(AccidentEventWithVehicleDetailDto.class);
+                if(null != rtn)
+                {
+                    disPatchService.handleDetails(rtn);
+                }
             }
         }
         return JsonResult.ok(rtn);
