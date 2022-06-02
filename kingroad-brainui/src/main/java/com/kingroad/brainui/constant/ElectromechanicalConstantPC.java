@@ -61,7 +61,7 @@ public interface ElectromechanicalConstantPC {
 	/**道路监控点资源信息*/
 	static final String MONITOR_RESOURCE_LANE = "MONITOR_RESOURCE_LANE";
 
-	/**安监数据统计*/
+	/**安监数据统计 救援实时统计数据*/
 	static final String CACHE_SAFETY_SUPERVISION = "CACHE_SAFETY_SUPERVISION";
 
 	/**救援详细信息*/
@@ -128,6 +128,49 @@ public interface ElectromechanicalConstantPC {
 
 	/**收费站车道总数*/
 	static final int TOLL_LANE_NUMBER = 2087;
+
+	/**管理里程*/
+	static final String CACHE_MANAGE_MILEAGE = "CACHE_MANAGE_MILEAGE";
+	/**救援大队*/
+	static final String CACHE_RESCUE_BRIGADE = "CACHE_RESCUE_BRIGADE";
+	/**待命人车*/
+	static final String CACHE_STANDBY_CAR_AND_PERSON = "CACHE_STANDBY_CAR_AND_PERSON";
+	/**救援人员构成*/
+	static final String CACHE_RESCUE_PERSON_COMPOSE = "CACHE_RESCUE_PERSON_COMPOSE";
+	/**救援车辆构成*/
+	static final String CACHE_RESCUE_CAR_COMPOSE = "CACHE_RESCUE_CAR_COMPOSE";
+	/**救援工单概况*/
+	static final String CACHE_RESCUE_WORK_ORDER_SUMMARY = "CACHE_RESCUE_WORK_ORDER_SUMMARY";
+
+	/**
+	 * 频发时段统计
+	 */
+	String CACHE_FREQUENT_TIME_COUNT = "CACHE_FREQUENT_TIME_COUNT";
+
+	/**
+	 * 救援处理时长分布
+	 */
+	String CACHE_RESCUE_DURATION_DISTRIBUTION = "CACHE_RESCUE_DURATION_DISTRIBUTION";
+
+	/**
+	 * 重大救援事件类型
+	 */
+	String CACHE_MAJOR_RESCUE_EVENTS = "CACHE_MAJOR_RESCUE_EVENTS";
+
+	/**
+	 * 事件车辆类型构成
+	 */
+	String CACHE_ACCIDENT_COUNT_BY_CAR = "CACHE_ACCIDENT_COUNT_BY_CAR";
+
+	/**
+	 * 频发路段统计
+	 */
+	String CACHE_FREQUENT_SECTION_COUNT = "CACHE_FREQUENT_SECTION_COUNT";
+
+	/**
+	 * cms jsession
+	 */
+	String CMS_JSESSION = "CMS_JSESSION";
 
 	/**权限**/
 	static final String PERMISSION_LW = "LW";

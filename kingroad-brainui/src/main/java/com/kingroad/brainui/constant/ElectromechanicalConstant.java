@@ -421,7 +421,7 @@ public interface ElectromechanicalConstant {
 	static final String CACHE_TRAFFIC_EVENT = "CACHE_TRAFFIC_EVENT";
 
 	/** 救援工单详情*/
-	static final String CACHE_RESCUE_ORDER_DETAIL = "CACHE_RESCUE_ORDER_DETAIL";
+	static final String CACHE_RESCUE_ORDER_DETAIL = "CACHE_RESCUE_ORDER_DETAIL1";
 
 	/** 事故救援统计（大屏） **/
 	static final String CACHE_RESCUE_STATICS = "CACHE_RESCUE_STATICS";

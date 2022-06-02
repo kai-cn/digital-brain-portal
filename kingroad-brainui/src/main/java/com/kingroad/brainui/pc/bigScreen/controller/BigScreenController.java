@@ -175,6 +175,8 @@ public class BigScreenController {
             o.setLastYearFlow(Optional.ofNullable(o.getLastYearFlow()).orElse(""));
             if("0".equals(o.getLastYearFlow())) o.setLastYearFlow("");
             o.setLastPencent(Optional.ofNullable(o.getLastPencent()).orElse(""));
+            o.setNetChargeFlows(Optional.ofNullable(o.getNetChargeFlows()).orElse(""));
+            if("0".equals(o.getNetChargeFlows())) o.setNetChargeFlows("");
         });
         yearlyList.forEach(o -> {
             if(monthInt > Integer.parseInt(o.getMonth())){

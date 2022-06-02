@@ -1,0 +1,559 @@
+package com.kingroad.brainui.pc.bigScreen.service.impl;
+
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.DateField;
+import cn.hutool.core.date.DatePattern;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.pc.bigScreen.client.IAmapApi;
+import com.kingroad.brainui.pc.bigScreen.client.ICmsApi;
+import com.kingroad.brainui.pc.bigScreen.dto.AccidentEventWithVehicleDetailDto;
+import com.kingroad.brainui.pc.bigScreen.dto.AccidentEventWithVehicleDto;
+import com.kingroad.brainui.pc.bigScreen.dto.DispatchDetailDto;
+import com.kingroad.brainui.pc.bigScreen.dto.DispatchDto;
+import com.kingroad.brainui.pc.bigScreen.service.IDisPatchService;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.trafficIncident.dto.BlockDto;
+import com.kingroad.brainui.pc.trafficIncident.dto.LaneDto;
+import com.kingroad.brainui.pc.trafficIncident.dto.RackDto;
+import com.kingroad.brainui.pc.trafficIncident.dto.RoadlaneDto;
+import com.kingroad.brainui.tool.cache.util.RedisUtil;
+import com.kingroad.brainui.utils.GPSUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
+import java.io.UnsupportedEncodingException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.net.URLEncoder;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+@Slf4j
+@Service
+public class DisPatchServiceImpl implements IDisPatchService {
+
+    @Value("${rescue.cms.account}")
+    private String account;
+
+    @Value("${rescue.cms.password}")
+    private String password;
+
+    @Value("${rescue.cms.url}")
+    private String cmsUrl;
+
+    @Value("${rescue.cms.videoUrl}")
+    private String cmsVideoUrl;
+
+    @Value("${rescue.aMap.key}")
+    private String key;
+
+    @Resource
+    private ICmsApi cmsApi;
+
+    @Resource
+    private IAmapApi amapApi;
+
+    @Resource
+    private CacheUtil cacheUtil;
+
+    @Resource
+    private RedisUtil redisUtil;
+
+    @Override
+    public List<AccidentEventWithVehicleDto> getAccidentEventWithVehicle(PermissionDto permissionInfo) {
+        List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
+
+        List<AccidentEventWithVehicleDto> rtn = new ArrayList<>();
+        if (CollectionUtil.isNotEmpty(sectionCodeList)) {
+            JSONObject rescueCar = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL);
+            Map<String, Object> map = rescueCar.getInnerMap();
+            if (null != map && map.size() > 0) {
+                /*
+                 * 通过权限过滤事故信息
+                 */
+                List<AccidentEventWithVehicleDto> accidentList =
+                        map.values()
+                                .stream()
+                                .map(v -> JSON.parseObject(JSON.toJSONString(v), AccidentEventWithVehicleDto.class))
+                                .collect(Collectors.toList());
+                accidentList.removeIf(x -> !sectionCodeList.contains(x.getSectionCodeLw()));
+
+                /*
+                 * 处理数据
+                 */
+                rtn = accidentList.stream()
+                        .map(i -> {
+                            String rescueNo = i.getRescueNo();
+                            String typename = i.getTypename();
+                            if ("事故".equals(typename)) {
+                                i.setTypeCode("1");
+                            } else if ("故障".equals(typename)) {
+                                i.setTypeCode("2");
+                            }
+                            List<DispatchDto> dispath = i.getDispath().stream().map(d -> {
+                                d.setRescueNo(rescueNo);
+                                return d;
+                            }).collect(Collectors.toList());
+                            i.setDispath(dispath);
+                            return i;
+                        }).collect(Collectors.toList());
+            }
+        }
+        return rtn;
+    }
+
+    @Override
+    public void handleDetails(AccidentEventWithVehicleDetailDto rtn) {
+        RoadlaneDto roadlane = rtn.getRoadlane();
+        rtn.setLane(getLane(roadlane));
+        String desc = rtn.getRoadCode() + rtn.getRoadName() + rtn.getStation() + "K" + rtn.getMiles().replace(".", "+");
+        rtn.setLocation(desc);
+        List<DispatchDetailDto> dispath = rtn.getDispath();
+        if (CollectionUtil.isNotEmpty(dispath)) {
+            DispatchDetailDto dispatchDetailDto = dispath.get(0);
+            String cp = dispatchDetailDto.getDispatchvehiclename();
+            List<RackDto> track = dispatchDetailDto.getTrack();
+            if (CollectionUtil.isNotEmpty(track)) {
+                String startTime = null;
+                String endTime = null;
+
+                /*
+                 * 获取出发、到达的节点时间用于获取历史轨迹
+                 */
+                for (RackDto rackDto : track) {
+                    if ("出发".equals(rackDto.getNodeName())) {
+                        startTime = rackDto.getUploadTime();
+                    } else if ("到达".equals(rackDto.getNodeName())) {
+                        endTime = rackDto.getUploadTime();
+                    }
+                }
+
+                /*
+                 * 获取车载监控的地址
+                 */
+//                try {
+                    // html
+//                    String videoUrl = cmsUrl + "/808gps/open/player/video.html?lang=zh&account=" + account + "&password=" + password +
+//                            "&vehiIdno=" + URLEncoder.encode(cp, "utf-8") + "&channel=1&chns=#ch";
+//                    ArrayList<String> list = new ArrayList<>();
+//
+//                    for (int i = 0; i < 4; i++) {
+//                        list.add(videoUrl.replace("#ch", String.valueOf(i)));
+//                    }
+//                    rtn.setVideoUrl(list);
+
+                // m3u8
+                String jsession = getSession();
+                String deviceId = deviceId(cp);
+                String videoMu = cmsVideoUrl + "/hls/1_" + deviceId + "_#ch_1.m3u8?JSESSIONID=" + jsession;
+                ArrayList<String> list1 = new ArrayList<>();
+                for (int i = 0; i < 4; i++) {
+                    list1.add(videoMu.replace("#ch", String.valueOf(i)));
+                }
+                rtn.setVideoUrl(list1);
+//                } catch (UnsupportedEncodingException e) {
+//                    throw new RuntimeException(e);
+//                }
+                /*
+                 * 判断车辆是否到达，未到达这需要规划出后续路径
+                 */
+                if (StrUtil.isNotEmpty(startTime) && StrUtil.isNotEmpty(cp)) {
+                    if (StrUtil.isEmpty(endTime)) {
+                        endTime = DateUtil.format(DateUtil.date(), DatePattern.NORM_DATETIME_PATTERN);
+                        // 高德路径规划
+                        rtn.setPlanTrack(null);
+                    }else
+                    {
+                        // 查询高德规划
+                        String end = rtn.getLongitude() + "," + rtn.getLatitude();
+                        String start = dispatchDetailDto.getLongitude() + "," + dispatchDetailDto.getLatitude();
+                        if(StrUtil.isNotEmpty(rtn.getLongitude()) && StrUtil.isNotEmpty(dispatchDetailDto.getLongitude()))
+                        {
+                            getTracksFromAMap(start, end, rtn);
+                        }
+                    }
+                }
+                /*
+                 * 获取历史轨迹
+                 */
+                List<Map<String, String>> historyLoca = getHistoryLoca(cp, startTime, endTime);
+                if (CollectionUtil.isNotEmpty(historyLoca)) {
+                    rtn.setHistoryTrack(historyLoca);
+                }
+            }
+        }
+    }
+
+    /**
+     * 获得当前位置
+     *
+     * @param list 车牌集合
+     * @return 位置map
+     */
+    @Override
+    public Map<String, Map<String, String>> getNowLocation(List<String> list) {
+        StringBuffer sb = new StringBuffer();
+        Map<String, Map<String, String>> rtn = new HashMap<>();
+        int i = 0;
+        String jsession = getSession();
+
+        for (String s : list) {
+            if (i > 0) {
+                sb.append(",");
+            }
+            /*
+             * 控制车牌长度
+             */
+            if (i > 9) {
+                i = 0;
+                Map<String, Map<String, String>> location = getLocation(sb.toString(), jsession);
+                if (CollectionUtil.isNotEmpty(location)) {
+                    rtn.putAll(location);
+                }
+                sb = new StringBuffer();
+            }else
+            {
+                i++;
+            }
+            sb.append(s);
+        }
+
+        if (StrUtil.isNotEmpty(sb.toString())) {
+            Map<String, Map<String, String>> location = getLocation(sb.toString(), jsession);
+            if (CollectionUtil.isNotEmpty(location)) {
+                rtn.putAll(location);
+            }
+        }
+
+        /*
+         * 重新缓存jsession
+         */
+        refreshJs();
+        return rtn;
+    }
+
+    @Override
+    public List<Map<String, String>> getHistoryLoca(String dispatchvehiclename, String beginTime, String endTime) {
+        List<Map<String, String>> rtn = new ArrayList<>();
+        String jsession = getSession();
+
+        String device = cmsApi.getDevice(jsession, dispatchvehiclename);
+        JSONObject rtnJson = handlerCmsResult(device);
+        if (null != rtnJson) {
+            JSONArray infos = rtnJson.getJSONArray("devices");
+            if(CollectionUtil.isNotEmpty(infos))
+            {
+                JSONObject dev = infos.getJSONObject(0);
+                String did = dev.getString("did");
+                if(StrUtil.isNotEmpty(did))
+                {
+                    String hisLocation = cmsApi.getHisLocation(jsession, did, beginTime, endTime, "1");
+                    rtnJson = handlerCmsResult(hisLocation);
+                    if (null != rtnJson) {
+                        JSONArray tracks = rtnJson.getJSONArray("tracks");
+                        if(CollectionUtil.isNotEmpty(tracks))
+                        {
+                            for (int i = 0; i < tracks.size(); i++) {
+                                JSONObject temp = tracks.getJSONObject(i);
+                                String mlat = temp.getString("mlat");
+                                String mlng = temp.getString("mlng");
+                                if((StrUtil.isNotEmpty(mlat) && StrUtil.isNotEmpty(mlng)) &&
+                                        (!("0").equals(mlat) || !("0").equals(mlng)))
+                                {
+                                    Map<String, String> posMap = new HashMap<>();
+                                    posMap.put("latitude", mlat);
+                                    posMap.put("longitude", mlng);
+
+                                    rtn.add(posMap);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        /*
+         * 重新缓存jsession
+         */
+        refreshJs();
+        return rtn;
+    }
+
+    @PostConstruct
+    public void init() {
+        long expire = redisUtil.getExpire(ElectromechanicalConstantPC.CMS_JSESSION);
+        if (expire < 0L) {
+            loginCms();
+        }
+    }
+
+    /**
+     * 调用接口获得当前位置
+     *
+     * @param vehiIdno 车牌str
+     * @param jsession 令牌
+     * @return String
+     */
+    private Map<String, Map<String, String>> getLocation(String vehiIdno, String jsession) {
+        Map<String, Map<String, String>> rtn = new HashMap<>();
+        try {
+            vehiIdno = URLEncoder.encode(vehiIdno, "utf-8");
+        } catch (UnsupportedEncodingException e) {
+            log.error("车牌转换异常");
+        }
+        String nowLocation = cmsApi.getNowLocation(jsession, vehiIdno, "1");
+        JSONObject rtnJson = handlerCmsResult(nowLocation);
+        if (null != rtnJson) {
+            JSONArray infos = rtnJson.getJSONArray("infos");
+            HashMap<String, Map<String, String>> map = IntStream.range(0, infos.size())
+                    .mapToObj(infos::getJSONObject)
+                    .filter(f -> StrUtil.isNotEmpty(f.getString("vi")))
+                    .filter(f -> StrUtil.isNotEmpty(f.getString("pos")))
+                    .collect(HashMap<String, Map<String, String>>::new,
+                            (m, v) -> {
+                                String key = v.getString("vi");
+                                String pos = v.getString("pos");
+                                String[] split = pos.split(",");
+                                Map<String, String> posMap = new HashMap<>();
+                                posMap.put("latitude", split[0]);
+                                posMap.put("longitude", split[1]);
+                                m.put(key, posMap);
+                            }, HashMap::putAll);
+            rtn.putAll(map);
+        }
+        /*
+         * 重新缓存jsession
+         */
+        refreshJs();
+        return rtn;
+    }
+
+    /**
+     * 登录cms
+     *
+     * @return jsession
+     */
+    private String loginCms() {
+        String login = cmsApi.login(account, password);
+        JSONObject jsonObject = handlerCmsResult(login);
+        String session = null;
+        if (null != jsonObject) {
+            String jsession = jsonObject.getString("jsession");
+            if (StrUtil.isNotEmpty(jsession)) {
+                redisUtil.del(ElectromechanicalConstantPC.CMS_JSESSION);
+                long expireTime = 3600;
+                redisUtil.set(ElectromechanicalConstantPC.CMS_JSESSION, jsession, expireTime);
+                session = jsession;
+            }
+        }
+        return session;
+    }
+
+    /**
+     * 刷新session缓存
+     */
+    private void refreshJs()
+    {
+        Object value = redisUtil.get(ElectromechanicalConstantPC.CMS_JSESSION);
+        String jsession = null;
+        if (null != value) {
+            jsession = value.toString();
+            redisUtil.del(ElectromechanicalConstantPC.CMS_JSESSION);
+            long expireTime = 3600;
+            redisUtil.set(ElectromechanicalConstantPC.CMS_JSESSION, jsession, expireTime);
+        } else {
+            loginCms();
+        }
+    }
+
+    /**
+     * 获取session缓存
+     * @return session
+     */
+    private String getSession()
+    {
+        Object value = redisUtil.get(ElectromechanicalConstantPC.CMS_JSESSION);
+        String jsession = null;
+        if (null != value) {
+            jsession = value.toString();
+        } else {
+            jsession = loginCms();
+        }
+        return jsession;
+    }
+
+    /**
+     * 处理返回结果
+     *
+     * @param rtnStr 返回Respond
+     * @return jsonObject
+     */
+    private JSONObject handlerCmsResult(String rtnStr) {
+        JSONObject rtn = null;
+        if (StrUtil.isNotBlank(rtnStr)) {
+            JSONObject loginJson = JSONObject.parseObject(rtnStr);
+            Integer result = loginJson.getInteger("result");
+            if (0 == result) {
+                rtn = loginJson;
+            }
+            // session 失效
+            else if(5 == result)
+            {
+                loginCms();
+            }
+        }
+        return rtn;
+    }
+
+    /**
+     * 获取救援车道信息
+     * @param roadlane 参数
+     * @return 车道信息集合
+     */
+    private List<LaneDto> getLane(RoadlaneDto roadlane) {
+        List<LaneDto> list = new ArrayList<>();
+        if (null != roadlane) {
+            // 获取车道信息
+            String laneNumStr = roadlane.getLaneNum();
+            if (StrUtil.isNotEmpty(laneNumStr)) {
+                int laneNum = Integer.parseInt(laneNumStr);
+                List<BlockDto> block = roadlane.getBlock();
+                for (int i = 0; i < laneNum; i++) {
+                    LaneDto laneDto = new LaneDto();
+                    laneDto.setName(i + 1 + "");
+                    // 是否有匝道
+                    if ("1".equals(roadlane.getRamp())) {
+                        if (laneNum == i + 1) {
+                            laneDto.setName("匝道");
+                        }
+                        if (laneNum == i + 2) {
+                            laneDto.setName("应急");
+                        }
+                    } else {
+                        // 是否有应急车道
+                        if ("1".equals(roadlane.getEmergencyLane())) {
+                            if (laneNum == i + 1) {
+                                laneDto.setName("应急");
+                            }
+                        }
+                    }
+                    list.add(laneDto);
+                }
+
+                // 将堵车道设置值
+                block.forEach(v -> {
+                    int code = Integer.parseInt(v.getCdcode());
+                    LaneDto laneDto = list.get(code - 1);
+                    laneDto.setType(0);
+                });
+            }
+        }
+        return list;
+    }
+
+    /**
+     * 查询规划路径
+     * @param start 起点经纬度
+     * @param end 终点经纬度
+     * @param rtn 返回实体
+     */
+    private void getTracksFromAMap(String start, String end, AccidentEventWithVehicleDetailDto rtn)
+    {
+        if(!start.equals(end))
+        {
+            String base = amapApi.getAMapDriving(key, start, end, "0", "base");
+            JSONObject jsonObject = JSONObject.parseObject(base);
+            String status = jsonObject.getString("status");
+            if("1".equals(status))
+            {
+                /*
+                 * 拆解轨迹坐标
+                 */
+                JSONObject router = jsonObject.getJSONObject("route");
+                JSONArray paths = router.getJSONArray("paths");
+                if(paths.size() > 0)
+                {
+                    JSONObject pathJson = paths.getJSONObject(0);
+                    Integer tempDis = pathJson.getInteger("distance");
+                    if(null != tempDis)
+                    {
+                        String distance = new BigDecimal(tempDis).divide(new BigDecimal(1000), 1, RoundingMode.HALF_UP).toString();
+                        rtn.setArriveMile(distance);
+                    }
+                    Integer tempTime = pathJson.getInteger("duration");
+                    if(null != tempTime)
+                    {
+                        String time = new BigDecimal(tempTime).divide(new BigDecimal(60), 0, RoundingMode.HALF_UP).toString();
+                        rtn.setArriveTime(time);
+                    }
+
+                    /*
+                     * 获取路径
+                     */
+                    JSONArray steps = pathJson.getJSONArray("steps");
+                    List<String> collect = IntStream.range(0, steps.size()).mapToObj(e -> {
+                        JSONObject stepTemp = steps.getJSONObject(e);
+                        String polyline = stepTemp.getString("polyline");
+                        List<String> list = new ArrayList<>();
+                        if (StrUtil.isNotBlank(polyline)) {
+                            list.addAll(Arrays.asList(polyline.split(";")));
+                        }
+                        return list;
+                    }).flatMap(List::stream).distinct().collect(Collectors.toList());
+
+                    /*
+                     * 转换坐标系
+                     */
+                    List<Map<String, String>> trackList = collect.stream().map(s -> {
+                        String[] split = s.split(",");
+                        double[] doubles = GPSUtil.gcj02_To_Gps84(Double.parseDouble(split[1]), Double.parseDouble(split[0]));
+                        String lati = BigDecimal.valueOf(doubles[0]).setScale(6, RoundingMode.UP).toString();
+                        String longu = BigDecimal.valueOf(doubles[1]).setScale(6, RoundingMode.UP).toString();
+                        Map<String, String> map = new HashMap<>();
+                        map.put("latitude", lati);
+                        map.put("longitude", longu);
+                        return map;
+                    }).collect(Collectors.toList());
+                    rtn.setPlanTrack(trackList);
+                }
+            }else
+            {
+                log.error("高德接口调用异常");
+            }
+        }
+    }
+
+    /**
+     * 获取车辆设备id
+     * @param dispatchvehiclename 车牌
+     * @return 设备id
+     */
+    private String deviceId(String dispatchvehiclename)
+    {
+        String deviceId = null;
+
+        String device = cmsApi.getDevice(getSession(), dispatchvehiclename);
+        JSONObject rtnJson = handlerCmsResult(device);
+        if (null != rtnJson) {
+            JSONArray infos = rtnJson.getJSONArray("devices");
+            if (CollectionUtil.isNotEmpty(infos)) {
+                JSONObject dev = infos.getJSONObject(0);
+                deviceId = dev.getString("did");
+            }
+        }
+
+        return deviceId;
+    }
+
+}

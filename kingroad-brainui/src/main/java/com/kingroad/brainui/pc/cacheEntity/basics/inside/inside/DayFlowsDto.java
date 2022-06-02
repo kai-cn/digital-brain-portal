@@ -28,6 +28,10 @@ public class DayFlowsDto {
     @RedisCacheField("lastPencent")
     private String lastPencent;
 
+    @ApiModelProperty("联网收费车辆")
+    @RedisCacheField("netChargeFlows")
+    private String netChargeFlows;
+
     @ApiModelProperty("日期")
     @RedisCacheField("day")
     private String day;
