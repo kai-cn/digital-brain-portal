@@ -2,8 +2,6 @@ package com.kingroad.brainui.pc.bigScreen.controller;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.date.DatePattern;
-import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
@@ -13,14 +11,13 @@ import com.kingroad.brainui.enums.AccidentEnum;
 import com.kingroad.brainui.enums.PeriodEnum;
 import com.kingroad.brainui.pc.bigScreen.dto.AccidentEventWithVehicleDetailDto;
 import com.kingroad.brainui.pc.bigScreen.dto.AccidentEventWithVehicleDto;
-import com.kingroad.brainui.pc.bigScreen.dto.DispatchDetailDto;
 import com.kingroad.brainui.pc.bigScreen.dto.RescueOrderDto;
+import com.kingroad.brainui.pc.bigScreen.dto.StagnationPointDetail;
 import com.kingroad.brainui.pc.bigScreen.service.IDisPatchService;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.*;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
-import com.kingroad.brainui.pc.trafficIncident.dto.*;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import io.swagger.annotations.Api;
@@ -108,7 +105,7 @@ public class DispatchController {
     }
 
     @GetMapping("/getRescueCarComposition")
-    @ApiOperation("救援车辆构成")
+    @ApiOperation("救援车辆构成占比")
     public JsonResult<RescueCarCompositionCache> getRescueCarComposition() {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
@@ -152,6 +149,22 @@ public class DispatchController {
             default:
                 return JsonResult.error("日期参数错误");
         }
+
+        return JsonResult.ok(resultList);
+    }
+
+    @GetMapping("/getStagnationPointData")
+    @ApiOperation("驻点基础数据-列表")
+    public JsonResult<List<StagnationPointDetail>> getStagnationPointData(){
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
+        Map<String, StagnationPointDetail> cacheToMap =
+                RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                        RedisCacheConvertUtils.getCacheToMap(StagnationPointDetail.class), "_" + orgCode);
+
+        List<StagnationPointDetail> resultList = new ArrayList<>();
+        cacheToMap.forEach((k, v) -> resultList.add(v));
 
         return JsonResult.ok(resultList);
     }
