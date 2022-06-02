@@ -138,7 +138,7 @@ rescue:
     url: http://cms.dasikj.com:88
     videoUrl: http://cms.dasikj.com:6604
     account: xsgk
-    password: '000000'
+    password: 'Jlkj@2022'
   aMap:
     url: https://restapi.amap.com
     key: 5b803b7347d910d62dd4e4e6bca71260
