@@ -2,7 +2,7 @@ spring:
   datasource:
     type: com.alibaba.druid.pool.DruidDataSource
     driverClassName: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://172.30.4.58:3306/digital-brain-portal?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
+    url: jdbc:mysql://172.30.4.51:3306/digital-brain-portal?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
     username: root
     password: admin_2021Az
     initialSize: 1
@@ -63,20 +63,20 @@ hengda:
   secret: b48381c4b98311ea90b100155d14fa3b
 
 toll:
-  video: 
+  video:
     videoSurveillance: 1
     defaultLeftId: 8aebd07eeaf34f86986e2d61d61e3b0c
     defaultRightId: 1adb061fa76a4aef954580f813a7a4bf
     videoUser: admin
     videoPassword: 123qwe!@
     videoLoginUrl: www.baidu.com
-    host: 172.30.4.201:7030 
+    host: 172.30.4.201:7030
     appKey: 28626112
     secret: 1szWEVuHKDxcm1AGBlzu
     scheme: http://
 
-forest: 
-  variables: 
+forest:
+  variables:
     rescueUrl: http://172.30.4.201:7032
     cameraUrl: http://172.30.4.201:8999
     crossMonitorUrl: http://172.30.4.201:7777
@@ -86,21 +86,21 @@ forest:
     brainFlowRankUrl: http://172.30.4.201:8999/brainFlowRank
     locationPlatformUrl: http://172.30.4.201:8030
 
-tunnel: 
+tunnel:
   flag: false
   url: http://127.0.0.1:22333
 
-cross-monitor: 
+cross-monitor:
   secret-key: 3e382a53f994acb4dccaddc41f7d78a0
 
 # 手机端sso
-sso: 
+sso:
   mobile-url: http://106.225.147.187:7890/index.html
   mobile-error-url: http://106.225.147.187:7890/604.html
   app-login-client: 08d69c87-94fb-2579-c79a-522454000181
 
-app: 
-  ios: 
+app:
+  ios:
     version: 1.1.0
     url: https://service.dcloud.net.cn/build/download/69230890-1b73-11ec-af0a-896c80ce1cde
   android:
@@ -108,10 +108,20 @@ app:
     url: https://service.dcloud.net.cn/build/download/69477d80-1b73-11ec-b13d-e78952c46086
 
 
-kingroad: 
+kingroad:
   resource:
     path: /home/deployment/digital-brain/file
     profile: /profile
-    img: 
+    img:
       size: 20
       type: jpg,jpeg,gif,png,bmp
+
+rescue:
+  cms:
+    url: http://172.30.4.201:88
+    videoUrl: http://172.30.4.201 6604
+    account: xsgk
+    password: '000000'
+  aMap:
+    url: http://172.30.4.201:7035
+    key: 5b803b7347d910d62dd4e4e6bca71260
