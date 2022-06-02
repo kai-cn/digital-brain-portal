@@ -29,8 +29,8 @@ spring:
     #useGlobalDataSourceStat: true
   redis:
     database: 3
-    hostName: 172.30.4.53
     host: 172.30.4.53
+    hostName: 172.30.4.53
     port: 6379
     password: admin@2021pwd
     timeout: 5000
