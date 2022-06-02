@@ -94,8 +94,8 @@ toll:
 
 forest:
   variables:
-    rescueUrl: http://36.200.1.153:7890/JXRescueApi/index.php/Server
-    cameraUrl: http://36.107.100.107:8012
+    rescueUrl: http://172.30.4.201:7032/JXRescueApi/index.php/Server
+    cameraUrl: http://172.30.4.201:8999
     crossMonitorUrl: http://36.200.1.151:7777
     txmapUrl: http://36.200.1.153:7890/ws/direction/v1/driving/
     apploginUrl: http://36.200.1.148:8030/sso

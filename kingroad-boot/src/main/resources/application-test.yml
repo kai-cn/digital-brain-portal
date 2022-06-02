@@ -104,10 +104,10 @@ kingroad:
 
 rescue:
   cms:
-    url: http://cms.dasikj.com:88
+    url: http://172.30.4.201:88
     videoUrl: http://cms.dasikj.com:6604
     account: xsgk
     password: '000000'
   aMap:
-    url: https://restapi.amap.com
+    url: http://172.30.4.201:7035
     key: 5b803b7347d910d62dd4e4e6bca71260
