@@ -32,12 +32,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Api(tags = "大屏调度云")
@@ -115,11 +113,6 @@ public class DispatchController {
         RescueCarCompositionCache cacheWithSuffix =
                 RedisCacheConvertUtils.getCacheWithSuffix(() ->
                         RedisCacheConvertUtils.getCache(RescueCarCompositionCache.class), "_" + orgCode);
-        List<CarStatistics> collect = cacheWithSuffix.getCarStatisticsList().stream().map(e -> {
-            e.setProportion(new BigDecimal(e.getProportion()).multiply(new BigDecimal("100")).setScale(2, BigDecimal.ROUND_DOWN).toString());
-            return e;
-        }).collect(Collectors.toList());
-        cacheWithSuffix.setCarStatisticsList(collect);
 
         return JsonResult.ok(cacheWithSuffix);
     }
