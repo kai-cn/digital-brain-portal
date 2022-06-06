@@ -18,15 +18,15 @@ import lombok.Data;
 public class RealTimeStatisticCache {
 
     @ApiModelProperty("2分钟接单率")
-    @RedisCacheField("orderReceivingRate2")
+    @RedisCacheField("acceptProbability")
     private String orderReceivingRate2;
 
     @ApiModelProperty("45分钟接单率")
-    @RedisCacheField("orderReceivingRate45")
+    @RedisCacheField("presentProbability")
     private String orderReceivingRate45;
 
     @ApiModelProperty("60分钟接单率")
-    @RedisCacheField("orderReceivingRate60")
+    @RedisCacheField("unobstructedProbability")
     private String orderReceivingRate60;
 
 }

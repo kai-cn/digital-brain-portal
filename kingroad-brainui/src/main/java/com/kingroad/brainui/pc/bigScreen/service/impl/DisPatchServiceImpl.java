@@ -142,29 +142,17 @@ public class DisPatchServiceImpl implements IDisPatchService {
                 /*
                  * 获取车载监控的地址
                  */
-//                try {
-                    // html
-//                    String videoUrl = cmsUrl + "/808gps/open/player/video.html?lang=zh&account=" + account + "&password=" + password +
-//                            "&vehiIdno=" + URLEncoder.encode(cp, "utf-8") + "&channel=1&chns=#ch";
-//                    ArrayList<String> list = new ArrayList<>();
-//
-//                    for (int i = 0; i < 4; i++) {
-//                        list.add(videoUrl.replace("#ch", String.valueOf(i)));
-//                    }
-//                    rtn.setVideoUrl(list);
-
-                // m3u8
                 String jsession = getSession();
                 String deviceId = deviceId(cp);
-                String videoMu = cmsVideoUrl + "/hls/1_" + deviceId + "_#ch_1.m3u8?JSESSIONID=" + jsession;
-                ArrayList<String> list1 = new ArrayList<>();
-                for (int i = 0; i < 4; i++) {
-                    list1.add(videoMu.replace("#ch", String.valueOf(i)));
+                if(StrUtil.isNotEmpty(deviceId) && StrUtil.isNotEmpty(jsession))
+                {
+                    String videoMu = cmsVideoUrl + "/hls/1_" + deviceId + "_#ch_1.m3u8?JSESSIONID=" + jsession;
+                    ArrayList<String> list1 = new ArrayList<>();
+                    for (int i = 0; i < 4; i++) {
+                        list1.add(videoMu.replace("#ch", String.valueOf(i)));
+                    }
+                    rtn.setVideoUrl(list1);
                 }
-                rtn.setVideoUrl(list1);
-//                } catch (UnsupportedEncodingException e) {
-//                    throw new RuntimeException(e);
-//                }
                 /*
                  * 判断车辆是否到达，未到达这需要规划出后续路径
                  */
@@ -176,10 +164,10 @@ public class DisPatchServiceImpl implements IDisPatchService {
                     }else
                     {
                         // 查询高德规划
-                        String end = rtn.getLongitude() + "," + rtn.getLatitude();
-                        String start = dispatchDetailDto.getLongitude() + "," + dispatchDetailDto.getLatitude();
                         if(StrUtil.isNotEmpty(rtn.getLongitude()) && StrUtil.isNotEmpty(dispatchDetailDto.getLongitude()))
                         {
+                            String end = changeZb(rtn.getLatitude(), rtn.getLongitude());
+                            String start = changeZb(dispatchDetailDto.getLatitude(), dispatchDetailDto.getLongitude());
                             getTracksFromAMap(start, end, rtn);
                         }
                     }
@@ -556,4 +544,17 @@ public class DisPatchServiceImpl implements IDisPatchService {
         return deviceId;
     }
 
+    /**
+     * 84装高德
+     * @param lati 纬度
+     * @param longti 经度
+     * @return 坐标str
+     */
+    private String changeZb(String lati, String longti)
+    {
+        double[] doubles = GPSUtil.gps84_To_Gcj02(Double.parseDouble(lati), Double.parseDouble(longti));
+        lati = BigDecimal.valueOf(doubles[0]).setScale(6, RoundingMode.UP).toString();
+        longti = BigDecimal.valueOf(doubles[1]).setScale(6, RoundingMode.UP).toString();
+        return longti + "," + lati;
+    }
 }
