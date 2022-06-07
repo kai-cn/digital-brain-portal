@@ -48,9 +48,6 @@ public class VideoController {
 	@Value("${tunnel.flag}")
 	private boolean tunnelFlag;
 
-	@Value("${tunnel.newflag}")
-	private boolean tunnelNewFlag;
-
 	@Value("${tunnel.url}")
 	private String tunnelUrl;
 
@@ -103,7 +100,7 @@ public class VideoController {
 				}else if(url.contains("http://36.200.0.95:83") && tunnelFlag){
 					url = url.replace("http://36.200.0.95:83", "http://172.30.4.201:83");
 				}
-				return tunnelNewFlag ? url.replace("http://36.200.0.3:22333", this.tunnelUrl) : url;
+				return tunnelFlag ? url.replace("http://36.200.0.3:22333", this.tunnelUrl) : url;
 			}
 			return null;
 		} catch (Exception e) {
