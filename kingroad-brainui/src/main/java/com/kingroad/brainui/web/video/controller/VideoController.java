@@ -98,9 +98,9 @@ public class VideoController {
 			if (StringUtils.isNotBlank(result)) {
 				JSONObject resultData = JSONObject.parseObject(result);
 				String url = resultData.getJSONObject("data").getString("url");
-				if(url.contains("http://36.200.0.94:83")){
+				if(url.contains("http://36.200.0.94:83") && tunnelFlag){
 					url = url.replace("http://36.200.0.94:83", "http://172.30.4.59:83");
-				}else if(url.contains("http://36.200.0.95:83")){
+				}else if(url.contains("http://36.200.0.95:83") && tunnelFlag){
 					url = url.replace("http://36.200.0.95:83", "http://172.30.4.201:83");
 				}
 				return tunnelNewFlag ? url.replace("http://36.200.0.3:22333", this.tunnelUrl) : url;

@@ -87,7 +87,7 @@ forest:
     locationPlatformUrl: http://172.30.4.201:8030
 
 tunnel:
-  flag: false
+  flag: true
   url: http://localhost:22333
 
 cross-monitor:
