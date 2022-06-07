@@ -70,7 +70,7 @@ toll:
     videoUser: admin
     videoPassword: 123qwe!@
     videoLoginUrl: www.baidu.com
-    host: 36.200.0.2
+    host: 172.30.4.201:7030
     appKey: 28626112
     secret: 1szWEVuHKDxcm1AGBlzu
     scheme: https://
@@ -79,12 +79,12 @@ forest:
   variables:
     rescueUrl: http://172.30.4.201:7032/JXRescueApi/index.php/Server
     cameraUrl: http://172.30.4.201:8999
-    crossMonitorUrl: http://36.200.1.151:7777
-    txmapUrl: http://36.200.1.153:7890/ws/direction/v1/driving/
-    apploginUrl: http://36.200.1.148:8030/sso
-    hendaUrl: https://yhxt.jxgsgl.com:7031/8809/geoserver-pg/rest
-    brainFlowRankUrl: http://36.200.1.148:8999/brainFlowRank
-    locationPlatformUrl: http://36.200.0.115:8030
+    crossMonitorUrl: http://172.30.4.201:7777
+    txmapUrl: http://172.30.4.201:7034/ws/direction/v1/driving/
+    apploginUrl: http://172.30.4.201:8030/sso
+    hendaUrl: http://172.30.4.201:7031/8809/geoserver-pg/rest
+    brainFlowRankUrl: http://172.30.4.201:8999/brainFlowRank
+    locationPlatformUrl: http://172.30.4.201:8030
 
 tunnel:
   flag: false
@@ -93,6 +93,7 @@ tunnel:
 cross-monitor:
   secret-key: 3e382a53f994acb4dccaddc41f7d78a0
 
+# 手机端sso
 sso:
   mobile-url: http://106.225.147.187:7890/index.html
   mobile-error-url: http://106.225.147.187:7890/604.html
@@ -109,7 +110,7 @@ app:
 
 kingroad:
   resource:
-    path: /home/app/deployment/digital-brain/filesave
+    path: /home/app/deployment/java-digital-brain-portal/file
     profile: /profile
     img:
       size: 20
