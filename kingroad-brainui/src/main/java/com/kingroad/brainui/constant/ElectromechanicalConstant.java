@@ -425,4 +425,13 @@ public interface ElectromechanicalConstant {
 
 	/** 事故救援统计（大屏） **/
 	static final String CACHE_RESCUE_STATICS = "CACHE_RESCUE_STATICS";
+	/**
+	 * 行政区划
+	 */
+	String CACHE_DISTRICTS = "CACHE_DISTRICTS";
+
+	/**
+	 * 行政区划天气
+	 */
+	String CACHE_DISTRICTS_WEATHER = "CACHE_DISTRICTS_WEATHER";
 }

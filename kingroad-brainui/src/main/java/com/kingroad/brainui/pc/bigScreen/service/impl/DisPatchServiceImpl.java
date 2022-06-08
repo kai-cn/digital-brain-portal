@@ -156,8 +156,8 @@ public class DisPatchServiceImpl implements IDisPatchService {
                 /*
                  * 判断车辆是否到达，未到达这需要规划出后续路径
                  */
-                if (StrUtil.isNotEmpty(startTime) && StrUtil.isNotEmpty(cp)) {
-                    if (StrUtil.isEmpty(endTime)) {
+                if (StrUtil.isNotEmpty(startTime)) {
+                    if (StrUtil.isNotEmpty(endTime)) {
                         endTime = DateUtil.format(DateUtil.date(), DatePattern.NORM_DATETIME_PATTERN);
                         // 高德路径规划
                         rtn.setPlanTrack(null);
@@ -246,7 +246,7 @@ public class DisPatchServiceImpl implements IDisPatchService {
                 String did = dev.getString("did");
                 if(StrUtil.isNotEmpty(did))
                 {
-                    String hisLocation = cmsApi.getHisLocation(jsession, did, beginTime, endTime, "1");
+                    String hisLocation = cmsApi.getHisLocation(jsession, did, beginTime, endTime);
                     rtnJson = handlerCmsResult(hisLocation);
                     if (null != rtnJson) {
                         JSONArray tracks = rtnJson.getJSONArray("tracks");
@@ -445,6 +445,26 @@ public class DisPatchServiceImpl implements IDisPatchService {
                     LaneDto laneDto = list.get(code - 1);
                     laneDto.setType(0);
                 });
+            }
+        }
+
+        /*
+         * 设置默认车道类型
+         */
+        if(CollectionUtil.isEmpty(list))
+        {
+            for (int i = 1; i < 5; i++) {
+                LaneDto laneDto = new LaneDto();
+                laneDto.setType(1);
+                laneDto.setName(i + "");
+                if(i == 3)
+                {
+                    laneDto.setName("应急");
+                }else if(i == 4)
+                {
+                    laneDto.setName("匝道");
+                }
+                list.add(laneDto);
             }
         }
         return list;
