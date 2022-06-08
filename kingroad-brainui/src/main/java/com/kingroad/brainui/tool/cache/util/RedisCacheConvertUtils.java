@@ -198,16 +198,19 @@ public class RedisCacheConvertUtils {
 			case LIST:
 				// 将缓存属性转换为LIST
 				JSONArray jsonArray = jsonObject.getJSONArray(annoValue);
-				Class<?> listInnerClass = getListInnerClass(field);
-				RedisCacheConverter<?> innerClassConverter = RedisCacheConverterFactory.getConverter(listInnerClass);
 				List<?> innerList = null;
-				if (innerClassConverter != null) {
-					innerList = IntStream.range(0, jsonArray.size())
-							.mapToObj(i -> innerClassConverter.convertArrayField(jsonArray, i))
-							.collect(Collectors.toList());
-				} else {
-					innerList = IntStream.range(0, jsonArray.size()).mapToObj(i -> jsonArray.getJSONObject(i))
-							.map(jo -> convertCacheObj(jo, listInnerClass)).collect(Collectors.toList());
+				if(null != jsonArray)
+				{
+					Class<?> listInnerClass = getListInnerClass(field);
+					RedisCacheConverter<?> innerClassConverter = RedisCacheConverterFactory.getConverter(listInnerClass);
+					if (innerClassConverter != null) {
+						innerList = IntStream.range(0, jsonArray.size())
+								.mapToObj(i -> innerClassConverter.convertArrayField(jsonArray, i))
+								.collect(Collectors.toList());
+					} else {
+						innerList = IntStream.range(0, jsonArray.size()).mapToObj(i -> jsonArray.getJSONObject(i))
+								.map(jo -> convertCacheObj(jo, listInnerClass)).collect(Collectors.toList());
+					}
 				}
 				field.set(cacheObject, innerList);
 				break;
