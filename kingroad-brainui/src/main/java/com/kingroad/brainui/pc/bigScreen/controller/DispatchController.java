@@ -35,6 +35,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Api(tags = "大屏调度云")
@@ -177,11 +178,8 @@ public class DispatchController {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
 
-        Map<String, StagnationPointDetail> cacheToMap =
-                RedisCacheConvertUtils.getCacheWithSuffix(() ->
-                        RedisCacheConvertUtils.getCacheToMap(StagnationPointDetail.class), "_" + orgCode);
-
-        StagnationPointDetail rtn = cacheToMap.get(pointId);
+        StagnationPointDetail rtn = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCacheByKey(pointId, StagnationPointDetail.class), "_" + orgCode);
         if(null != rtn)
         {
             List<PersonConfigDto> personConfigDto = rtn.getPersonConfig();
@@ -193,8 +191,15 @@ public class DispatchController {
                     .map(d -> Integer.parseInt(d.getConfigItemValue())).reduce(0, Integer::sum);
             rtn.setVehicleCount(String.valueOf(vehicleCount));
             SectionScopeDto serviceScope = rtn.getServiceScope();
-            String k = serviceScope.getMileage().replaceAll("K", "").replaceAll("\\+", ".");
-            serviceScope.setMileage(k);
+            String mileage = serviceScope.getMileage();
+            if(StrUtil.isNotEmpty(mileage))
+            {
+                String k = mileage.replaceAll("K", "").replaceAll("\\+", ".");
+                serviceScope.setMileage(k);
+            }
+            List<SectionDto> temp = serviceScope.getSectionScope();
+            List<SectionDto> collect = temp.stream().filter(i -> StrUtil.isNotEmpty(i.getRoadName())).collect(Collectors.toList());
+            serviceScope.setSectionScope(collect);
         }
         return JsonResult.ok(rtn);
     }

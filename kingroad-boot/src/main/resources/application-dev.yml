@@ -87,10 +87,10 @@ toll:
     videoUser: admin
     videoPassword: 123qwe!@
     videoLoginUrl: www.baidu.com
-    host: 36.200.0.2
+    host: 172.30.4.201:7030
     appKey: 28626112
     secret: 1szWEVuHKDxcm1AGBlzu
-    scheme: https://
+    scheme: http://
 
 forest:
   variables:
