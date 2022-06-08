@@ -91,7 +91,6 @@ public interface ICmsApi {
      */
     @Post(url = "/StandardApiAction_queryTrackDetail.action", contentType = "text/plain", timeout = 8000)
     String getHisLocation(@Query(value = "jsession") String jsession, @Query(value = "devIdno") String devIdno,
-                          @Query(value = "begintime") String begintime, @Query(value = "endtime")String endtime,
-                          @Query(value = "toMap")String toMap);
+                          @Query(value = "begintime") String begintime, @Query(value = "endtime")String endtime);
 
 }
