@@ -125,6 +125,7 @@ public class PcVideoController {
 				}else if(url.contains("http://36.200.0.95:83") && tunnelFlag){
 					url = url.replace("http://36.200.0.95:83", "http://172.30.4.201:83");
 				}
+				return tunnelFlag ? url.replace("http://36.200.0.3:22333", this.tunnelUrl) : url;
 			}
 			return null;
 		} catch (Exception e) {
