@@ -24,6 +24,7 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,10 +32,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -48,6 +46,9 @@ public class DispatchController {
     
     @Autowired
     private RedisUtil redisUtil;
+
+    @Value("${rescue.weatherFilter}")
+    private String weatherFilter;
 
     @Autowired
     private PermissionService permissionService;
@@ -433,9 +434,13 @@ public class DispatchController {
     {
         List<JSONObject> o = (List<JSONObject>)redisUtil.get(ElectromechanicalConstant.CACHE_DISTRICTS_WEATHER);
         List<WeatherInfoDto> list = new ArrayList<>();
+        List<String> collect = Arrays.stream(weatherFilter.split(",")).collect(Collectors.toList());
         for (JSONObject jsonObject : o) {
             WeatherInfoDto temp = jsonObject.toJavaObject(WeatherInfoDto.class);
-            list.add(temp);
+            if(!collect.contains(temp.getWeather()))
+            {
+                list.add(temp);
+            }
         }
         return JsonResult.ok(list);
     }
