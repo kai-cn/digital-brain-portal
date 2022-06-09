@@ -1,6 +1,6 @@
 package com.kingroad.brainui.pc.bigScreen.dto;
 
-import com.kingroad.brainui.pc.cacheEntity.basics.SectionYdTimeRank;
+import com.kingroad.brainui.pc.cacheEntity.basics.SectionCongestionCache;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -21,7 +21,8 @@ import java.util.List;
 @ApiModel(description = "百度拥堵路段排名")
 public class SectionYdDto {
     @ApiModelProperty("列表")
-    private List<SectionYdTimeRank> ydList;
+//    private List<SectionYdTimeRank> ydList;
+    private List<SectionCongestionCache> ydList;
 
     @ApiModelProperty("累计拥堵/个")
     private String ydTotalNum;

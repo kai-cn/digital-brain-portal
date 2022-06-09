@@ -5,8 +5,8 @@ import com.alibaba.fastjson.JSONObject;
 import com.google.common.base.Objects;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.pc.cacheEntity.basics.TollCongestionCache;
 import com.kingroad.brainui.pc.cacheEntity.basics.TollStateCache;
-import com.kingroad.brainui.pc.cacheEntity.basics.TollYdBdCache;
 import com.kingroad.brainui.pc.cacheEntity.toll.*;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
@@ -83,7 +83,9 @@ public class ScreenTollController {
         }).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
 
         //收费站拥堵信息(有了)
-        Map<String, TollYdBdCache> YDMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
+        //Map<String, TollYdBdCache> YDMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
+        Map<String, TollCongestionCache> YDMap = RedisCacheConvertUtils.getCacheToMap(TollCongestionCache.class);
+
         //收费站流量（有了），用作计算每个收费站车流量排名
         Map<String, CacheTollDayFlow> tollFlow = RedisCacheConvertUtils.getCacheToMap(CacheTollDayFlow.class);
 
@@ -127,7 +129,7 @@ public class ScreenTollController {
             } else {
                 for (String S : YDMap.keySet()) {
                     if (Objects.equal(YDMap.get(S).getTollCode(), tollCode)) {
-                        double congestIndex = Double.parseDouble(YDMap.get(S).getCongestIndex());
+                        /*double congestIndex = Double.parseDouble(YDMap.get(S).getCongestIndex());
                         if (congestIndex < 1.5) {
                             tollScreenInfoDto.setYdType("1");
                         } else if (congestIndex >= 1.5 && congestIndex < 2) {
@@ -135,6 +137,17 @@ public class ScreenTollController {
                         } else if (congestIndex >= 2 && congestIndex < 3) {
                             tollScreenInfoDto.setYdType("3");
                         } else {
+                            tollScreenInfoDto.setYdType("4");
+                        }
+                        break;*/
+                        //根据新缓存state字段设置
+                        if("1".equals(YDMap.get(S).getState())){
+                            tollScreenInfoDto.setYdType("1");
+                        }else if("2".equals(YDMap.get(S).getState())){
+                            tollScreenInfoDto.setYdType("2");
+                        }else if("3".equals(YDMap.get(S).getState())) {
+                            tollScreenInfoDto.setYdType("3");
+                        }else if("4".equals(YDMap.get(S).getState()) || "5".equals(YDMap.get(S).getState())) {
                             tollScreenInfoDto.setYdType("4");
                         }
                         break;

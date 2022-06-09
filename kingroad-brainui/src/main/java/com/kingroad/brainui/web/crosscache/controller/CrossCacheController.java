@@ -1,15 +1,21 @@
 package com.kingroad.brainui.web.crosscache.controller;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.*;
-import java.util.Map.Entry;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
+import com.google.common.base.Joiner;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.enums.*;
+import com.kingroad.brainui.exception.BusinessException;
+import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.utils.DateTimeUtil;
+import com.kingroad.brainui.utils.ReflectBeanUtil;
+import com.kingroad.brainui.web.crosscache.dto.*;
+import com.kingroad.brainui.web.crosscache.service.CrossEquipmentIpService;
+import com.kingroad.brainui.web.video.dto.CameraResultDto;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.ObjectUtils;
@@ -17,56 +23,15 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import com.alibaba.fastjson.JSONArray;
-import com.alibaba.fastjson.JSONObject;
-import com.google.common.base.Joiner;
-
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import lombok.extern.slf4j.Slf4j;
 import shz.ToList;
-import com.kingroad.brainui.commons.CacheUtil;
-import com.kingroad.brainui.constant.ElectromechanicalConstant;
-import com.kingroad.brainui.enums.BlockLevel;
-import com.kingroad.brainui.enums.CarNameEnum;
-import com.kingroad.brainui.enums.CarPlateColorEnum;
-import com.kingroad.brainui.enums.CrossFlagEnum;
-import com.kingroad.brainui.enums.LyServerStateEnum;
-import com.kingroad.brainui.enums.ServerDirectionEnum;
-import com.kingroad.brainui.enums.ServerInOutEnum;
-import com.kingroad.brainui.enums.ServerMonitorSourceEnum;
-import com.kingroad.brainui.enums.TollCloseEnum;
-import com.kingroad.brainui.enums.TollDeviceEnum;
-import com.kingroad.brainui.exception.BusinessException;
-import com.kingroad.brainui.resultutils.JsonResult;
-import com.kingroad.brainui.utils.DateTimeUtil;
-import com.kingroad.brainui.utils.ReflectBeanUtil;
-import com.kingroad.brainui.web.crosscache.dto.CoDetectorDto;
-import com.kingroad.brainui.web.crosscache.dto.CrossBaseResultDto;
-import com.kingroad.brainui.web.crosscache.dto.CrossCarBaseQueryDto;
-import com.kingroad.brainui.web.crosscache.dto.CrossCarDataResultDto;
-import com.kingroad.brainui.web.crosscache.dto.CrossCarQueryDto;
-import com.kingroad.brainui.web.crosscache.dto.CrossDataQueryDto;
-import com.kingroad.brainui.web.crosscache.dto.CrossDataResultDto;
-import com.kingroad.brainui.web.crosscache.dto.CrossDataStatusResultDto;
-import com.kingroad.brainui.web.crosscache.dto.CrossDetailInfoDto;
-import com.kingroad.brainui.web.crosscache.dto.CrossFlagResultDto;
-import com.kingroad.brainui.web.crosscache.dto.CrossInfoDto;
-import com.kingroad.brainui.web.crosscache.dto.CrossInfoQueryDto;
-import com.kingroad.brainui.web.crosscache.dto.CrossTypeQueryDto;
-import com.kingroad.brainui.web.crosscache.dto.FireDetectorDto;
-import com.kingroad.brainui.web.crosscache.dto.FirePoolDto;
-import com.kingroad.brainui.web.crosscache.dto.LineInfoDto;
-import com.kingroad.brainui.web.crosscache.dto.LngLatDto;
-import com.kingroad.brainui.web.crosscache.dto.MonitorAreaInfoDto;
-import com.kingroad.brainui.web.crosscache.dto.ServiceAreaCrossDetailInfoDto;
-import com.kingroad.brainui.web.crosscache.dto.ServiceAreaInfoDto;
-import com.kingroad.brainui.web.crosscache.dto.TunnelCrossDetailInfoDto;
-import com.kingroad.brainui.web.crosscache.dto.TunnelMonitorAreaInfoDto;
-import com.kingroad.brainui.web.crosscache.dto.ViDetectorDto;
-import com.kingroad.brainui.web.crosscache.service.CrossEquipmentIpService;
-import com.kingroad.brainui.web.video.dto.CameraResultDto;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.*;
+import java.util.Map.Entry;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * 卡口缓存控制器
@@ -835,7 +800,8 @@ public class CrossCacheController {
 															 JSONObject closeTollJson, String code) {
 		boolean codeNotBlank = StringUtils.isNotBlank(code);
 		List<CrossDataResultDto> result = codeNotBlank ? new ArrayList<>(1) : new ArrayList<>(tollJson.size());
-		JSONObject rampJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_YD_BD);
+//		JSONObject rampJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_YD_BD);
+		JSONObject rampJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_CONGESTION);
 		for (Entry<String, Object> entry : tollJson.entrySet()) {
 			String key = entry.getKey();
 			if (codeNotBlank && !key.equals(code)) {
@@ -865,7 +831,8 @@ public class CrossCacheController {
 			if (rampJson != null) {
 				for (String rampJsonKey:rampJson.keySet()) {
 					JSONObject rampOne = rampJson.getJSONObject(rampJsonKey);
-					String stationName = rampOne.getString("stationName");
+//					String stationName = rampOne.getString("stationName");
+					String stationName = rampOne.getString("tollName");
 					if (tollName.equals(stationName)){
 						Double congestLength = rampOne.getDouble("congestLength") * 1000;
 						if (congestLength != null) {
