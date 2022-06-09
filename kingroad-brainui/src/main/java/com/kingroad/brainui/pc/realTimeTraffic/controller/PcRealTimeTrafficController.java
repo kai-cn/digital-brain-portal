@@ -271,7 +271,7 @@ public class PcRealTimeTrafficController {
 					// 筛选拥堵的数据
 					Integer state = jsonObject.getInteger("state");
 					// 拥堵长度
-					Integer distance = jsonObject.getInteger("distance");
+					Integer distance = jsonObject.getInteger("congestLength");
 					// 拥堵趋势
 					Integer trend = jsonObject.getInteger("trend");
 					String trendStr = trend == 1 ? "拥堵" : trend == 2 ? "趋向严重" : "趋向疏通";
@@ -331,7 +331,7 @@ public class PcRealTimeTrafficController {
 			// 计算拥堵长度
 			JSONArray stateArr = jsonObject.getJSONArray("stateLst");
 			// 拥堵距离
-			String distance = jsonObject.getString("distance");
+			String distance = jsonObject.getString("congestLength");
 			// 拥堵趋势
 			Integer trend = jsonObject.getInteger("trend");
 			// 持续拥堵时长
@@ -852,7 +852,7 @@ public class PcRealTimeTrafficController {
 		}).map(key -> {
 			JSONObject jsonObject = bdYdJson.getJSONObject(key);
 			// 拥堵长度单位m
-			BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).multiply(new BigDecimal(1000)).setScale(2, BigDecimal.ROUND_HALF_UP);
+			BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).setScale(2, BigDecimal.ROUND_HALF_UP);
 			// 拥堵趋势,百度文档：额外状态信息
 //			String trendStr = jsonObject.getString("extraEventStatus");
 			String trend = jsonObject.getString("trend");
@@ -911,7 +911,7 @@ public class PcRealTimeTrafficController {
 		}).map(key -> {
 			JSONObject jsonObject = bdYdJson.getJSONObject(key);
 			// 拥堵长度单位m
-			BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).multiply(new BigDecimal(1000)).setScale(2, BigDecimal.ROUND_HALF_UP);
+			BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).setScale(2, BigDecimal.ROUND_HALF_UP);
 			// 拥堵趋势,百度文档：额外状态信息
 //			String trendStr = jsonObject.getString("extraEventStatus");
 			String trendStr = jsonObject.getString("trend");
@@ -999,7 +999,7 @@ public class PcRealTimeTrafficController {
 //			dto.setEventDesc(bdJsonObject.getString("roadName") + "  拥堵长度:"
 //					+ bdJsonObject.getDouble("congestLength") * 1000 + "米  拥堵趋势:" + continueString);
 			dto.setEventDesc(bdJsonObject.getString("directionDesc") + "  拥堵长度:"
-					+ bdJsonObject.getDouble("congestLength") * 1000 + "米  拥堵趋势:" + trendStr);
+					+ bdJsonObject.getDouble("congestLength") + "米  拥堵趋势:" + trendStr);
 			result.add(dto);
 		}
 		return result;

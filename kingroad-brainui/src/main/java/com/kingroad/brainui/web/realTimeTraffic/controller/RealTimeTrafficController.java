@@ -279,7 +279,7 @@ public class RealTimeTrafficController {
 					// 筛选拥堵的数据
 					Integer state = jsonObject.getInteger("state");
 					// 拥堵长度
-					Integer distance = jsonObject.getInteger("distance");
+					Integer distance = jsonObject.getInteger("congestLength");
 					// 拥堵趋势
 					Integer trend = jsonObject.getInteger("trend");
 					String trendStr = trend == 1 ? "拥堵" : trend == 2 ? "趋向严重" : "趋向疏通";
@@ -359,7 +359,7 @@ public class RealTimeTrafficController {
 			// 计算拥堵长度
 			JSONArray stateArr = jsonObject.getJSONArray("stateLst");
 			// 拥堵距离
-			String distance = jsonObject.getString("distance");
+			String distance = jsonObject.getString("congestLength");
 			// 拥堵趋势
 			Integer trend = jsonObject.getInteger("trend");
 			// 持续拥堵时长
