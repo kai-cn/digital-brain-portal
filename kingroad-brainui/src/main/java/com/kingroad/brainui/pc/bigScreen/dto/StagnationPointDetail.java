@@ -15,7 +15,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @ApiModel(description = "驻点基础数据")
-@RedisCacheData("CACHE_RESCUE_STAGNATION_POINT")
+@RedisCacheData("CACHE_RESCUE_STATION_POINT")
 public class StagnationPointDetail {
 
     @ApiModelProperty("驻点id")

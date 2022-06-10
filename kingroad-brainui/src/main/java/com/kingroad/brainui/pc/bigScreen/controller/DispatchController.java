@@ -56,6 +56,10 @@ public class DispatchController {
     @Resource
     private IDisPatchService disPatchService;
 
+    /**
+     * 管理里程
+     * @return
+     */
     @GetMapping("/getManagementMileage")
     @ApiOperation("管理里程")
     public JsonResult<ManagementMileageCache> getManagementMileage() {
@@ -69,6 +73,10 @@ public class DispatchController {
         return JsonResult.ok(result);
     }
 
+    /**
+     * 救援大队
+     * @return
+     */
     @GetMapping("/getRescueTeam")
     @ApiOperation("救援大队")
     public JsonResult<RescueTeamCache> getRescueTeam() {
@@ -82,6 +90,10 @@ public class DispatchController {
         return JsonResult.ok(result);
     }
 
+    /**
+     * 待命人车
+     * @return
+     */
     @GetMapping("/getStandbyCarAndPerson")
     @ApiOperation("待命人车")
     public JsonResult<StandbyCarAndPersonCache> getStandbyCarAndPerson() {
@@ -95,6 +107,10 @@ public class DispatchController {
         return JsonResult.ok(result);
     }
 
+    /**
+     * 救援人员构成
+     * @return
+     */
     @GetMapping("/getRescuePersonComposition")
     @ApiOperation("救援人员构成")
     public JsonResult<RescuePersonCompositionCache> getRescuePersonComposition() {
@@ -108,6 +124,10 @@ public class DispatchController {
         return JsonResult.ok(cacheWithSuffix);
     }
 
+    /**
+     * 救援车辆构成占比
+     * @return
+     */
     @GetMapping("/getRescueCarComposition")
     @ApiOperation("救援车辆构成占比")
     public JsonResult<RescueCarCompositionCache> getRescueCarComposition() {
@@ -121,6 +141,11 @@ public class DispatchController {
         return JsonResult.ok(cacheWithSuffix);
     }
 
+    /**
+     * 救援工单概况
+     * @param params
+     * @return
+     */
     @GetMapping("/getRescueWorkOrderCondition")
     @ApiOperation("救援工单概况")
     public JsonResult<List<StagnationPointInfo>> getRescueWorkOrderCondition(@Validated RescueOrderDto params) {
@@ -157,6 +182,10 @@ public class DispatchController {
         return JsonResult.ok(resultList);
     }
 
+    /**
+     * 驻点基础数据-列表
+     * @return
+     */
     @GetMapping("/getStagnationPointData")
     @ApiOperation("驻点基础数据-列表")
     public JsonResult<List<StagnationPoint>> getStagnationPointData(){
@@ -173,6 +202,11 @@ public class DispatchController {
         return JsonResult.ok(resultList);
     }
 
+    /**
+     * 驻点基础数据-详情
+     * @param pointId
+     * @return
+     */
     @GetMapping("/getStagnationPointData/{pointId}")
     @ApiOperation("驻点基础数据-详情")
     public JsonResult<StagnationPointDetail> getStagnationPointDetail(@ApiParam(name = "pointId", value = "驻点id")@PathVariable String pointId){
@@ -403,6 +437,11 @@ public class DispatchController {
         return JsonResult.ok(rtn);
     }
 
+    /**
+     * 救援工单详情
+     * @param rescueNo
+     * @return
+     */
     @ApiOperation("救援工单详情")
     @GetMapping("/getAccAndRescueCarDetail/{rescueNo}")
     public JsonResult<AccidentEventWithVehicleDetailDto> getRescueCarDetail(@ApiParam(name = "rescueNo", value = "救援工单号")@PathVariable String rescueNo)
@@ -428,6 +467,10 @@ public class DispatchController {
         return JsonResult.ok(rtn);
     }
 
+    /**
+     * 天气实况
+     * @return
+     */
     @ApiOperation("天气实况")
     @GetMapping("/getWeatherInfo")
     public JsonResult<List<WeatherInfoDto>> getWeatherInfo()

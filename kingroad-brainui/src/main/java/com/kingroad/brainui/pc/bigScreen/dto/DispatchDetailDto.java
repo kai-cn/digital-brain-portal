@@ -33,4 +33,6 @@ public class DispatchDetailDto extends com.kingroad.brainui.pc.trafficIncident.d
     @ApiModelProperty("救援工单号")
     private String rescueNo;
 
+    private String arrmile;
+
 }

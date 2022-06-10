@@ -1,9 +1,7 @@
 package com.kingroad.brainui.pc.bigScreen.service.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.date.DateField;
-import cn.hutool.core.date.DatePattern;
-import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.date.*;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
@@ -158,9 +156,12 @@ public class DisPatchServiceImpl implements IDisPatchService {
                  */
                 if (StrUtil.isNotEmpty(startTime)) {
                     if (StrUtil.isNotEmpty(endTime)) {
-                        endTime = DateUtil.format(DateUtil.date(), DatePattern.NORM_DATETIME_PATTERN);
-                        // 高德路径规划
                         rtn.setPlanTrack(null);
+                        DateTime start = DateUtil.parse(startTime, DatePattern.NORM_DATETIME_PATTERN);
+                        DateTime end = DateUtil.parse(endTime, DatePattern.NORM_DATETIME_PATTERN);
+                        long between = DateUtil.between(start, end, DateUnit.MINUTE, false);
+                        rtn.setArriveTime(String.valueOf(between));
+                        rtn.setArriveMile(dispatchDetailDto.getArrmile());
                     }else
                     {
                         // 查询高德规划
