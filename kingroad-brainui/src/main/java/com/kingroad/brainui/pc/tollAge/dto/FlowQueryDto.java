@@ -1,0 +1,22 @@
+package com.kingroad.brainui.pc.tollAge.dto;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+@Data
+@ApiModel(description = "省界/收费站车流 请求参数")
+public class FlowQueryDto {
+
+    @ApiModelProperty("省界/收费站标识 [0:收费站,1:省界]")
+    private String isGantry;
+
+    @ApiModelProperty("出入口标识 [0入口,1出口,2,出入口]")
+    private String inout;
+
+    @ApiModelProperty("排序方式  [desc:降序,asc:升序]")
+    private String orderBy;
+
+    @ApiModelProperty("时间 [格式:xxxx-xx-xx]")
+    private String time;
+}

@@ -2,17 +2,17 @@ spring:
   datasource:
     type: com.alibaba.druid.pool.DruidDataSource
     driverClassName: com.mysql.cj.jdbc.Driver
-    #    url: jdbc:mysql://localhost:3306/digital-brain-portal?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
-    #    username: root
-    #    password: root
+#    url: jdbc:mysql://localhost:3306/digital-brain-portal?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
+#    username: root
+#    password: root
     #测试库
     url: jdbc:mysql://172.30.4.58:3306/digital-brain-portal?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
     username: root
     password: admin_2021Az
     #正式库
-    #    url: jdbc:mysql://36.200.1.150:3306/digital-brain-portal?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
-    #    username: dbportal
-    #    password: dbportal@2021#!$
+#    url: jdbc:mysql://36.200.1.150:3306/digital-brain-portal?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
+#    username: dbportal
+#    password: dbportal@2021#!$
     initialSize: 1
     minIdle: 3
     maxActive: 20
@@ -41,10 +41,10 @@ spring:
     hostName: 172.30.4.54
     port: 6379
     password: admin@2021pwd
-    #    host: 36.200.20.18
-    #    hostName: 36.200.20.18
-    #    port: 6379
-    #    password: lwxxh@2021pwd
+#    host: 36.200.20.18
+#    hostName: 36.200.20.18
+#    port: 6379
+#    password: lwxxh@2021pwd
     timeout: 5000
     jedis:
       pool:
@@ -58,10 +58,10 @@ spring:
     hostName: 172.30.4.54
     port: 6379
     password: admin@2021pwd
-    #    host: 36.200.20.18
-    #    hostName: 36.200.20.18
-    #    port: 6379
-    #    password: lwxxh@2021pwd
+#    host: 36.200.20.18
+#    hostName: 36.200.20.18
+#    port: 6379
+#    password: lwxxh@2021pwd
     timeout: 5000
     jedis:
       pool:
@@ -96,6 +96,7 @@ forest:
   variables:
     rescueUrl: http://172.30.4.201:7032/JXRescueApi/index.php/Server
     cameraUrl: http://172.30.4.201:8999
+    trafficFlowUrl: http://172.30.4.57:8080
     crossMonitorUrl: http://36.200.1.151:7777
     txmapUrl: http://36.200.1.153:7890/ws/direction/v1/driving/
     apploginUrl: http://36.200.1.148:8030/sso

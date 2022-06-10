@@ -1,5 +1,7 @@
 package com.kingroad.brainui.pc.tollAge.controller;
 
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
@@ -8,22 +10,26 @@ import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
-import com.kingroad.brainui.pc.tollAge.dto.MonthTollFlowDetailDto;
-import com.kingroad.brainui.pc.tollAge.dto.TodayTollFlowDetailDto;
-import com.kingroad.brainui.pc.tollAge.dto.TodayTollFlowSummaryDto;
-import com.kingroad.brainui.pc.tollAge.dto.YearTollFlowDetailDto;
+import com.kingroad.brainui.pc.tollAge.dto.*;
 import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.web.flow.client.TrafficFlowService;
+import com.kingroad.brainui.web.video.util.CameraSignUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.RandomStringUtils;
+import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
+import java.time.LocalDate;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Api(tags = "收費站出入口流量信息")
@@ -35,6 +41,9 @@ public class TollageController {
 
     @Autowired
     private PermissionService permissionService;
+
+    @Autowired
+    private TrafficFlowService trafficFlowService;
 
     @GetMapping("queryTodayTollFlowDetail")
     @ApiOperation("当日出入口总流量")
@@ -313,6 +322,77 @@ public class TollageController {
         result.setTodayTollFlow(todayDayTollFlow);
         result.setTime(time);
         return JsonResult.ok(result);
+    }
+
+    @GetMapping("queryFlowData")
+    @ApiOperation("省界/收费站车流")
+    public JsonResult<TrafficFlowDto> queryFlowData(@Validated FlowQueryDto dto){
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+
+        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, Object> param = new TreeMap<>();
+        param.put("isGantry", StrUtil.isEmpty(dto.getIsGantry()) ? "1":dto.getIsGantry());
+        param.put("orgCode", permissionInfo.getOrgCode());
+        String inOut = StrUtil.isEmpty(dto.getInout()) ? "":dto.getInout();
+        if("2".equals(inOut)){
+            inOut = "";
+        }
+        param.put("inOut", inOut);
+        param.put("orderBy", StrUtil.isEmpty(dto.getOrderBy()) ? "desc":dto.getOrderBy());
+        String time = StrUtil.isEmpty(dto.getTime()) ? LocalDate.now().toString():dto.getTime();
+        param.put("timeMin", time.concat(" 00:00:00"));
+        param.put("timeMax", time.concat(" 23:59:59"));
+
+        TrafficFlowDto trafficFlowDto = new TrafficFlowDto();
+        // 加入签名
+        CameraSignUtils.sign(header, param);
+        try {
+            // 发送请求
+            JSONObject resource = trafficFlowService.get(header, param);
+            log.debug(resource.toJSONString());
+
+            if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
+            JSONObject obj = resource.getJSONObject("obj");
+            JSONArray list = obj.getJSONArray("list");
+            List<String> crossName = new ArrayList<>();
+            List<String> zps = new ArrayList<>();
+            List<String> lss = new ArrayList<>();
+            List<String> ce = new ArrayList<>();
+            List<String> cf = new ArrayList<>();
+            if(CollectionUtil.isNotEmpty(list)){
+                crossName = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("crossName")).limit(10).collect(Collectors.toList());
+                zps = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getBigDecimal("zps").divide(new BigDecimal("10000"), 2, BigDecimal.ROUND_DOWN).toString()).limit(10).collect(Collectors.toList());
+                lss = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getBigDecimal("lss").divide(new BigDecimal("10000"), 2, BigDecimal.ROUND_DOWN).toString()).limit(10).collect(Collectors.toList());
+                ce = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getBigDecimal("ce").divide(new BigDecimal("10000"), 2, BigDecimal.ROUND_DOWN).toString()).limit(10).collect(Collectors.toList());
+                cf = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("cf")).limit(10).collect(Collectors.toList());
+            }
+
+            trafficFlowDto.setLwsfCount(new BigDecimal(obj.getString("lwsfCount")).divide(new BigDecimal("10000"),2, BigDecimal.ROUND_DOWN).toString());
+            trafficFlowDto.setBrainCount(new BigDecimal(obj.getString("brainCount")).divide(new BigDecimal("10000"),2, BigDecimal.ROUND_DOWN).toString());
+            /*trafficFlowDto.setZce(obj.getString("zce"));
+            trafficFlowDto.setZcf(obj.getString("zcf"));*/
+            trafficFlowDto.setZce(new BigDecimal(obj.getString("zce")).divide(new BigDecimal("10000"),2, BigDecimal.ROUND_DOWN).toString());
+            trafficFlowDto.setZcf(obj.getString("zcf"));
+            trafficFlowDto.setCrossName(crossName);
+            trafficFlowDto.setZps(zps);
+            trafficFlowDto.setLss(lss);
+            trafficFlowDto.setCe(ce);
+            trafficFlowDto.setCf(cf);
+            return JsonResult.ok(trafficFlowDto);
+        } catch (Exception e) {
+            log.error("省界/收费站数据请求失败！", e);
+            return JsonResult.error(e.getMessage());
+        }
+    }
+
+    // 获取签名用头部
+    private TreeMap<String, String> getSignHeader() {
+        TreeMap<String, String> header = new TreeMap<>();
+        header.put("appID", "APL");
+        header.put("nonce", RandomStringUtils.randomAlphabetic(12));
+        header.put("timestamp", DateFormatUtils.format(new Date(), "yyyyMMddHHmmss"));
+        header.put("secretKey", "45d6a321-fcba-4d38-9595-c04ffe90a6c6");
+        return header;
     }
 
     public String getCompare(Integer now, Integer last){

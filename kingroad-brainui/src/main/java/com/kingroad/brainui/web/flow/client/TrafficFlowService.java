@@ -1,0 +1,21 @@
+package com.kingroad.brainui.web.flow.client;
+
+import com.alibaba.fastjson.JSONObject;
+import com.dtflys.forest.annotation.Header;
+import com.dtflys.forest.annotation.Headers;
+import com.dtflys.forest.annotation.JSONBody;
+import com.dtflys.forest.annotation.Post;
+
+import java.util.Map;
+
+public interface TrafficFlowService {
+
+    /**
+     * 获取出入口车流量信息(pc)
+     *
+     * @return
+     */
+    @Headers({ "Connection:close"})
+    @Post("${trafficFlowUrl}/app/V1/cross/resource/get")
+    public JSONObject get(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
+}
