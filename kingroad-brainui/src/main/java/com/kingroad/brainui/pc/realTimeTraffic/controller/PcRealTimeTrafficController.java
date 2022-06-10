@@ -672,10 +672,6 @@ public class PcRealTimeTrafficController {
 			JSONObject jsonObject = bdYdJson.getJSONObject(key);
 //			JSONObject linkStatesArr = jsonObject.getJSONObject("linkStates");
 			String lonlats = jsonObject.getString("lonlats");
-			lonlats = lonlats.substring(0,lonlats.lastIndexOf(";"));
-//			if(lonlats.lastIndexOf(";")==1){
-//				lonlats = lonlats.substring(0,lonlats.length()-1);
-//			}
 			String[] split = lonlats.replaceAll(";",",").split(",");
 			List<String> lonlatList = Arrays.asList(split);
 
@@ -697,31 +693,31 @@ public class PcRealTimeTrafficController {
 					}
 					lngLatDtos.add(dto);
 					i++;
-					CongestionInfoDto info = new CongestionInfoDto();
-					info.setType(state);
-					info.setState(Integer.valueOf(state));
-					info.setStateName("2".equals(state)?"缓行":"3".equals(state)?"拥堵":"严重拥堵");
+				}
+				CongestionInfoDto info = new CongestionInfoDto();
+				info.setType(state);
+				info.setState(Integer.valueOf(state));
+				info.setStateName("2".equals(state)?"缓行":"3".equals(state)?"拥堵":"严重拥堵");
 //					info.setStartAddress(getAddress(jsonObject.getString("semantic")));
 //					info.setEndAddress(getAddress(jsonObject.getString("congestTailDesc")));
-					info.setStartAddress(jsonObject.getString("startAddress"));
-					info.setEndAddress(jsonObject.getString("endAddress"));
+				info.setStartAddress(jsonObject.getString("startAddress"));
+				info.setEndAddress(jsonObject.getString("endAddress"));
 
-					BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).multiply(new BigDecimal(1000)).setScale(2, BigDecimal.ROUND_HALF_UP);
-					info.setDistance(distance.toString());
-					info.setSpeed(new BigDecimal(jsonObject.getString("speed")));
-					info.setDurationMin(jsonObject.getString("congestDuration"));
+				BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).multiply(new BigDecimal(1000)).setScale(2, BigDecimal.ROUND_HALF_UP);
+				info.setDistance(distance.toString());
+				info.setSpeed(new BigDecimal(jsonObject.getString("speed")));
+				info.setDurationMin(jsonObject.getString("congestDuration"));
 //					info.setTrend(jsonObject.getString("extraEventStatus"));
-					String trend = jsonObject.getString("trend");
-					String trendStr = "1".equals(trend) ? "拥堵" : "2".equals(trend)?"趋向严重":"趋向疏通";
-					info.setTrend(trendStr);
-					info.setRoadName(jsonObject.getString("roadName"));
-					info.setCode(key);
-					info.setPoints(lngLatDtos);
-					// 获取摄像头集合
-					info.setCameraList(Collections.emptyList());
-					info.setCategory(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
-					result.add(info);
-				}
+				String trend = jsonObject.getString("trend");
+				String trendStr = "1".equals(trend) ? "拥堵" : "2".equals(trend)?"趋向严重":"趋向疏通";
+				info.setTrend(trendStr);
+				info.setRoadName(jsonObject.getString("roadName"));
+				info.setCode(key);
+				info.setPoints(lngLatDtos);
+				// 获取摄像头集合
+				info.setCameraList(Collections.emptyList());
+				info.setCategory(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
+				result.add(info);
 			}
 			/*if (linkStatesArr != null && !linkStatesArr.isEmpty()) {
 				for (int i = 2; i <= 4; i++) {
