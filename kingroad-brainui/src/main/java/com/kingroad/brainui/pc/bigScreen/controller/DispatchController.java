@@ -488,4 +488,21 @@ public class DispatchController {
         return JsonResult.ok(list);
     }
 
+    /**
+     * 频发路段
+     * @return
+     */
+    @ApiOperation("频发路段")
+    @GetMapping("/getFrequentIncident")
+    public JsonResult<List<SectionIndDto>> getFrequentIncident()
+    {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
+        FreqIncidCache cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCache(FreqIncidCache.class), "_" + orgCode);
+        List<SectionIndDto> list = cacheWithSuffix.getList();
+        return JsonResult.ok(list);
+    }
+
 }
