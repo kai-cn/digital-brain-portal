@@ -361,17 +361,15 @@ public class TollageController {
             List<String> cf = new ArrayList<>();
             if(CollectionUtil.isNotEmpty(list)){
                 crossName = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("crossName")).limit(10).collect(Collectors.toList());
-                zps = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getBigDecimal("zps").divide(new BigDecimal("10000"), 2, BigDecimal.ROUND_DOWN).toString()).limit(10).collect(Collectors.toList());
-                lss = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getBigDecimal("lss").divide(new BigDecimal("10000"), 2, BigDecimal.ROUND_DOWN).toString()).limit(10).collect(Collectors.toList());
-                ce = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getBigDecimal("ce").divide(new BigDecimal("10000"), 2, BigDecimal.ROUND_DOWN).toString()).limit(10).collect(Collectors.toList());
+                zps = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("zps")).limit(10).collect(Collectors.toList());
+                lss = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("lss")).limit(10).collect(Collectors.toList());
+                ce = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("ce")).limit(10).collect(Collectors.toList());
                 cf = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("cf")).limit(10).collect(Collectors.toList());
             }
 
-            trafficFlowDto.setLwsfCount(new BigDecimal(obj.getString("lwsfCount")).divide(new BigDecimal("10000"),2, BigDecimal.ROUND_DOWN).toString());
-            trafficFlowDto.setBrainCount(new BigDecimal(obj.getString("brainCount")).divide(new BigDecimal("10000"),2, BigDecimal.ROUND_DOWN).toString());
-            /*trafficFlowDto.setZce(obj.getString("zce"));
-            trafficFlowDto.setZcf(obj.getString("zcf"));*/
-            trafficFlowDto.setZce(new BigDecimal(obj.getString("zce")).divide(new BigDecimal("10000"),2, BigDecimal.ROUND_DOWN).toString());
+            trafficFlowDto.setLwsfCount(obj.getString("lwsfCount"));
+            trafficFlowDto.setBrainCount(obj.getString("brainCount"));
+            trafficFlowDto.setZce(obj.getString("zce"));
             trafficFlowDto.setZcf(obj.getString("zcf"));
             trafficFlowDto.setCrossName(crossName);
             trafficFlowDto.setZps(zps);
