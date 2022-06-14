@@ -671,53 +671,59 @@ public class PcRealTimeTrafficController {
 		for (String key : bdYdJson.keySet()) {
 			JSONObject jsonObject = bdYdJson.getJSONObject(key);
 //			JSONObject linkStatesArr = jsonObject.getJSONObject("linkStates");
-			String lonlats = jsonObject.getString("lonlats");
-			String[] split = lonlats.replaceAll(";",",").split(",");
-			List<String> lonlatList = Arrays.asList(split);
+            Object[] lonlats = (Object[]) jsonObject.get("lonlats");
+            String[] strLonlats = (String[]) lonlats;
+            int length = strLonlats.length;
+            String[] split;
+
+			for (int i = 0; i < length; i++) {
+				split = strLonlats[i].replaceAll(";", ",").split(",");
+				List<String> lonlatList = Arrays.asList(split);
 
 //			String state = linkStatesArr.keySet().stream().max(String::compareTo).get();
-			String state = jsonObject.getString("state");
-			if ("1".equals(state)){
-				continue;
-			}
-			if (lonlatList != null && !lonlatList.isEmpty()) {
-				List<LngLatDto> lngLatDtos = new ArrayList<>();
-				for (int i = 0; i < lonlatList.size(); i++) {
-					LngLatDto dto = new LngLatDto();
-					if((i+2)%2==0){
-						dto.setLongitude(lonlatList.get(i));
-						dto.setLatitude(lonlatList.get(i+1));
-					}else{
-						dto.setLongitude(lonlatList.get(i));
-						dto.setLatitude(lonlatList.get(i-1));
-					}
-					lngLatDtos.add(dto);
-					i++;
+				String state = jsonObject.getString("state");
+				if ("1".equals(state)){
+					continue;
 				}
-				CongestionInfoDto info = new CongestionInfoDto();
-				info.setType(state);
-				info.setState(Integer.valueOf(state));
-				info.setStateName("2".equals(state)?"缓行":"3".equals(state)?"拥堵":"严重拥堵");
+				if (lonlatList != null && !lonlatList.isEmpty()) {
+					List<LngLatDto> lngLatDtos = new ArrayList<>();
+					for (int j = 0; j < lonlatList.size(); j++) {
+						LngLatDto dto = new LngLatDto();
+						if((j+2)%2==0){
+							dto.setLongitude(lonlatList.get(j));
+							dto.setLatitude(lonlatList.get(j+1));
+						}else{
+							dto.setLongitude(lonlatList.get(j));
+							dto.setLatitude(lonlatList.get(j-1));
+						}
+						lngLatDtos.add(dto);
+						j++;
+					}
+					CongestionInfoDto info = new CongestionInfoDto();
+					info.setType(state);
+					info.setState(Integer.valueOf(state));
+					info.setStateName("2".equals(state)?"缓行":"3".equals(state)?"拥堵":"严重拥堵");
 //					info.setStartAddress(getAddress(jsonObject.getString("semantic")));
 //					info.setEndAddress(getAddress(jsonObject.getString("congestTailDesc")));
-				info.setStartAddress(jsonObject.getString("startAddress"));
-				info.setEndAddress(jsonObject.getString("endAddress"));
+					info.setStartAddress(jsonObject.getString("startAddress"));
+					info.setEndAddress(jsonObject.getString("endAddress"));
 
-				BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).multiply(new BigDecimal(1000)).setScale(2, BigDecimal.ROUND_HALF_UP);
-				info.setDistance(distance.toString());
-				info.setSpeed(new BigDecimal(jsonObject.getString("speed")));
-				info.setDurationMin(jsonObject.getString("congestDuration"));
+					BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).multiply(new BigDecimal(1000)).setScale(2, BigDecimal.ROUND_HALF_UP);
+					info.setDistance(distance.toString());
+					info.setSpeed(new BigDecimal(jsonObject.getString("speed")));
+					info.setDurationMin(jsonObject.getString("congestDuration"));
 //					info.setTrend(jsonObject.getString("extraEventStatus"));
-				String trend = jsonObject.getString("trend");
-				String trendStr = "1".equals(trend) ? "拥堵" : "2".equals(trend)?"趋向严重":"趋向疏通";
-				info.setTrend(trendStr);
-				info.setRoadName(jsonObject.getString("roadName"));
-				info.setCode(key);
-				info.setPoints(lngLatDtos);
-				// 获取摄像头集合
-				info.setCameraList(Collections.emptyList());
-				info.setCategory(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
-				result.add(info);
+					String trend = jsonObject.getString("trend");
+					String trendStr = "1".equals(trend) ? "拥堵" : "2".equals(trend)?"趋向严重":"趋向疏通";
+					info.setTrend(trendStr);
+					info.setRoadName(jsonObject.getString("roadName"));
+					info.setCode(key);
+					info.setPoints(lngLatDtos);
+					// 获取摄像头集合
+					info.setCameraList(Collections.emptyList());
+					info.setCategory(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
+					result.add(info);
+				}
 			}
 			/*if (linkStatesArr != null && !linkStatesArr.isEmpty()) {
 				for (int i = 2; i <= 4; i++) {
