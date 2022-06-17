@@ -17,6 +17,9 @@ public class FlowQueryDto {
     @ApiModelProperty("排序方式  [desc:降序,asc:升序]")
     private String orderBy;
 
-    @ApiModelProperty("时间 [格式:xxxx-xx-xx]")
-    private String time;
+    @ApiModelProperty("开始日期 [格式:xxxx-xx-xx]")
+    private String startTime;
+
+    @ApiModelProperty("结束日期 [格式:xxxx-xx-xx]")
+    private String endTime;
 }

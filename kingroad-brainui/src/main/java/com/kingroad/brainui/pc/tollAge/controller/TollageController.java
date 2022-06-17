@@ -339,9 +339,10 @@ public class TollageController {
         }
         param.put("inOut", inOut);
         param.put("orderBy", StrUtil.isEmpty(dto.getOrderBy()) ? "desc":dto.getOrderBy());
-        String time = StrUtil.isEmpty(dto.getTime()) ? LocalDate.now().toString():dto.getTime();
-        param.put("timeMin", time.concat(" 00:00:00"));
-        param.put("timeMax", time.concat(" 23:59:59"));
+        String startTime = StrUtil.isEmpty(dto.getStartTime()) ? LocalDate.now().minusDays(1).toString():dto.getStartTime();
+        String endTime = StrUtil.isEmpty(dto.getEndTime()) ? LocalDate.now().toString():dto.getEndTime();
+        param.put("timeMin", startTime.concat(" 00:00:00"));
+        param.put("timeMax", endTime.concat(" 23:59:59"));
 
         TrafficFlowDto trafficFlowDto = new TrafficFlowDto();
         // 加入签名
