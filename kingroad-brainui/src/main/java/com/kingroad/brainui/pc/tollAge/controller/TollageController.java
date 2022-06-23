@@ -406,8 +406,6 @@ public class TollageController {
             param.put("orgCode", permissionInfo.getOrgCode());
             param.put("orgLevel", permissionInfo.getOrgLevel());
         }
-        // 0实得，1预测
-        param.put("isForecast", "0");
         // 流量标识isBrain，0联网收费流量，1数字大脑流量
         param.put("isBrain", "0");
         CameraSignUtils.sign(header, param);
@@ -424,15 +422,13 @@ public class TollageController {
         try{
             JSONObject flow = trafficFlowService.getFlow(header, param);
             JSONObject fee = trafficFlowService.getFee(header, param);
-            param.put("isForecast", "1");
             param.put("isBrain", "1");
             JSONObject flow1 = trafficFlowService.getFlow(header, param);
-            JSONObject fee1 = trafficFlowService.getFee(header, param);
-
-            List<BigDecimal> flowLw = handlerResult(flow, dateList, "date", "flow");
-            List<BigDecimal> flowBrain = handlerResult(flow1, dateList, "date", "flow");
-            List<BigDecimal> feeAct = handlerResult(fee, dateList, "forecast_date", "all_fee");
-            List<BigDecimal> feePre = handlerResult(fee1, dateList, "forecast_date", "all_fee");
+            log.info(fee.toJSONString());
+            List<BigDecimal> flowLw = handlerResult(flow, dateList, "date", "flow", null);
+            List<BigDecimal> flowBrain = handlerResult(flow1, dateList, "date", "flow", null);
+            List<BigDecimal> feeAct = handlerResult(fee, dateList, "date", "fee", true);
+            List<BigDecimal> feePre = handlerResult(fee, dateList, "date", "fee", false);
             FeeFlowDto fd = new FeeFlowDto();
             fd.setFlowLw(flowLw);
             fd.setFlowBrain(flowBrain);
@@ -482,7 +478,7 @@ public class TollageController {
         return aCalendar.getActualMaximum(Calendar.DAY_OF_MONTH);
     }
 
-    private List<BigDecimal> handlerResult(JSONObject res, List<String> dateList, String dateField, String numberField)
+    private List<BigDecimal> handlerResult(JSONObject res, List<String> dateList, String dateField, String numberField, Boolean isForecast)
     {
         List<BigDecimal> rtn = new ArrayList();
         Integer code = res.getInteger("code");
@@ -491,13 +487,25 @@ public class TollageController {
             JSONArray list = res.getJSONArray("list");
             if(null != list && list.size() > 0)
             {
-                List<String> strList = new ArrayList<>();
-                List<BigDecimal> numList = new ArrayList<>();
                 Map<String, BigDecimal> map = new LinkedHashMap<>();
                 for (int i = 0; i < list.size(); i++) {
                     JSONObject json = list.getJSONObject(i);
-                    String str = json.getString(dateField);
+                    String str = json.getString(dateField).trim();
                     BigDecimal num = json.getBigDecimal(numberField);
+
+                    if(null != isForecast)
+                    {
+                        // 0实得，1预测
+                        String forecast = json.getString("isForecast");
+                        if(isForecast && !"1".equals(forecast))
+                        {
+                            num = null;
+                        }
+                        else if(!isForecast && !"0".equals(forecast))
+                        {
+                            num = null;
+                        }
+                    }
                     if(StrUtil.isNotEmpty(str) && null != num)
                     {
                         map.put(str, num);
