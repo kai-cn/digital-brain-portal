@@ -9,6 +9,8 @@ import java.util.List;
 @Data
 @ApiModel(description = "当日出入口总流量")
 public class TodayTollFlowDetailDto {
+    @ApiModelProperty("指定日期车流量数据")
+    private List<Integer> selectedDayTollFlow;
     @ApiModelProperty("今日车流量数据")
     private List<Integer> todayDayTollFlow;
     @ApiModelProperty("昨日车流量数据")

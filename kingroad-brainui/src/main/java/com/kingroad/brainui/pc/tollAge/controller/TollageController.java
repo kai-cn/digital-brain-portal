@@ -18,12 +18,15 @@ import com.kingroad.brainui.web.flow.client.TrafficFlowService;
 import com.kingroad.brainui.web.video.util.CameraSignUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -47,9 +50,9 @@ public class TollageController {
     @Autowired
     private TrafficFlowService trafficFlowService;
 
-    @GetMapping("queryTodayTollFlowDetail")
+    @GetMapping("queryTodayTollFlowDetail/{dateTime}")
     @ApiOperation("当日出入口总流量")
-    public JsonResult<TodayTollFlowDetailDto> queryTodayTollFlowDetail() {
+    public JsonResult<TodayTollFlowDetailDto> queryTodayTollFlowDetail(@ApiParam(value = "dateTime格式: xxxx-xx-xx", required = true) @PathVariable String dateTime) {
         TodayTollFlowDetailDto result = new TodayTollFlowDetailDto();
         List<Integer> todayDayTollFlow = Lists.newArrayList();
         List<Integer> yesterdayTollFlow = Lists.newArrayList();
@@ -88,6 +91,38 @@ public class TollageController {
                 time.add(hour);
 
             });
+        }
+
+        // 获取除当日/昨日以外的流量信息
+        List<Integer> selectedDayFlow = Lists.newArrayList();
+        String now = LocalDate.now().toString();
+        String yesterday = LocalDate.now().minusDays(1).toString();
+        String selectedDay = StringUtils.isEmpty(dateTime) ? now:dateTime;
+        if(!now.equals(selectedDay) && !yesterday.equals(selectedDay)){
+            TreeMap<String, String> header = getSignHeader();
+            TreeMap<String, Object> param = new TreeMap<>();
+            param.put("orgCode", permissionInfo.getOrgCode());
+            param.put("orgLevel", permissionInfo.getOrgLevel());
+            param.put("timeDate", dateTime);
+            // 加入签名
+            CameraSignUtils.sign(header, param);
+            try {
+                // 发送请求
+                JSONObject resource = trafficFlowService.getDay(header, param);
+                System.out.println(resource);
+
+                if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
+                JSONArray list = resource.getJSONArray("list");
+                List<Integer> hour = new ArrayList<>();
+                if(CollectionUtil.isNotEmpty(list)){
+                    hour = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getInteger("hour")).collect(Collectors.toList());
+                    selectedDayFlow = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getInteger("flow")).collect(Collectors.toList());
+                }
+                result.setSelectedDayTollFlow(selectedDayFlow);
+            } catch (Exception e) {
+                log.error("日出入口流量数据请求失败！", e);
+                return JsonResult.error(e.getMessage());
+            }
         }
 
         result.setTodayDayTollFlow(todayDayTollFlow);

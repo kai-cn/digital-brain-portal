@@ -36,4 +36,13 @@ public interface TrafficFlowService {
      */
     @Post("${trafficFlowUrl}/flowStatis/fee/resource/get")
     JSONObject getFee(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
+
+    /**
+     * 获取日车流量信息(pc)
+     *
+     * @return
+     */
+    @Headers({ "Connection:close"})
+    @Post("${trafficFlowUrl}/flowStatis/flow/date/get")
+    public JSONObject getDay(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 }
