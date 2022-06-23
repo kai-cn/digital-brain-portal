@@ -18,4 +18,22 @@ public interface TrafficFlowService {
     @Headers({ "Connection:close"})
     @Post("${trafficFlowUrl}/app/V1/cross/resource/get")
     public JSONObject get(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
+
+    /**
+     * 收费对比分析
+     * @param header
+     * @param param
+     * @return
+     */
+    @Post("${trafficFlowUrl}/flowStatis/flow/resource/get")
+    JSONObject getFlow(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
+
+    /**
+     * 流量对比分析
+     * @param header
+     * @param param
+     * @return
+     */
+    @Post("${trafficFlowUrl}/flowStatis/fee/resource/get")
+    JSONObject getFee(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 }
