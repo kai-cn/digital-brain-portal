@@ -427,8 +427,8 @@ public class TollageController {
             log.info(fee.toJSONString());
             List<BigDecimal> flowLw = handlerResult(flow, dateList, "date", "flow", null);
             List<BigDecimal> flowBrain = handlerResult(flow1, dateList, "date", "flow", null);
-            List<BigDecimal> feeAct = handlerResult(fee, dateList, "date", "fee", true);
-            List<BigDecimal> feePre = handlerResult(fee, dateList, "date", "fee", false);
+            List<BigDecimal> feeAct = handlerResult(fee, dateList, "date", "fee", false);
+            List<BigDecimal> feePre = handlerResult(fee, dateList, "date", "fee", true);
             FeeFlowDto fd = new FeeFlowDto();
             fd.setFlowLw(flowLw);
             fd.setFlowBrain(flowBrain);
