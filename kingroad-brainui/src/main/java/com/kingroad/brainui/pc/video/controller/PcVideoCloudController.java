@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.sql.Date;
+import java.sql.Timestamp;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -347,7 +349,7 @@ public class PcVideoCloudController {
         if(tunnelDetailDto.getLevelDate()==null){
             tunnelDetailDto.setLevelDate("");
         }else {
-            tunnelDetailDto.setLevelDate(tunnelDetailDto.getLevelDate().substring(0,10));
+            tunnelDetailDto.setLevelDate(new Date(new Timestamp(Long.parseLong(tunnelDetailDto.getLevelDate())).getTime()).toString());
         }
         /*else{
             tunnelDetailDto.setLevelDate(DateUtils.parseDateToStr("yyyy年MM月dd日", new Date(Long.valueOf(tunnelDetailDto.getLevelDate()))));
