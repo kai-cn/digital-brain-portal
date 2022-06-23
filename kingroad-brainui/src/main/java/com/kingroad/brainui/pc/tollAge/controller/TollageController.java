@@ -1,6 +1,8 @@
 package com.kingroad.brainui.pc.tollAge.controller;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
@@ -384,6 +386,62 @@ public class TollageController {
         }
     }
 
+    @GetMapping("queryFlowFee")
+    @ApiOperation("收费车流量分析")
+    public JsonResult<FeeFlowDto> queryFlowFeeData(FeeFlowQueryDto dto)
+    {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, Object> param = new TreeMap<>();
+
+        String nowDateStr = DateUtil.formatDate(DateUtil.date());
+
+        String startTime = StrUtil.isEmpty(dto.getStartTime()) ? nowDateStr : dto.getStartTime();
+        String endTime = StrUtil.isEmpty(dto.getEndTime()) ? nowDateStr : dto.getEndTime();
+        param.put("timeMin", startTime.concat(" 00:00:00"));
+        param.put("timeMax", endTime.concat(" 23:59:59"));
+        // 权限判断
+        if(null != permissionInfo)
+        {
+            param.put("orgCode", permissionInfo.getOrgCode());
+            param.put("orgLevel", permissionInfo.getOrgLevel());
+        }
+        // 流量标识isBrain，0联网收费流量，1数字大脑流量
+        param.put("isBrain", "0");
+        CameraSignUtils.sign(header, param);
+
+        DateTime start = DateUtil.parseDate(startTime);
+        DateTime end = DateUtil.parseDate(endTime);
+        List<String> dateList = new ArrayList<>();
+        dateList.add(startTime);
+        while (start.compareTo(end) < 0)
+        {
+            start = DateUtil.offsetDay(start, 1);
+            dateList.add(DateUtil.formatDate(start));
+        }
+        try{
+            JSONObject flow = trafficFlowService.getFlow(header, param);
+            JSONObject fee = trafficFlowService.getFee(header, param);
+            param.put("isBrain", "1");
+            JSONObject flow1 = trafficFlowService.getFlow(header, param);
+            log.info(fee.toJSONString());
+            List<BigDecimal> flowLw = handlerResult(flow, dateList, "date", "flow", null);
+            List<BigDecimal> flowBrain = handlerResult(flow1, dateList, "date", "flow", null);
+            List<BigDecimal> feeAct = handlerResult(fee, dateList, "date", "fee", false);
+            List<BigDecimal> feePre = handlerResult(fee, dateList, "date", "fee", true);
+            FeeFlowDto fd = new FeeFlowDto();
+            fd.setFlowLw(flowLw);
+            fd.setFlowBrain(flowBrain);
+            fd.setFeeAct(feeAct);
+            fd.setFeePre(feePre);
+            fd.setDateList(dateList);
+            return JsonResult.ok(fd);
+        }catch (Exception e) {
+            log.error("收费车流量分析请求失败！", e);
+            return JsonResult.error(e.getMessage());
+        }
+    }
+
     // 获取签名用头部
     private TreeMap<String, String> getSignHeader() {
         TreeMap<String, String> header = new TreeMap<>();
@@ -418,5 +476,52 @@ public class TollageController {
         aCalendar.set(Calendar.DAY_OF_MONTH, 0);
         // 获取一个月最后一天的日期
         return aCalendar.getActualMaximum(Calendar.DAY_OF_MONTH);
+    }
+
+    private List<BigDecimal> handlerResult(JSONObject res, List<String> dateList, String dateField, String numberField, Boolean isForecast)
+    {
+        List<BigDecimal> rtn = new ArrayList();
+        Integer code = res.getInteger("code");
+        if(JsonResult.STATUS_CODE_OK == code)
+        {
+            JSONArray list = res.getJSONArray("list");
+            if(null != list && list.size() > 0)
+            {
+                Map<String, BigDecimal> map = new LinkedHashMap<>();
+                for (int i = 0; i < list.size(); i++) {
+                    JSONObject json = list.getJSONObject(i);
+                    String str = json.getString(dateField).trim();
+                    BigDecimal num = json.getBigDecimal(numberField);
+
+                    if(null != isForecast)
+                    {
+                        // 0实得，1预测
+                        String forecast = json.getString("isForecast");
+                        if(isForecast && !"1".equals(forecast))
+                        {
+                            num = null;
+                        }
+                        else if(!isForecast && !"0".equals(forecast))
+                        {
+                            num = null;
+                        }
+                    }
+                    if(StrUtil.isNotEmpty(str) && null != num)
+                    {
+                        map.put(str, num);
+                    }
+                }
+
+                for (String s : dateList) {
+                    BigDecimal num = null;
+                    if(map.containsKey(s))
+                    {
+                        num = map.get(s);
+                    }
+                    rtn.add(num);
+                }
+            }
+        }
+        return rtn;
     }
 }
