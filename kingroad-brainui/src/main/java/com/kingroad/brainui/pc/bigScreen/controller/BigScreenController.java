@@ -18,7 +18,10 @@ import com.kingroad.brainui.pc.maintain.dto.*;
 import com.kingroad.brainui.pc.maintain.service.MaintainService;
 import com.kingroad.brainui.pc.monitor.dto.MonitorOnlineDto;
 import com.kingroad.brainui.pc.monitor.service.MonitorService;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenConstructDto;
+import com.kingroad.brainui.pc.cacheEntity.basics.CacheEquipmentInfo;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenInvestmentDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenOnlineDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaPopupVehicleDto;
@@ -72,6 +75,9 @@ public class BigScreenController {
 
     @Autowired
     private MonitorService monitorService;
+
+    @Autowired
+    private PermissionService permissionService;
 
     @GetMapping("/getHighwayAssets")
     @ApiOperation("公路资产-数据统计")
@@ -447,6 +453,17 @@ public class BigScreenController {
         return JsonResult.ok(result);
     }
 
+    @GetMapping("/online")
+    @ApiOperation("大屏机电养护 - 新")
+    public JsonResult<List<EquipmentDetailDto>> getEquipmentInfo() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
+        CacheEquipmentInfo cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheEquipmentInfo.class), "_" + orgCode);
+        List<EquipmentDetailDto> equipmentList = cacheWithSuffix.getEquipment();
+
+        return JsonResult.ok(equipmentList);
+    }
 
     @GetMapping("/construct")
     @ApiOperation("大屏建管工程")
