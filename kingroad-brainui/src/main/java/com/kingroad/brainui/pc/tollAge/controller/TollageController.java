@@ -445,6 +445,9 @@ public class TollageController {
         param.put("isBrain", "0");
         CameraSignUtils.sign(header, param);
 
+        /*
+         * 获取查询区间的所有日期
+         */
         DateTime start = DateUtil.parseDate(startTime);
         DateTime end = DateUtil.parseDate(endTime);
         List<String> dateList = new ArrayList<>();
@@ -454,6 +457,7 @@ public class TollageController {
             start = DateUtil.offsetDay(start, 1);
             dateList.add(DateUtil.formatDate(start));
         }
+
         try{
             JSONObject flow = trafficFlowService.getFlow(header, param);
             JSONObject fee = trafficFlowService.getFee(header, param);
@@ -513,9 +517,18 @@ public class TollageController {
         return aCalendar.getActualMaximum(Calendar.DAY_OF_MONTH);
     }
 
+    /**
+     * 处理返回值
+     * @param res 待处理json
+     * @param dateList 日期集合
+     * @param dateField 日期字段
+     * @param numberField 数值字段
+     * @param isForecast 是否排除实得
+     * @return 数值集合
+     */
     private List<BigDecimal> handlerResult(JSONObject res, List<String> dateList, String dateField, String numberField, Boolean isForecast)
     {
-        List<BigDecimal> rtn = new ArrayList();
+        List<BigDecimal> rtn = new ArrayList<>();
         Integer code = res.getInteger("code");
         if(JsonResult.STATUS_CODE_OK == code)
         {
@@ -528,14 +541,17 @@ public class TollageController {
                     String str = json.getString(dateField).trim();
                     BigDecimal num = json.getBigDecimal(numberField);
 
+                    // 是否处理收费数值
                     if(null != isForecast)
                     {
                         // 0实得，1预测
                         String forecast = json.getString("isForecast");
+                        // 排除实得
                         if(isForecast && !"1".equals(forecast))
                         {
                             num = null;
                         }
+                        // 排除预测
                         else if(!isForecast && !"0".equals(forecast))
                         {
                             num = null;
@@ -547,6 +563,7 @@ public class TollageController {
                     }
                 }
 
+                // 处理无值的日期
                 for (String s : dateList) {
                     BigDecimal num = null;
                     if(map.containsKey(s))
