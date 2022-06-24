@@ -453,7 +453,7 @@ public class BigScreenController {
         return JsonResult.ok(result);
     }
 
-    @GetMapping("/online")
+    @GetMapping("/getEquipmentInfo")
     @ApiOperation("大屏机电养护 - 新")
     public JsonResult<List<EquipmentDetailDto>> getEquipmentInfo() {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
