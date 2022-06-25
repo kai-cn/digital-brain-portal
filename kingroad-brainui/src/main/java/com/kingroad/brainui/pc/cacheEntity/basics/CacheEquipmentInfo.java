@@ -15,7 +15,7 @@ import java.util.List;
 @RedisCacheData("CACHE_EQUIPMENT_INFO")
 public class CacheEquipmentInfo {
 
-    @ApiModelProperty("门架抓拍在线率")
+    @ApiModelProperty("机电设备列表")
     @RedisCacheField(value = "equipment",type = RedisCacheFieldTypeEnum.LIST)
     private List<EquipmentDetailDto> equipment;
 }
