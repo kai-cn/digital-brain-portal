@@ -68,7 +68,7 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
         long sumTotalNums = 0L;
         Map<String, String> total = new HashMap<>();
         for (BridgeCache cach : caches) {
-            long compLastYear = Long.parseLong(cach.getCompLastYear());
+            long compLastYear = cach.getCompLastYear();
             long totalNums = Long.parseLong(cach.getTotalNums());
             List<TypeDto> bridgeType = cach.getBridgeType();
             Map<String, String> collect = bridgeType.stream().collect(Collectors.toMap(TypeDto::getTypeName, TypeDto::getNums));
@@ -84,7 +84,7 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
             return typeDto;
         }).collect(Collectors.toList());
         rtn.setBridgeType(collect);
-        rtn.setCompLastYear(sumCompLastYear + "");
+        rtn.setCompLastYear(sumCompLastYear);
         rtn.setTotalNums(sumTotalNums + "");
         return rtn;
     }
@@ -102,7 +102,7 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
         long sumTotalNums = 0L;
         Map<String, String> total = new HashMap<>();
         for (TunnelInfoCache cach : caches) {
-            long compLastYear = Long.parseLong(cach.getCompLastYear());
+            long compLastYear = cach.getCompLastYear();
             long totalNums = Long.parseLong(cach.getTotalNums());
             List<TypeDto> bridgeType = cach.getTunnelType();
             Map<String, String> collect = bridgeType.stream().collect(Collectors.toMap(TypeDto::getTypeName, TypeDto::getNums));
@@ -118,7 +118,7 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
             return typeDto;
         }).collect(Collectors.toList());
         rtn.setTunnelType(collect);
-        rtn.setCompLastYear(sumCompLastYear + "");
+        rtn.setCompLastYear(sumCompLastYear);
         rtn.setTotalNums(sumTotalNums + "");
         return rtn;
     }
