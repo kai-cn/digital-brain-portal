@@ -1,9 +1,13 @@
 package com.kingroad.brainui.pc.bigScreen.controller;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
+import com.kingroad.brainui.pc.bigScreen.client.IMaintainCloudApi;
 import com.kingroad.brainui.pc.bigScreen.service.IMaintainCloudService;
 import com.kingroad.brainui.pc.cacheEntity.basics.BridgeCache;
 import com.kingroad.brainui.pc.cacheEntity.basics.MaintainConstructionCache;
+import com.kingroad.brainui.pc.cacheEntity.basics.MileageDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.MaintainPlanCache;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.MaintenanceTypeDetail;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
@@ -16,13 +20,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -36,6 +38,9 @@ public class MaintainCloudController {
 
     @Resource
     private IMaintainCloudService maintainCloudService;
+
+    @Resource
+    private IMaintainCloudApi maintainCloudApi;
 
     @GetMapping("/construct")
     @ApiOperation("养护施工")
@@ -85,6 +90,14 @@ public class MaintainCloudController {
         return JsonResult.ok(result);
     }
 
+    @GetMapping("/getMileageCache")
+    @ApiOperation("管辖里程")
+    public JsonResult<MileageDto> getMileageCache()
+    {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        return JsonResult.ok(maintainCloudService.getMileageCache(permissionInfo.getOrgCode()));
+    }
+
     @GetMapping("/getBridgeCache")
     @ApiOperation("桥梁信息")
     public JsonResult<BridgeCache> getBridgeCache()
@@ -101,6 +114,33 @@ public class MaintainCloudController {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
         return JsonResult.ok(maintainCloudService.getBridgeCache(sectionCodeList));
+    }
+
+    @GetMapping("/getTunnelPop")
+    @ApiOperation("获取隧道弹窗地址")
+    public JsonResult<String> getTunnelPop(@RequestParam String tunnelCode)
+    {
+        String url = null;
+        if(StrUtil.isNotEmpty(tunnelCode))
+        {
+            TreeMap<String, Object> param = new TreeMap<>();
+            param.put("head", new TreeMap<>());
+            TreeMap<Object, Object> body = new TreeMap<>();
+            body.put("tunnelCode", tunnelCode);
+            param.put("body", body);
+
+            String paramStr = JSON.toJSONString(param);
+            Map<String, Object> tunnelPopUrl = maintainCloudApi.getTunnelPopUrl(paramStr);
+            if(null != tunnelPopUrl)
+            {
+                Object respondBody = tunnelPopUrl.get("body");
+                if(null != respondBody)
+                {
+                    url = respondBody.toString();
+                }
+            }
+        }
+        return JsonResult.ok(url);
     }
 
 

@@ -5,6 +5,7 @@ import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
 import com.kingroad.brainui.tool.cache.enums.RedisCacheFieldTypeEnum;
 import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -23,12 +24,15 @@ import java.util.List;
 @Setter
 public class BridgeCache {
 
+    @ApiModelProperty("较去年")
     @RedisCacheField("compLastYear")
-    private String compLastYear;
+    private Long compLastYear;
 
+    @ApiModelProperty("总数")
     @RedisCacheField("totalNums")
     private String totalNums;
 
+    @ApiModelProperty("桥梁分类")
     @RedisCacheField(value = "bridgeType", type = RedisCacheFieldTypeEnum.LIST)
     private List<TypeDto> bridgeType;
 }

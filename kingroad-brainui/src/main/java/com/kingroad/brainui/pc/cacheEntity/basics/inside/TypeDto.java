@@ -7,9 +7,10 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * TypeDto Description
+ * TypeDto
+ * 分类
  *
- * @author 59986
+ * @author lew
  * @date 2022-06-27 10:22
  */
 @ApiModel("分类缓存实体")
