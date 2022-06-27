@@ -3,13 +3,17 @@ package com.kingroad.brainui.pc.bigScreen.service.impl;
 import cn.hutool.core.collection.CollectionUtil;
 import com.kingroad.brainui.pc.bigScreen.service.IMaintainCloudService;
 import com.kingroad.brainui.pc.cacheEntity.basics.BridgeCache;
+import com.kingroad.brainui.pc.cacheEntity.basics.MileageDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.TunnelInfoCache;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.TypeDto;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -22,6 +26,13 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 public class MaintainCloudServiceImpl implements IMaintainCloudService {
+
+    @Override
+    public MileageDto getMileageCache(String orgCode) {
+        MileageDto rtn = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCache(MileageDto.class), "_" + orgCode);
+        return rtn;
+    }
 
     @Override
     public BridgeCache getBridgeCache(List<String> sectionCodeList) {
@@ -51,6 +62,20 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
                     .collect(Collectors.toList());
             rtn = sumTunnelInfo(collect);
         }
+
+        /*
+         * TODO testCode
+         */
+        TunnelInfoCache cacheByKey = RedisCacheConvertUtils.getCacheByKey("030000008", TunnelInfoCache.class);
+        TunnelInfoCache cacheByKey1 = RedisCacheConvertUtils.getCacheByKey("009430667", TunnelInfoCache.class);
+        TunnelInfoCache cacheByKey2 = RedisCacheConvertUtils.getCacheByKey("111111111111111111", TunnelInfoCache.class);
+        List<TunnelInfoCache> list = new ArrayList<>();
+        list.add(cacheByKey2);
+        list.add(cacheByKey1);
+        list.add(cacheByKey);
+        list = list.stream().filter(d -> (null != d.getTotalNums()) && (null != d.getCompLastYear()) && (null !=d.getTunnelType()))
+                .collect(Collectors.toList());
+        rtn = sumTunnelInfo(list);
 
         return rtn;
     }

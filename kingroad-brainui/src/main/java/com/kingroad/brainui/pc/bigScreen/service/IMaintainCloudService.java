@@ -1,6 +1,7 @@
 package com.kingroad.brainui.pc.bigScreen.service;
 
 import com.kingroad.brainui.pc.cacheEntity.basics.BridgeCache;
+import com.kingroad.brainui.pc.cacheEntity.basics.MileageDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.TunnelInfoCache;
 
 import java.util.List;
@@ -13,6 +14,8 @@ import java.util.List;
  * @date 2022-06-27 9:58
  */
 public interface IMaintainCloudService {
+
+    MileageDto getMileageCache(String orgCode);
 
     /**
      * 根据路段权限查询桥梁缓存
