@@ -433,8 +433,8 @@ public class TollageController {
 
         String startTime = StrUtil.isEmpty(dto.getStartTime()) ? nowDateStr : dto.getStartTime();
         String endTime = StrUtil.isEmpty(dto.getEndTime()) ? nowDateStr : dto.getEndTime();
-        param.put("timeMin", startTime.concat(" 00:00:00"));
-        param.put("timeMax", endTime.concat(" 23:59:59"));
+        param.put("timeMin", startTime);
+        param.put("timeMax", endTime);
         // 权限判断
         if(null != permissionInfo)
         {
