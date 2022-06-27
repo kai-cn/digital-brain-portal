@@ -20,8 +20,4 @@ public class MaintenanceTypeDetail {
     @ApiModelProperty("数量")
     @RedisCacheField("nums")
     private String nums;
-
-    @ApiModelProperty("排名")
-    @RedisCacheField("rank")
-    private String rank;
 }

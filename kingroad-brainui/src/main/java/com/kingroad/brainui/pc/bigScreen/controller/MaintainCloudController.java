@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import com.kingroad.brainui.pc.bigScreen.service.IMaintainCloudService;
 import com.kingroad.brainui.pc.cacheEntity.basics.BridgeCache;
 import com.kingroad.brainui.pc.cacheEntity.basics.MaintainConstructionCache;
+import com.kingroad.brainui.pc.cacheEntity.basics.MaintainPlanCache;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.MaintenanceTypeDetail;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
@@ -68,6 +69,18 @@ public class MaintainCloudController {
             result.setTotalNums(totalNums);
             result.setMaintenanceType(typeList);
         }
+
+        return JsonResult.ok(result);
+    }
+
+    @GetMapping("/plan")
+    @ApiOperation("养护方案金额分布")
+    public JsonResult<MaintainPlanCache> getPlan() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
+        MaintainPlanCache result = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCache(MaintainPlanCache.class), "_" + orgCode);
 
         return JsonResult.ok(result);
     }
