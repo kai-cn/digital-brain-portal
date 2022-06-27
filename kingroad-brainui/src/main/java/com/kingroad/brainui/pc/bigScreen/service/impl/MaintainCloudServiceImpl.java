@@ -1,0 +1,145 @@
+package com.kingroad.brainui.pc.bigScreen.service.impl;
+
+import cn.hutool.core.collection.CollectionUtil;
+import com.kingroad.brainui.pc.bigScreen.service.IMaintainCloudService;
+import com.kingroad.brainui.pc.cacheEntity.basics.BridgeCache;
+import com.kingroad.brainui.pc.cacheEntity.basics.TunnelInfoCache;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.TypeDto;
+import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * MaintainServiceImpl
+ * service实现类
+ *
+ * @author lew
+ * @date 2022-06-27 11:16
+ */
+@Slf4j
+@Service
+public class MaintainCloudServiceImpl implements IMaintainCloudService {
+
+    @Override
+    public BridgeCache getBridgeCache(List<String> sectionCodeList) {
+        BridgeCache rtn = null;
+        if(CollectionUtil.isNotEmpty(sectionCodeList))
+        {
+            List<BridgeCache> collect = sectionCodeList.stream()
+                    .map(s -> RedisCacheConvertUtils.getCacheByKey(s, BridgeCache.class))
+                    // 过滤未取到的缓存
+                    .filter(d -> (null != d.getTotalNums()) && (null != d.getCompLastYear()) && (null !=d.getBridgeType()))
+                    .collect(Collectors.toList());
+            rtn = sumBridge(collect);
+        }
+
+        return rtn;
+    }
+
+    @Override
+    public TunnelInfoCache getTunnelCache(List<String> sectionCodeList) {
+        TunnelInfoCache rtn = null;
+        if(CollectionUtil.isNotEmpty(sectionCodeList))
+        {
+            List<TunnelInfoCache> collect = sectionCodeList.stream()
+                    .map(s -> RedisCacheConvertUtils.getCacheByKey(s, TunnelInfoCache.class))
+                    // 过滤未取到的缓存
+                    .filter(d -> (null != d.getTotalNums()) && (null != d.getCompLastYear()) && (null !=d.getTunnelType()))
+                    .collect(Collectors.toList());
+            rtn = sumTunnelInfo(collect);
+        }
+
+        return rtn;
+    }
+
+    /**
+     * 汇总路段数据
+     *
+     * @param caches 缓存实体集合
+     * @return 缓存实体
+     */
+    private BridgeCache sumBridge(List<BridgeCache> caches)
+    {
+        BridgeCache rtn = new BridgeCache();
+        long sumCompLastYear = 0L;
+        long sumTotalNums = 0L;
+        Map<String, String> total = new HashMap<>();
+        for (BridgeCache cach : caches) {
+            long compLastYear = Long.parseLong(cach.getCompLastYear());
+            long totalNums = Long.parseLong(cach.getTotalNums());
+            List<TypeDto> bridgeType = cach.getBridgeType();
+            Map<String, String> collect = bridgeType.stream().collect(Collectors.toMap(TypeDto::getTypeName, TypeDto::getNums));
+
+            sumCompLastYear += compLastYear;
+            sumTotalNums += totalNums;
+            sumMap(total, collect);
+        }
+        List<TypeDto> collect = total.entrySet().stream().map(e -> {
+            TypeDto typeDto = new TypeDto();
+            typeDto.setTypeName(e.getKey());
+            typeDto.setNums(e.getValue());
+            return typeDto;
+        }).collect(Collectors.toList());
+        rtn.setBridgeType(collect);
+        rtn.setCompLastYear(sumCompLastYear + "");
+        rtn.setTotalNums(sumTotalNums + "");
+        return rtn;
+    }
+
+    /**
+     * 汇总路段数据
+     *
+     * @param caches 缓存实体集合
+     * @return 缓存实体
+     */
+    private TunnelInfoCache sumTunnelInfo(List<TunnelInfoCache> caches)
+    {
+        TunnelInfoCache rtn = new TunnelInfoCache();
+        long sumCompLastYear = 0L;
+        long sumTotalNums = 0L;
+        Map<String, String> total = new HashMap<>();
+        for (TunnelInfoCache cach : caches) {
+            long compLastYear = Long.parseLong(cach.getCompLastYear());
+            long totalNums = Long.parseLong(cach.getTotalNums());
+            List<TypeDto> bridgeType = cach.getTunnelType();
+            Map<String, String> collect = bridgeType.stream().collect(Collectors.toMap(TypeDto::getTypeName, TypeDto::getNums));
+
+            sumCompLastYear += compLastYear;
+            sumTotalNums += totalNums;
+            sumMap(total, collect);
+        }
+        List<TypeDto> collect = total.entrySet().stream().map(e -> {
+            TypeDto typeDto = new TypeDto();
+            typeDto.setTypeName(e.getKey());
+            typeDto.setNums(e.getValue());
+            return typeDto;
+        }).collect(Collectors.toList());
+        rtn.setTunnelType(collect);
+        rtn.setCompLastYear(sumCompLastYear + "");
+        rtn.setTotalNums(sumTotalNums + "");
+        return rtn;
+    }
+
+    /**
+     * 计算分类汇总
+     * @param totalMap 合计map
+     * @param singleMap 单路段map
+     */
+    private void sumMap(Map<String, String> totalMap, Map<String, String> singleMap)
+    {
+        for (Map.Entry<String, String> entry : singleMap.entrySet()) {
+            String key = entry.getKey();
+            long val = Long.parseLong(entry.getValue());
+
+            if(totalMap.containsKey(key))
+            {
+                long ori = Long.parseLong(totalMap.get(key));
+                val += ori;
+            }
+            totalMap.put(key, String.valueOf(val));
+        }
+    }
+}

@@ -1,6 +1,8 @@
 package com.kingroad.brainui.pc.bigScreen.controller;
 
 import cn.hutool.core.collection.CollectionUtil;
+import com.kingroad.brainui.pc.bigScreen.service.IMaintainCloudService;
+import com.kingroad.brainui.pc.cacheEntity.basics.BridgeCache;
 import com.kingroad.brainui.pc.cacheEntity.basics.MaintainConstructionCache;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.MaintenanceTypeDetail;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -29,6 +32,9 @@ public class MaintainCloudController {
 
     @Autowired
     private PermissionService permissionService;
+
+    @Resource
+    private IMaintainCloudService maintainCloudService;
 
     @GetMapping("/construct")
     @ApiOperation("养护施工")
@@ -65,4 +71,24 @@ public class MaintainCloudController {
 
         return JsonResult.ok(result);
     }
+
+    @GetMapping("/getBridgeCache")
+    @ApiOperation("桥梁信息")
+    public JsonResult<BridgeCache> getBridgeCache()
+    {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
+        return JsonResult.ok(maintainCloudService.getBridgeCache(sectionCodeList));
+    }
+
+    @GetMapping("/getTunnelCache")
+    @ApiOperation("隧道信息")
+    public JsonResult<BridgeCache> getTunnelCache()
+    {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
+        return JsonResult.ok(maintainCloudService.getBridgeCache(sectionCodeList));
+    }
+
+
 }
