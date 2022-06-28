@@ -74,9 +74,9 @@ public class TollageController {
         JSONArray hourFlows = dailyCacheJson.getJSONArray("hourFlows");
         if(null != hourFlows){
             hourFlows.stream().forEach(hourFlow -> {
-                Integer todayDayTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(hourFlow)).getInteger("todayFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(hourFlow)).getInteger("todayFlow");
-                Integer yesterdayTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(hourFlow)).getInteger("lastDayFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(hourFlow)).getInteger("lastDayFlow");
-                Integer lastYearOfTodayByTime = JSONObject.parseObject(JSON.toJSONString(hourFlow)).getInteger("lastYearFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(hourFlow)).getInteger("lastYearFlow");
+                Integer todayDayTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(hourFlow)).getInteger("todayFlow");
+                Integer yesterdayTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(hourFlow)).getInteger("lastDayFlow");
+                Integer lastYearOfTodayByTime = JSONObject.parseObject(JSON.toJSONString(hourFlow)).getInteger("lastYearFlow");
                 String hour = JSONObject.parseObject(JSON.toJSONString(hourFlow)).getString("hour");
 
                 if (todayDayTollFlowByTime != 0 || hour.equals("00:00")){
