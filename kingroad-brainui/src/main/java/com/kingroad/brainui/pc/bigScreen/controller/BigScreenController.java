@@ -1,8 +1,14 @@
 package com.kingroad.brainui.pc.bigScreen.controller;
 
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.DateException;
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUnit;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.enums.HolidayEnum;
 import com.kingroad.brainui.pc.bigScreen.dto.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.*;
@@ -50,6 +56,7 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * @Author: jiaokunpeng
@@ -278,6 +285,58 @@ public class BigScreenController {
             }
         });
         return JsonResult.ok(resultList);
+    }
+
+    @GetMapping("/getRecentHoliday")
+    @ApiOperation("获取最近节假日类型")
+    public JsonResult<Map<String, String>> getRecentHoliday()
+    {
+        Map<String, String> rtn = new HashMap<>(2);
+        DateTime dateTime = DateUtil.beginOfDay(DateUtil.date());
+
+        JSONObject holidayJson = cacheUtil.getJsonByHash("CACHE_HOLIDAY");
+        if(CollectionUtil.isNotEmpty(holidayJson))
+        {
+            String year = String.valueOf(dateTime.year());
+            Set<Map.Entry<String, Object>> entries = holidayJson.entrySet();
+
+            Optional<Map> min = entries.stream().filter(s -> s.getKey().contains(year))
+                    .filter(s -> null != s.getValue() && s.getValue() instanceof Map)
+                    .map(v -> (Map) v.getValue())
+                    .filter(m -> null != m.get("holiday") && null != m.get("holidayName"))
+                    .min(Comparator.comparingLong(m -> {
+                        Long between = 365L;
+                        Object holiday = m.get("holiday");
+                        try {
+                            DateTime dateTime1 = DateUtil.parseDate(holiday.toString());
+                            between = DateUtil.between(dateTime, dateTime1, DateUnit.DAY);
+                        } catch (DateException ex) {
+                            log.error("假期缓存获取异常");
+                        }
+                        return between;
+                    }));
+            if(min.isPresent())
+            {
+                Map map = min.get();
+                Object hdObj = map.get("holidayName");
+                if(null != hdObj)
+                {
+                    String nameByCode = HolidayEnum.getCodeByName(hdObj.toString());
+                    if(null != nameByCode)
+                    {
+                        rtn.put("key", nameByCode);
+                        rtn.put("value", hdObj.toString());
+                    }
+                }
+            }
+
+        }else
+        {
+            rtn.put("key", HolidayEnum.NEWYEAR.getCode());
+            rtn.put("value", HolidayEnum.NEWYEAR.getName());
+        }
+
+        return JsonResult.ok(rtn);
     }
 
     private char[] cnArr = new char[]{'一', '二', '三', '四', '五', '六', '七', '八', '九'};
