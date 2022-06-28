@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import com.kingroad.brainui.pc.bigScreen.service.IMaintainCloudService;
 import com.kingroad.brainui.pc.cacheEntity.basics.BridgeCache;
 import com.kingroad.brainui.pc.cacheEntity.basics.MileageDto;
+import com.kingroad.brainui.pc.cacheEntity.basics.OrderStatisticsCache;
 import com.kingroad.brainui.pc.cacheEntity.basics.TunnelInfoCache;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.TypeDto;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
@@ -62,22 +63,16 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
                     .collect(Collectors.toList());
             rtn = sumTunnelInfo(collect);
         }
-
-        /*
-         * TODO testCode
-         */
-        TunnelInfoCache cacheByKey = RedisCacheConvertUtils.getCacheByKey("030000008", TunnelInfoCache.class);
-        TunnelInfoCache cacheByKey1 = RedisCacheConvertUtils.getCacheByKey("009430667", TunnelInfoCache.class);
-        TunnelInfoCache cacheByKey2 = RedisCacheConvertUtils.getCacheByKey("111111111111111111", TunnelInfoCache.class);
-        List<TunnelInfoCache> list = new ArrayList<>();
-        list.add(cacheByKey2);
-        list.add(cacheByKey1);
-        list.add(cacheByKey);
-        list = list.stream().filter(d -> (null != d.getTotalNums()) && (null != d.getCompLastYear()) && (null !=d.getTunnelType()))
-                .collect(Collectors.toList());
-        rtn = sumTunnelInfo(list);
-
         return rtn;
+    }
+
+    @Override
+    public List<OrderStatisticsCache> getOrderStatistics(String orgCode, String dateType) {
+
+        String dt = "statisticsBy" + dateType;
+        List<OrderStatisticsCache> caches = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCacheListByKey(dt, OrderStatisticsCache.class), "_" + orgCode);
+        return caches;
     }
 
     /**

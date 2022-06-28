@@ -5,10 +5,7 @@ import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.kingroad.brainui.pc.bigScreen.client.IMaintainCloudApi;
 import com.kingroad.brainui.pc.bigScreen.service.IMaintainCloudService;
-import com.kingroad.brainui.pc.cacheEntity.basics.BridgeCache;
-import com.kingroad.brainui.pc.cacheEntity.basics.MaintainConstructionCache;
-import com.kingroad.brainui.pc.cacheEntity.basics.MileageDto;
-import com.kingroad.brainui.pc.cacheEntity.basics.MaintainPlanCache;
+import com.kingroad.brainui.pc.cacheEntity.basics.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.MaintenanceTypeDetail;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
@@ -16,12 +13,10 @@ import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.*;
@@ -109,16 +104,16 @@ public class MaintainCloudController {
 
     @GetMapping("/getTunnelCache")
     @ApiOperation("隧道信息")
-    public JsonResult<BridgeCache> getTunnelCache()
+    public JsonResult<TunnelInfoCache> getTunnelCache()
     {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
-        return JsonResult.ok(maintainCloudService.getBridgeCache(sectionCodeList));
+        return JsonResult.ok(maintainCloudService.getTunnelCache(sectionCodeList));
     }
 
     @GetMapping("/getTunnelPop")
     @ApiOperation("获取隧道弹窗地址")
-    public JsonResult<String> getTunnelPop(@RequestParam String tunnelCode)
+    public JsonResult<String> getTunnelPop(@ApiParam(name = "tunnelCode", value = "隧道编码以G或S开头")@RequestParam String tunnelCode)
     {
         String url = null;
         if(StrUtil.isNotEmpty(tunnelCode))
@@ -144,4 +139,20 @@ public class MaintainCloudController {
     }
 
 
+    // 设备维修
+
+    /**
+     * 设备工单
+     *
+     * @param dateType Year-年、Month-月、Day-日
+     * @return json
+     */
+    @GetMapping("/getOrderStatistics/{dateType}")
+    @ApiOperation("设备工单统计")
+    public JsonResult<Object> getOrderStatistics(@ApiParam(name = "dateType", value = "Year:年,Month:月,Day:日")@PathVariable String dateType)
+    {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        maintainCloudService.getOrderStatistics(permissionInfo.getOrgCode(), dateType);
+        return JsonResult.ok();
+    }
 }
