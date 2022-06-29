@@ -116,6 +116,18 @@ public class VideoController {
 			streamType = 1;
 		}
 		String deviceId = dto.getDeviceId();
+		if(1 == streamType)
+		{
+			JSONObject json = cache.getJsonByHashCache(ElectromechanicalConstant.MONITOR_RESOURCE_CACHE, deviceId);
+			if(null != json)
+			{
+				Integer temp = json.getInteger("streamType");
+				if(null != temp)
+				{
+					streamType = temp;
+				}
+			}
+		}
 		VideoInfoDto videoInfoDto = new VideoInfoDto();
 		videoInfoDto.setDeviceId(deviceId);
 		videoInfoDto.setStreamType(streamType);
