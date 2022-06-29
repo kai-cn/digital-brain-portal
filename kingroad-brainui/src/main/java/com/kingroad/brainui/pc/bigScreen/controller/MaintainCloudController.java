@@ -92,6 +92,22 @@ public class MaintainCloudController {
         return JsonResult.ok(resultList);
     }
 
+    @GetMapping("/getDailyFundStatistical")
+    @ApiOperation("机电日常资金统计")
+    public JsonResult<DailyFundStatisticCache> getDailyFundStatistical(){
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
+        DailyFundStatisticCache result = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCache(DailyFundStatisticCache.class), "_" + orgCode);
+        result.getFundStatistical().sort((o1, o2) -> {
+            int i1 = Integer.parseInt(o1.getDateTime().split("-")[1]);
+            int i2 = Integer.parseInt(o2.getDateTime().split("-")[1]);
+            return i1-i2;
+        });
+        return JsonResult.ok(result);
+    }
+
     @GetMapping("/getMileageCache")
     @ApiOperation("管辖里程")
     public JsonResult<MileageDto> getMileageCache()
