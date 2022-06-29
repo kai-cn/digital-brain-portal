@@ -19,5 +19,5 @@ public class MaintenanceTypeDetail {
 
     @ApiModelProperty("数量")
     @RedisCacheField("nums")
-    private String nums;
+    private Integer nums;
 }

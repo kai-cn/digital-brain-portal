@@ -2,10 +2,8 @@ package com.kingroad.brainui.pc.bigScreen.service.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
 import com.kingroad.brainui.pc.bigScreen.service.IMaintainCloudService;
-import com.kingroad.brainui.pc.cacheEntity.basics.BridgeCache;
-import com.kingroad.brainui.pc.cacheEntity.basics.MileageDto;
-import com.kingroad.brainui.pc.cacheEntity.basics.OrderStatisticsCache;
-import com.kingroad.brainui.pc.cacheEntity.basics.TunnelInfoCache;
+import com.kingroad.brainui.pc.cacheEntity.basics.*;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.MaintenanceTypeDetail;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.TypeDto;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -73,6 +71,47 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
         List<OrderStatisticsCache> caches = RedisCacheConvertUtils.getCacheWithSuffix(() ->
                 RedisCacheConvertUtils.getCacheListByKey(dt, OrderStatisticsCache.class), "_" + orgCode);
         return caches;
+    }
+
+    @Override
+    public MaintainConstructionCache getConstructCache(List<String> sectionCodeList) {
+        MaintainConstructionCache result = new MaintainConstructionCache();
+
+        List<MaintainConstructionCache> list = new ArrayList<>();
+        Map<String, MaintainConstructionCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(MaintainConstructionCache.class);
+        sectionCodeList.forEach(sectionCode -> {
+            cacheToMap.forEach((k,v) -> {
+                if(k.equals(sectionCode)){
+                    MaintainConstructionCache dto = cacheToMap.get(k);
+                    list.add(dto);
+                }
+            });
+        });
+
+        if(CollectionUtil.isNotEmpty(list)){
+            Integer totalNums = list.stream().map(MaintainConstructionCache::getTotalNums).reduce(0, Integer::sum);
+
+            List<MaintenanceTypeDetail> typeList = new ArrayList<>();
+            list.forEach(e -> {
+                List<MaintenanceTypeDetail> maintenanceType = e.getMaintenanceType();
+                typeList.addAll(maintenanceType);
+            });
+            Map<String, List<MaintenanceTypeDetail>> collectMap = typeList.stream().collect(Collectors.groupingBy(MaintenanceTypeDetail::getTypeName));
+
+            List<MaintenanceTypeDetail> mtdList = new ArrayList<>();
+            collectMap.forEach((k,v) -> {
+                MaintenanceTypeDetail mtd = new MaintenanceTypeDetail();
+                mtd.setTypeName(k);
+                Integer reduce = v.stream().map(MaintenanceTypeDetail::getNums).reduce(0, Integer::sum);
+                mtd.setNums(reduce);
+                mtdList.add(mtd);
+            });
+
+            result.setTotalNums(totalNums);
+            result.setMaintenanceType(mtdList);
+        }
+
+        return result;
     }
 
     /**

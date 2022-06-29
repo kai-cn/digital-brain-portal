@@ -167,6 +167,15 @@ public interface ElectromechanicalConstantPC {
 	 */
 	String CACHE_FREQUENT_SECTION_COUNT = "CACHE_FREQUENT_SECTION_COUNT";
 
+	/**养护施工*/
+	String CACHE_MAINTAIN_CONSTRUCTION = "CACHE_MAINTAIN_CONSTRUCTION";
+
+	/**养护方案金额分布*/
+	String CACHE_MAINTAIN_PLAN = "CACHE_MAINTAIN_PLAN";
+
+	/**历史养护投入*/
+	String CACHE_MAINTAIN_INVESTMENT = "CACHE_MAINTAIN_INVESTMENT";
+
 	/**
 	 * cms jsession
 	 */

@@ -1,12 +1,14 @@
 package com.kingroad.brainui.pc.bigScreen.controller;
 
-import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.bigScreen.client.IMaintainCloudApi;
 import com.kingroad.brainui.pc.bigScreen.service.IMaintainCloudService;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.MaintenanceTypeDetail;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.InvestmentInfoDto;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.resultutils.JsonResult;
@@ -19,8 +21,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 @Slf4j
 @Api(tags = "大屏养护云")
@@ -31,49 +35,27 @@ public class MaintainCloudController {
     @Autowired
     private PermissionService permissionService;
 
+    @Autowired
+    private CacheUtil cacheUtil;
+
     @Resource
     private IMaintainCloudService maintainCloudService;
 
     @Resource
     private IMaintainCloudApi maintainCloudApi;
 
-    @GetMapping("/construct")
+    @GetMapping("/getConstruct")
     @ApiOperation("养护施工")
     public JsonResult<MaintainConstructionCache> getConstruct() {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
 
-        MaintainConstructionCache result = new MaintainConstructionCache();
-        List<MaintainConstructionCache> list = new ArrayList<>();
-        Map<String, MaintainConstructionCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(MaintainConstructionCache.class);
-        sectionCodeList.forEach(sectionCode -> {
-            cacheToMap.forEach((k,v) -> {
-                if(k.equals(sectionCode)){
-                    cacheToMap.remove(k);
-                    MaintainConstructionCache dto = cacheToMap.get(k);
-                    list.add(dto);
-                }
-            });
-        });
-
-        if(CollectionUtil.isNotEmpty(list)){
-            Integer totalNums = list.stream().map(MaintainConstructionCache::getTotalNums).reduce(0, Integer::sum);
-
-            List<MaintenanceTypeDetail> typeList = new ArrayList<>();
-            list.forEach(e -> {
-                List<MaintenanceTypeDetail> maintenanceType = e.getMaintenanceType();
-                typeList.addAll(maintenanceType);
-            });
-            Map<String, List<MaintenanceTypeDetail>> collectMap = typeList.stream().collect(Collectors.groupingBy(MaintenanceTypeDetail::getTypeName));
-
-            result.setTotalNums(totalNums);
-            result.setMaintenanceType(typeList);
-        }
+        MaintainConstructionCache result = maintainCloudService.getConstructCache(sectionCodeList);
 
         return JsonResult.ok(result);
     }
 
-    @GetMapping("/plan")
+    @GetMapping("/getPlan")
     @ApiOperation("养护方案金额分布")
     public JsonResult<MaintainPlanCache> getPlan() {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
@@ -83,6 +65,18 @@ public class MaintainCloudController {
                 RedisCacheConvertUtils.getCache(MaintainPlanCache.class), "_" + orgCode);
 
         return JsonResult.ok(result);
+    }
+
+    @GetMapping("/getInvestment")
+    @ApiOperation("历史养护投入")
+    public JsonResult<List<InvestmentInfoDto>> getInvestment(){
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
+        JSONArray cache = cacheUtil.getJsonArrByHashCache(ElectromechanicalConstantPC.CACHE_MAINTAIN_INVESTMENT, orgCode);
+        List<InvestmentInfoDto> investmentInfoDtos = cache.toJavaList(InvestmentInfoDto.class);
+
+        return JsonResult.ok(investmentInfoDtos);
     }
 
     @GetMapping("/getMileageCache")

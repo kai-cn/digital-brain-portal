@@ -1,9 +1,6 @@
 package com.kingroad.brainui.pc.bigScreen.service;
 
-import com.kingroad.brainui.pc.cacheEntity.basics.BridgeCache;
-import com.kingroad.brainui.pc.cacheEntity.basics.MileageDto;
-import com.kingroad.brainui.pc.cacheEntity.basics.OrderStatisticsCache;
-import com.kingroad.brainui.pc.cacheEntity.basics.TunnelInfoCache;
+import com.kingroad.brainui.pc.cacheEntity.basics.*;
 
 import java.util.List;
 
@@ -48,4 +45,12 @@ public interface IMaintainCloudService {
      * @return 工单统计缓存集合
      */
     List<OrderStatisticsCache> getOrderStatistics(String orgCode, String dateType);
+
+    /**
+     * 根据路段权限查询养护施工缓存
+     *
+     * @param sectionCodeList 路段列表
+     * @return 施工汇总信息
+     */
+    MaintainConstructionCache getConstructCache(List<String> sectionCodeList);
 }
