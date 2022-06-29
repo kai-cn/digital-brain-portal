@@ -176,6 +176,12 @@ public interface ElectromechanicalConstantPC {
 	/**历史养护投入*/
 	String CACHE_MAINTAIN_INVESTMENT = "CACHE_MAINTAIN_INVESTMENT";
 
+	/**日常资金统计*/
+	String CACHE_EQUIPMENT_FUND = "CACHE_EQUIPMENT_FUND";
+
+	/**专项统计*/
+	String CACHE_EQUIPMENT_SPECIAL = "CACHE_EQUIPMENT_SPECIAL";
+
 	/**
 	 * cms jsession
 	 */

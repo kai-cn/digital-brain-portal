@@ -9,6 +9,7 @@ import com.kingroad.brainui.pc.bigScreen.client.IMaintainCloudApi;
 import com.kingroad.brainui.pc.bigScreen.service.IMaintainCloudService;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.InvestmentInfoDto;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.SpecialDetailDto;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.resultutils.JsonResult;
@@ -77,6 +78,18 @@ public class MaintainCloudController {
         List<InvestmentInfoDto> investmentInfoDtos = cache.toJavaList(InvestmentInfoDto.class);
 
         return JsonResult.ok(investmentInfoDtos);
+    }
+
+    @GetMapping("/getSpecialStatistical")
+    @ApiOperation("机电专项统计")
+    public JsonResult<List<SpecialDetailDto>> getSpecialStatistical(){
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
+        EquipmentSpecialCache cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCache(EquipmentSpecialCache.class), "_" + orgCode);
+        List<SpecialDetailDto> resultList = cacheWithSuffix.getSpecialStatistical();
+        return JsonResult.ok(resultList);
     }
 
     @GetMapping("/getMileageCache")
