@@ -1,18 +1,19 @@
 package com.kingroad.brainui.pc.bigScreen.service.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.StrUtil;
 import com.kingroad.brainui.pc.bigScreen.service.IMaintainCloudService;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.MaintainSiteDetailDto;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.MaintainSiteTypeDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.MaintenanceTypeDetail;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.TypeDto;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 /**
@@ -112,6 +113,64 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
         }
 
         return result;
+    }
+
+    @Override
+    public MaintainCache getMaintainCache(String orgCode) {
+
+        MaintainCache cache = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCache(MaintainCache.class), "_" + orgCode);
+
+        if(null != cache)
+        {
+            List<MaintainSiteTypeDto> failureDetail = cache.getFailureDetail();
+
+            Map<String, List<MaintainSiteTypeDto>> typeMap = failureDetail.stream().collect(Collectors.groupingBy(MaintainSiteTypeDto::getTypeCode));
+
+            List<MaintainSiteDetailDto> collect = typeMap.keySet().stream().sorted().map(m -> {
+                List<MaintainSiteTypeDto> list = typeMap.get(m);
+                // 用于处理相同数量排名相同
+                AtomicInteger i = new AtomicInteger(1);
+                AtomicInteger lastRank = new AtomicInteger(1);
+                AtomicInteger lastNums = new AtomicInteger(-1);
+                list = list.stream()
+                        .sorted(Comparator.comparing(l -> Integer.parseInt(l.getFailures()), Comparator.reverseOrder()))
+                        .peek(l -> {
+                            String failures = l.getFailures();
+                            int temp = 0;
+                            if(StrUtil.isNotEmpty(failures))
+                            {
+                                temp = Integer.parseInt(failures);
+                            }
+
+                            if(lastNums.get() == -1)
+                            {
+                                lastNums.set(temp);
+                            }
+                            if(lastNums.get() == temp)
+                            {
+                                l.setRank(lastRank.get());
+                            }
+                            else
+                            {
+                                l.setRank(i.get());
+                                lastRank.set(i.get());
+                                lastNums.set(temp);
+                            }
+                            i.incrementAndGet();
+                        })
+                        .collect(Collectors.toList());
+                MaintainSiteTypeDto dto = list.get(0);
+                MaintainSiteDetailDto r = new MaintainSiteDetailDto();
+                r.setTypeCode(m);
+                r.setTypeName(dto.getTypeName());
+                r.setDetailList(list);
+                return r;
+            }).collect(Collectors.toList());
+            cache.setTypeList(collect);
+            cache.setFailureDetail(null);
+        }
+        return cache;
     }
 
     /**

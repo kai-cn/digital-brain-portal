@@ -53,4 +53,12 @@ public interface IMaintainCloudService {
      * @return 施工汇总信息
      */
     MaintainConstructionCache getConstructCache(List<String> sectionCodeList);
+
+    /**
+     * 根据管理中心权限获取对应维修统计缓存
+     *
+     * @param orgCode 管理中心
+     * @return 实体
+     */
+    MaintainCache getMaintainCache(String orgCode);
 }

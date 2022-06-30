@@ -161,11 +161,8 @@ public class MaintainCloudController {
         return JsonResult.ok(url);
     }
 
-
-    // 设备维修
-
     /**
-     * 设备工单
+     * 设备工单统计
      *
      * @param dateType Year-年、Month-月、Day-日
      * @return json
@@ -175,7 +172,21 @@ public class MaintainCloudController {
     public JsonResult<Object> getOrderStatistics(@ApiParam(name = "dateType", value = "Year:年,Month:月,Day:日")@PathVariable String dateType)
     {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        maintainCloudService.getOrderStatistics(permissionInfo.getOrgCode(), dateType);
-        return JsonResult.ok();
+        List<OrderStatisticsCache> orderStatistics = maintainCloudService.getOrderStatistics(permissionInfo.getOrgCode(), dateType);
+        return JsonResult.ok(orderStatistics);
+    }
+
+    /**
+     * 设备维修统计
+     *
+     * @return json
+     */
+    @GetMapping("/getEquipmentMaintain")
+    @ApiOperation("设备工单统计")
+    public JsonResult<Object> getEquipmentMaintain()
+    {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        MaintainCache maintainCache = maintainCloudService.getMaintainCache(permissionInfo.getOrgCode());
+        return JsonResult.ok(maintainCache);
     }
 }
