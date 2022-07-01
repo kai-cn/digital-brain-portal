@@ -89,6 +89,11 @@ public class MaintainCloudController {
         EquipmentSpecialCache cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() ->
                 RedisCacheConvertUtils.getCache(EquipmentSpecialCache.class), "_" + orgCode);
         List<SpecialDetailDto> resultList = cacheWithSuffix.getSpecialStatistical();
+        resultList.sort((o1,o2) -> {
+            int i1 = Integer.parseInt(o1.getYear());
+            int i2 = Integer.parseInt(o2.getYear());
+            return i1-i2;
+        });
         return JsonResult.ok(resultList);
     }
 
