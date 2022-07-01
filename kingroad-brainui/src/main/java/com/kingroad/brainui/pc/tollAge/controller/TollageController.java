@@ -79,7 +79,7 @@ public class TollageController {
                 Integer lastYearOfTodayByTime = JSONObject.parseObject(JSON.toJSONString(hourFlow)).getInteger("lastYearFlow");
                 String hour = JSONObject.parseObject(JSON.toJSONString(hourFlow)).getString("hour");
 
-                if (todayDayTollFlowByTime != 0 || hour.equals("00:00")){
+                if ((null!=todayDayTollFlowByTime && null!=hour) && (todayDayTollFlowByTime != 0 || hour.equals("00:00"))){
                     todayDayTollFlow.add(todayDayTollFlowByTime);
                 }
                 yesterdayTollFlow.add(yesterdayTollFlowByTime);
@@ -116,7 +116,11 @@ public class TollageController {
                 List<Integer> hour = new ArrayList<>();
                 if(CollectionUtil.isNotEmpty(list)){
                     hour = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getInteger("hour")).collect(Collectors.toList());
-                    selectedDayFlow = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getInteger("flow")).collect(Collectors.toList());
+                    List<Integer> selectedDayFlowTemp = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getInteger("flow")).collect(Collectors.toList());
+                    if(!hour.contains(0)){
+                        selectedDayFlow.add(0);
+                    }
+                    selectedDayFlow.addAll(selectedDayFlowTemp);
                 }
                 result.setSelectedDayTollFlow(selectedDayFlow);
             } catch (Exception e) {
@@ -492,7 +496,7 @@ public class TollageController {
     }
 
     public String getCompare(Integer now, Integer last){
-        if (last == 0 || now == 0){
+        if (null==last || null==now || last == 0 || now == 0){
             return "-";
         }else {
             BigDecimal bigDecimal = new BigDecimal((now - last)*100).divide(new BigDecimal(last),2,BigDecimal.ROUND_HALF_UP);
