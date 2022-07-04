@@ -20,8 +20,4 @@ public class PlanTypeDto {
     @ApiModelProperty("金额（单位万元）")
     @RedisCacheField("amount")
     private String amount;
-
-    @ApiModelProperty("占比（小数）")
-    @RedisCacheField("proportion")
-    private String proportion;
 }

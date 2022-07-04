@@ -2,9 +2,7 @@ package com.kingroad.brainui.pc.bigScreen.controller;
 
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONArray;
 import com.kingroad.brainui.commons.CacheUtil;
-import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.bigScreen.client.IMaintainCloudApi;
 import com.kingroad.brainui.pc.bigScreen.service.IMaintainCloudService;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
@@ -22,10 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.*;
 
 @Slf4j
 @Api(tags = "大屏养护云")
@@ -74,10 +69,11 @@ public class MaintainCloudController {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
 
-        JSONArray cache = cacheUtil.getJsonArrByHashCache(ElectromechanicalConstantPC.CACHE_MAINTAIN_INVESTMENT, orgCode);
-        List<InvestmentInfoDto> investmentInfoDtos = cache.toJavaList(InvestmentInfoDto.class);
+        Map<String, List<InvestmentInfoDto>> cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCacheListToMap(InvestmentInfoDto.class), "_" + orgCode);
+        List<InvestmentInfoDto> resultList = cacheWithSuffix.get(orgCode);
+        resultList.sort((Comparator.comparingInt(InvestmentInfoDto::getYear)));
 
-        return JsonResult.ok(investmentInfoDtos);
+        return JsonResult.ok(resultList);
     }
 
     @GetMapping("/getSpecialStatistical")
