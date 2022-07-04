@@ -187,7 +187,7 @@ public class MaintainCloudController {
      * @return json
      */
     @GetMapping("/getEquipmentMaintain")
-    @ApiOperation("设备工单统计")
+    @ApiOperation("设备维修统计")
     public JsonResult<Object> getEquipmentMaintain()
     {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
