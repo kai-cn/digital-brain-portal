@@ -71,7 +71,9 @@ public class MaintainCloudController {
 
         Map<String, List<InvestmentInfoDto>> cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCacheListToMap(InvestmentInfoDto.class), "_" + orgCode);
         List<InvestmentInfoDto> resultList = cacheWithSuffix.get(orgCode);
-        resultList.sort((Comparator.comparingInt(InvestmentInfoDto::getYear)));
+        resultList.sort(((o1, o2) -> {
+            return Integer.parseInt(o1.getYear()) - Integer.parseInt(o2.getYear());
+        }));
 
         return JsonResult.ok(resultList);
     }

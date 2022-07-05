@@ -13,7 +13,7 @@ public class InvestmentInfoDto {
 
     @ApiModelProperty("投入年份")
     @RedisCacheField(value = "year")
-    private Integer year;
+    private String year;
 
     @ApiModelProperty("金额（单位万元）")
     @RedisCacheField(value = "amount")
