@@ -71,9 +71,7 @@ public class MaintainCloudController {
 
         Map<String, List<InvestmentInfoDto>> cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCacheListToMap(InvestmentInfoDto.class), "_" + orgCode);
         List<InvestmentInfoDto> resultList = cacheWithSuffix.get(orgCode);
-        resultList.sort(((o1, o2) -> {
-            return Integer.parseInt(o1.getYear()) - Integer.parseInt(o2.getYear());
-        }));
+        resultList.sort((Comparator.comparingInt(o -> Integer.parseInt(o.getYear()))));
 
         return JsonResult.ok(resultList);
     }
@@ -87,11 +85,7 @@ public class MaintainCloudController {
         EquipmentSpecialCache cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() ->
                 RedisCacheConvertUtils.getCache(EquipmentSpecialCache.class), "_" + orgCode);
         List<SpecialDetailDto> resultList = cacheWithSuffix.getSpecialStatistical();
-        resultList.sort((o1,o2) -> {
-            int i1 = Integer.parseInt(o1.getYear());
-            int i2 = Integer.parseInt(o2.getYear());
-            return i1-i2;
-        });
+        resultList.sort((Comparator.comparingInt(o -> Integer.parseInt(o.getYear()))));
         return JsonResult.ok(resultList);
     }
 
@@ -103,11 +97,7 @@ public class MaintainCloudController {
 
         DailyFundStatisticCache result = RedisCacheConvertUtils.getCacheWithSuffix(() ->
                 RedisCacheConvertUtils.getCache(DailyFundStatisticCache.class), "_" + orgCode);
-        result.getFundStatistical().sort((o1, o2) -> {
-            int i1 = Integer.parseInt(o1.getDateTime().split("-")[1]);
-            int i2 = Integer.parseInt(o2.getDateTime().split("-")[1]);
-            return i1-i2;
-        });
+        result.getFundStatistical().sort(Comparator.comparingInt(o -> Integer.parseInt(o.getDateTime().split("-")[1])));
         return JsonResult.ok(result);
     }
 
