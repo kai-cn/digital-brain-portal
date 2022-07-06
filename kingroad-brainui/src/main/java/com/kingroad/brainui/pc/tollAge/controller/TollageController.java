@@ -126,7 +126,7 @@ public class TollageController {
                 result.setSelectedDayTollFlow(selectedDayFlow);
             } catch (ForestRuntimeException e) {
                 log.error("日出入口流量数据请求失败！", e);
-                return JsonResult.error(e.getMessage());
+                return JsonResult.error("日出入口流量数据请求超时!");
             }
         }
 
