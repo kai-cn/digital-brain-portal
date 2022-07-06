@@ -7,6 +7,7 @@ import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.dtflys.forest.exceptions.ForestRuntimeException;
 import com.google.common.collect.Lists;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
@@ -123,7 +124,7 @@ public class TollageController {
                     selectedDayFlow.addAll(selectedDayFlowTemp);
                 }
                 result.setSelectedDayTollFlow(selectedDayFlow);
-            } catch (Exception e) {
+            } catch (ForestRuntimeException e) {
                 log.error("日出入口流量数据请求失败！", e);
                 return JsonResult.error(e.getMessage());
             }
