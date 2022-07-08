@@ -97,7 +97,7 @@ public class MaintainCloudController {
 
         DailyFundStatisticCache result = RedisCacheConvertUtils.getCacheWithSuffix(() ->
                 RedisCacheConvertUtils.getCache(DailyFundStatisticCache.class), "_" + orgCode);
-        result.getFundStatistical().sort(Comparator.comparingInt(o -> Integer.parseInt(o.getDateTime().split("-")[1])));
+        result.getFundStatistical().sort(Comparator.comparingInt(o -> Integer.parseInt(o.getDateTime().replace("月", ""))));
         return JsonResult.ok(result);
     }
 
