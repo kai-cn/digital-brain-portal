@@ -17,6 +17,7 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -39,6 +40,9 @@ public class MaintainCloudController {
 
     @Resource
     private IMaintainCloudApi maintainCloudApi;
+
+    @Resource
+    private Environment env;
 
     @GetMapping("/getConstruct")
     @ApiOperation("养护施工")
@@ -148,6 +152,18 @@ public class MaintainCloudController {
                 if(null != respondBody)
                 {
                     url = respondBody.toString();
+                    /*
+                     * 测试环境临时替换
+                     */
+                    if(StrUtil.isNotEmpty(url))
+                    {
+                        String tRepBf = env.getProperty("tunnel.replace.bf");
+                        String tRepAf = env.getProperty("tunnel.replace.af");
+                        if(StrUtil.isNotEmpty(tRepBf) && StrUtil.isNotEmpty(tRepAf) && url.contains(tRepBf))
+                        {
+                            url = url.replace(tRepBf, tRepAf);
+                        }
+                    }
                 }
             }
         }

@@ -90,6 +90,9 @@ forest:
 tunnel:
   flag: true
   url: http://localhost:22333
+  replace:
+    bf: 36.103.100.53:8070
+    af: 172.30.4.201:8070
 
 cross-monitor:
   secret-key: 3e382a53f994acb4dccaddc41f7d78a0

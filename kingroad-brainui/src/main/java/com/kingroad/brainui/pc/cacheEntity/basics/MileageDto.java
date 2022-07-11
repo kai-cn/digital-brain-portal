@@ -24,9 +24,13 @@ import java.util.List;
 @Setter
 public class MileageDto {
 
-    @ApiModelProperty("总里程（单位km）")
+    @ApiModelProperty("集团管辖总里程（单位km）")
     @RedisCacheField("totalMileage")
     private String totalMileage;
+
+    @ApiModelProperty("江西总里程（单位km）")
+    @RedisCacheField("totalMileageJX")
+    private String totalMileageJX;
 
     @ApiModelProperty("省占比（小数）")
     @RedisCacheField("proportion")
