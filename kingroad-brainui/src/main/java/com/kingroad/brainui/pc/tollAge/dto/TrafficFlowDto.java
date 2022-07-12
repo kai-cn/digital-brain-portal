@@ -22,6 +22,9 @@ public class TrafficFlowDto {
     @ApiModelProperty("总差幅")
     private String zcf;
 
+    @ApiModelProperty("统计日期")
+    private List<String> statisticsDate;
+
     @ApiModelProperty("省界名/收费站名")
     private List<String> crossName;
 
@@ -36,4 +39,10 @@ public class TrafficFlowDto {
 
     @ApiModelProperty("差幅")
     private List<String> cf;
+
+    @ApiModelProperty("总流量-正差幅")
+    private List<String> positiveRange;
+
+    @ApiModelProperty("总流量-负差幅")
+    private List<String> negativeRange;
 }

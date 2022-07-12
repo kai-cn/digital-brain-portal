@@ -397,17 +397,28 @@ public class TollageController {
             if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
             JSONObject obj = resource.getJSONObject("obj");
             JSONArray list = obj.getJSONArray("list");
+            List<String> statisticsDate = new ArrayList<>();
             List<String> crossName = new ArrayList<>();
             List<String> zps = new ArrayList<>();
             List<String> lss = new ArrayList<>();
             List<String> ce = new ArrayList<>();
             List<String> cf = new ArrayList<>();
+            List<String> positiveRange = new ArrayList<>();
+            List<String> negativeRange = new ArrayList<>();
             if(CollectionUtil.isNotEmpty(list)){
-                crossName = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("crossName")).limit(10).collect(Collectors.toList());
-                zps = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("zps")).limit(10).collect(Collectors.toList());
-                lss = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("lss")).limit(10).collect(Collectors.toList());
-                ce = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("ce")).limit(10).collect(Collectors.toList());
-                cf = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("cf")).limit(10).collect(Collectors.toList());
+                if("all".equals(dto.getOrderBy())){ //总流量
+                    statisticsDate = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("statisticsDate")).collect(Collectors.toList());
+                    positiveRange = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getBigDecimal("cf").compareTo(new BigDecimal("0.00")) < 0 ? null:JSONObject.parseObject(String.valueOf(item)).getString("cf")).collect(Collectors.toList());
+                    negativeRange = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getBigDecimal("cf").compareTo(new BigDecimal("0.00")) > 0 ? null:JSONObject.parseObject(String.valueOf(item)).getString("cf")).collect(Collectors.toList());
+                    zps = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("zps")).collect(Collectors.toList());
+                    lss = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("lss")).collect(Collectors.toList());
+                }else{
+                    crossName = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("crossName")).limit(10).collect(Collectors.toList());
+                    ce = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("ce")).limit(10).collect(Collectors.toList());
+                    cf = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("cf")).limit(10).collect(Collectors.toList());
+                    zps = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("zps")).limit(10).collect(Collectors.toList());
+                    lss = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("lss")).limit(10).collect(Collectors.toList());
+                }
             }
 
             trafficFlowDto.setLwsfCount(obj.getString("lwsfCount"));
@@ -415,6 +426,9 @@ public class TollageController {
             trafficFlowDto.setZce(obj.getString("zce"));
             trafficFlowDto.setZcf(obj.getString("zcf"));
             trafficFlowDto.setCrossName(crossName);
+            trafficFlowDto.setStatisticsDate(statisticsDate);
+            trafficFlowDto.setPositiveRange(positiveRange);
+            trafficFlowDto.setNegativeRange(negativeRange);
             trafficFlowDto.setZps(zps);
             trafficFlowDto.setLss(lss);
             trafficFlowDto.setCe(ce);
