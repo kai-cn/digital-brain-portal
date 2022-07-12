@@ -463,8 +463,11 @@ public class DispatchController {
                     disPatchService.handleDetails(rtn);
                 }
             }
+            return JsonResult.ok(rtn);
+        }else
+        {
+            return JsonResult.error("救援工单缓存已失效！");
         }
-        return JsonResult.ok(rtn);
     }
 
     /**
