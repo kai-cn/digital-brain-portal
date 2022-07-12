@@ -27,7 +27,6 @@ import com.kingroad.brainui.pc.monitor.service.MonitorService;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenConstructDto;
-import com.kingroad.brainui.pc.cacheEntity.basics.CacheEquipmentInfo;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenInvestmentDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenOnlineDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaPopupVehicleDto;
@@ -55,8 +54,8 @@ import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 /**
  * @Author: jiaokunpeng
@@ -442,6 +441,7 @@ public class BigScreenController {
         if(StringUtils.isEmpty(startCode) || StringUtils.isEmpty(endCode)){
             return JsonResult.error("起始门架编码和终点门架编码不能为空");
         }
+        AtomicBoolean flag = new AtomicBoolean(false);
         GantryRangeSpeedDto result = new GantryRangeSpeedDto();
         String gantryCode = startCode.concat("_").concat(endCode);
         Map<String, CacheGantryRangeSpeed> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheGantryRangeSpeed.class);
@@ -470,10 +470,15 @@ public class BigScreenController {
                     i++;
                 }
                 ReflectBeanUtil.copy(cacheGantryRangeSpeed,result);
+                flag.set(true);
                 result.setPoints(pathList);
             }
         });
-        return JsonResult.ok(result);
+        if(flag.get()){
+            return JsonResult.ok(result);
+        }else{
+            return JsonResult.error("实时路况缓存失效");
+        }
     }
 
     @GetMapping("/getPersonnelOnDuty")
