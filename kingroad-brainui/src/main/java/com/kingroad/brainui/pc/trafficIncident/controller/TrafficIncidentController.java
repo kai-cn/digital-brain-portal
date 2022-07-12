@@ -40,7 +40,11 @@ public class TrafficIncidentController {
     @GetMapping("getTrafficIncident")
     @ApiOperation("单个智慧检测交通事件")
     public JsonResult<TrafficIncidentInfoDto> getTrafficIncident(@Validated TrafficIncidentParam param){
-        return JsonResult.ok(this.service.getTrafficIncident(param));
+        TrafficIncidentInfoDto trafficIncident = this.service.getTrafficIncident(param);
+        if(trafficIncident == null){
+            return JsonResult.error("交通事件缓存已失效");
+        }
+        return JsonResult.ok(trafficIncident);
     }
 
     @GetMapping("getAccidentEventStatics")

@@ -61,7 +61,7 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
 
         String alarmId = param.getAlarmId();
         String type = param.getType();
-        TrafficIncidentInfoDto trafficIncidentInfoDto = new TrafficIncidentInfoDto();
+        TrafficIncidentInfoDto trafficIncidentInfoDto = null;
 
         if(TrafficIncidentEnum.ACCIDENT_EVENT.getType().equals(type) ||
                 TrafficIncidentEnum.RESCUE_CAR.getType().equals(type)){
