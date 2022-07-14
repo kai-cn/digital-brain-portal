@@ -141,16 +141,16 @@ public class DisPatchServiceImpl implements IDisPatchService {
                     /*
                      * 获取车载监控的地址
                      */
-                    String jsession = getSession();
-                    String deviceId = deviceId(cp);
-                    if (StrUtil.isNotEmpty(deviceId) && StrUtil.isNotEmpty(jsession)) {
-                        String videoMu = cmsVideoUrl + "/hls/1_" + deviceId + "_#ch_1.m3u8?JSESSIONID=" + jsession;
-                        ArrayList<String> list1 = new ArrayList<>();
-                        for (int i = 0; i < 4; i++) {
-                            list1.add(videoMu.replace("#ch", String.valueOf(i)));
-                        }
-                        rtn.setVideoUrl(list1);
-                    }
+//                    String jsession = getSession();
+//                    String deviceId = deviceId(cp);
+//                    if (StrUtil.isNotEmpty(deviceId) && StrUtil.isNotEmpty(jsession)) {
+//                        String videoMu = cmsVideoUrl + "/hls/1_" + deviceId + "_#ch_1.m3u8?JSESSIONID=" + jsession;
+//                        ArrayList<String> list1 = new ArrayList<>();
+//                        for (int i = 0; i < 4; i++) {
+//                            list1.add(videoMu.replace("#ch", String.valueOf(i)));
+//                        }
+//                        rtn.setVideoUrl(list1);
+//                    }
                 } catch (Exception e)
                 {
                     log.error("获取车机系统车载监控的地址异常！", e);
@@ -345,17 +345,17 @@ public class DisPatchServiceImpl implements IDisPatchService {
     private String loginCms() {
         String session = null;
         try {
-            String login = cmsApi.login(account, password);
-            JSONObject jsonObject = handlerCmsResult(login);
-            if (null != jsonObject) {
-                String jsession = jsonObject.getString("jsession");
-                if (StrUtil.isNotEmpty(jsession)) {
-                    redisUtil.del(ElectromechanicalConstantPC.CMS_JSESSION);
-                    long expireTime = 3600;
-                    redisUtil.set(ElectromechanicalConstantPC.CMS_JSESSION, jsession, expireTime);
-                    session = jsession;
-                }
-            }
+//            String login = cmsApi.login(account, password);
+//            JSONObject jsonObject = handlerCmsResult(login);
+//            if (null != jsonObject) {
+//                String jsession = jsonObject.getString("jsession");
+//                if (StrUtil.isNotEmpty(jsession)) {
+//                    redisUtil.del(ElectromechanicalConstantPC.CMS_JSESSION);
+//                    long expireTime = 3600;
+//                    redisUtil.set(ElectromechanicalConstantPC.CMS_JSESSION, jsession, expireTime);
+//                    session = jsession;
+//                }
+//            }
         } catch (Exception e)
         {
             log.error("车机系统登录异常！", e);
