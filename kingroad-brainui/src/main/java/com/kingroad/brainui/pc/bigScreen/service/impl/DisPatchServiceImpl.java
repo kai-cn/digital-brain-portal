@@ -343,17 +343,22 @@ public class DisPatchServiceImpl implements IDisPatchService {
      * @return jsession
      */
     private String loginCms() {
-        String login = cmsApi.login(account, password);
-        JSONObject jsonObject = handlerCmsResult(login);
         String session = null;
-        if (null != jsonObject) {
-            String jsession = jsonObject.getString("jsession");
-            if (StrUtil.isNotEmpty(jsession)) {
-                redisUtil.del(ElectromechanicalConstantPC.CMS_JSESSION);
-                long expireTime = 3600;
-                redisUtil.set(ElectromechanicalConstantPC.CMS_JSESSION, jsession, expireTime);
-                session = jsession;
+        try {
+            String login = cmsApi.login(account, password);
+            JSONObject jsonObject = handlerCmsResult(login);
+            if (null != jsonObject) {
+                String jsession = jsonObject.getString("jsession");
+                if (StrUtil.isNotEmpty(jsession)) {
+                    redisUtil.del(ElectromechanicalConstantPC.CMS_JSESSION);
+                    long expireTime = 3600;
+                    redisUtil.set(ElectromechanicalConstantPC.CMS_JSESSION, jsession, expireTime);
+                    session = jsession;
+                }
             }
+        } catch (Exception e)
+        {
+            log.error("车机系统登录异常！", e);
         }
         return session;
     }
