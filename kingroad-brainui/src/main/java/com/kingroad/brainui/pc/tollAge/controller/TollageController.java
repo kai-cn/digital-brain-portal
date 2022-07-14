@@ -412,6 +412,24 @@ public class TollageController {
                     negativeRange = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getBigDecimal("cf").compareTo(new BigDecimal("0.00")) > 0 ? null:JSONObject.parseObject(String.valueOf(item)).getString("cf")).collect(Collectors.toList());
                     zps = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("zps")).collect(Collectors.toList());
                     lss = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("lss")).collect(Collectors.toList());
+
+                    //获取区间日期
+                    DateTime start = DateUtil.parseDate(startTime);
+                    DateTime end = DateUtil.parseDate(endTime);
+                    List<String> dateList = new ArrayList<>();
+                    dateList.add(startTime);
+                    while (start.compareTo(end) < 0){
+                        start = DateUtil.offsetDay(start, 1);
+                        dateList.add(DateUtil.formatDate(start));
+                    }
+                    //判断结束时间当天是否有数据
+                    if(statisticsDate.size()!=dateList.size()){
+                        statisticsDate = dateList;
+                        positiveRange.add("0.00");
+                        negativeRange.add("0.00");
+                        zps.add("0");
+                        lss.add("0");
+                    }
                 }else{
                     crossName = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("crossName")).limit(10).collect(Collectors.toList());
                     ce = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("ce")).limit(10).collect(Collectors.toList());
