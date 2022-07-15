@@ -397,6 +397,7 @@ public class TollageController {
             if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
             JSONObject obj = resource.getJSONObject("obj");
             JSONArray list = obj.getJSONArray("list");
+
             List<String> statisticsDate = new ArrayList<>();
             List<String> crossName = new ArrayList<>();
             List<String> zps = new ArrayList<>();
@@ -407,12 +408,12 @@ public class TollageController {
             List<String> negativeRange = new ArrayList<>();
             if(CollectionUtil.isNotEmpty(list)){
                 if("all".equals(dto.getOrderBy())){ //总流量
-                    statisticsDate = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("statisticsDate")).collect(Collectors.toList());
-                    positiveRange = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getBigDecimal("cf").compareTo(new BigDecimal("0.00")) < 0 ? null:JSONObject.parseObject(String.valueOf(item)).getString("cf")).collect(Collectors.toList());
-                    negativeRange = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getBigDecimal("cf").compareTo(new BigDecimal("0.00")) > 0 ? null:JSONObject.parseObject(String.valueOf(item)).getString("cf")).collect(Collectors.toList());
-                    zps = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("zps")).collect(Collectors.toList());
-                    lss = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("lss")).collect(Collectors.toList());
-
+                    Map<String, JSONObject> map = new LinkedHashMap<>();
+                    for (int i = 0; i < list.size(); i++) {
+                        JSONObject jsonObject = list.getJSONObject(i);
+                        String date = jsonObject.getString("statisticsDate");
+                        map.put(date, jsonObject);
+                    }
                     //获取区间日期
                     DateTime start = DateUtil.parseDate(startTime);
                     DateTime end = DateUtil.parseDate(endTime);
@@ -422,14 +423,24 @@ public class TollageController {
                         start = DateUtil.offsetDay(start, 1);
                         dateList.add(DateUtil.formatDate(start));
                     }
-                    //判断结束时间当天是否有数据
-                    if(statisticsDate.size()!=dateList.size()){
-                        statisticsDate = dateList;
-                        positiveRange.add(null);
-                        negativeRange.add(null);
-                        zps.add("");
-                        lss.add("");
+                    //判断选定日期是否缺失数据
+                    for (int i = 0; i < dateList.size(); i++) {
+                        JSONObject jsonObject = map.get(dateList.get(i));
+                        if(jsonObject != null){
+                            BigDecimal cf1 = jsonObject.getBigDecimal("cf");
+                            cf1 = cf1==null ? BigDecimal.ZERO : cf1;
+                            positiveRange.add(cf1.compareTo(BigDecimal.ZERO) < 0 ? null : cf1.toString());
+                            negativeRange.add(cf1.compareTo(BigDecimal.ZERO) > 0 ? null : cf1.toString());
+                            zps.add(jsonObject.getString("zps")==null ? "":jsonObject.getString("zps"));
+                            lss.add(jsonObject.getString("lss")==null ? "":jsonObject.getString("lss"));
+                        }else{
+                            positiveRange.add(null);
+                            negativeRange.add(null);
+                            zps.add("");
+                            lss.add("");
+                        }
                     }
+                    statisticsDate = dateList;
                 }else{
                     crossName = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("crossName")).limit(10).collect(Collectors.toList());
                     ce = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("ce")).limit(10).collect(Collectors.toList());
