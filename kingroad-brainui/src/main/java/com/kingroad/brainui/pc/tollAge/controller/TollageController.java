@@ -425,10 +425,10 @@ public class TollageController {
                     //判断结束时间当天是否有数据
                     if(statisticsDate.size()!=dateList.size()){
                         statisticsDate = dateList;
-                        positiveRange.add("0.00");
-                        negativeRange.add("0.00");
-                        zps.add("0");
-                        lss.add("0");
+                        positiveRange.add(null);
+                        negativeRange.add(null);
+                        zps.add("");
+                        lss.add("");
                     }
                 }else{
                     crossName = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("crossName")).limit(10).collect(Collectors.toList());
