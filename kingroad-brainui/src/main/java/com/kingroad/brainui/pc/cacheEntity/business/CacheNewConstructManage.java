@@ -23,7 +23,15 @@ public class CacheNewConstructManage {
     @RedisCacheField(value = "underConstructCount", type = RedisCacheFieldTypeEnum.OBJECT)
     private UnderConstructCountDto underConstructCount;
 
+    @ApiModelProperty("拟建项目数")
+    @RedisCacheField(value = "proposeConstructCount", type = RedisCacheFieldTypeEnum.OBJECT)
+    private UnderConstructCountDto proposeConstructCount;
+
     @ApiModelProperty("在建项目里程数")
     @RedisCacheField(value = "underConstructMileage", type = RedisCacheFieldTypeEnum.OBJECT)
     private UnderConstructMileageDto underConstructMileage;
+
+    @ApiModelProperty("总里程数")
+    @RedisCacheField("totalMileage")
+    private String totalMileage;
 }
