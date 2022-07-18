@@ -8,6 +8,7 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.enums.HolidayEnum;
 import com.kingroad.brainui.pc.bigScreen.dto.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
@@ -20,6 +21,7 @@ import com.kingroad.brainui.pc.cacheEntity.business.inside.MainStatisticsDto;
 import com.kingroad.brainui.pc.cacheEntity.section.SectionYdStatistic;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheScreenAllCarFlow;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollYDStatistic;
+import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
 import com.kingroad.brainui.pc.maintain.dto.*;
 import com.kingroad.brainui.pc.maintain.service.MaintainService;
 import com.kingroad.brainui.pc.monitor.dto.MonitorOnlineDto;
@@ -399,8 +401,24 @@ public class BigScreenController {
     @GetMapping("/getCurrentCarFlowData")
     @ApiOperation("实时路况(当日出、入口车流量)")
     public JsonResult<CacheCarFlow> getCurrentCarFlowData(){
-        CacheCarFlow cache = RedisCacheConvertUtils.getCache(CacheCarFlow.class);
-        return JsonResult.ok(cache);
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String[] split = permissionInfo.getSectionCode().split(",");
+        BigDecimal inCarFlow = BigDecimal.ZERO;
+        BigDecimal outCarFlow = BigDecimal.ZERO;
+        String yearMonthDay = DateUtil.format(new Date(), ServiceAreaConstant.YYYY_MM_DD);
+
+        for (String code : split) {
+            JSONObject flowJson = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_CAR_FLOW + yearMonthDay + ":" + ElectromechanicalConstant.CACHE_CAR_FLOW + "_" + code + "_" + yearMonthDay);
+            if(null != flowJson && !flowJson.isEmpty()){
+                inCarFlow = inCarFlow.add(Optional.ofNullable(flowJson.getBigDecimal("in_car_flow")).orElse(BigDecimal.ZERO));
+                outCarFlow = outCarFlow.add(Optional.ofNullable(flowJson.getBigDecimal("out_car_flow")).orElse(BigDecimal.ZERO));
+            }
+        }
+        CacheCarFlow result = new CacheCarFlow();
+        result.setInCarFlow(Integer.parseInt(inCarFlow.toString()));
+        result.setOutCarFlow(Integer.parseInt(outCarFlow.toString()));
+
+        return JsonResult.ok(result);
     }
 
     @GetMapping("/getCurrentCarFlowSectionData")
