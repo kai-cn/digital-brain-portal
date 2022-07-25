@@ -12,7 +12,8 @@ import com.dtflys.forest.annotation.Query;
         baseURL = "#{rescue.cms.url}",
         // 默认请求头
         headers = {
-                "Accept:text/plain"
+                "Accept: text/plain",
+                "Connection: close"
         }
 )
 public interface ICmsApi {

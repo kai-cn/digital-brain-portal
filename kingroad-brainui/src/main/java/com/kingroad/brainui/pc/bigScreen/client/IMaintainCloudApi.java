@@ -1,6 +1,7 @@
 package com.kingroad.brainui.pc.bigScreen.client;
 
 import com.dtflys.forest.annotation.Body;
+import com.dtflys.forest.annotation.Headers;
 import com.dtflys.forest.annotation.Post;
 
 import java.util.Map;
@@ -19,6 +20,7 @@ public interface IMaintainCloudApi {
      * @param body 参数json
      * @return 响应json
      */
+    @Headers({ "Connection:close"})
     @Post(url = "#{maintain.tunnelPopUrl}", contentType = "application/json", dataType = "json", timeout = 30000)
     Map<String, Object> getTunnelPopUrl(@Body String body);
 
