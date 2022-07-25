@@ -300,22 +300,25 @@ public class BigScreenController {
         {
             String year = String.valueOf(dateTime.year());
             Set<Map.Entry<String, Object>> entries = holidayJson.entrySet();
+            Optional<Map> min = null;
+            try {
+                min = entries.stream().filter(s -> s.getKey().contains(year))
+                        .filter(s -> null != s.getValue() && s.getValue() instanceof Map)
+                        .map(v -> (Map) v.getValue())
+                        .filter(m -> null != m.get("holiday") && null != m.get("holidayName"))
+                        .filter(m -> DateUtil.parseDate(m.get("holiday").toString()).compareTo(dateTime) < 0)
+                        .min(Comparator.comparingLong(m -> {
+                            Long between = 365L;
+                            Object holiday = m.get("holiday");
 
-            Optional<Map> min = entries.stream().filter(s -> s.getKey().contains(year))
-                    .filter(s -> null != s.getValue() && s.getValue() instanceof Map)
-                    .map(v -> (Map) v.getValue())
-                    .filter(m -> null != m.get("holiday") && null != m.get("holidayName"))
-                    .min(Comparator.comparingLong(m -> {
-                        Long between = 365L;
-                        Object holiday = m.get("holiday");
-                        try {
                             DateTime dateTime1 = DateUtil.parseDate(holiday.toString());
                             between = DateUtil.between(dateTime, dateTime1, DateUnit.DAY);
-                        } catch (DateException ex) {
-                            log.error("假期缓存获取异常");
-                        }
-                        return between;
-                    }));
+
+                            return between;
+                        }));
+            } catch (DateException ex) {
+                log.error("假期缓存获取异常");
+            }
             if(min.isPresent())
             {
                 Map map = min.get();
