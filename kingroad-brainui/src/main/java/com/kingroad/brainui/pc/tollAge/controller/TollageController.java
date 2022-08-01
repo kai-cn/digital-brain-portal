@@ -406,6 +406,17 @@ public class TollageController {
             List<String> cf = new ArrayList<>();
             List<String> positiveRange = new ArrayList<>();
             List<String> negativeRange = new ArrayList<>();
+            //获取区间日期
+            DateTime start = DateUtil.parseDate(startTime);
+            DateTime end = DateUtil.parseDate(endTime);
+            List<String> dateList = new ArrayList<>();
+            dateList.add(startTime);
+            while (start.compareTo(end) < 0){
+                start = DateUtil.offsetDay(start, 1);
+                dateList.add(DateUtil.formatDate(start));
+            }
+            statisticsDate = dateList;
+
             if(CollectionUtil.isNotEmpty(list)){
                 if("all".equals(dto.getOrderBy())){ //总流量
                     Map<String, JSONObject> map = new LinkedHashMap<>();
@@ -413,15 +424,6 @@ public class TollageController {
                         JSONObject jsonObject = list.getJSONObject(i);
                         String date = jsonObject.getString("statisticsDate");
                         map.put(date, jsonObject);
-                    }
-                    //获取区间日期
-                    DateTime start = DateUtil.parseDate(startTime);
-                    DateTime end = DateUtil.parseDate(endTime);
-                    List<String> dateList = new ArrayList<>();
-                    dateList.add(startTime);
-                    while (start.compareTo(end) < 0){
-                        start = DateUtil.offsetDay(start, 1);
-                        dateList.add(DateUtil.formatDate(start));
                     }
                     //判断选定日期是否缺失数据
                     for (int i = 0; i < dateList.size(); i++) {
@@ -440,7 +442,6 @@ public class TollageController {
                             lss.add("");
                         }
                     }
-                    statisticsDate = dateList;
                 }else{
                     crossName = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("crossName")).limit(10).collect(Collectors.toList());
                     ce = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("ce")).limit(10).collect(Collectors.toList());
