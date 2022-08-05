@@ -84,7 +84,7 @@ forest:
     txmapUrl: https://apis.map.qq.com
     apploginUrl: http://36.200.1.148:8030/sso
     hendaUrl: https://yhxt.jxgsgl.com:7031/8809/geoserver-pg/rest
-    brainFlowRankUrl: http://36.200.20.13:8999/brainFlowRank
+    brainFlowRankUrl: http://36.200.1.148:8999/brainFlowRank
     locationPlatformUrl: http://36.200.20.57:8030
 
 tunnel:

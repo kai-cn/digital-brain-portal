@@ -1,10 +1,7 @@
 package com.kingroad.brainui.web.flow.client;
 
 import com.alibaba.fastjson.JSONObject;
-import com.dtflys.forest.annotation.Header;
-import com.dtflys.forest.annotation.Headers;
-import com.dtflys.forest.annotation.JSONBody;
-import com.dtflys.forest.annotation.Post;
+import com.dtflys.forest.annotation.*;
 
 import java.util.Map;
 
@@ -44,5 +41,15 @@ public interface TrafficFlowService {
      */
     @Headers({ "Connection:close"})
     @Post(value = "${trafficFlowUrl}/flowStatis/flow/date/get", timeout = 30000)
-    public JSONObject getDay(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
+    JSONObject getDay(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
+
+    /**
+     * 获取简报数据
+     * @param orgCode 机构编码
+     * @param time 日期yyyy-MM-dd
+     * @return json
+     */
+    @Headers({ "Connection:close"})
+    @Post(value = "${trafficFlowUrl}/last-bulletin/post_last_bulletin", timeout = 30000)
+    JSONObject getBulletin(@Query("orgCode")String orgCode, @Query("time")String time);
 }

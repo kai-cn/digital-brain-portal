@@ -1,16 +1,26 @@
 package com.kingroad.brainui.web.brief.controller;
 
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
+import com.kingroad.brainui.web.brainFlowRank.client.BrainFlowRankClient;
+import com.kingroad.brainui.web.brainFlowRank.dto.ResultListDto;
+import com.kingroad.brainui.web.flow.client.TrafficFlowService;
+import com.kingroad.brainui.web.video.util.CameraSignUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.RandomStringUtils;
+import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.kingroad.brainui.commons.CacheUtil;
@@ -18,10 +28,9 @@ import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.web.brief.dto.*;
 
+import javax.annotation.Resource;
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -38,6 +47,12 @@ public class BriefController {
 
     @Autowired
     private PermissionService permissionService;
+
+    @Resource
+    private BrainFlowRankClient brainFlowRankClient;
+
+    @Resource
+    private TrafficFlowService trafficFlowService;
 
     static final String BULLETIN = "bulletin";
     static final String SECTIONFLOWLIST = "sectionFlowList";
@@ -111,5 +126,169 @@ public class BriefController {
 
         result.setSectionFeeList(collect.size() > 5 ? collect.subList(0, 5) : collect);
         return JsonResult.ok(result);
+    }
+
+    @GetMapping("/carFlow/{date}")
+    @ApiOperation("每日简介")
+    public JsonResult<BriefCarDto> carFlow(@ApiParam(value = "date格式: xxxx-xx-xx", required = true)@PathVariable String date) {
+        BriefCarDto result = new BriefCarDto();
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        if(null == permissionInfo){
+            return JsonResult.ok(result);
+        }
+        String orgCode = permissionInfo.getOrgCode();
+        if(StrUtil.isNotEmpty(orgCode) && StrUtil.isNotEmpty(date)) {
+            String formatDate = date.replaceAll("-", "");
+            // 简报
+            JSONObject bulletin = trafficFlowService.getBulletin(orgCode, date);
+            result.setBulletin(bulletin == null ? new Bulletin() : bulletin.toJavaObject(Bulletin.class));
+            // 路段总流量
+            TreeMap<String, Object> param = new TreeMap<>();
+            if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())
+                    || ElectromechanicalConstantPC.PERMISSION_GLZX.equals(permissionInfo.getOrgLevel()))
+            {
+                param.put("sectionCode", permissionInfo.getSectionCode());
+            }
+            else if(!ElectromechanicalConstantPC.PERMISSION_LW.equals(permissionInfo.getOrgLevel())
+                    && !ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())){
+                param.put("orgCode", orgCode);
+            }
+            param.put("type", "1");
+            param.put("timeType", "0");
+            param.put("time", formatDate);
+
+            JsonResult<List<ResultListDto>> listJsonResult = sendPostGetList(param,
+                    "getSectionList", "路段流量_列表", false, true);
+            List<ResultListDto> data = listJsonResult.getData();
+            if(CollectionUtil.isNotEmpty(data))
+            {
+                List<FlowListSection> list = new ArrayList<>();
+                for (ResultListDto datum : data) {
+                    FlowListSection f = new FlowListSection();
+                    BeanUtil.copyProperties(datum, f);
+                    list.add(f);
+                }
+                result.setSectionFlowList(list);
+            }
+            // 省界总流量
+            param.put("type", "2");
+            listJsonResult = sendPostGetList(param, "getBoundaryList", "省界流量_列表", false, true);
+            data = listJsonResult.getData();
+            if(CollectionUtil.isNotEmpty(data))
+            {
+                List<FlowListBoundary> list = new ArrayList<>();
+                for (ResultListDto datum : data) {
+                    FlowListBoundary f = new FlowListBoundary();
+                    BeanUtil.copyProperties(datum, f);
+                    list.add(f);
+                }
+                result.setBoundaryFlowList(list);
+            }
+            // 收费站总流量
+            param.put("type", "3");
+            listJsonResult = sendPostGetList(param, "getTollList", "收费站流量_列表", false, true);
+            data = listJsonResult.getData();
+            if(CollectionUtil.isNotEmpty(data))
+            {
+                List<FlowListToll> list = new ArrayList<>();
+                for (ResultListDto datum : data) {
+                    FlowListToll f = new FlowListToll();
+                    BeanUtil.copyProperties(datum, f);
+                    list.add(f);
+                }
+                result.setTollFlowList(list);
+            }
+            // TODO 缺少接口 实得通行费前五路段
+        }
+        return JsonResult.ok(result);
+    }
+
+    public JsonResult<List<ResultListDto>> sendPostGetList(TreeMap<String, Object> param, String methodName, String msg, Boolean order, Boolean top) {
+        TreeMap<String, String> header = getSignHeader();
+        // 加入签名
+        CameraSignUtils.sign(header, param);
+        try {
+            // 发送请求
+            JSONObject resource;
+            switch (methodName) {
+                case "getSectionList":
+                    resource = brainFlowRankClient.getSectionList(header, param);
+                    break;
+                case "getBoundaryList":
+                    resource = brainFlowRankClient.getBoundaryList(header, param);
+                    break;
+                case "getTollList":
+                    resource = brainFlowRankClient.getTollList(header, param);
+                    break;
+                default:
+                    throw new Exception();
+            }
+            if (!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) {
+                return JsonResult.error(resource.getString("msg"));
+            }
+            JSONArray array = jsonArraySort(resource.getJSONArray("obj"), "flow", order);
+            if (top) {
+                return JsonResult.ok(array.size() > 5 ? array.toJavaList(ResultListDto.class).subList(0, 5) : array.toJavaList(ResultListDto.class));
+            } else {
+                return JsonResult.ok(array.toJavaList(ResultListDto.class));
+            }
+        } catch (Exception e) {
+            log.error(msg + "请求失败！", e);
+            List<ResultListDto> list = new ArrayList<>();
+            ResultListDto resultListDto = new ResultListDto();
+            resultListDto.setSectionName("");
+            resultListDto.setOrgName("");
+            resultListDto.setGantryName("");
+            resultListDto.setTollName("");
+            resultListDto.setServiceName("");
+            resultListDto.setBoundaryName("");
+            resultListDto.setFlow("0");
+            list.add(resultListDto);
+            return JsonResult.ok(list);
+        }
+    }
+
+    /**
+     * array 传入待排序的 JSONArray
+     * sortColName 排序字段
+     * isAsc 升序还是降序，true表示升序
+     * sortColName,isAsc 需要加 final,否则现有环境 jenkins 打版本会失败
+     */
+    private JSONArray jsonArraySort(JSONArray array, final String sortColName,
+                                    final boolean isAsc) {
+        JSONArray sortedJsonArray = new JSONArray();
+        List<JSONObject> jsonList = new ArrayList<>();
+        for (int i = 0; i < array.size(); i++) {
+            jsonList.add(array.getJSONObject(i));
+        }
+
+        //将 JSONArray 转换成 List,本质上还是对 List 进行排序
+        jsonList.sort((o1, o2) -> {
+            Integer valA = Integer.valueOf(o1.getString(sortColName));
+            Integer valB = Integer.valueOf(o2.getString(sortColName));
+            if (isAsc) {
+                // 升序
+                return valA.compareTo(valB);
+            } else {
+                return valB.compareTo(valA);
+            }
+        });
+        // 此时jsonList已经是排完序的集合了
+        sortedJsonArray.addAll(jsonList);
+        return sortedJsonArray;
+    }
+
+    /**
+     * 获取签名用头部
+     *
+     * @return
+     */
+    private TreeMap<String, String> getSignHeader() {
+        TreeMap<String, String> header = new TreeMap<>();
+        header.put("appID", "APL");
+        header.put("nonce", RandomStringUtils.randomAlphabetic(12));
+        header.put("timestamp", DateFormatUtils.format(new Date(), "yyyyMMddHHmmss"));
+        header.put("secretKey", "45d6a321-fcba-4d38-9595-c04ffe90a6c6");
+        return header;
     }
 }
