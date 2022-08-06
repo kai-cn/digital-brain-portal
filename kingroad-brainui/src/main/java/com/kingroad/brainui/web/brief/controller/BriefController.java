@@ -2,6 +2,7 @@ package com.kingroad.brainui.web.brief.controller;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
@@ -30,6 +31,7 @@ import com.kingroad.brainui.web.brief.dto.*;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -137,11 +139,13 @@ public class BriefController {
             return JsonResult.ok(result);
         }
         String orgCode = permissionInfo.getOrgCode();
+        String orgLevel = permissionInfo.getOrgLevel();
         if(StrUtil.isNotEmpty(orgCode) && StrUtil.isNotEmpty(date)) {
             String formatDate = date.replaceAll("-", "");
             // 简报
             JSONObject bulletin = trafficFlowService.getBulletin(orgCode, date);
             result.setBulletin(bulletin == null ? new Bulletin() : bulletin.toJavaObject(Bulletin.class));
+
             // 路段总流量
             TreeMap<String, Object> param = new TreeMap<>();
             if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())
@@ -170,6 +174,7 @@ public class BriefController {
                 }
                 result.setSectionFlowList(list);
             }
+
             // 省界总流量
             param.put("type", "2");
             listJsonResult = sendPostGetList(param, "getBoundaryList", "省界流量_列表", false, true);
@@ -184,6 +189,7 @@ public class BriefController {
                 }
                 result.setBoundaryFlowList(list);
             }
+
             // 收费站总流量
             param.put("type", "3");
             listJsonResult = sendPostGetList(param, "getTollList", "收费站流量_列表", false, true);
@@ -198,12 +204,45 @@ public class BriefController {
                 }
                 result.setTollFlowList(list);
             }
-            // TODO 缺少接口 实得通行费前五路段
+
+            // 实得通行费前五路段
+            TreeMap<String, String> header = getSignHeader();
+            TreeMap<String, Object> paramMap = new TreeMap<>();
+            paramMap.put("orgCode", permissionInfo.getOrgCode());
+            paramMap.put("orgLevel", permissionInfo.getOrgLevel());
+            paramMap.put("date", date);
+            // 加入签名
+            CameraSignUtils.sign(header, paramMap);
+            JSONObject feeObject = trafficFlowService.getFeeList(header, paramMap);
+            if (feeObject.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) {
+                List<FeeListService> list = feeObject.getJSONArray("list").toJavaList(FeeListService.class);
+                if(CollectionUtil.isNotEmpty(list))
+                {
+                    if(list.size() > 5)
+                    {
+                        list = list.subList(0,5);
+                    }
+                    for (FeeListService feeListService : list) {
+                        String feelReal = feeListService.getFeelReal();
+                        if(StrUtil.isNotEmpty(feelReal) && NumberUtil.isNumber(feelReal))
+                        {
+                            BigDecimal bigDecimal = new BigDecimal(feelReal);
+                            feelReal = bigDecimal.multiply(new BigDecimal(0.0001d))
+                                    .setScale(2, RoundingMode.HALF_UP).toPlainString();
+                            feeListService.setFeelReal(feelReal);
+                        }
+                    }
+                }
+                result.setSectionFeeList(list);
+            }
+
         }
         return JsonResult.ok(result);
     }
 
-    public JsonResult<List<ResultListDto>> sendPostGetList(TreeMap<String, Object> param, String methodName, String msg, Boolean order, Boolean top) {
+    public JsonResult<List<ResultListDto>> sendPostGetList(TreeMap<String, Object> param, String methodName, String msg,
+                                                           Boolean order, Boolean top)
+    {
         TreeMap<String, String> header = getSignHeader();
         // 加入签名
         CameraSignUtils.sign(header, param);
