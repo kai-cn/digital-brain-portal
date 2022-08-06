@@ -14,6 +14,7 @@ import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.tollAge.dto.*;
+import com.kingroad.brainui.pc.tollAge.service.TollageService;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.web.flow.client.TrafficFlowService;
 import com.kingroad.brainui.web.video.util.CameraSignUtils;
@@ -31,6 +32,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.time.LocalDate;
@@ -48,8 +50,11 @@ public class TollageController {
     @Autowired
     private PermissionService permissionService;
 
-    @Autowired
+    @Resource
     private TrafficFlowService trafficFlowService;
+
+    @Autowired
+    private TollageService tollageService;
 
     @GetMapping("queryTodayTollFlowDetail/{dateTime}")
     @ApiOperation("当日出入口总流量")
@@ -367,7 +372,7 @@ public class TollageController {
     }
 
     @GetMapping("queryFlowData")
-    @ApiOperation("省界/收费站车流")
+    @ApiOperation("省界/收费站车流-折线图")
     public JsonResult<TrafficFlowDto> queryFlowData(@Validated FlowQueryDto dto){
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
 
@@ -468,6 +473,13 @@ public class TollageController {
             log.error("省界/收费站数据请求失败！", e);
             return JsonResult.error(e.getMessage());
         }
+    }
+
+    @GetMapping("queryFlowData/form")
+    @ApiOperation("省界/收费站车流-表单")
+    public JsonResult<JSONObject> queryGantryData(@Validated FlowQueryDto dto, Integer pageSize, Integer pageNum){
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        return tollageService.queryFlowFormData(permissionInfo, dto, pageSize, pageNum);
     }
 
     @GetMapping("queryFlowFee")
