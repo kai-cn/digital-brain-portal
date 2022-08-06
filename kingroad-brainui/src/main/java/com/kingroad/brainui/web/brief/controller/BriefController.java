@@ -208,8 +208,8 @@ public class BriefController {
             // 实得通行费前五路段
             TreeMap<String, String> header = getSignHeader();
             TreeMap<String, Object> paramMap = new TreeMap<>();
-            paramMap.put("orgCode", permissionInfo.getOrgCode());
-            paramMap.put("orgLevel", permissionInfo.getOrgLevel());
+            paramMap.put("orgCode", orgCode);
+            paramMap.put("orgLevel", orgLevel);
             paramMap.put("date", date);
             // 加入签名
             CameraSignUtils.sign(header, paramMap);
