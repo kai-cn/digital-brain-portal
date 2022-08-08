@@ -471,7 +471,7 @@ public class TollageController {
             return JsonResult.ok(trafficFlowDto);
         } catch (Exception e) {
             log.error("省界/收费站数据请求失败！", e);
-            return JsonResult.error(e.getMessage());
+            return JsonResult.error("省界/收费站接口调用异常");
         }
     }
 
