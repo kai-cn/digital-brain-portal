@@ -2,6 +2,9 @@ package com.kingroad.brainui.web.brief.controller;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.DateException;
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
@@ -140,6 +143,17 @@ public class BriefController {
         }
         String orgCode = permissionInfo.getOrgCode();
         String orgLevel = permissionInfo.getOrgLevel();
+        try {
+            DateTime dateTime = DateUtil.parseDate(date);
+        }catch (DateException de)
+        {
+            return JsonResult.error("传入时间格式异常！");
+        }
+        String tempDate = DateUtil.formatDate(DateUtil.offsetDay(DateUtil.date(), -1));
+        if(date.equals(tempDate))
+        {
+            return this.carFlow();
+        }
         if(StrUtil.isNotEmpty(orgCode) && StrUtil.isNotEmpty(date)) {
             String formatDate = date.replaceAll("-", "");
             // 简报
