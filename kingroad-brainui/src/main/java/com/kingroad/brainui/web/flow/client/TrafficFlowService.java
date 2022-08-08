@@ -13,7 +13,7 @@ public interface TrafficFlowService {
      * @return
      */
     @Headers({ "Connection:close"})
-    @Post(value = "${trafficFlowUrl2}/app/V1/cross/resource/get",timeout = 30000)
+    @Post(value = "${trafficFlowUrl}/app/V1/cross/resource/get",timeout = 30000)
     public JSONObject get(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 
     /**

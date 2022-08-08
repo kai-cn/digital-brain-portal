@@ -80,7 +80,6 @@ forest:
     rescueUrl: https://jxgsqzjy.u-road.com/
     cameraUrl: http://36.200.20.13:8999
     trafficFlowUrl: http://36.200.20.12:8070
-    trafficFlowUrl2: http://172.30.4.57:8080
     crossMonitorUrl: http://36.200.20.14:7777
     txmapUrl: https://apis.map.qq.com
     apploginUrl: http://36.200.1.148:8030/sso

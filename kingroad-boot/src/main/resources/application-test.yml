@@ -80,7 +80,6 @@ forest:
     rescueUrl: http://172.30.4.201:7032/JXRescueApi/index.php/Server
     cameraUrl: http://172.30.4.201:8999
     trafficFlowUrl: http://172.30.4.52:8070
-    trafficFlowUrl2: http://172.30.4.57:8080
     crossMonitorUrl: http://172.30.4.201:7777
     txmapUrl: http://172.30.4.201:7034/ws/direction/v1/driving/
     apploginUrl: http://172.30.4.201:8030/sso
