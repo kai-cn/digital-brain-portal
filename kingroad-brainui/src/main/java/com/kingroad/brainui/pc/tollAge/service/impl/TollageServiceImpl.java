@@ -105,17 +105,24 @@ public class TollageServiceImpl implements TollageService {
     }
 
     public <T> PageInfo<T> startPage(List<T> list, Integer pageNum, Integer pageSize) {
+        PageInfo pageInfo;
         //创建Page类
         Page page = new Page(pageNum, pageSize);
         //为Page类中的total属性赋值
         page.setTotal(list.size());
         //计算当前需要显示的数据下标起始值
         int startIndex = (pageNum - 1) * pageSize;
+        if(startIndex>page.getTotal()){
+            return new PageInfo<>();
+        }
         int endIndex = Math.min(startIndex + pageSize, list.size());
+        if(endIndex > page.getTotal()){
+            endIndex = (int)page.getTotal();
+        }
         //从链表中截取需要显示的子链表，并加入到Page
         page.addAll(list.subList(startIndex,endIndex));
         //以Page创建PageInfo
-        PageInfo pageInfo = new PageInfo<>(page);
+        pageInfo = new PageInfo<>(page);
         return pageInfo;
     }
 
