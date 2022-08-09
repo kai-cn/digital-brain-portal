@@ -171,7 +171,8 @@ public class BriefController {
                     && !ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())){
                 param.put("orgCode", orgCode);
             }
-            param.put("type", "1");
+            // type 0 —— 总流量; 1：客车流量，2：货车流量
+            param.put("type", "0");
             param.put("timeType", "0");
             param.put("time", formatDate);
 
@@ -190,7 +191,6 @@ public class BriefController {
             }
 
             // 省界总流量
-            param.put("type", "2");
             listJsonResult = sendPostGetList(param, "getBoundaryList", "省界流量_列表", false, true);
             data = listJsonResult.getData();
             if(CollectionUtil.isNotEmpty(data))
@@ -205,7 +205,6 @@ public class BriefController {
             }
 
             // 收费站总流量
-            param.put("type", "3");
             listJsonResult = sendPostGetList(param, "getTollList", "收费站流量_列表", false, true);
             data = listJsonResult.getData();
             if(CollectionUtil.isNotEmpty(data))
