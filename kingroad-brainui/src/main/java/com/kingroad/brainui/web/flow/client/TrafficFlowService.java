@@ -61,4 +61,31 @@ public interface TrafficFlowService {
     @Headers({ "Connection:close"})
     @Post(value = "${trafficFlowUrl}/flowStatis/fee/obtain/get", timeout = 30000)
     JSONObject getFeeList(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
+
+    /**
+     * 治超收费站列表
+     *
+     * @return
+     */
+    @Headers({ "Connection:close"})
+    @Post(value = "http://172.30.4.57:8081/api/superRobot/getTollList", timeout = 30000)
+    JSONObject getTollList(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
+
+    /**
+     * 治超车辆列表
+     *
+     * @return
+     */
+    @Headers({ "Connection:close"})
+    @Post(value = "http://172.30.4.57:8081/api/superRobot/getVehicleList", timeout = 30000)
+    JSONObject getVehicleList(@Header Map<String, String> header, @JSONBody("tollCode")String tollCode);
+
+    /**
+     * 治超车辆详情
+     *
+     * @return
+     */
+    @Headers({ "Connection:close"})
+    @Post(value = "http://172.30.4.57:8081/api/superRobot/getVehicleInfo", timeout = 30000)
+    JSONObject getVehicleInfo(@Header Map<String, String> header, @JSONBody("id")String id);
 }
