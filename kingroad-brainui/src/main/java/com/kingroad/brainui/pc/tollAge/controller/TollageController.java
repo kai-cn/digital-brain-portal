@@ -4,8 +4,6 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
-import com.alibaba.excel.EasyExcel;
-import com.alibaba.excel.support.ExcelTypeEnum;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
@@ -36,9 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
-import java.io.IOException;
 import java.math.BigDecimal;
-import java.net.URLEncoder;
 import java.text.DecimalFormat;
 import java.time.LocalDate;
 import java.util.*;
@@ -491,108 +487,7 @@ public class TollageController {
     @ApiOperation("省界/收费站车流-数据导出")
     public void downLoad(@Validated FlowQueryDto dto, HttpServletResponse response){
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
-
-        TreeMap<String, String> header = getSignHeader();
-        TreeMap<String, Object> param = new TreeMap<>();
-        param.put("isGantry", StrUtil.isEmpty(dto.getIsGantry()) ? "1":dto.getIsGantry());
-        param.put("orgCode", permissionInfo.getOrgCode());
-        String inOut = StrUtil.isEmpty(dto.getInout()) ? "":dto.getInout();
-        if("2".equals(inOut)){
-            inOut = "";
-        }
-        param.put("inOut", inOut);
-        param.put("orderBy", StrUtil.isEmpty(dto.getOrderBy()) ? "desc":dto.getOrderBy());
-        String startTime = StrUtil.isEmpty(dto.getStartTime()) ? LocalDate.now().minusDays(1).toString():dto.getStartTime();
-        String endTime = StrUtil.isEmpty(dto.getEndTime()) ? LocalDate.now().toString():dto.getEndTime();
-        param.put("timeMin", startTime.concat(" 00:00:00"));
-        param.put("timeMax", endTime.concat(" 23:59:59"));
-
-        List<TrafficFlowFormDto> rtnList = new ArrayList<>();
-        // 加入签名
-        CameraSignUtils.sign(header, param);
-        try {
-            // 发送请求
-            JSONObject resource = trafficFlowService.get(header, param);
-
-            if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)){
-                response.resetBuffer();
-                response.setContentType("application/json");
-                response.setCharacterEncoding("utf-8");
-                Map<String, String> map = new HashMap<String, String>();
-                map.put("status", "failure");
-                map.put("message", "省界/收费站/门架数据请求失败");
-                try {
-                    response.getWriter().println(JSON.toJSONString(map));
-                } catch (IOException e1) {
-                    e1.printStackTrace();
-                }
-            };
-            JSONObject obj = resource.getJSONObject("obj");
-            // 合计数据
-            TrafficFlowFormDto countDto = new TrafficFlowFormDto();
-            countDto.setZps(obj.getString("brainCount"));
-            countDto.setLss(obj.getString("lwsfCount"));
-            countDto.setDiffVal(obj.getString("zce"));
-            countDto.setDiffRate(obj.getString("zcf"));
-            countDto.setPreDiffRate(obj.getString("prezcf"));
-            countDto.setHbzf(obj.getString("hbzf"));
-
-            JSONArray list = obj.getJSONArray("list");
-
-            if(CollectionUtil.isNotEmpty(list)){
-                List<TrafficFlowFormDto> tempList = list.stream().map(item -> {
-                    TrafficFlowFormDto formDto = new TrafficFlowFormDto();
-                    JSONObject json = JSONObject.parseObject(String.valueOf(item));
-                    formDto.setOrgName(json.getString("org_name"));
-                    formDto.setSectionName(json.getString("section_name"));
-                    formDto.setCrossName(json.getString("crossName"));
-                    formDto.setZps(json.getString("zps"));
-                    formDto.setLss(json.getString("lss"));
-                    formDto.setDiffVal(json.getString("ce"));
-                    formDto.setDiffRate(json.getString("cf"));
-                    formDto.setPreDiffRate(json.getString("precf"));
-                    formDto.setHbzf(json.getString("prece"));
-                    return formDto;
-                }).collect(Collectors.toList());
-                rtnList = tempList;
-                rtnList.add(0, countDto);
-            }else{
-                rtnList = new ArrayList<>();
-            }
-        } catch (Exception e) {
-            log.error("省界/收费站/门架数据请求失败！", e);
-
-            response.resetBuffer();
-            response.setContentType("application/json");
-            response.setCharacterEncoding("utf-8");
-            Map<String, String> map = new HashMap<String, String>();
-            map.put("status", "failure");
-            map.put("message", "省界/收费站/门架数据请求失败");
-            try {
-                response.getWriter().println(JSON.toJSONString(map));
-            } catch (IOException e1) {
-                e1.printStackTrace();
-            }
-        }
-
-        try {
-            response.setCharacterEncoding("UTF-8");
-            response.setHeader("content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-            response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode("flowData" + ExcelTypeEnum.XLSX.getValue(), "UTF-8"));
-            EasyExcel.write(response.getOutputStream(), FormDataExcel.class).sheet("flowData").doWrite(rtnList);
-        } catch (Exception e) {
-            response.resetBuffer();
-            response.setContentType("application/json");
-            response.setCharacterEncoding("utf-8");
-            Map<String, String> map = new HashMap<String, String>();
-            map.put("status", "failure");
-            map.put("message", "下载文件失败" + e.getMessage());
-            try {
-                response.getWriter().println(JSON.toJSONString(map));
-            } catch (IOException e1) {
-                e1.printStackTrace();
-            }
-        }
+        tollageService.exportExcel(permissionInfo, dto, response);
     }
 
     @GetMapping("queryFlowFee")

@@ -5,6 +5,8 @@ import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.tollAge.dto.FlowQueryDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 
+import javax.servlet.http.HttpServletResponse;
+
 public interface TollageService {
 
     /**
@@ -16,4 +18,12 @@ public interface TollageService {
      * @return
      */
     JsonResult<JSONObject> queryFlowFormData(PermissionDto permissionInfo, FlowQueryDto dto, Integer pageSize, Integer pageNum);
+
+    /**
+     * 导出数据到Excel
+     * @param permissionInfo
+     * @param dto
+     * @param response
+     */
+    void exportExcel(PermissionDto permissionInfo, FlowQueryDto dto, HttpServletResponse response);
 }
