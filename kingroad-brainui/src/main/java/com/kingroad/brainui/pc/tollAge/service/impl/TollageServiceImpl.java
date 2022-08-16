@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.support.ExcelTypeEnum;
+import com.alibaba.excel.write.style.column.LongestMatchColumnWidthStyleStrategy;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
@@ -199,7 +200,7 @@ public class TollageServiceImpl implements TollageService {
         int startInt = Integer.parseInt(startStr.substring(startStr.lastIndexOf("-")+1));
         int endInt = Integer.parseInt(endStr.substring(endStr.lastIndexOf("-")+1));
         int diff = endInt - startInt + 1;
-        String preDiffRate = "前" + diff + "天偏差率 \n" +
+        String preDiffRate = "前" + diff + "天偏差率 \r\n" +
                 startStr + "~" + endStr + "偏差率";
 
         try {
@@ -207,6 +208,7 @@ public class TollageServiceImpl implements TollageService {
             response.setHeader("content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
             response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode("flowData" + ExcelTypeEnum.XLSX.getValue(), "UTF-8"));
             EasyExcel.write(response.getOutputStream())
+                    .registerWriteHandler(new LongestMatchColumnWidthStyleStrategy())
                     .sheet("flowData")
                     .head(head(crossName, preDiffRate))
                     .doWrite(rtnList);
