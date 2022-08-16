@@ -4,13 +4,13 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.support.ExcelTypeEnum;
-import com.alibaba.excel.write.style.column.SimpleColumnWidthStyleStrategy;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageInfo;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.tollAge.excel.Custemhandler;
 import com.kingroad.brainui.pc.tollAge.dto.FlowQueryDto;
 import com.kingroad.brainui.pc.tollAge.dto.TrafficFlowFormDto;
 import com.kingroad.brainui.pc.tollAge.service.TollageService;
@@ -208,9 +208,9 @@ public class TollageServiceImpl implements TollageService {
             response.setHeader("content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
             response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode("flowData" + ExcelTypeEnum.XLSX.getValue(), "UTF-8"));
             EasyExcel.write(response.getOutputStream())
-                    .registerWriteHandler(new SimpleColumnWidthStyleStrategy(40))
                     .sheet("flowData")
                     .head(head(crossName, preDiffRate))
+                    .registerWriteHandler(new Custemhandler())
                     .doWrite(rtnList);
         } catch (Exception e) {
             response.resetBuffer();
