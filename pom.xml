@@ -24,7 +24,7 @@
 		<mybatis-plus-boot-starter.version>3.4.2</mybatis-plus-boot-starter.version>
 		<pagehelper-spring-boot-starter.version>1.3.0</pagehelper-spring-boot-starter.version>
 		<guava.version>20.0</guava.version>
-		<forest.version>1.5.12</forest.version>
+		<forest.version>1.5.26</forest.version>
 		<!-- apache-log4j漏洞修复 -->
 		<log4j2.version>2.17.0</log4j2.version>
 	</properties>
