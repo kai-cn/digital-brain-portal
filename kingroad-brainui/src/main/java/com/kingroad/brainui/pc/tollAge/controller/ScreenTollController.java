@@ -588,6 +588,8 @@ public class ScreenTollController {
 
             if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
             JSONObject resJson = resource.getJSONObject("obj");
+            String videoUrl = resJson.getString("processVideo");
+            resJson.put("videoUrl", videoUrl);
             if(CollectionUtil.isNotEmpty(resJson)){
                 result = resJson.toJavaObject(OverGovernanceVehicleDetailDto.class);
             }
