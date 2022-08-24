@@ -86,7 +86,7 @@ forest:
     hendaUrl: http://172.30.4.201:7031/8809/geoserver-pg/rest
     brainFlowRankUrl: http://172.30.4.52:8014/brainFlowRank
     locationPlatformUrl: http://172.30.4.201:8030
-    tunnelUrl: http://172.30.101.64:8070
+    tunnelUrl: http://172.30.4.201
 
 tunnel:
   flag: true
