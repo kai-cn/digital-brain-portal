@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 import java.util.*;
 
 @Slf4j
@@ -57,6 +58,9 @@ public class TunnelServiceImpl implements TunnelService {
                 JSONObject resource = tunnelApi.getTunnelEquipStatus(header, body);
                 if(CollectionUtil.isNotEmpty(resource)){
                     rtnJson = resource.getJSONObject("data");
+                    if(rtnJson != null){
+                        rtnJson.put("rate", rtnJson.getBigDecimal("rate").multiply(new BigDecimal("100")).setScale(0,BigDecimal.ROUND_DOWN).toString() + "%");
+                    }
                 }
             } catch (ForestRuntimeException e) {
                 log.error("隧道设备在线率及数量接口请求失败", e);
