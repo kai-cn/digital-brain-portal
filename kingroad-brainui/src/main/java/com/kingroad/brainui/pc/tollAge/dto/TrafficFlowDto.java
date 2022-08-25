@@ -7,7 +7,7 @@ import lombok.Data;
 import java.util.List;
 
 @Data
-@ApiModel(description = "省界/收费站车流")
+@ApiModel("省界/收费站车流")
 public class TrafficFlowDto {
 
     @ApiModelProperty("数字大脑抓拍数(辆)")

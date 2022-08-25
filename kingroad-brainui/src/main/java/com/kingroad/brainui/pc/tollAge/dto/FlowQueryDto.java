@@ -22,4 +22,10 @@ public class FlowQueryDto {
 
     @ApiModelProperty("结束日期 [格式:xxxx-xx-xx]")
     private String endTime;
+
+    @ApiModelProperty("折线图接口是否差额排序参数: [0:否, 1:是]")
+    private String isOrderByCe;
+
+    @ApiModelProperty("钻取详情接口参数: 省界/收费站/门架名称")
+    private String crossName;
 }

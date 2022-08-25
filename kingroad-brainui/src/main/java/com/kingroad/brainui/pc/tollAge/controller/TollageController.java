@@ -404,6 +404,24 @@ public class TollageController {
             JSONObject obj = resource.getJSONObject("obj");
             JSONArray list = obj.getJSONArray("list");
 
+            String isOrderByCe = dto.getIsOrderByCe();
+            if("1".equals(isOrderByCe)){ //开启差额排序
+                if("desc".equals(dto.getOrderBy())){
+                    // 倒序
+                    list.sort((e1, e2) -> {
+                        JSONObject json1 = (JSONObject) e1;
+                        JSONObject json2 = (JSONObject) e2;
+                        return json2.getBigDecimal("ce").compareTo(json1.getBigDecimal("ce"));
+                    });
+                }else{ //正序
+                    list.sort((e1, e2) -> {
+                        JSONObject json1 = (JSONObject) e1;
+                        JSONObject json2 = (JSONObject) e2;
+                        return json1.getBigDecimal("ce").compareTo(json2.getBigDecimal("ce"));
+                    });
+                }
+            }
+
             List<String> statisticsDate = new ArrayList<>();
             List<String> crossName = new ArrayList<>();
             List<String> zps = new ArrayList<>();
@@ -473,6 +491,77 @@ public class TollageController {
         } catch (Exception e) {
             log.error("省界/收费站数据请求失败！", e);
             return JsonResult.error("省界/收费站接口调用异常");
+        }
+    }
+
+    @GetMapping("queryFlowDetail")
+    @ApiOperation("省界/收费站车流-折线图-详情")
+    public JsonResult<TrafficFlowDto> queryFlowDetail(@Validated FlowQueryDto dto){
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+
+        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, Object> param = new TreeMap<>();
+        param.put("isGantry", StrUtil.isEmpty(dto.getIsGantry()) ? "1":dto.getIsGantry());
+        param.put("orgCode", permissionInfo.getOrgCode());
+        String inOut = StrUtil.isEmpty(dto.getInout()) ? "":dto.getInout();
+        if("2".equals(inOut)){
+            inOut = "";
+        }
+        param.put("inOut", inOut);
+        param.put("orderBy", StrUtil.isEmpty(dto.getOrderBy()) ? "desc":dto.getOrderBy());
+        String startTime = StrUtil.isEmpty(dto.getStartTime()) ? LocalDate.now().minusDays(1).toString():dto.getStartTime();
+        String endTime = StrUtil.isEmpty(dto.getEndTime()) ? LocalDate.now().toString():dto.getEndTime();
+        param.put("timeMin", startTime.concat(" 00:00:00"));
+        param.put("timeMax", endTime.concat(" 23:59:59"));
+        param.put("crossName", dto.getCrossName());
+
+        // 加入签名
+        CameraSignUtils.sign(header, param);
+        try {
+            // 发送请求
+            JSONObject resource = trafficFlowService.getDetail(header, param);
+
+            if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
+            JSONObject obj = resource.getJSONObject("obj");
+            JSONArray list = obj.getJSONArray("list");
+
+            List<String> statisticsDate = new ArrayList<>();
+            List<String> zps = new ArrayList<>();
+            List<String> lss = new ArrayList<>();
+            List<String> ce = new ArrayList<>();
+            List<String> cf = new ArrayList<>();
+            //获取区间日期
+            DateTime start = DateUtil.parseDate(startTime);
+            DateTime end = DateUtil.parseDate(endTime);
+            List<String> dateList = new ArrayList<>();
+            dateList.add(startTime);
+            while (start.compareTo(end) < 0){
+                start = DateUtil.offsetDay(start, 1);
+                dateList.add(DateUtil.formatDate(start));
+            }
+            statisticsDate = dateList;
+
+            if(CollectionUtil.isNotEmpty(list)){
+                //statisticsDate = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("statistics_date")).collect(Collectors.toList());
+                ce = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("ce")).collect(Collectors.toList());
+                cf = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("cf")).collect(Collectors.toList());
+                zps = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("zps")).collect(Collectors.toList());
+                lss = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("lss")).collect(Collectors.toList());
+            }
+            TrafficFlowDto trafficFlowDto = new TrafficFlowDto();
+            trafficFlowDto.setLwsfCount(obj.getString("lwsfCount"));
+            trafficFlowDto.setBrainCount(obj.getString("brainCount"));
+            trafficFlowDto.setZce(obj.getString("zce"));
+            trafficFlowDto.setZcf(obj.getString("zcf"));
+            trafficFlowDto.setStatisticsDate(statisticsDate);
+            trafficFlowDto.setZps(zps);
+            trafficFlowDto.setLss(lss);
+            trafficFlowDto.setCe(ce);
+            trafficFlowDto.setCf(cf);
+            return JsonResult.ok(trafficFlowDto);
+        } catch (Exception e) {
+            log.error("省界/收费站详情接口请求失败！", e);
+            return JsonResult.error("省界/收费站详情接口请求异常");
         }
     }
 

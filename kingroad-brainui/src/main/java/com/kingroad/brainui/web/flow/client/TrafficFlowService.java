@@ -17,6 +17,15 @@ public interface TrafficFlowService {
     public JSONObject get(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 
     /**
+     * 获取出入口车流量信息(pc) - 车辆详情
+     *
+     * @return
+     */
+    @Headers({ "Connection:close"})
+    @Post(value = "${trafficFlowUrl}/app/V1/cross/detail/get",timeout = 30000)
+    public JSONObject getDetail(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
+
+    /**
      * 收费对比分析
      * @param header
      * @param param
