@@ -528,8 +528,8 @@ public class TollageController {
             List<String> statisticsDate = new ArrayList<>();
             List<String> zps = new ArrayList<>();
             List<String> lss = new ArrayList<>();
-            List<String> ce = new ArrayList<>();
-            List<String> cf = new ArrayList<>();
+            List<String> positiveRange = new ArrayList<>();
+            List<String> negativeRange = new ArrayList<>();
             //获取区间日期
             DateTime start = DateUtil.parseDate(startTime);
             DateTime end = DateUtil.parseDate(endTime);
@@ -542,9 +542,30 @@ public class TollageController {
             statisticsDate = dateList;
 
             if(CollectionUtil.isNotEmpty(list)){
-                //statisticsDate = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("statistics_date")).collect(Collectors.toList());
-                ce = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("ce")).collect(Collectors.toList());
-                cf = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("cf")).collect(Collectors.toList());
+                Map<String, JSONObject> map = new LinkedHashMap<>();
+                for (int i = 0; i < list.size(); i++) {
+                    JSONObject jsonObject = list.getJSONObject(i);
+                    String date = jsonObject.getString("statistics_date");
+                    map.put(date, jsonObject);
+                }
+                //判断选定日期是否缺失数据
+                for (int i = 0; i < dateList.size(); i++) {
+                    JSONObject jsonObject = map.get(dateList.get(i));
+                    if(jsonObject != null){
+                        BigDecimal cf1 = jsonObject.getBigDecimal("cf");
+                        cf1 = cf1==null ? BigDecimal.ZERO : cf1;
+                        positiveRange.add(cf1.compareTo(BigDecimal.ZERO) < 0 ? null : cf1.toString());
+                        negativeRange.add(cf1.compareTo(BigDecimal.ZERO) > 0 ? null : cf1.toString());
+                        zps.add(jsonObject.getString("zps")==null ? "":jsonObject.getString("zps"));
+                        lss.add(jsonObject.getString("lss")==null ? "":jsonObject.getString("lss"));
+                    }else{
+                        positiveRange.add(null);
+                        negativeRange.add(null);
+                        zps.add("");
+                        lss.add("");
+                    }
+                }
+
                 zps = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("zps")).collect(Collectors.toList());
                 lss = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("lss")).collect(Collectors.toList());
             }
@@ -556,8 +577,8 @@ public class TollageController {
             trafficFlowDto.setStatisticsDate(statisticsDate);
             trafficFlowDto.setZps(zps);
             trafficFlowDto.setLss(lss);
-            trafficFlowDto.setCe(ce);
-            trafficFlowDto.setCf(cf);
+            trafficFlowDto.setPositiveRange(positiveRange);
+            trafficFlowDto.setNegativeRange(negativeRange);
             return JsonResult.ok(trafficFlowDto);
         } catch (Exception e) {
             log.error("省界/收费站详情接口请求失败！", e);
