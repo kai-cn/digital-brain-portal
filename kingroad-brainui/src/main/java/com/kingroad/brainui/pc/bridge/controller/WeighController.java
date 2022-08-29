@@ -1,0 +1,54 @@
+package com.kingroad.brainui.pc.bridge.controller;
+
+import com.kingroad.brainui.pc.bridge.dto.CacheWeighDataList;
+import com.kingroad.brainui.pc.bridge.dto.CacheWeighDataRatio;
+import com.kingroad.brainui.pc.bridge.dto.CacheWeighTrafficFlow;
+import com.kingroad.brainui.pc.bridge.service.IBridgeService;
+import com.kingroad.brainui.resultutils.JsonResult;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import java.util.List;
+
+/**
+ * WeighController Description
+ *
+ * @author 59986
+ * @date 2022-08-29 10:20
+ */
+@Slf4j
+@Api(tags = "桥梁称重控制器")
+@RestController
+@RequestMapping("pc/bridge/weigh")
+public class WeighController {
+
+    @Resource
+    IBridgeService iBridgeService;
+
+    @GetMapping("/getTrafficFlow")
+    @ApiOperation("车流量汇总")
+    public JsonResult<CacheWeighTrafficFlow> getTrafficFlow(String bridgeCode){
+        CacheWeighTrafficFlow trafficFlow = iBridgeService.getTrafficFlow(bridgeCode);
+        return JsonResult.ok(trafficFlow);
+    }
+
+    @GetMapping("/getDataRatio")
+    @ApiOperation("称重数据占比")
+    public JsonResult<CacheWeighDataRatio> getDataRatio(String bridgeCode){
+        CacheWeighDataRatio dataRatio = iBridgeService.getDataRatio(bridgeCode);
+        return JsonResult.ok(dataRatio);
+    }
+
+    @GetMapping("/getDataList")
+    @ApiOperation("称重数据列表")
+    public JsonResult<List<CacheWeighDataList>> getDataList(String bridgeCode){
+        List<CacheWeighDataList> dataList = iBridgeService.getDataList(bridgeCode);
+        return JsonResult.ok(dataList);
+    }
+
+}
