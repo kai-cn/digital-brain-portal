@@ -45,6 +45,10 @@ public class TBrainBoardSetting implements java.io.Serializable {
     @ApiModelProperty(value = "创建时间")
     private Date createTime;
 
+    @Transient
+    @ApiModelProperty(value = "是否首页1是，0否")
+    private Integer isHomePage;
+
     public TBrainBoardSetting() {
     }
 
