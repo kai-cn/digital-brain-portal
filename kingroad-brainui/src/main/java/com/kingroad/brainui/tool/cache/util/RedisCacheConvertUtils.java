@@ -221,6 +221,21 @@ public class RedisCacheConvertUtils {
 
 	}
 
+	/**
+	 * 获取值为list的缓存
+	 *
+	 * @param clazz 类
+	 * @return list
+	 */
+	public static <T> List<T> getJsonByListCache(Class<T> clazz) {
+		JSONArray jsonArray = cacheUtil.getJsonByListCache(getCacheDataCode(clazz));
+		if (jsonArray == null) {
+			return Collections.emptyList();
+		}
+		return IntStream.range(0, jsonArray.size()).mapToObj(i -> convertCacheObj(jsonArray.getJSONObject(i), clazz))
+				.collect(Collectors.toList());
+	}
+
 	@Autowired
 	public void setCacheUtil(CacheUtil cacheUtil) {
 		RedisCacheConvertUtils.cacheUtil = cacheUtil;

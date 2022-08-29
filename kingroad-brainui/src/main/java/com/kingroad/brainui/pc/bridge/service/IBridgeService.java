@@ -1,0 +1,23 @@
+package com.kingroad.brainui.pc.bridge.service;
+
+import com.kingroad.brainui.pc.bridge.dto.CacheWeighDataList;
+import com.kingroad.brainui.pc.bridge.dto.CacheWeighDataRatio;
+import com.kingroad.brainui.pc.bridge.dto.CacheWeighTrafficFlow;
+
+import java.util.List;
+
+/**
+ * IBridgeService Description
+ *
+ * @author 59986
+ * @date 2022-08-29 10:27
+ */
+public interface IBridgeService {
+
+    CacheWeighTrafficFlow getTrafficFlow(String bridgeCode);
+
+    CacheWeighDataRatio getDataRatio(String bridgeCode);
+
+    List<CacheWeighDataList> getDataList(String bridgeCode);
+
+}
