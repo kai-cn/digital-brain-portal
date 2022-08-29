@@ -60,6 +60,9 @@ public class TBrainBoard implements java.io.Serializable {
     @ApiModelProperty(value = "创建时间")
     private Date createTime;
 
+    @ApiModelProperty(value = "是否首页1是，0否")
+    private Integer isHomePage;
+
 //    /** 子节点 */
     private List<TBrainBoard> children = new ArrayList<TBrainBoard>();
 
@@ -109,6 +112,7 @@ public class TBrainBoard implements java.io.Serializable {
         public static String boardScriptName = "boardScript";
         public static String createUserName = "createUser";
         public static String createTimeName = "createTime";
+        public static String isHomePage = "isHomePage";
 
         public static Map<String, String> propColsMap = new HashMap<String, String>() {
             {
@@ -125,6 +129,7 @@ public class TBrainBoard implements java.io.Serializable {
                 put(boardScriptName, "board_script");
                 put(createUserName, "create_user");
                 put(createTimeName, "create_time");
+                put(isHomePage, "is_home_page");
             }
         };
 
