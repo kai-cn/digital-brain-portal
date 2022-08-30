@@ -95,23 +95,14 @@ public class BridgeServiceImpl implements IBridgeService {
     public List<RealtimeMonitoringDto> getRealtimeMonitoring() {
         List<RealtimeMonitoringDto> rtnList = new ArrayList<>();
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        String orgCode = permissionInfo.getOrgCode();
+        List<String> sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
 
         List<CacheBridgeInfo> bridgeInfoList = new ArrayList<>();
         Map<String, CacheBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheBridgeInfo.class);
         cacheToMap.forEach((k,v) -> {
             CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
             cacheBridgeInfo.setKeyCode(k);
-            if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgePicString())){
-                String[] split = cacheBridgeInfo.getBridgePicString().split(",");
-                for (int i = 0; i < split.length; i++) {
-                    if("null".equals(split[i].trim())){
-                        split[i] = split[i].replace("null", "").trim();
-                    }
-                }
-                cacheBridgeInfo.setBridgePic(split);
-            }
-            if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgeType()) || orgCode.equals(cacheBridgeInfo.getOrgCode())){
+            if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgeType()) && sectionCodes.contains(cacheBridgeInfo.getSectionCode())){
                 bridgeInfoList.add(cacheBridgeInfo);
             }
         });
@@ -151,23 +142,14 @@ public class BridgeServiceImpl implements IBridgeService {
     public WeighDto getWeigh() {
         WeighDto result = new WeighDto();
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        String orgCode = permissionInfo.getOrgCode();
+        List<String> sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
 
         List<CacheBridgeInfo> bridgeInfoList = new ArrayList<>();
         Map<String, CacheBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheBridgeInfo.class);
         cacheToMap.forEach((k,v) -> {
             CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
             cacheBridgeInfo.setKeyCode(k);
-            if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgePicString())){
-                String[] split = cacheBridgeInfo.getBridgePicString().split(",");
-                for (int i = 0; i < split.length; i++) {
-                    if("null".equals(split[i].trim())){
-                        split[i] = split[i].replace("null", "").trim();
-                    }
-                }
-                cacheBridgeInfo.setBridgePic(split);
-            }
-            if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgeType()) || orgCode.equals(cacheBridgeInfo.getOrgCode())){
+            if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgeType()) && sectionCodes.contains(cacheBridgeInfo.getSectionCode())){
                 bridgeInfoList.add(cacheBridgeInfo);
             }
         });

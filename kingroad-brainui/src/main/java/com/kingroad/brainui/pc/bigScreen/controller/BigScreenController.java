@@ -102,6 +102,9 @@ public class BigScreenController {
     @GetMapping("/getHighwayAssets/info")
     @ApiOperation("公路资产-桥梁基础信息(列表)")
     public JsonResult<List<BridgeInfoDto>> getHighwayAssetsInfo() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        List<String> sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
+
         List<CacheBridgeInfo> bridgeInfoList = new ArrayList<>();
         Map<String, CacheBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheBridgeInfo.class);
         cacheToMap.forEach((k,v) -> {
@@ -116,7 +119,7 @@ public class BigScreenController {
                 }
                 cacheBridgeInfo.setBridgePic(split);
             }
-            if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgeType())){
+            if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgeType()) && sectionCodes.contains(cacheBridgeInfo.getSectionCode())){
                 bridgeInfoList.add(cacheBridgeInfo);
             }
         });
