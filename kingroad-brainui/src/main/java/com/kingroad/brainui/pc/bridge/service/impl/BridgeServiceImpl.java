@@ -1,18 +1,23 @@
 package com.kingroad.brainui.pc.bridge.service.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUtil;
 import com.alibaba.fastjson.JSONObject;
-import com.kingroad.brainui.pc.bridge.dto.AxleTableDto;
-import com.kingroad.brainui.pc.bridge.dto.CacheWeighDataList;
-import com.kingroad.brainui.pc.bridge.dto.CacheWeighDataRatio;
-import com.kingroad.brainui.pc.bridge.dto.CacheWeighTrafficFlow;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.pc.bridge.dto.*;
 import com.kingroad.brainui.pc.bridge.service.IBridgeService;
+import com.kingroad.brainui.pc.cacheEntity.basics.CacheBridgeInfo;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+import javax.annotation.Resource;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * BridgeServiceImpl Description
@@ -22,6 +27,11 @@ import java.util.List;
  */
 @Service
 public class BridgeServiceImpl implements IBridgeService {
+
+    @Resource
+    private PermissionService permissionService;
+    @Resource
+    private CacheUtil cacheUtil;
 
     @Override
     public CacheWeighTrafficFlow getTrafficFlow(String bridgeCode) {
@@ -79,6 +89,102 @@ public class BridgeServiceImpl implements IBridgeService {
                 RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getJsonByListCache(CacheWeighDataList.class),
                         ":" + bridgeCode);
         return list;
+    }
+
+    @Override
+    public List<RealtimeMonitoringDto> getRealtimeMonitoring() {
+        List<RealtimeMonitoringDto> rtnList = new ArrayList<>();
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
+        List<CacheBridgeInfo> bridgeInfoList = new ArrayList<>();
+        Map<String, CacheBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheBridgeInfo.class);
+        cacheToMap.forEach((k,v) -> {
+            CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
+            cacheBridgeInfo.setKeyCode(k);
+            if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgePicString())){
+                String[] split = cacheBridgeInfo.getBridgePicString().split(",");
+                for (int i = 0; i < split.length; i++) {
+                    if("null".equals(split[i].trim())){
+                        split[i] = split[i].replace("null", "").trim();
+                    }
+                }
+                cacheBridgeInfo.setBridgePic(split);
+            }
+            if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgeType()) || orgCode.equals(cacheBridgeInfo.getOrgCode())){
+                bridgeInfoList.add(cacheBridgeInfo);
+            }
+        });
+        List<String> collect = bridgeInfoList.stream().map(CacheBridgeInfo::getBridgeCode).collect(Collectors.toList());
+
+        List<String> weighFlow = cacheUtil.getKeys(ElectromechanicalConstant.CACHE_WEIGH_FLOW + "*");
+        List<String> weighList = cacheUtil.getKeys(ElectromechanicalConstant.CACHE_WEIGH_LIST + "*");
+
+        for (String key : weighFlow) {
+            String replace = key.replace("CACHE_WEIGH_FLOW:", "");
+
+            RealtimeMonitoringDto realtimeMonitoringDto = new RealtimeMonitoringDto();
+            realtimeMonitoringDto.setBridgeCode(replace);
+            if(collect.contains(replace)){
+                CacheWeighTrafficFlow cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheWeighTrafficFlow.class),
+                        ":" + replace);
+                if(cacheWithSuffix != null){
+                    String overloadFlow = cacheWithSuffix.getOverloadFlow();
+                    realtimeMonitoringDto.setOverLoad(overloadFlow);
+                    if(weighList.contains(ElectromechanicalConstant.CACHE_WEIGH_LIST + ":" + replace)){
+                        List<CacheWeighDataList> list =
+                                RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getJsonByListCache(CacheWeighDataList.class),
+                                        ":" + replace);
+                        Optional<DateTime> max = list.stream().map(e -> DateUtil.parse(e.getCheckTime())).max(Date::compareTo);
+                        realtimeMonitoringDto.setTime(DateUtil.formatDateTime(max.get()));
+                        Optional<String> bridgeName = bridgeInfoList.stream().map(CacheBridgeInfo::getBridgeName).findFirst();
+                        realtimeMonitoringDto.setBridgeName(bridgeName.get());
+                        rtnList.add(realtimeMonitoringDto);
+                    }
+                }
+            }
+        }
+        return rtnList;
+    }
+
+    @Override
+    public WeighDto getWeigh() {
+        WeighDto result = new WeighDto();
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
+        List<CacheBridgeInfo> bridgeInfoList = new ArrayList<>();
+        Map<String, CacheBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheBridgeInfo.class);
+        cacheToMap.forEach((k,v) -> {
+            CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
+            cacheBridgeInfo.setKeyCode(k);
+            if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgePicString())){
+                String[] split = cacheBridgeInfo.getBridgePicString().split(",");
+                for (int i = 0; i < split.length; i++) {
+                    if("null".equals(split[i].trim())){
+                        split[i] = split[i].replace("null", "").trim();
+                    }
+                }
+                cacheBridgeInfo.setBridgePic(split);
+            }
+            if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgeType()) || orgCode.equals(cacheBridgeInfo.getOrgCode())){
+                bridgeInfoList.add(cacheBridgeInfo);
+            }
+        });
+        List<String> collect = bridgeInfoList.stream().map(CacheBridgeInfo::getBridgeCode).collect(Collectors.toList());
+
+        List<String> weighFlow = cacheUtil.getKeys(ElectromechanicalConstant.CACHE_WEIGH_FLOW + "*");
+
+        int i = 0;
+        for (String key : weighFlow) {
+            String replace = key.replace("CACHE_WEIGH_FLOW:", "");
+            if(collect.contains(replace)){
+                i++;
+            }
+        }
+        result.setWeighNum(String.valueOf(i));
+        result.setTotalNum(String.valueOf(bridgeInfoList.size()));
+        return result;
     }
 
 }

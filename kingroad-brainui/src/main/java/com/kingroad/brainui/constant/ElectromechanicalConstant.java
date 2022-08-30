@@ -438,4 +438,14 @@ public interface ElectromechanicalConstant {
 	 * 行政区划天气
 	 */
 	String CACHE_DISTRICTS_WEATHER = "CACHE_DISTRICTS_WEATHER";
+
+	/**
+	 * 称重车流
+	 */
+	String CACHE_WEIGH_FLOW = "CACHE_WEIGH_FLOW";
+
+	/**
+	 * 称重列表
+	 */
+	String CACHE_WEIGH_LIST = "CACHE_WEIGH_LIST";
 }

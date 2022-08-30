@@ -1,8 +1,6 @@
 package com.kingroad.brainui.pc.bridge.controller;
 
-import com.kingroad.brainui.pc.bridge.dto.CacheWeighDataList;
-import com.kingroad.brainui.pc.bridge.dto.CacheWeighDataRatio;
-import com.kingroad.brainui.pc.bridge.dto.CacheWeighTrafficFlow;
+import com.kingroad.brainui.pc.bridge.dto.*;
 import com.kingroad.brainui.pc.bridge.service.IBridgeService;
 import com.kingroad.brainui.resultutils.JsonResult;
 import io.swagger.annotations.Api;
@@ -51,4 +49,17 @@ public class WeighController {
         return JsonResult.ok(dataList);
     }
 
+    @GetMapping("/getRealtimeMonitoring")
+    @ApiOperation("桥梁实时监测数据")
+    public JsonResult<List<RealtimeMonitoringDto>> getRealtimeMonitoring(){
+        List<RealtimeMonitoringDto> rtnList = iBridgeService.getRealtimeMonitoring();
+        return JsonResult.ok(rtnList);
+    }
+
+    @GetMapping("/getWeigh")
+    @ApiOperation("称重检测")
+    public JsonResult<WeighDto> getWeigh(){
+        WeighDto weighDto = iBridgeService.getWeigh();
+        return JsonResult.ok(weighDto);
+    }
 }
