@@ -62,8 +62,8 @@ public class BridgeServiceImpl implements IBridgeService {
                     axleNumList.add(axleTableDto.getAxleNum() + "轴");
                     totalNumList.add(axleTableDto.getTotalNum());
                     overloadNumList.add(axleTableDto.getOverloadNum());
-                    overloadRadioList.add(axleTableDto.getOverloadRadio());
-                    maxLoadRateList.add(axleTableDto.getMaxLoadRate());
+                    overloadRadioList.add(axleTableDto.getOverloadRadio().replace("%", ""));
+                    maxLoadRateList.add(axleTableDto.getMaxLoadRate().replace("%", ""));
                     loadRate50UpList.add(axleTableDto.getLoadRate50Up());
                 }
                 List<Object> yList = new ArrayList<>();
