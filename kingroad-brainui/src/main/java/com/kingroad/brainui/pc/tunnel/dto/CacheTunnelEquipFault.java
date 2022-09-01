@@ -33,4 +33,10 @@ public class CacheTunnelEquipFault {
 
     @ApiModelProperty("路段编码")
     private String sectionCode;
+
+    @ApiModelProperty("管理中心名称")
+    private String orgName;
+
+    @ApiModelProperty("监控平台展示url")
+    private String url;
 }

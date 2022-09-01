@@ -111,6 +111,7 @@ public class TunnelServiceImpl implements TunnelService {
 
         Map<String, CacheTunnelAlarm> alarmMap = RedisCacheConvertUtils.getCacheToMap(CacheTunnelAlarm.class);
         Map<String, CacheTunnel> baseTunnelMap = RedisCacheConvertUtils.getCacheToMap(CacheTunnel.class);
+        Map<String, CacheTunnelThird> thirdTunnelMap = RedisCacheConvertUtils.getCacheToMap(CacheTunnelThird.class);
         // 权限过滤
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String[] sectionCodes = permissionInfo.getSectionCode().split(",");
@@ -121,6 +122,11 @@ public class TunnelServiceImpl implements TunnelService {
                 String sectionCode = baseTunnel.getSectionCode();
                 if(list.contains(sectionCode)){
                     v.setSectionCode(sectionCode);
+                    v.setOrgName(baseTunnel.getOrgName());
+                    CacheTunnelThird thirdTunnel = thirdTunnelMap.get(k);
+                    if(thirdTunnel != null){
+                        v.setUrl(thirdTunnel.getUrl());
+                    }
                     rtnList.add(v);
                 }
             }
@@ -141,6 +147,8 @@ public class TunnelServiceImpl implements TunnelService {
 
         Map<String, CacheTunnelEquipFault> equipFaultMap = RedisCacheConvertUtils.getCacheToMap(CacheTunnelEquipFault.class);
         Map<String, CacheTunnel> baseTunnelMap = RedisCacheConvertUtils.getCacheToMap(CacheTunnel.class);
+        Map<String, CacheTunnelThird> thirdTunnelMap = RedisCacheConvertUtils.getCacheToMap(CacheTunnelThird.class);
+
         // 权限过滤
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String[] sectionCodes = permissionInfo.getSectionCode().split(",");
@@ -152,6 +160,11 @@ public class TunnelServiceImpl implements TunnelService {
                 String sectionCode = baseTunnel.getSectionCode();
                 if(list.contains(sectionCode)){
                     v.setSectionCode(sectionCode);
+                    v.setOrgName(baseTunnel.getOrgName());
+                    CacheTunnelThird thirdTunnel = thirdTunnelMap.get(k);
+                    if(thirdTunnel != null){
+                        v.setUrl(thirdTunnel.getUrl());
+                    }
                     rtnList.add(v);
                 }
             }
