@@ -16,6 +16,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -88,6 +89,10 @@ public class BridgeServiceImpl implements IBridgeService {
         List<CacheWeighDataList> list =
                 RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getJsonByListCache(CacheWeighDataList.class),
                         ":" + bridgeCode);
+        for (CacheWeighDataList data : list) {
+            BigDecimal bigDecimal = new BigDecimal(data.getLoadRate()).setScale(2, BigDecimal.ROUND_HALF_UP);
+            data.setLoadRate(bigDecimal.toString());
+        }
         return list;
     }
 
@@ -166,6 +171,34 @@ public class BridgeServiceImpl implements IBridgeService {
         }
         result.setWeighNum(String.valueOf(i));
         result.setTotalNum(String.valueOf(bridgeInfoList.size()));
+        return result;
+    }
+
+    @Override
+    public BridgeCount getBridgeCount() {
+        BridgeCount result = new BridgeCount();
+
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        List<String> sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
+
+        List<CacheBridgeInfo> bridgeInfoList = new ArrayList<>();
+        Map<String, CacheBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheBridgeInfo.class);
+        cacheToMap.forEach((k,v) -> {
+            CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
+            cacheBridgeInfo.setKeyCode(k);
+            if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgeType()) && sectionCodes.contains(cacheBridgeInfo.getSectionCode())){
+                bridgeInfoList.add(cacheBridgeInfo);
+            }
+        });
+
+        long supSpan = bridgeInfoList.stream().filter(e -> "1".equals(e.getSpanType())).count();
+        long longSpan = bridgeInfoList.stream().filter(e -> "2".equals(e.getSpanType())).count();
+        long msSpan = bridgeInfoList.stream().filter(e -> "3".equals(e.getSpanType()) || "4".equals(e.getSpanType())).count();
+
+        result.setTotal(bridgeInfoList.size());
+        result.setSupNum((int)supSpan);
+        result.setLongNum((int)longSpan);
+        result.setMiddleSmallNum((int)msSpan);
         return result;
     }
 

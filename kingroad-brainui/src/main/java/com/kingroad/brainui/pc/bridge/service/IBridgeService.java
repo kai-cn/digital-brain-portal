@@ -21,4 +21,6 @@ public interface IBridgeService {
     List<RealtimeMonitoringDto> getRealtimeMonitoring();
 
     WeighDto getWeigh();
+
+    BridgeCount getBridgeCount();
 }

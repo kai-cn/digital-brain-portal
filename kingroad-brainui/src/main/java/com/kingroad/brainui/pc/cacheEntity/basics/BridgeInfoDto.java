@@ -11,6 +11,9 @@ public class BridgeInfoDto {
     @ApiModelProperty("主键")
     private String keyCode;
 
+    @ApiModelProperty("桥梁编码")
+    private String bridgeCode;
+
     @ApiModelProperty("桥梁名称")
     private String bridgeName;
 

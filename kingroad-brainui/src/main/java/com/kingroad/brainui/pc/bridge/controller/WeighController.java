@@ -62,4 +62,11 @@ public class WeighController {
         WeighDto weighDto = iBridgeService.getWeigh();
         return JsonResult.ok(weighDto);
     }
+
+    @GetMapping("/getBridgeCount")
+    @ApiOperation("桥梁基础信息统计")
+    public JsonResult<BridgeCount> getBridgeCount(){
+        BridgeCount result = iBridgeService.getBridgeCount();
+        return JsonResult.ok(result);
+    }
 }
