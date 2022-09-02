@@ -133,9 +133,16 @@ public class BridgeServiceImpl implements IBridgeService {
                                         ":" + replace);
                         Optional<DateTime> max = list.stream().map(e -> DateUtil.parse(e.getCheckTime())).max(Date::compareTo);
                         realtimeMonitoringDto.setTime(DateUtil.formatDateTime(max.get()));
-                        Optional<String> bridgeName = bridgeInfoList.stream().map(CacheBridgeInfo::getBridgeName).findFirst();
-                        realtimeMonitoringDto.setBridgeName(bridgeName.get());
-                        rtnList.add(realtimeMonitoringDto);
+
+                        Optional<CacheBridgeInfo> bridgeInfo = bridgeInfoList.stream().filter(e -> replace.equals(e.getBridgeCode())).findFirst();
+                        if(bridgeInfo.isPresent()){
+                            realtimeMonitoringDto.setBridgeName(bridgeInfo.get().getBridgeName());
+                            realtimeMonitoringDto.setLatitude(bridgeInfo.get().getLatitude());
+                            realtimeMonitoringDto.setLongitude(bridgeInfo.get().getLongitude());
+                            realtimeMonitoringDto.setSpanType(bridgeInfo.get().getSpanType());
+                            realtimeMonitoringDto.setKeyCode(bridgeInfo.get().getKeyCode());
+                            rtnList.add(realtimeMonitoringDto);
+                        }
                     }
                 }
             }
