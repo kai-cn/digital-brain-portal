@@ -31,4 +31,7 @@ public class RealtimeMonitoringDto {
 
     @ApiModelProperty("跨径类型  1：特大桥，2：大桥，3：中桥，4：小桥")
     private String spanType;
+
+    @ApiModelProperty("车牌号")
+    private String plateNo;
 }

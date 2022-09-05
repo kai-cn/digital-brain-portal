@@ -90,9 +90,10 @@ public class BridgeServiceImpl implements IBridgeService {
                 RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getJsonByListCache(CacheWeighDataList.class),
                         ":" + bridgeCode);
         for (CacheWeighDataList data : list) {
-            BigDecimal bigDecimal = new BigDecimal(data.getLoadRate()).setScale(2, BigDecimal.ROUND_HALF_UP);
-            data.setLoadRate(bigDecimal.toString());
+            BigDecimal bigDecimal = new BigDecimal(data.getLoadRate()).setScale(2, BigDecimal.ROUND_HALF_UP).multiply(new BigDecimal("100").setScale(0, BigDecimal.ROUND_DOWN));
+            data.setLoadRate(bigDecimal.stripTrailingZeros().toString()+"%");
         }
+        list.removeIf(e -> "0".equals(e.getOverWeight()));
         return list;
     }
 
@@ -132,7 +133,10 @@ public class BridgeServiceImpl implements IBridgeService {
                                 RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getJsonByListCache(CacheWeighDataList.class),
                                         ":" + replace);
                         Optional<DateTime> max = list.stream().map(e -> DateUtil.parse(e.getCheckTime())).max(Date::compareTo);
-                        realtimeMonitoringDto.setTime(DateUtil.formatDateTime(max.get()));
+                        String time = DateUtil.formatDateTime(max.get());
+                        Optional<CacheWeighDataList> first = list.stream().filter(e -> e.getCheckTime().equals(time)).findFirst();
+                        realtimeMonitoringDto.setTime(time);
+                        realtimeMonitoringDto.setPlateNo(first.get().getPlateNo());
 
                         Optional<CacheBridgeInfo> bridgeInfo = bridgeInfoList.stream().filter(e -> replace.equals(e.getBridgeCode())).findFirst();
                         if(bridgeInfo.isPresent()){
@@ -147,6 +151,8 @@ public class BridgeServiceImpl implements IBridgeService {
                 }
             }
         }
+        //时间倒序
+        rtnList.sort((e1,e2) -> DateUtil.parse(e2.getTime()).compareTo(DateUtil.parse(e1.getTime())));
         return rtnList;
     }
 
