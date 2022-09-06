@@ -69,4 +69,11 @@ public class WeighController {
         BridgeCount result = iBridgeService.getBridgeCount();
         return JsonResult.ok(result);
     }
+
+    @GetMapping("/getBridgeTechnical")
+    @ApiOperation("桥梁近两次技术状况信息")
+    public JsonResult<CacheBridgeTechnical> getBridgeTechnical(){
+        CacheBridgeTechnical result = iBridgeService.getBridgeTechnical();
+        return JsonResult.ok(result);
+    }
 }

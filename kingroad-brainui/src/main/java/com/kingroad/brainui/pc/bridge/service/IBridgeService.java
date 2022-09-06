@@ -23,4 +23,6 @@ public interface IBridgeService {
     WeighDto getWeigh();
 
     BridgeCount getBridgeCount();
+
+    CacheBridgeTechnical getBridgeTechnical();
 }

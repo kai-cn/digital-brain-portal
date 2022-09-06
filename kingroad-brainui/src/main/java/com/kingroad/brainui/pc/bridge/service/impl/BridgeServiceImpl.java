@@ -215,4 +215,31 @@ public class BridgeServiceImpl implements IBridgeService {
         return result;
     }
 
+    @Override
+    public CacheBridgeTechnical getBridgeTechnical() {
+        CacheBridgeTechnical result = new CacheBridgeTechnical();
+        /*//根据路段筛选并统计数据
+        AtomicReference<Integer> stable = new AtomicReference<>(0);
+        AtomicReference<Integer> rise = new AtomicReference<>(0);
+        AtomicReference<Integer> decline = new AtomicReference<>(0);
+
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        List<String> sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
+
+        Map<String, CacheBridgeTechnical> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheBridgeTechnical.class);
+        cacheToMap.forEach((k,v) -> {
+            if(sectionCodes.contains(k)){
+                stable.updateAndGet(v1 -> v1 + v.getStable());
+                rise.updateAndGet(v1 -> v1 + v.getRise());
+                decline.updateAndGet(v1 -> v1 + v.getDecline());
+            }
+        });
+        result.setStable(stable.get());
+        result.setRise(rise.get());
+        result.setDecline(decline.get());*/
+
+        result = RedisCacheConvertUtils.getCache(CacheBridgeTechnical.class);
+        return result;
+    }
+
 }
