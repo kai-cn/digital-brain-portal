@@ -18,10 +18,10 @@ public class RealtimeMonitoringDto {
     private String bridgeName;
 
     @ApiModelProperty("超载量")
-    private String overLoad;
+    private String overLoad;//overWeight
 
     @ApiModelProperty("时间")
-    private String time;
+    private String time;//checkTime
 
     @ApiModelProperty("纬度")
     private String latitude;
