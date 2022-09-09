@@ -11,7 +11,6 @@ import com.kingroad.brainui.pc.cacheEntity.basics.CacheBridgeInfo;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -120,7 +119,7 @@ public class BridgeServiceImpl implements IBridgeService {
         cacheToMap.forEach((k,v) -> {
             CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
             cacheBridgeInfo.setKeyCode(k);
-            if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgeType()) && sectionCodes.contains(cacheBridgeInfo.getSectionCode())){
+            if(sectionCodes.contains(cacheBridgeInfo.getSectionCode())){
                 bridgeInfoList.add(cacheBridgeInfo);
             }
         });
@@ -128,7 +127,7 @@ public class BridgeServiceImpl implements IBridgeService {
         //时间倒序取前十
         tempList.sort((e1,e2) -> DateUtil.parse(e2.getCheckTime()).compareTo(DateUtil.parse(e1.getCheckTime())));
         List<CacheWeighDataList> tempList2 = tempList.stream().limit(10).collect(Collectors.toList());
-        
+
         tempList2.forEach(e -> {
             Optional<CacheBridgeInfo> bridgeInfo = bridgeInfoList.stream().filter(x -> "G6021360124L1580".equals(x.getBridgeCode())).findFirst();
             RealtimeMonitoringDto dto = new RealtimeMonitoringDto();
@@ -159,7 +158,7 @@ public class BridgeServiceImpl implements IBridgeService {
         cacheToMap.forEach((k,v) -> {
             CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
             cacheBridgeInfo.setKeyCode(k);
-            if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgeType()) && sectionCodes.contains(cacheBridgeInfo.getSectionCode())){
+            if(sectionCodes.contains(cacheBridgeInfo.getSectionCode())){
                 bridgeInfoList.add(cacheBridgeInfo);
             }
         });
@@ -191,7 +190,7 @@ public class BridgeServiceImpl implements IBridgeService {
         cacheToMap.forEach((k,v) -> {
             CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
             cacheBridgeInfo.setKeyCode(k);
-            if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgeType()) && sectionCodes.contains(cacheBridgeInfo.getSectionCode())){
+            if(sectionCodes.contains(cacheBridgeInfo.getSectionCode())){
                 bridgeInfoList.add(cacheBridgeInfo);
             }
         });
