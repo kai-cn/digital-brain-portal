@@ -459,6 +459,7 @@ public class TollageController {
                             negativeRange.add(cf1.compareTo(BigDecimal.ZERO) > 0 ? null : cf1.toString());
                             zps.add(jsonObject.getString("zps")==null ? "":jsonObject.getString("zps"));
                             lss.add(jsonObject.getString("lss")==null ? "":jsonObject.getString("lss"));
+                            ce.add(String.valueOf(Integer.parseInt(zps.get(i)) - Integer.parseInt(lss.get(i))));
                         }else{
                             positiveRange.add(null);
                             negativeRange.add(null);
@@ -528,6 +529,7 @@ public class TollageController {
             List<String> statisticsDate = new ArrayList<>();
             List<String> zps = new ArrayList<>();
             List<String> lss = new ArrayList<>();
+            List<String> ce = new ArrayList<>();
             List<String> positiveRange = new ArrayList<>();
             List<String> negativeRange = new ArrayList<>();
             //获取区间日期
@@ -558,11 +560,13 @@ public class TollageController {
                         negativeRange.add(cf1.compareTo(BigDecimal.ZERO) > 0 ? null : cf1.toString());
                         zps.add(jsonObject.getString("zps")==null ? "":jsonObject.getString("zps"));
                         lss.add(jsonObject.getString("lss")==null ? "":jsonObject.getString("lss"));
+                        ce.add(String.valueOf(Integer.parseInt(zps.get(i)) - Integer.parseInt(lss.get(i))));
                     }else{
                         positiveRange.add(null);
                         negativeRange.add(null);
                         zps.add("");
                         lss.add("");
+                        ce.add("");
                     }
                 }
 
@@ -577,6 +581,7 @@ public class TollageController {
             trafficFlowDto.setStatisticsDate(statisticsDate);
             trafficFlowDto.setZps(zps);
             trafficFlowDto.setLss(lss);
+            trafficFlowDto.setCe(ce);
             trafficFlowDto.setPositiveRange(positiveRange);
             trafficFlowDto.setNegativeRange(negativeRange);
             return JsonResult.ok(trafficFlowDto);
