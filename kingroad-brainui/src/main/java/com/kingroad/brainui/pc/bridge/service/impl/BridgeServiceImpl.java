@@ -88,7 +88,7 @@ public class BridgeServiceImpl implements IBridgeService {
                 RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getJsonByListCache(CacheWeighDataList.class),
                         ":" + bridgeCode);
         for (CacheWeighDataList data : list) {
-            BigDecimal bigDecimal = new BigDecimal(data.getLoadRate()).setScale(4, BigDecimal.ROUND_HALF_UP).multiply(new BigDecimal("100"));
+            BigDecimal bigDecimal = new BigDecimal(data.getLoadRate()).multiply(new BigDecimal("100").setScale(2, BigDecimal.ROUND_HALF_UP));
             data.setLoadRate(bigDecimal.setScale(2, BigDecimal.ROUND_HALF_UP).toPlainString() + "%");
         }
         list.removeIf(e -> "0".equals(e.getOverWeight()));
