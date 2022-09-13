@@ -89,7 +89,7 @@ public class BridgeServiceImpl implements IBridgeService {
                         ":" + bridgeCode);
         for (CacheWeighDataList data : list) {
             BigDecimal bigDecimal = new BigDecimal(data.getLoadRate()).setScale(2, BigDecimal.ROUND_HALF_UP).multiply(new BigDecimal("100").setScale(0, BigDecimal.ROUND_DOWN));
-            data.setLoadRate(bigDecimal.stripTrailingZeros().toString()+"%");
+            data.setLoadRate(bigDecimal.setScale(0).toString() + "%");
         }
         list.removeIf(e -> "0".equals(e.getOverWeight()));
         for (CacheWeighDataList dto : list) {
