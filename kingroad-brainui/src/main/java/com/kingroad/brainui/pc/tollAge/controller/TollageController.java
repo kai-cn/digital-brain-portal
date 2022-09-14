@@ -569,9 +569,6 @@ public class TollageController {
                         ce.add("");
                     }
                 }
-
-                zps = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("zps")).collect(Collectors.toList());
-                lss = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("lss")).collect(Collectors.toList());
             }
             TrafficFlowDto trafficFlowDto = new TrafficFlowDto();
             trafficFlowDto.setLwsfCount(obj.getString("lwsfCount"));
