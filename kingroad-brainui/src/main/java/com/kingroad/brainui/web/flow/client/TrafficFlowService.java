@@ -31,6 +31,7 @@ public interface TrafficFlowService {
      * @param param
      * @return
      */
+    @Headers({ "Connection:close"})
     @Post(value = "${trafficFlowUrl}/flowStatis/flow/resource/get", timeout = 30000)
     JSONObject getFlow(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 
@@ -40,6 +41,7 @@ public interface TrafficFlowService {
      * @param param
      * @return
      */
+    @Headers({ "Connection:close"})
     @Post(value = "${trafficFlowUrl}/flowStatis/fee/resource/get",timeout = 30000)
     JSONObject getFee(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 
