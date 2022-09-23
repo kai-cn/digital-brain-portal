@@ -9,11 +9,15 @@ import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
+import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.web.brainFlowRank.client.BrainFlowRankClient;
 import com.kingroad.brainui.web.brainFlowRank.dto.ResultListDto;
+import com.kingroad.brainui.web.brief.dto.*;
 import com.kingroad.brainui.web.flow.client.TrafficFlowService;
 import com.kingroad.brainui.web.video.util.CameraSignUtils;
 import io.swagger.annotations.Api;
@@ -27,10 +31,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import com.kingroad.brainui.commons.CacheUtil;
-import com.kingroad.brainui.constant.ElectromechanicalConstant;
-import com.kingroad.brainui.resultutils.JsonResult;
-import com.kingroad.brainui.web.brief.dto.*;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
@@ -65,6 +65,14 @@ public class BriefController {
     static final String TOLLFLOWLIST = "tollFlowList";
     static final String SERVICEFLOWLIST = "serviceFlowList";
 
+    private String concatStr(List<String> list){
+        String str = "";
+        for (String s : list) {
+            str = str.concat(s).concat("、");
+        }
+        str = str.substring(0, str.lastIndexOf("、"));
+        return str;
+    }
 
     @GetMapping("/carFlow")
     @ApiOperation("昨日简介_车流量")
@@ -130,6 +138,28 @@ public class BriefController {
                 .sorted(Comparator.comparing(x -> Integer.valueOf(x.getRank()))).collect(Collectors.toList());
 
         result.setSectionFeeList(collect.size() > 5 ? collect.subList(0, 5) : collect);
+
+        // app端返回值
+        List<String> sections = result.getSectionFlowList().stream().map(FlowListSection::getSectionName).collect(Collectors.toList());
+        if(CollectionUtil.isNotEmpty(sections)){
+            result.setSectionStr(concatStr(sections));
+        }
+
+        List<String> boundaries = result.getBoundaryFlowList().stream().map(FlowListBoundary::getBoundaryName).collect(Collectors.toList());
+        if(CollectionUtil.isNotEmpty(boundaries)){
+            result.setBoundaryStr(concatStr(boundaries));
+        }
+
+        List<String> tolls = result.getTollFlowList().stream().map(FlowListToll::getTollName).collect(Collectors.toList());
+        if(CollectionUtil.isNotEmpty(tolls)){
+            result.setTollStr(concatStr(tolls));
+        }
+
+        List<String> services = result.getServiceFlowList().stream().map(FlowListService::getServiceName).collect(Collectors.toList());
+        if(CollectionUtil.isNotEmpty(services)){
+            result.setServiceStr(concatStr(services));
+        }
+
         return JsonResult.ok(result);
     }
 
@@ -250,6 +280,27 @@ public class BriefController {
             }
 
         }
+        // app端返回参数
+        List<String> sections = result.getSectionFlowList().stream().map(FlowListSection::getSectionName).collect(Collectors.toList());
+        if(CollectionUtil.isNotEmpty(sections)){
+            result.setSectionStr(concatStr(sections));
+        }
+
+        List<String> boundaries = result.getBoundaryFlowList().stream().map(FlowListBoundary::getBoundaryName).collect(Collectors.toList());
+        if(CollectionUtil.isNotEmpty(boundaries)){
+            result.setBoundaryStr(concatStr(boundaries));
+        }
+
+        List<String> tolls = result.getTollFlowList().stream().map(FlowListToll::getTollName).collect(Collectors.toList());
+        if(CollectionUtil.isNotEmpty(tolls)){
+            result.setTollStr(concatStr(tolls));
+        }
+
+        List<String> services = result.getServiceFlowList().stream().map(FlowListService::getServiceName).collect(Collectors.toList());
+        if(CollectionUtil.isNotEmpty(services)){
+            result.setServiceStr(concatStr(services));
+        }
+
         return JsonResult.ok(result);
     }
 

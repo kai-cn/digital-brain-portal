@@ -226,68 +226,75 @@ public class BigScreenController {
     @GetMapping("/getHolDayFlowData/{key}")
     @ApiOperation("全路网车流量(节假日)")
     public JsonResult<List<CacheHolDayFlow>> getHolDayFlowData(@ApiParam(value = "1:中秋,2:清明,3:五一,4:春节,5:国庆,6:端午,7:元旦", required = true) @PathVariable int key){
-        Map<String, List<CacheHolDayFlow>> cacheToMap = RedisCacheConvertUtils.getCacheListToMap(CacheHolDayFlow.class);
-        String holDayKey = null;
-        int dayCount = 0;
-        switch(key){
-            case 1:
-                holDayKey = "中秋_5";
-                dayCount = cacheToMap.get(holDayKey).size()-2; break;
-            case 2:
-                holDayKey = "清明_2";
-                dayCount = cacheToMap.get(holDayKey).size()-2; break;
-            case 3:
-                holDayKey = "五一_3";
-                dayCount = cacheToMap.get(holDayKey).size()-2; break;
-            case 4:
-                holDayKey = "春节_1";
-                dayCount = cacheToMap.get(holDayKey).size()-2; break;
-            case 5:
-                holDayKey = "国庆_6";
-                dayCount = cacheToMap.get(holDayKey).size()-2; break;
-            case 6:
-                holDayKey = "端午_4";
-                dayCount = cacheToMap.get(holDayKey).size()-2; break;
-            case 7:
-                holDayKey = "元旦_0";
-                dayCount = cacheToMap.get(holDayKey).size()-2; break;
-        }
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
         List<CacheHolDayFlow> resultList = new ArrayList<>();
-        String finalHolDayKey = holDayKey;//节日名称
-        int finalDayCount = dayCount;//实际假期天数
-        cacheToMap.keySet().forEach(k -> {
-            if(finalHolDayKey.equals(k)){
-                List<CacheHolDayFlow> list = cacheToMap.get(k);
-                for (int i = 0; i < list.size(); i++) {
-                    String day = null;//替换字段(前一天,第一天...,后一天)
-                    switch (i){
-                        case 0:
-                            day = "前一天";
-                            list.get(i).setDate(day); break;
-                        case 1:
-                            day = "第"+ arabicNumToChineseNum(i) +"天";
-                            list.get(i).setDate(day); break;
-                        case 2:
-                        case 3:
-                        case 4:
-                        case 5:
-                        case 6:
-                        case 7:
-                        case 8:
-                        case 9:
-                            if(finalDayCount-i<0){
-                                day = "后一天";
-                            }else{
-                                day = "第"+ arabicNumToChineseNum(i) +"天";
-                            }
-                            list.get(i).setDate(day); break;
-                        default:
-                            log.error("假期天数超出限制"); break;
-                    }
-                }
-                resultList.addAll(list);
+        Map<String, List<CacheHolDayFlow>> cacheToMap = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCacheListToMap(CacheHolDayFlow.class), "_" + orgCode);
+
+        if(CollectionUtil.isNotEmpty(cacheToMap)){
+            String holDayKey = null;
+            int dayCount = 0;
+            switch(key){
+                case 1:
+                    holDayKey = "中秋_5";
+                    dayCount = cacheToMap.get(holDayKey).size()-2; break;
+                case 2:
+                    holDayKey = "清明_2";
+                    dayCount = cacheToMap.get(holDayKey).size()-2; break;
+                case 3:
+                    holDayKey = "五一_3";
+                    dayCount = cacheToMap.get(holDayKey).size()-2; break;
+                case 4:
+                    holDayKey = "春节_1";
+                    dayCount = cacheToMap.get(holDayKey).size()-2; break;
+                case 5:
+                    holDayKey = "国庆_6";
+                    dayCount = cacheToMap.get(holDayKey).size()-2; break;
+                case 6:
+                    holDayKey = "端午_4";
+                    dayCount = cacheToMap.get(holDayKey).size()-2; break;
+                case 7:
+                    holDayKey = "元旦_0";
+                    dayCount = cacheToMap.get(holDayKey).size()-2; break;
             }
-        });
+
+            String finalHolDayKey = holDayKey;//节日名称
+            int finalDayCount = dayCount;//实际假期天数
+            cacheToMap.keySet().forEach(k -> {
+                if(finalHolDayKey.equals(k)){
+                    List<CacheHolDayFlow> list = cacheToMap.get(k);
+                    for (int i = 0; i < list.size(); i++) {
+                        String day = null;//替换字段(前一天,第一天...,后一天)
+                        switch (i){
+                            case 0:
+                                day = "前一天";
+                                list.get(i).setDate(day); break;
+                            case 1:
+                                day = "第"+ arabicNumToChineseNum(i) +"天";
+                                list.get(i).setDate(day); break;
+                            case 2:
+                            case 3:
+                            case 4:
+                            case 5:
+                            case 6:
+                            case 7:
+                            case 8:
+                            case 9:
+                                if(finalDayCount-i<0){
+                                    day = "后一天";
+                                }else{
+                                    day = "第"+ arabicNumToChineseNum(i) +"天";
+                                }
+                                list.get(i).setDate(day); break;
+                            default:
+                                log.error("假期天数超出限制"); break;
+                        }
+                    }
+                    resultList.addAll(list);
+                }
+            });
+        }
         return JsonResult.ok(resultList);
     }
 

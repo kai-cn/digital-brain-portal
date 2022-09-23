@@ -8,6 +8,7 @@ import com.kingroad.brainui.api.tVehicleWaste.dto.LatLngDto;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheRescueDetail;
+import com.kingroad.brainui.pc.cacheEntity.business.inside.DetailDto;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.SafPointDto;
 import com.kingroad.brainui.pc.cacheEntity.section.LocationPlatformCache;
 import com.kingroad.brainui.resultutils.JsonResult;
@@ -24,6 +25,7 @@ import com.kingroad.brainui.web.realTimeTraffic.dto.TrafficControlTypeQueryDto;
 import com.kingroad.brainui.web.realTimeTraffic.dto.TrafficRoadTollDto;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -42,6 +44,7 @@ import java.util.stream.IntStream;
 @Api(tags = "实时路况信息(点击实时路况后 - 右一)")
 @RestController
 @RequestMapping("realTimeTraffic")
+@Slf4j
 public class RealTimeTrafficController {
 
 	@Autowired
@@ -106,15 +109,65 @@ public class RealTimeTrafficController {
 		result.setRoadCongestingAlarmList(roadCongestingAlarmList);
 		result.setTollStationsCongestionList(tollStationsCongestionList);
 		result.setTollStationsCongestionNum(tollStationsCongestionList.size());
+
+		/** 事故点GIS显示 */
+		List<ConGdInfoDto> sgList = getSgGzlist();
+		result.setTrafficControlList(sgList);
+
 		/*initTrafficData(result, trafficControlList, dto.getType());*/
 		int appCount = result.getFaultNum() + result.getConNum() + result.getControlNum() + result.getBadWeterNum() + result.getNoteNum();
 		if("phone".equals(dto.getCall())) {
-			result.setTrafficControlNum(appCount);
+//			result.setTrafficControlNum(appCount);
+			result.setTrafficControlNum(sgList.size());
 		}else {
 			result.setTrafficControlNum(appCount + result.getSlipperRoadNum());
 		}
 
 		return JsonResult.ok(result);
+	}
+
+	/**
+	 * 事故故障列表
+	 *
+	 * @return
+	 */
+	private List<ConGdInfoDto> getSgGzlist() {
+		List<ConGdInfoDto> list = new ArrayList<>();
+		CacheRescueDetail cache = RedisCacheConvertUtils.getCache(CacheRescueDetail.class);
+		List<SafPointDto> accidentPoint = cache.getAccidentPoint();
+		List<SafPointDto> troublePoint = cache.getTroublePoint();
+		accidentPoint.addAll(troublePoint);
+		List<SafPointDto> collect = new ArrayList<>();
+		if (accidentPoint != null) {
+			collect = accidentPoint.stream()
+					.filter(dto -> dto.getLatitude() != null && !"结束".equals(dto.getDetail().getDispatch_statusname()))
+					.collect(Collectors.toList());
+		}
+		if (!collect.isEmpty()) {
+			for (SafPointDto dto : collect) {
+				DetailDto detail = dto.getDetail();
+				ConGdInfoDto result = new ConGdInfoDto();
+				result.setCategory("5");
+				result.setType("1");
+				result.setLongitude(dto.getLongitude());
+				result.setLatitude(dto.getLatitude());
+				result.setStatus(detail.getStatusname());
+				result.setRoadName(detail.getRoadname());
+				result.setStartTime(detail.getCreated());
+				result.setName(detail.getRescueType());
+				result.setNickName("江西交投集团");
+				result.setCode(detail.getRescueno());
+				try {
+					String desc = detail.getRoadcode() + detail.getRoadname() + " " + detail.getDirection() + " "
+							+ "K" + detail.getMiles().replace(".","+");
+					result.setEventDesc(desc);
+				} catch (Exception e) {
+					log.error("事故描述生成错误：", e);
+				}
+				list.add(result);
+			}
+		}
+		return list;
 	}
 
 	/**

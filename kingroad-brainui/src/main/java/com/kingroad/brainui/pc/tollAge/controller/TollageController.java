@@ -116,7 +116,6 @@ public class TollageController {
             try {
                 // 发送请求
                 JSONObject resource = trafficFlowService.getDay(header, param);
-                System.out.println(resource);
 
                 if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
                 JSONArray list = resource.getJSONArray("list");
@@ -489,7 +488,7 @@ public class TollageController {
             trafficFlowDto.setCe(ce);
             trafficFlowDto.setCf(cf);
             return JsonResult.ok(trafficFlowDto);
-        } catch (Exception e) {
+        } catch (ForestRuntimeException e) {
             log.error("省界/收费站数据请求失败！", e);
             return JsonResult.error("省界/收费站接口调用异常");
         }

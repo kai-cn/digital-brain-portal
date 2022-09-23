@@ -240,6 +240,7 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
                     trafficIncidentListDto.setLongitude(v.getLongitude());
                     trafficIncidentListDto.setAlarmDescription(desc);
                     trafficIncidentListDto.setAlarmTime(v.getCreated());
+                    trafficIncidentListDto.setStatus(v.getStatus()); //0:尚未接警
                     return trafficIncidentListDto;
                 }).collect(Collectors.toList());
                 // 加入list中

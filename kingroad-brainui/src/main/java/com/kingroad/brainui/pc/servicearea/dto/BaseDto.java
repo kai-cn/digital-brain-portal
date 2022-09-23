@@ -31,6 +31,18 @@ public class BaseDto {
     private String serviceName;
 
     /**
+     * 管理中心名称
+     */
+    @ApiModelProperty("管理中心名称")
+    private String orgName;
+
+    /**
+     * 路段名称
+     */
+    @ApiModelProperty("路段名称")
+    private String districtName;
+
+    /**
      * 方向 1 上行， 2下行
      */
     @ApiModelProperty("方向 1.上行， 2 下行")

@@ -32,4 +32,16 @@ public class BriefCarDto {
 
     @ApiModelProperty("实得通行费前五路段")
     private List<FeeListService> sectionFeeList = new ArrayList<>();
+
+    @ApiModelProperty("路段-app")
+    private String sectionStr;
+
+    @ApiModelProperty("省界-app")
+    private String boundaryStr;
+
+    @ApiModelProperty("收费站-app")
+    private String tollStr;
+
+    @ApiModelProperty("服务区-app")
+    private String serviceStr;
 }

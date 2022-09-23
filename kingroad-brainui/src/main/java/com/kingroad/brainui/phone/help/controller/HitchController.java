@@ -1,37 +1,7 @@
 package com.kingroad.brainui.phone.help.controller;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.text.SimpleDateFormat;
-import java.time.Duration;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeMap;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-
-import javax.validation.constraints.NotEmpty;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
 import com.kingroad.brainui.api.miniprogram.client.ITxMapService;
 import com.kingroad.brainui.api.rescue.client.IRescueService;
 import com.kingroad.brainui.api.rescue.dto.LineInfoDto;
@@ -43,6 +13,10 @@ import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.enums.RescueTrackEnum;
 import com.kingroad.brainui.exception.BusinessException;
+import com.kingroad.brainui.pc.trafficIncident.dto.TrafficIncidentInfoDto;
+import com.kingroad.brainui.pc.trafficIncident.dto.TrafficIncidentListDto;
+import com.kingroad.brainui.pc.trafficIncident.dto.TrafficIncidentParam;
+import com.kingroad.brainui.pc.trafficIncident.service.TrafficIncidentService;
 import com.kingroad.brainui.phone.help.client.IHenDaService;
 import com.kingroad.brainui.phone.help.dto.HitchDto;
 import com.kingroad.brainui.phone.help.dto.HitchIngDto;
@@ -52,6 +26,23 @@ import com.kingroad.brainui.utils.DateTimeUtil;
 import com.kingroad.brainui.utils.EncryptUtils;
 import com.kingroad.brainui.utils.GPSUtil;
 import com.kingroad.brainui.utils.TxMapUtil;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.SimpleDateFormat;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 @Api(tags = "移动端救援控制器")
 @RestController
 @RequestMapping("phone/hitch")
@@ -59,28 +50,31 @@ public class HitchController {
 
 	@Autowired
 	private CacheUtil cache;
-	
+
 	@Autowired
     private ITxMapService txMapService;
-	
+
 	@Autowired
     private IRescueService rescueService;
-	
+
 	@Autowired
 	private IHenDaService henDaService;
-	
+
+	@Autowired
+	private TrafficIncidentService trafficIncidentService;
+
 	@Value("${hengda.appid}")
 	private String appid;
-	
+
 	@Value("${hengda.secret}")
 	private String secretKey;
-	
+
 	@GetMapping("hitchIngList")
 	@ApiOperation("详情_当前救援信息列表详情")
 	public JsonResult<HitchIngDto> getHitchIng(){
 		return JsonResult.ok(getHitchIngDto1());
 	}
-	
+
 	/**
 	 * 获取救援信息列表详情
 	 * @return
@@ -104,7 +98,7 @@ public class HitchController {
 			return keySet.contains(no);
 		}).mapToObj(i -> {
 			JSONObject jsonObject = jsonArray.getJSONObject(i);
-			
+
 			HitchDto dto = new HitchDto();
 			String no = jsonObject.getString("rescueno");
 			JSONObject jsonObject2 = helpJson.getJSONObject(no);
@@ -122,7 +116,7 @@ public class HitchController {
 		result.setHitchs(collect);
 		return result;
 	}
-	
+
 	private HitchIngDto getHitchIngDto1() {
 		HitchIngDto hitchIngDto = new HitchIngDto();
 		JSONObject helpJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_HELP_INFO);
@@ -150,14 +144,42 @@ public class HitchController {
 		}
 		return hitchIngDto;
 	}
-	
-	@GetMapping("detail/{code}")
-	@ApiOperation("详情_救援信息详情")
+
+	/*@GetMapping("detail/{code}")
+	@ApiOperation("详情_救援信息详情 - 旧")
 	public JsonResult<RescueInfoDto> getHitchDetail(@NotEmpty @PathVariable("code") String code){
 		return JsonResult.ok(getRescueInfoDto1(code));
-		
+	}*/
+
+	@GetMapping("detail")
+	@ApiOperation("详情_救援信息详情 - pc事故弹窗逻辑")
+	public JsonResult<TrafficIncidentInfoDto> getHitchDetail(@Validated TrafficIncidentParam param){
+		TrafficIncidentInfoDto trafficIncident = trafficIncidentService.getTrafficIncident(param);
+		if(trafficIncident == null){
+			return JsonResult.error("交通事件缓存已失效");
+		}
+
+		/*
+		//格式化app时间
+		List<DispatchDto> dispathList = trafficIncident.getDispath();
+		if(CollectionUtil.isNotEmpty(dispathList)){
+			String created = dispathList.get(0).getCreated();
+			DateTime dateTime = DateUtil.parse(created, "yyyy-MM-dd HH:ss:mm");
+			String newCreated = DateUtil.format(dateTime, "yyyy年MM月dd日 HH时ss分mm秒");
+			dispathList.get(0).setCreated(newCreated);
+		}*/
+
+		return JsonResult.ok(trafficIncident);
 	}
-	
+
+	@GetMapping("getAccidentList")
+	@ApiOperation("获取事故点集合")
+	public JsonResult<List<TrafficIncidentListDto>> getAccidentList(){
+		List<TrafficIncidentListDto> trafficIncident = trafficIncidentService.getTrafficIncident();
+		trafficIncident.removeIf(e -> !"14".equals(e.getAlarmType()));
+		return JsonResult.ok(trafficIncident);
+	}
+
 	public RescueInfoDto getRescueInfoDto1(String code) {
 		JSONObject helpDetailJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_OTHERS_HITCH_LST);
 		JSONObject json = helpDetailJson.getJSONObject(code);
@@ -188,8 +210,8 @@ public class HitchController {
         initLineInfo(info);
         return info;
 	}
-	
-	
+
+
 	/**
 	 * 获取救援详情
 	 * @return
@@ -241,7 +263,7 @@ public class HitchController {
         	throw new BusinessException("救援订单尚在接警中或已结束");
         }
 	}
-	
+
 	/**
 	 * 初始化详情的经纬度
 	 * @param info
@@ -287,7 +309,7 @@ public class HitchController {
         }
         initLineInfoData(rte, result);
     }
-	
+
 	private void initLineInfoData(RescueTrackEnum rte, RescueInfoDto result) {
         Integer lineStatus = rte.getLineStatus();
         result.setStatus(lineStatus);
@@ -298,7 +320,7 @@ public class HitchController {
                 BigDecimal bigDecimal = new BigDecimal(1);
                 String startLat = result.getStartLat();
                 String startLon = result.getStartLon();
-                if(startLon == null || startLat == null || new BigDecimal(startLat).compareTo(bigDecimal) < 0 
+                if(startLon == null || startLat == null || new BigDecimal(startLat).compareTo(bigDecimal) < 0
                 		|| new BigDecimal(startLon).compareTo(bigDecimal) < 0) {
                 	result.setShowLineStatus("1");
                 }else if(result.getPolyline() == null) {
@@ -314,7 +336,7 @@ public class HitchController {
                 	result.setShowLineStatus("0");
         }
     }
-	
+
 	private void initTotalTime(RescueInfoDto result) {
         Integer startIndex = RescueTrackEnum.accept.getIndex();
         Integer endIndex = RescueTrackEnum.end.getIndex();

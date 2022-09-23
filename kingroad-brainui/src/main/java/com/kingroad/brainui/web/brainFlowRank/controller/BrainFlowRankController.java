@@ -1,22 +1,27 @@
 package com.kingroad.brainui.web.brainFlowRank.controller;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeMap;
-import java.util.TreeSet;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
-
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaFlowRankDetail;
+import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
+import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import com.kingroad.brainui.utils.AuthFilterUtil;
+import com.kingroad.brainui.utils.DateUtils;
+import com.kingroad.brainui.utils.ReflectBeanUtil;
+import com.kingroad.brainui.web.brainFlowRank.client.BrainFlowRankClient;
+import com.kingroad.brainui.web.brainFlowRank.dto.*;
+import com.kingroad.brainui.web.brief.dto.*;
+import com.kingroad.brainui.web.video.util.CameraSignUtils;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,26 +30,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.alibaba.fastjson.JSONArray;
-import com.alibaba.fastjson.JSONObject;
-
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import lombok.extern.slf4j.Slf4j;
-import com.kingroad.brainui.commons.CacheUtil;
-import com.kingroad.brainui.constant.ElectromechanicalConstant;
-import com.kingroad.brainui.resultutils.JsonResult;
-import com.kingroad.brainui.utils.DateUtils;
-import com.kingroad.brainui.web.brainFlowRank.client.BrainFlowRankClient;
-import com.kingroad.brainui.web.brainFlowRank.dto.QueryCacheDto;
-import com.kingroad.brainui.web.brainFlowRank.dto.QueryListDto;
-import com.kingroad.brainui.web.brainFlowRank.dto.QueryRatioChangeDto;
-import com.kingroad.brainui.web.brainFlowRank.dto.QueryTopDto;
-import com.kingroad.brainui.web.brainFlowRank.dto.ResultCacheDto;
-import com.kingroad.brainui.web.brainFlowRank.dto.ResultChangeDto;
-import com.kingroad.brainui.web.brainFlowRank.dto.ResultListDto;
-import com.kingroad.brainui.web.brainFlowRank.dto.ResultRatioDto;
-import com.kingroad.brainui.web.video.util.CameraSignUtils;
+import java.math.BigDecimal;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 @Slf4j
 @RestController
@@ -59,7 +50,16 @@ public class BrainFlowRankController {
 	private PermissionService permissionService;
 
 	@Autowired
+	AuthFilterUtil authFilterUtil;
+
+	@Autowired
 	private CacheUtil cache;
+
+	static final String BULLETIN = "bulletin";
+	static final String SECTIONFLOWLIST = "sectionFlowList";
+	static final String BOUNDARYFLOWLIST = "boundaryFlowList";
+	static final String TOLLFLOWLIST = "tollFlowList";
+	static final String SERVICEFLOWLIST = "serviceFlowList";
 
 	final String TimeType0 = "0";
 	final String TimeType1 = "1";
@@ -197,7 +197,7 @@ public class BrainFlowRankController {
 			return Collections.emptyList();
 		}
 		String orgName = null;
-		if (dto.getOrgCode()!="" && dto.getOrgCode()!=null){
+		if ("".equals(dto.getOrgCode()) && dto.getOrgCode()!=null){
 			JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.MANAGE_CENTER_ORG_CACHE);
 			Set<String> strings = json.keySet();
 			for (String key:strings) {
@@ -213,7 +213,7 @@ public class BrainFlowRankController {
 		Set<String> boundaryKey = boundaryGantry.keySet();
 		Set<String> gantrykey = gantryCache.keySet();
 		for (String key:boundaryKey) {
-			if (dto.getOrgCode()=="" || dto.getOrgCode()==null){
+			if ("".equals(dto.getOrgCode()) || dto.getOrgCode()==null){
 				ResultCacheDto resultCacheDto = boundaryGantry.getJSONObject(key).toJavaObject(ResultCacheDto.class);
 				for (String key2:gantrykey) {
 					String gantryName = gantryCache.getJSONObject(key2).getString("gantryName");
@@ -221,7 +221,7 @@ public class BrainFlowRankController {
 						resultCacheDto.setGantryCode(gantryCache.getJSONObject(key2).getString("gantryCode"));
 					}
 				}
-				if (resultCacheDto.getGantryCode()!=null && resultCacheDto.getGantryCode()!="" && resultCacheDto!=null){
+				if (resultCacheDto.getGantryCode()!=null && "".equals(resultCacheDto.getGantryCode()) && resultCacheDto!=null){
 					result.add(resultCacheDto);
 				}
 			}else {
@@ -233,7 +233,7 @@ public class BrainFlowRankController {
 							resultCacheDto.setGantryCode(gantryCache.getJSONObject(key2).getString("gantryCode"));
 						}
 					}
-					if (resultCacheDto.getGantryCode()!=null && resultCacheDto.getGantryCode()!="" && resultCacheDto!=null){
+					if (resultCacheDto.getGantryCode()!=null && "".equals(resultCacheDto.getGantryCode()) && resultCacheDto!=null){
 						result.add(resultCacheDto);
 					}
 				}
@@ -253,10 +253,10 @@ public class BrainFlowRankController {
 		}
 		List<ResultCacheDto> result = new ArrayList<>();
 		Set<String> strings = json.keySet();
-		if (dto.getOrgCode()=="" || dto.getOrgCode()==null){
+		if ("".equals(dto.getOrgCode()) || dto.getOrgCode()==null){
 			for (String key:strings) {
 				ResultCacheDto resultCacheDto = json.getJSONObject(key).toJavaObject(ResultCacheDto.class);
-				if (resultCacheDto.getSectionCode()!=null && resultCacheDto.getSectionCode()!="" && resultCacheDto!=null){
+				if (resultCacheDto.getSectionCode()!=null && "".equals(resultCacheDto.getSectionCode()) && resultCacheDto!=null){
 					result.add(resultCacheDto);
 				}
 			}
@@ -265,7 +265,7 @@ public class BrainFlowRankController {
 				String orgCode = json.getJSONObject(key).getString("orgCode");
 				if (dto.getOrgCode().equals(orgCode)){
 					ResultCacheDto resultCacheDto = json.getJSONObject(key).toJavaObject(ResultCacheDto.class);
-					if (resultCacheDto.getSectionCode()!=null && resultCacheDto.getSectionCode()!="" && resultCacheDto!=null){
+					if (resultCacheDto.getSectionCode()!=null && "".equals(resultCacheDto.getSectionCode()) && resultCacheDto!=null){
 						result.add(resultCacheDto);
 					}
 				}
@@ -306,6 +306,116 @@ public class BrainFlowRankController {
 				return JsonResult.error("参数错误");
 		}
 		return result;
+	}
+
+	@GetMapping("/getListTopFiveWithAuth")
+	@ApiOperation("数据_列表前五_权限")
+	public JsonResult<BriefCarDto> getListTopFiveWithAuth(){
+		BriefCarDto result = new BriefCarDto();
+
+		PermissionDto permissionInfo = permissionService.getPermissionInfo();
+		if(null == permissionInfo){
+			return JsonResult.ok(result);
+		}
+
+		// 简报
+		JSONObject bulletin = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_FLOW_BULLETIN + "_" + permissionInfo.getOrgCode(),BULLETIN);
+		// 路段
+		JSONArray sectionFlowList = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_FLOW_BULLETIN  + "_" + permissionInfo.getOrgCode(),SECTIONFLOWLIST);
+		// 省界
+		JSONArray boundaryFlowList = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_FLOW_BULLETIN  + "_" + permissionInfo.getOrgCode(),BOUNDARYFLOWLIST);
+		// 收费站
+		JSONArray tollFlowList = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_FLOW_BULLETIN  + "_" + permissionInfo.getOrgCode(),TOLLFLOWLIST);
+
+
+		result.setBulletin(bulletin == null ? new Bulletin() : bulletin.toJavaObject(Bulletin.class));
+
+		if (sectionFlowList != null && !sectionFlowList.isEmpty()){
+			result.setSectionFlowList(sectionFlowList.size() > 5 ? sectionFlowList.toJavaList(FlowListSection.class).subList(0,5) : sectionFlowList.toJavaList(FlowListSection.class));
+		}
+		if (boundaryFlowList != null && !boundaryFlowList.isEmpty()){
+			result.setBoundaryFlowList(boundaryFlowList.size() > 5 ? boundaryFlowList.toJavaList(FlowListBoundary.class).subList(0,5) : boundaryFlowList.toJavaList(FlowListBoundary.class));
+		}
+		if (tollFlowList != null && !tollFlowList.isEmpty()){
+			result.setTollFlowList(tollFlowList.size() > 5 ? tollFlowList.toJavaList(FlowListToll.class).subList(0,5) : tollFlowList.toJavaList(FlowListToll.class));
+		}
+        /*JSONArray serviceFlowList = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_FLOW_BULLETIN,SERVICEFLOWLIST);
+        if (serviceFlowList != null && !serviceFlowList.isEmpty()){
+            result.setServiceFlowList(serviceFlowList.toJavaList(FlowListService.class));
+        }*/
+
+
+		// 服务区前五
+		// 根据登录角色取昨日车流排名
+		String orgCode = permissionInfo.getOrgCode();
+		String orgLevel = permissionInfo.getOrgLevel();
+		// 服务区基础缓存
+		Map<String, ServiceAreaInfo> baseServiceMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
+		// 当前登录用户服务区集合
+		List<ServiceAreaInfo> serviceAreaInfoList = new ArrayList<>();
+		baseServiceMap.forEach((k,v) -> {
+			if(v.getOrgCode().equals(orgCode)){
+				serviceAreaInfoList.add(v);
+			}else if("JT".equals(orgLevel) || "LW".equals(orgLevel)){
+				serviceAreaInfoList.add(v);
+			}
+		});
+		List<String> serviceCodeList = serviceAreaInfoList.stream().map(e -> e.getServiceCode()).collect(Collectors.toList());
+
+		// 昨日服务区车流
+		Map<String, ServiceAreaFlowRankDetail> yesterdayCacheListByKey = RedisCacheConvertUtils.getCacheToMap(ServiceAreaFlowRankDetail.class);
+		List<ServiceAreaFlowRankDetail> serviceAreaFlowRankDetails = new ArrayList<>();
+		yesterdayCacheListByKey.forEach((k,v) -> {
+			if (serviceCodeList.contains(k)){
+				serviceAreaFlowRankDetails.add(v);
+			}
+		});
+		List<ServiceAreaFlowRankDetail> limit = serviceAreaFlowRankDetails.stream().sorted((e1, e2) -> e2.getFlow() - e1.getFlow()).limit(5).collect(Collectors.toList());
+		List<FlowListService> flowListServices = ReflectBeanUtil.copyList(limit, FlowListService.class);
+		for (FlowListService service : flowListServices) {
+			for (ServiceAreaInfo serviceAreaInfo : serviceAreaInfoList) {
+				if(service.getServiceCode().equals(serviceAreaInfo.getServiceCode())){
+					service.setServiceName(serviceAreaInfo.getServiceName());
+					service.setIdCard(serviceAreaInfo.getIdCard());
+					break;
+				}
+			}
+		}
+
+		result.setServiceFlowList(flowListServices);
+
+		/*实得通行费路段排名*/
+		List<FeeListService> feeListServiceList = new ArrayList<>();
+		JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_SECTION_YESTERDAY_OBTAIN_FEE_SECTION);
+		for (String key:json.keySet()) {
+			FeeListService feeListService = json.getJSONObject(key).toJavaObject(FeeListService.class);
+			feeListService.setFeelReal(new BigDecimal(feeListService.getFeelReal()).divide(new BigDecimal(10000),2,BigDecimal.ROUND_HALF_UP).toString());
+			feeListServiceList.add(feeListService);
+		}
+		if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())
+				|| ElectromechanicalConstantPC.PERMISSION_GLZX.equals(permissionInfo.getOrgLevel())){
+			feeListServiceList = feeListServiceList.stream().filter(v -> {
+				boolean flag = false;
+				String sectionCode = permissionInfo.getSectionCode();
+				if(StrUtil.isNotEmpty(sectionCode)){
+					String[] split = sectionCode.split(",");
+					for (String code : split) {
+						if(code.equals(v.getSectionCode())){
+							flag = true;
+							break;
+						}
+					}
+				}
+				return flag;
+			}).collect(Collectors.toList());
+		}
+
+		List<FeeListService> collect = feeListServiceList.stream()
+				.sorted(Comparator.comparing(x -> Integer.valueOf(x.getRank()))).collect(Collectors.toList());
+
+		result.setSectionFeeList(collect.size() > 5 ? collect.subList(0, 5) : collect);
+
+		return JsonResult.ok(result);
 	}
 
 	@GetMapping("/getList")
@@ -358,10 +468,10 @@ public class BrainFlowRankController {
 				result = sendPostGetList(param, "getTollList", "收费站流量_列表",dto.getOrder().equals(ASC)?true:dto.getOrder().equals(DESC)?false:true,false);
 				break;
 			case SERVICE:
-				/*param.put("idCard", dto.getIdCard());
+				param.put("idCard", dto.getIdCard());
 				param.put("serviceCode", dto.getServiceCode());
-				result = sendPostGetList(param, "getServiceList", "服务区流量_列表",dto.getOrder().equals(ASC)?true:dto.getOrder().equals(DESC)?false:true,false);*/
-				result = JsonResult.ok(new ArrayList<>());
+				result = sendPostGetList(param, "getServiceList", "服务区流量_列表",dto.getOrder().equals(ASC)?true:dto.getOrder().equals(DESC)?false:true,false);
+				/*result = JsonResult.ok(new ArrayList<>());*/
 				break;
 			default:
 				return JsonResult.error("参数错误");

@@ -1,60 +1,76 @@
 package com.kingroad.brainui.phone.gantry.controller;
 
-import java.math.BigDecimal;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUtil;
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
+import com.dtflys.forest.exceptions.ForestRuntimeException;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.enums.CameraFaultEnum;
+import com.kingroad.brainui.exception.BusinessException;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
+import com.kingroad.brainui.pc.tollAge.dto.FlowQueryDto;
+import com.kingroad.brainui.pc.tollAge.dto.TrafficFlowDto;
+import com.kingroad.brainui.pc.tollAge.service.TollageService;
+import com.kingroad.brainui.phone.client.IGantryApi;
+import com.kingroad.brainui.phone.gantry.dto.*;
+import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.JsonObjectDecorator;
+import com.kingroad.brainui.web.flow.client.TrafficFlowService;
+import com.kingroad.brainui.web.video.util.CameraSignUtils;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.RandomStringUtils;
+import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.alibaba.fastjson.JSONArray;
-import com.alibaba.fastjson.JSONObject;
-
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import com.kingroad.brainui.commons.CacheUtil;
-import com.kingroad.brainui.constant.ElectromechanicalConstant;
-import com.kingroad.brainui.enums.CameraFaultEnum;
-import com.kingroad.brainui.exception.BusinessException;
-import com.kingroad.brainui.phone.gantry.dto.AbCarRankDto;
-import com.kingroad.brainui.phone.gantry.dto.CameraDeviceDto;
-import com.kingroad.brainui.phone.gantry.dto.CarUjDto;
-import com.kingroad.brainui.phone.gantry.dto.FlowDto;
-import com.kingroad.brainui.phone.gantry.dto.GantryCarDataDto;
-import com.kingroad.brainui.phone.gantry.dto.GantryCarInfoDto;
-import com.kingroad.brainui.phone.gantry.dto.GantryDayTakeDto;
-import com.kingroad.brainui.phone.gantry.dto.GantryDto;
-import com.kingroad.brainui.phone.gantry.dto.GantryFaultTimeDto;
-import com.kingroad.brainui.phone.gantry.dto.GantryOrgFaultDto;
-import com.kingroad.brainui.phone.gantry.dto.GantryOrgRateDto;
-import com.kingroad.brainui.phone.gantry.dto.GantryRateDto;
-import com.kingroad.brainui.phone.gantry.dto.GantryStaticDto;
-import com.kingroad.brainui.phone.gantry.dto.GantryTakeAndRateDto;
-import com.kingroad.brainui.phone.gantry.dto.GantryTakeDeviceDto;
-import com.kingroad.brainui.phone.gantry.dto.GantryTakeFaultDto;
-import com.kingroad.brainui.phone.gantry.dto.GantryTakeWeekFaultLineDto;
-import com.kingroad.brainui.phone.gantry.dto.GantryWeekTakeLineDto;
-import com.kingroad.brainui.phone.gantry.dto.SmallMarkDto;
-import com.kingroad.brainui.resultutils.JsonResult;
+import javax.annotation.Resource;
+import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 @Api(tags = "移动端门架信息")
 @RestController
 @RequestMapping("phone/gantry")
+@Slf4j
 public class GantryPhoneController {
 
 	@Autowired
 	private CacheUtil cache;
-	
+
+	@Autowired
+	private PermissionService permissionService;
+
+	@Resource
+	private TrafficFlowService trafficFlowService;
+
+	@Resource
+	private IGantryApi gantryApi;
+
+	@Autowired
+	private TollageService tollageService;
+
 	@GetMapping("gantryList")
 	@ApiOperation("列表_门架信息列表")
 	public JsonResult<GantryStaticDto> gantryList(){
+		// 获取权限
+		PermissionDto permissionInfo = permissionService.getPermissionInfo();
+		List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
+
 		JSONObject gantryJson = cache.getJsonByHash(ElectromechanicalConstant.GANTRY_HASH_CACHE_KEY);
 		JSONObject gantryFlowJson = cache.getJsonByHash(ElectromechanicalConstant.GANTRY_FLOW);
 
@@ -65,6 +81,7 @@ public class GantryPhoneController {
 					JSONObject jsonObject = gantryJson.getJSONObject(key);
 					GantryDto dto = new GantryDto();
 					dto.setCode(key);
+					dto.setSectionCode(jsonObject.getString("sectionCode"));
 					dto.setName(jsonObject.getString("gantryName"));
 					dto.setOrgName(json.getString("orgName"));
 					dto.setLatitude(jsonObject.getString("lat"));
@@ -84,6 +101,8 @@ public class GantryPhoneController {
 					dto.setDayPhotoNum(json.getIntValue("flow"));
 					return dto;
 				}).collect(Collectors.toList());
+		// 根据路段编码过滤
+		collect.removeIf(e -> !sectionCodeList.contains(e.getSectionCode()));
 		GantryStaticDto result = new GantryStaticDto();
 		result.setGantrys(collect);
 		result.setEtcGantryNum(collect.size());
@@ -94,7 +113,213 @@ public class GantryPhoneController {
 		result.setSumNum((int)collect.stream().filter(e -> e.getFlowStatus()==1 || e.getDeviceStatus() == 1).count());
 		return JsonResult.ok(result);
 	}
-	
+
+	@GetMapping("gantryFlowCondition")
+	@ApiOperation("门架抓拍流情况")
+	public JsonResult<JSONObject> gantryFlowCondition(){
+		JSONObject json = new JSONObject();
+		JsonResult<TrafficFlowDto> result1 = this.queryGantryWeekly();
+		JsonResult<JSONObject> result2 = this.queryGantryDeviationRate();
+
+		//当日抓拍
+		String dayTake = result1.getData().getZps().get(6);
+		//近一周抓拍误差率
+		BigDecimal weekTakeRate = new BigDecimal("0.00");
+
+		Integer zps = 0;
+		Integer lss = 0;
+		JSONArray array = result2.getData().getJSONArray("list");
+		if(CollectionUtil.isNotEmpty(array)){
+			for (int i = 0; i < array.size(); i++) {
+				JSONObject temp = array.getJSONObject(i);
+				zps += temp.getInteger("zps");
+				lss += temp.getInteger("lss");
+			}
+		}
+		if(zps != 0){
+			weekTakeRate = new BigDecimal(zps-lss).divide(new BigDecimal(zps),2, BigDecimal.ROUND_HALF_UP);
+		}
+		json.put("dayTake", dayTake);
+		json.put("weekTakeRate", weekTakeRate);
+		return JsonResult.ok(json);
+	}
+
+	@GetMapping("queryGantryWeekly")
+	@ApiOperation("近一周抓拍图表")
+	public JsonResult<TrafficFlowDto> queryGantryWeekly(){
+		PermissionDto permissionInfo = permissionService.getPermissionInfo();
+
+		LocalDateTime localDateTime = LocalDateTime.now().minusDays(6);
+		Instant instant = localDateTime.atZone(ZoneId.systemDefault()).toInstant();
+		String startTime = DateUtil.format(Date.from(instant), "yyyy-MM-dd");
+		String endTime = DateUtil.format(new Date(), "yyyy-MM-dd");
+		TreeMap<String, String> header = getSignHeader();
+		TreeMap<String, Object> param = new TreeMap<>();
+		param.put("isGantry", "3");//门架
+		param.put("orgCode", permissionInfo.getOrgCode());
+		param.put("inOut", ""); //默认出入口
+		param.put("orderBy", "desc");
+		param.put("timeMin", startTime.concat(" 00:00:00"));
+		param.put("timeMax", endTime.concat(" 23:59:59"));
+
+		TrafficFlowDto trafficFlowDto = new TrafficFlowDto();
+		// 加入签名
+		CameraSignUtils.sign(header, param);
+		try {
+			// 发送请求
+			JSONObject resource = trafficFlowService.get(header, param);
+			log.debug(resource.toJSONString());
+
+			if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
+			JSONObject obj = resource.getJSONObject("obj");
+			JSONArray list = obj.getJSONArray("list");
+
+			List<String> statisticsDate = new ArrayList<>();
+			List<String> crossName = new ArrayList<>();
+			List<String> zps = new ArrayList<>();
+			List<String> lss = new ArrayList<>();
+			List<String> ce = new ArrayList<>();
+			List<String> cf = new ArrayList<>();
+			List<String> positiveRange = new ArrayList<>();
+			List<String> negativeRange = new ArrayList<>();
+			//获取区间日期
+			DateTime start = DateUtil.parseDate(startTime);
+			DateTime end = DateUtil.parseDate(endTime);
+			List<String> dateList = new ArrayList<>();
+			dateList.add(startTime);
+			while (start.compareTo(end) < 0){
+				start = DateUtil.offsetDay(start, 1);
+				dateList.add(DateUtil.formatDate(start));
+			}
+			statisticsDate = dateList;
+
+			if(CollectionUtil.isNotEmpty(list)){
+				crossName = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("crossName")).limit(10).collect(Collectors.toList());
+				ce = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("ce")).limit(10).collect(Collectors.toList());
+				cf = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("cf")).limit(10).collect(Collectors.toList());
+				zps = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("zps")).limit(10).collect(Collectors.toList());
+				lss = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("lss")).limit(10).collect(Collectors.toList());
+			}
+
+			trafficFlowDto.setLwsfCount(obj.getString("lwsfCount"));
+			trafficFlowDto.setBrainCount(obj.getString("brainCount"));
+			trafficFlowDto.setZce(obj.getString("zce"));
+			trafficFlowDto.setZcf(obj.getString("zcf"));
+			trafficFlowDto.setCrossName(crossName);
+			trafficFlowDto.setStatisticsDate(statisticsDate);
+			trafficFlowDto.setPositiveRange(positiveRange);
+			trafficFlowDto.setNegativeRange(negativeRange);
+			trafficFlowDto.setZps(zps);
+			trafficFlowDto.setLss(lss);
+			trafficFlowDto.setCe(ce);
+			trafficFlowDto.setCf(cf);
+			return JsonResult.ok(trafficFlowDto);
+		} catch (ForestRuntimeException e) {
+			log.error("省界/收费站数据请求失败！", e);
+			return JsonResult.error("省界/收费站接口调用异常");
+		}
+	}
+
+	@GetMapping("queryOrgDeviationRate")
+	@ApiOperation("管理中心误差率")
+	public JsonResult<List<GantryOrgRateDto>> queryOrgDeviationRate(){
+		List<GantryOrgRateDto> rtnList = new ArrayList<>();
+
+		PermissionDto permissionInfo = permissionService.getPermissionInfo();
+
+		Map<String, PermissionDto> baseMap = RedisCacheConvertUtils.getCacheToMap(PermissionDto.class);
+
+		LocalDateTime localDateTime = LocalDateTime.now().minusDays(6);
+		Instant instant = localDateTime.atZone(ZoneId.systemDefault()).toInstant();
+		String startTime = DateUtil.format(Date.from(instant), "yyyy-MM-dd");
+		String endTime = DateUtil.format(new Date(), "yyyy-MM-dd");
+		TreeMap<String, String> header = getSignHeader();
+		TreeMap<String, Object> param = new TreeMap<>();
+		param.put("isGantry", "4");//4:管理中心
+		param.put("orgCode", permissionInfo.getOrgCode());
+		param.put("inOut", ""); //默认出入口
+		param.put("orderBy", "desc");
+		param.put("timeMin", startTime.concat(" 00:00:00"));
+		param.put("timeMax", endTime.concat(" 23:59:59"));
+
+		// 加入签名
+		CameraSignUtils.sign(header, param);
+
+		try {
+			// 发送请求
+			JSONObject resource = gantryApi.get(header, param);
+
+			if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
+			JSONObject obj = resource.getJSONObject("obj");
+			JSONArray array = obj.getJSONArray("list");
+			if(CollectionUtil.isNotEmpty(array)){
+
+				for (int i = 0; i < array.size(); i++) {
+					GantryOrgRateDto dto = new GantryOrgRateDto();
+					JSONObject temp = array.getJSONObject(i);
+					String orgCode = temp.getString("orgCode");
+					String orgName = "";
+					PermissionDto permissionDto = baseMap.get(orgCode);
+					if(null != permissionDto){
+						orgName = permissionDto.getOrgName();
+					}
+					dto.setName(orgName);
+//					dto.setDeviationRate(temp.getBigDecimal("cf").setScale(2,BigDecimal.ROUND_HALF_UP));
+					// todo:假数据
+					dto.setDeviationRate(new BigDecimal("1.25").add(new BigDecimal(i+1)));
+					rtnList.add(dto);
+				}
+			}
+
+			// 倒序
+			rtnList.sort((o1,o2) -> o2.getDeviationRate().compareTo(o1.getDeviationRate()));
+
+		} catch (ForestRuntimeException e) {
+			log.error("管理中心误差率数据请求失败！", e);
+			return JsonResult.error("管理中心误差率接口调用异常");
+		}
+		return JsonResult.ok(rtnList);
+	}
+
+	@GetMapping("queryGantryDeviationRate")
+	@ApiOperation("门架误差率")
+	public JsonResult<JSONObject> queryGantryDeviationRate(){
+		PermissionDto permissionInfo = permissionService.getPermissionInfo();
+		// 取近一周误差率
+		LocalDateTime localDateTime = LocalDateTime.now().minusDays(6);
+		Instant instant = localDateTime.atZone(ZoneId.systemDefault()).toInstant();
+		String startTime = DateUtil.format(Date.from(instant), "yyyy-MM-dd");
+		String endTime = DateUtil.format(new Date(), "yyyy-MM-dd");
+
+		FlowQueryDto dto = new FlowQueryDto();
+		dto.setIsGantry("3");
+		dto.setInout("");
+		dto.setOrderBy("desc");
+		dto.setStartTime(startTime);
+		dto.setEndTime(endTime);
+
+		JsonResult<JSONObject> resResult = tollageService.queryFlowFormData(permissionInfo, dto, 10, 1);
+		JSONObject resJson = resResult.getData();
+
+		JSONArray array = resJson.getJSONArray("list");
+		BigDecimal bigDecimal = new BigDecimal("-6.25");
+		if(CollectionUtil.isNotEmpty(array)){
+			// todo:假数据
+			for (int i = 0; i < array.size(); i++) {
+				JSONObject jsonObject = array.getJSONObject(i);
+				jsonObject.put("diffRate",bigDecimal.add(new BigDecimal(i)));
+			}
+			// 误差率倒序排序
+			array.sort((o1, o2) -> {
+				BigDecimal b1 = JSONObject.parseObject(JSON.toJSONString(o1)).getBigDecimal("diffRate");
+				BigDecimal b2 = JSONObject.parseObject(JSON.toJSONString(o2)).getBigDecimal("diffRate");
+				return b2.compareTo(b1);
+			});
+		}
+
+		return JsonResult.ok(resJson);
+	}
+
 	@GetMapping("gantryTakeAndRate")
 	@ApiOperation("详情_门架抓拍/一周抓拍折线/管理中心误差/门架误差(陶志强)")
 	public JsonResult<GantryTakeAndRateDto> gantryTakeAndRate(){
@@ -108,7 +333,7 @@ public class GantryPhoneController {
 		}
 		return JsonResult.ok(result);
 	}
-	
+
 	@GetMapping("gantryTakeFault")
 	@ApiOperation("详情_设备故障/一周故障折线/管理中心故障/门架故障(陶志强)")
 	public JsonResult<GantryTakeFaultDto> gantryTakeFault(){
@@ -122,7 +347,7 @@ public class GantryPhoneController {
 		}
 		return JsonResult.ok(result);
 	}
-	
+
 	@GetMapping("gantryCarInfo")
 	@ApiOperation("详情_异常车辆情况(陶志强)")
 	public JsonResult<GantryCarInfoDto> gantryCarInfo(){
@@ -345,7 +570,7 @@ public class GantryPhoneController {
 			return camera;
 		}).collect(Collectors.toList());
 	}
-	
+
 	private String flowDate(String date, SimpleDateFormat beforeFormat, SimpleDateFormat format) {
 		try {
 			return format.format(beforeFormat.parse(date));
@@ -353,5 +578,15 @@ public class GantryPhoneController {
 			System.out.println(date);
 			throw new BusinessException("日期格式不支持");
 		}
+	}
+
+	// 获取签名用头部
+	private TreeMap<String, String> getSignHeader() {
+		TreeMap<String, String> header = new TreeMap<>();
+		header.put("appID", "APL");
+		header.put("nonce", RandomStringUtils.randomAlphabetic(12));
+		header.put("timestamp", DateFormatUtils.format(new Date(), "yyyyMMddHHmmss"));
+		header.put("secretKey", "45d6a321-fcba-4d38-9595-c04ffe90a6c6");
+		return header;
 	}
 }

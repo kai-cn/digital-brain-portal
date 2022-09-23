@@ -7,6 +7,7 @@ import com.alibaba.excel.support.ExcelTypeEnum;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.dtflys.forest.exceptions.ForestRuntimeException;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageInfo;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
@@ -100,7 +101,7 @@ public class TollageServiceImpl implements TollageService {
                 jsonObject = JSONObject.parseObject(JSON.toJSONString(pageInfo));
             }
             jsonObject.put("statistics",countDto);
-        } catch (Exception e) {
+        } catch (ForestRuntimeException e) {
             log.error("省界/收费站/门架数据请求失败！", e);
             return JsonResult.error(e.getMessage());
         }
@@ -176,7 +177,7 @@ public class TollageServiceImpl implements TollageService {
             }else{
                 rtnList = new ArrayList<>();
             }
-        } catch (Exception e) {
+        } catch (ForestRuntimeException e) {
             log.error("省界/收费站/门架数据请求失败！", e);
 
             response.resetBuffer();
