@@ -264,9 +264,7 @@ public class GantryPhoneController {
 						orgName = permissionDto.getOrgName();
 					}
 					dto.setName(orgName);
-//					dto.setDeviationRate(temp.getBigDecimal("cf").setScale(2,BigDecimal.ROUND_HALF_UP));
-					// todo:假数据
-					dto.setDeviationRate(new BigDecimal("1.25").add(new BigDecimal(i+1)));
+					dto.setDeviationRate(temp.getBigDecimal("cf").setScale(2,BigDecimal.ROUND_HALF_UP));
 					rtnList.add(dto);
 				}
 			}
@@ -302,13 +300,7 @@ public class GantryPhoneController {
 		JSONObject resJson = resResult.getData();
 
 		JSONArray array = resJson.getJSONArray("list");
-		BigDecimal bigDecimal = new BigDecimal("-6.25");
 		if(CollectionUtil.isNotEmpty(array)){
-			// todo:假数据
-			for (int i = 0; i < array.size(); i++) {
-				JSONObject jsonObject = array.getJSONObject(i);
-				jsonObject.put("diffRate",bigDecimal.add(new BigDecimal(i)));
-			}
 			// 误差率倒序排序
 			array.sort((o1, o2) -> {
 				BigDecimal b1 = JSONObject.parseObject(JSON.toJSONString(o1)).getBigDecimal("diffRate");
