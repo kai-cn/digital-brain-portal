@@ -104,22 +104,27 @@ public class ServiceAreaController {
 		List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
 		Map<String, ServiceAreaInfo> cacheBasicMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
 		// 服务区唯一编码集合
-		List<String> idCardList = cacheBasicMap.values().stream().filter(e -> sectionCodeList.contains(e.getSectionCode())).map(ServiceAreaInfo::getIdCard).collect(Collectors.toList());
+		Set<String> idCards = cacheBasicMap.values().stream().filter(e -> sectionCodeList.contains(e.getSectionCode())).map(ServiceAreaInfo::getIdCard).collect(Collectors.toSet());
 
 		AbVehicleDto result = new AbVehicleDto();
 		int passengeraCount = 0;
 		int passengerbCount = 0;
 		int passengercCount = 0;
 
-		for (String idCard : idCardList) {
+		// 存在两客一危服务区编码集
+		Set<String> tempSet = new HashSet<>();
+		for (String idCard : idCards) {
 			ServiceAreaInfo serviceAreaInfo = cacheBasicMap.get(idCard);
 
 			if(!BeanUtil.isEmpty(serviceAreaInfo)){
-				ServiceAreaPopupVehicleDto popupVehicle = areaPhoneService.getPopupVehicle(cacheBasicMap, serviceAreaInfo.getServiceCode());
-				if(!BeanUtil.isEmpty(popupVehicle)){
-					passengeraCount += popupVehicle.getCharteredTransportCount();//包车
-					passengerbCount += popupVehicle.getScheduledTransportCount();//班车
-					passengercCount += popupVehicle.getHazardousGoodsFreightCount();//危险品
+				if(!tempSet.contains(serviceAreaInfo.getServiceCode())){
+					tempSet.add(serviceAreaInfo.getServiceCode());
+					ServiceAreaPopupVehicleDto popupVehicle = areaPhoneService.getPopupVehicle(cacheBasicMap, serviceAreaInfo.getServiceCode());
+					if(!BeanUtil.isEmpty(popupVehicle)){
+						passengeraCount += popupVehicle.getCharteredTransportCount();//包车
+						passengerbCount += popupVehicle.getScheduledTransportCount();//班车
+						passengercCount += popupVehicle.getHazardousGoodsFreightCount();//危险品
+					}
 				}
 			}
 		}
@@ -130,7 +135,7 @@ public class ServiceAreaController {
 		result.setTotal(passengeraCount + passengerbCount + passengercCount);
 		result.setPassengeraCount(passengeraCount);
 		result.setPassengerbCount(passengerbCount);
-		result.setPassengeraCount(passengercCount);
+		result.setPassengercCount(passengercCount);
 
 		result.setAreaCount(serviceAreaMainBoardVo.getTotalCount());//服务区数
 		result.setUseAreaCount(serviceAreaMainBoardVo.getVehicleCount());//服务区停车数
