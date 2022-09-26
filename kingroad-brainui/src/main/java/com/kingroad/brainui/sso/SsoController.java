@@ -1,38 +1,31 @@
 package com.kingroad.brainui.sso;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Base64;
-import java.util.Date;
-
-import javax.validation.constraints.NotEmpty;
-
-import com.mgicode.authorization.service.IAuthTokenService;
-import com.mgicode.frame.Constants;
-import com.mgicode.frame.vo.User;
-import com.mgicode.frame.vo.UserToken;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
-
 import com.alibaba.fastjson.JSONObject;
-
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
-import lombok.extern.slf4j.Slf4j;
 import com.kingroad.brainui.exception.BusinessException;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.sso.client.IAppLoginService;
 import com.kingroad.brainui.sso.dto.AppVersionDto;
 import com.kingroad.brainui.sso.dto.SsoDto;
 import com.kingroad.brainui.utils.AES_Base64Util;
+import com.mgicode.authorization.service.IAuthTokenService;
+import com.mgicode.frame.Constants;
+import com.mgicode.frame.vo.User;
+import com.mgicode.frame.vo.UserToken;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.*;
+
+import javax.validation.constraints.NotEmpty;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Base64;
+import java.util.Date;
 
 @Api(tags = "验证")
 @Slf4j
@@ -71,6 +64,16 @@ public class SsoController {
 
     @Autowired
     private IAuthTokenService authTokenService;
+
+    @GetMapping("getTokenUrl")
+    @ResponseBody
+    @ApiOperation("token换url")
+    public JsonResult<?> checkToken(String token){
+        if(StringUtils.isNotEmpty(token)){
+            return JsonResult.ok("http://172.30.4.55/:9090?token=" + token);
+        }
+        return JsonResult.error("请先登录");
+    }
 
     @PostMapping("mobile")
     @ApiOperation("oa进入验证")
