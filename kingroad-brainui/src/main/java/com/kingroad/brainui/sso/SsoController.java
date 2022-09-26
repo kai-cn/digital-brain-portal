@@ -70,7 +70,7 @@ public class SsoController {
     @ApiOperation("token换url")
     public JsonResult<?> checkToken(String token){
         if(StringUtils.isNotEmpty(token)){
-            return JsonResult.ok("http://172.30.4.55/:9090?token=" + token);
+            return JsonResult.ok("http://172.30.4.55:9090?token=" + token);
         }
         return JsonResult.error("请先登录");
     }
