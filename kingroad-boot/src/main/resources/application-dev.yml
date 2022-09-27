@@ -116,6 +116,7 @@ sso:
   mobile-url: http://106.225.147.187:7890/index.html
   mobile-error-url: http://106.225.147.187:7890/604.html
   app-login-client: 08d69c87-94fb-2579-c79a-522454000181
+  redirect-url: http://172.30.4.55:9090
 
 app:
   ios:

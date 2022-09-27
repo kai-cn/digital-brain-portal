@@ -7,6 +7,7 @@ import com.kingroad.brainui.sso.client.IAppLoginService;
 import com.kingroad.brainui.sso.dto.AppVersionDto;
 import com.kingroad.brainui.sso.dto.SsoDto;
 import com.kingroad.brainui.utils.AES_Base64Util;
+import com.kuiren.uums.service.impl.LoginServiceImpl;
 import com.mgicode.authorization.service.IAuthTokenService;
 import com.mgicode.frame.Constants;
 import com.mgicode.frame.vo.User;
@@ -21,6 +22,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
+import javax.annotation.Resource;
 import javax.validation.constraints.NotEmpty;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -45,6 +47,8 @@ public class SsoController {
     @Value("${sso.app-login-client}")
     private String clientId;
 
+    @Value("${sso.redirect-url}")
+    private String redirectUrl;
 
     @Value("${app.android.version}")
     private String androidVersion;
@@ -62,6 +66,9 @@ public class SsoController {
     @Autowired
     private IAppLoginService appLoginService;
 
+    @Resource
+    private LoginServiceImpl loginService;
+
     @Autowired
     private IAuthTokenService authTokenService;
 
@@ -70,7 +77,7 @@ public class SsoController {
     @ApiOperation("token换url")
     public JsonResult<?> checkToken(String token){
         if(StringUtils.isNotEmpty(token)){
-            return JsonResult.ok("http://172.30.4.55:9090?token=" + token);
+            return JsonResult.ok(redirectUrl + "?token=" + token);
         }
         return JsonResult.error("请先登录");
     }
