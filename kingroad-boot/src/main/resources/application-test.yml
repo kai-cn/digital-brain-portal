@@ -85,6 +85,7 @@ forest:
     apploginUrl: http://172.30.4.201:8030/sso
     hendaUrl: http://172.30.4.201:7031/8809/geoserver-pg/rest
     brainFlowRankUrl: http://172.30.4.52:8014/brainFlowRank
+    brainFlowRankServiceUrl: http://36.200.20.12:8072/brainFlowRank
     locationPlatformUrl: http://172.30.4.201:8030
     tunnelUrl: http://172.30.4.201
 

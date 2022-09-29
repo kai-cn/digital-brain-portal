@@ -102,6 +102,7 @@ forest:
     apploginUrl: http://36.200.1.148:8030/sso
     hendaUrl: https://yhxt.jxgsgl.com:7031/8809/geoserver-pg/rest
     brainFlowRankUrl: http://36.200.1.148:8999/brainFlowRank
+    brainFlowRankServiceUrl: http://36.200.20.12:8072/brainFlowRank
     locationPlatformUrl: http://36.200.0.115:8030
     tunnelUrl: http://172.30.101.64:8070
 
