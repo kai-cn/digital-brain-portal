@@ -119,26 +119,13 @@ public class GantryPhoneController {
 	public JsonResult<JSONObject> gantryFlowCondition(){
 		JSONObject json = new JSONObject();
 		JsonResult<TrafficFlowDto> result1 = this.queryGantryWeekly();
-		JsonResult<JSONObject> result2 = this.queryGantryDeviationRate();
 
 		//当日抓拍
-		String dayTake = result1.getData().getZps().get(6);
+		List<String> zpsList = result1.getData().getZps();
+		String dayTake = zpsList.get(zpsList.size()-1);
 		//近一周抓拍误差率
-		BigDecimal weekTakeRate = new BigDecimal("0.00");
+		BigDecimal weekTakeRate = new BigDecimal(result1.getData().getZcf());
 
-		Integer zps = 0;
-		Integer lss = 0;
-		JSONArray array = result2.getData().getJSONArray("list");
-		if(CollectionUtil.isNotEmpty(array)){
-			for (int i = 0; i < array.size(); i++) {
-				JSONObject temp = array.getJSONObject(i);
-				zps += temp.getInteger("zps");
-				lss += temp.getInteger("lss");
-			}
-		}
-		if(zps != 0){
-			weekTakeRate = new BigDecimal(zps-lss).divide(new BigDecimal(zps),2, BigDecimal.ROUND_HALF_UP);
-		}
 		json.put("dayTake", dayTake);
 		json.put("weekTakeRate", weekTakeRate);
 		return JsonResult.ok(json);
@@ -149,13 +136,13 @@ public class GantryPhoneController {
 	public JsonResult<TrafficFlowDto> queryGantryWeekly(){
 		PermissionDto permissionInfo = permissionService.getPermissionInfo();
 
-		LocalDateTime localDateTime = LocalDateTime.now().minusDays(6);
+		LocalDateTime localDateTime = LocalDateTime.now().minusDays(7);
 		Instant instant = localDateTime.atZone(ZoneId.systemDefault()).toInstant();
 		String startTime = DateUtil.format(Date.from(instant), "yyyy-MM-dd");
 		String endTime = DateUtil.format(new Date(), "yyyy-MM-dd");
 		TreeMap<String, String> header = getSignHeader();
 		TreeMap<String, Object> param = new TreeMap<>();
-		param.put("isGantry", "3");//门架
+		param.put("isGantry", "1");//门架抓拍数
 		param.put("orgCode", permissionInfo.getOrgCode());
 		param.put("inOut", ""); //默认出入口
 		param.put("orderBy", "desc");
@@ -167,7 +154,7 @@ public class GantryPhoneController {
 		CameraSignUtils.sign(header, param);
 		try {
 			// 发送请求
-			JSONObject resource = trafficFlowService.get(header, param);
+			JSONObject resource = gantryApi.get(header, param);
 			log.debug(resource.toJSONString());
 
 			if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
@@ -194,11 +181,41 @@ public class GantryPhoneController {
 			statisticsDate = dateList;
 
 			if(CollectionUtil.isNotEmpty(list)){
-				crossName = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("crossName")).limit(10).collect(Collectors.toList());
-				ce = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("ce")).limit(10).collect(Collectors.toList());
-				cf = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("cf")).limit(10).collect(Collectors.toList());
-				zps = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("zps")).limit(10).collect(Collectors.toList());
-				lss = list.stream().map(item -> JSONObject.parseObject(String.valueOf(item)).getString("lss")).limit(10).collect(Collectors.toList());
+				// 时间排序
+				list.sort((e1,e2) -> {
+					JSONObject j1 = JSONObject.parseObject(JSON.toJSONString(e1));
+					JSONObject j2 = JSONObject.parseObject(JSON.toJSONString(e2));
+					String str1 = j1.getString("statisticsDate");
+					String str2 = j2.getString("statisticsDate");
+					DateTime dateTime1 = DateUtil.parse(str1, "yyyy-MM-dd");
+					DateTime dateTime2 = DateUtil.parse(str2, "yyyy-MM-dd");
+					return dateTime1.compareTo(dateTime2);
+				});
+
+				Map<String, JSONObject> map = new LinkedHashMap<>();
+				for (int i = 0; i < list.size(); i++) {
+					JSONObject jsonObject = list.getJSONObject(i);
+					String date = jsonObject.getString("statisticsDate");
+					map.put(date, jsonObject);
+				}
+				//判断选定日期是否缺失数据
+				for (int i = 0; i < dateList.size(); i++) {
+					JSONObject jsonObject = map.get(dateList.get(i));
+					if(jsonObject != null){
+						BigDecimal cf1 = jsonObject.getBigDecimal("cf");
+						cf1 = cf1==null ? BigDecimal.ZERO : cf1;
+						positiveRange.add(cf1.compareTo(BigDecimal.ZERO) < 0 ? null : cf1.toString());
+						negativeRange.add(cf1.compareTo(BigDecimal.ZERO) > 0 ? null : cf1.toString());
+						zps.add(jsonObject.getString("zps")==null ? "":jsonObject.getString("zps"));
+						lss.add(jsonObject.getString("lss")==null ? "":jsonObject.getString("lss"));
+						ce.add(String.valueOf(Integer.parseInt(zps.get(i)) - Integer.parseInt(lss.get(i))));
+					}else{
+						positiveRange.add(null);
+						negativeRange.add(null);
+						zps.add("");
+						lss.add("");
+					}
+				}
 			}
 
 			trafficFlowDto.setLwsfCount(obj.getString("lwsfCount"));
