@@ -246,7 +246,7 @@ public class GantryPhoneController {
 
 		Map<String, PermissionDto> baseMap = RedisCacheConvertUtils.getCacheToMap(PermissionDto.class);
 
-		LocalDateTime localDateTime = LocalDateTime.now().minusDays(6);
+		LocalDateTime localDateTime = LocalDateTime.now().minusDays(7);
 		Instant instant = localDateTime.atZone(ZoneId.systemDefault()).toInstant();
 		String startTime = DateUtil.format(Date.from(instant), "yyyy-MM-dd");
 		String endTime = DateUtil.format(new Date(), "yyyy-MM-dd");
@@ -301,7 +301,7 @@ public class GantryPhoneController {
 	public JsonResult<JSONObject> queryGantryDeviationRate(){
 		PermissionDto permissionInfo = permissionService.getPermissionInfo();
 		// 取近一周误差率
-		LocalDateTime localDateTime = LocalDateTime.now().minusDays(6);
+		LocalDateTime localDateTime = LocalDateTime.now().minusDays(7);
 		Instant instant = localDateTime.atZone(ZoneId.systemDefault()).toInstant();
 		String startTime = DateUtil.format(Date.from(instant), "yyyy-MM-dd");
 		String endTime = DateUtil.format(new Date(), "yyyy-MM-dd");
