@@ -120,9 +120,9 @@ public class GantryPhoneController {
 		JSONObject json = new JSONObject();
 		JsonResult<TrafficFlowDto> result1 = this.queryGantryWeekly();
 
-		//当日抓拍
-		List<String> zpsList = result1.getData().getZps();
-		String dayTake = zpsList.get(zpsList.size()-1);
+		//当日抓拍 LEATEST_WEEK_FLOW
+		JSONObject dayJson = cache.getJsonByHashCache(ElectromechanicalConstant.LEATEST_WEEK_FLOW, "day");
+		String dayTake = dayJson.getBigDecimal("today_flow").toPlainString();
 		//近一周抓拍误差率
 		BigDecimal weekTakeRate = new BigDecimal(result1.getData().getZcf());
 
