@@ -106,11 +106,14 @@ public class GantryPhoneController {
 		GantryStaticDto result = new GantryStaticDto();
 		result.setGantrys(collect);
 		result.setEtcGantryNum(collect.size());
-		result.setFlowExceptionNum((int)collect.stream().filter(e -> e.getFlowStatus() == 1).count());
-		result.setFulatNum((int)collect.stream().filter(e -> e.getDeviceStatus() == 1).count());
+		int flowExceptionNum = (int) collect.stream().filter(e -> e.getFlowStatus() == 1).count();
+		result.setFlowExceptionNum(flowExceptionNum);
+		int faultNum = (int) collect.stream().filter(e -> e.getDeviceStatus() == 1).count();
+		result.setFulatNum(faultNum);
 		result.setCameraNum((int)collect.stream().mapToInt(e -> e.getCameras().size()).sum());
 		//统计门架故障总数
-		result.setSumNum((int)collect.stream().filter(e -> e.getFlowStatus()==1 || e.getDeviceStatus() == 1).count());
+//		result.setSumNum((int)collect.stream().filter(e -> e.getFlowStatus()==1 || e.getDeviceStatus() == 1).count());
+		result.setSumNum(flowExceptionNum + faultNum);
 		return JsonResult.ok(result);
 	}
 
