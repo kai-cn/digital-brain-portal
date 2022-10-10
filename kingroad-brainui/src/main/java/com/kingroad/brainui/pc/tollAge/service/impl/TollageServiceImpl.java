@@ -1,6 +1,10 @@
 package com.kingroad.brainui.pc.tollAge.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.DateField;
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.support.ExcelTypeEnum;
@@ -10,12 +14,14 @@ import com.alibaba.fastjson.JSONObject;
 import com.dtflys.forest.exceptions.ForestRuntimeException;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageInfo;
+import com.kingroad.brainui.pc.cacheEntity.basics.OrgTollGantryCountCache;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
+import com.kingroad.brainui.pc.tollAge.dto.*;
 import com.kingroad.brainui.pc.tollAge.excel.Custemhandler;
-import com.kingroad.brainui.pc.tollAge.dto.FlowQueryDto;
-import com.kingroad.brainui.pc.tollAge.dto.TrafficFlowFormDto;
 import com.kingroad.brainui.pc.tollAge.service.TollageService;
 import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.web.flow.client.TrafficFlowService;
 import com.kingroad.brainui.web.video.util.CameraSignUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -26,7 +32,10 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.net.URLEncoder;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -36,7 +45,9 @@ import java.util.stream.Collectors;
 public class TollageServiceImpl implements TollageService {
 
     @Resource
-    TrafficFlowService trafficFlowService;
+    private TrafficFlowService trafficFlowService;
+    @Resource
+    private PermissionService permissionService;
 
     @Override
     public JsonResult<JSONObject> queryFlowFormData(PermissionDto permissionInfo, FlowQueryDto dto, Integer pageSize, Integer pageNum) {
@@ -228,6 +239,609 @@ public class TollageServiceImpl implements TollageService {
         }
     }
 
+    @Override
+    public JsonResult<TrafficFlowOrg> queryOrgData(FlowQueryDto dto) {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+
+        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, Object> param = new TreeMap<>();
+        String isGantry = StrUtil.isEmpty(dto.getIsGantry()) ? "1" : dto.getIsGantry();
+        String isGantryParam = null;
+        if("4".equals(isGantry)){ //管理中心-收费站
+            isGantryParam = "0";
+        }else if("5".equals(isGantry)){ //管理中心-门架
+            isGantryParam = "3";
+        }
+        param.put("isGantry", isGantryParam);
+        param.put("orgCode", permissionInfo.getOrgCode());
+        String inOut = StrUtil.isEmpty(dto.getInout()) ? "":dto.getInout();
+        if("2".equals(inOut)){
+            inOut = "";
+        }
+        param.put("inOut", inOut);
+        String startTime = StrUtil.isEmpty(dto.getStartTime()) ? LocalDate.now().minusDays(1).toString():dto.getStartTime();
+        String endTime = StrUtil.isEmpty(dto.getEndTime()) ? LocalDate.now().toString():dto.getEndTime();
+        param.put("timeMin", startTime.concat(" 00:00:00"));
+        param.put("timeMax", endTime.concat(" 23:59:59"));
+
+        TrafficFlowOrg trafficFlowOrg = new TrafficFlowOrg();
+
+        List<String> countList = new ArrayList<>();
+        List<String> abnormal = new ArrayList<>();
+        List<String> dailyFailure = new ArrayList<>();
+        List<String> dailyQualified = new ArrayList<>();
+
+        List<AbnormalDto> dtos = new ArrayList<>();
+        // 加入签名
+        CameraSignUtils.sign(header, param);
+        try {
+            JSONObject resource = trafficFlowService.getOrg(header, param);
+
+            if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
+            JSONObject obj = resource.getJSONObject("obj");
+            JSONArray list = obj.getJSONArray("list");
+
+            if(CollectionUtil.isNotEmpty(list)){
+                Map<String, OrgTollGantryCountCache> countCacheMap = RedisCacheConvertUtils.getCacheToMap(OrgTollGantryCountCache.class);
+
+                // 按管理中心分组
+                Map<String, List<Object>> orgMap = list.stream().collect(Collectors.groupingBy(item -> JSONObject.parseObject(String.valueOf(item)).getString("orgCode")));
+
+                // 统计天数
+                long period = getDaySub(startTime, endTime);
+
+                for (Map.Entry<String, List<Object>> entry : orgMap.entrySet()) {
+                    AbnormalDto tempDto = new AbnormalDto();
+
+                    String k = entry.getKey();
+                    List<Object> v = entry.getValue();
+                    Integer reduce = v.stream().map(item -> {
+                        JSONObject json = JSONObject.parseObject(String.valueOf(item));
+                        return json.getInteger("gzs");
+                    }).reduce(0, Integer::sum);
+                    abnormal.add(String.valueOf(reduce)); //异常
+                    tempDto.setAbnormal(String.valueOf(reduce));
+                    // 日均故障数: 异常/统计天数
+                    BigDecimal failure = new BigDecimal(reduce).divide(new BigDecimal(period), 1, BigDecimal.ROUND_HALF_UP);
+                    dailyFailure.add(failure.toPlainString());
+                    tempDto.setDailyFailure(failure.toPlainString());
+                    // 日均合格率: 1-日均故障数/门架（车道）数量
+                    String totalCount;
+                    if ("4".equals(isGantry)) { //收费站
+                        totalCount = countCacheMap.get(k).getTollCount();
+                        countList.add(String.valueOf(Integer.parseInt(totalCount) * 2)); //车道数 = 收费站数*2
+                    } else {
+                        totalCount = countCacheMap.get(k).getGantryCount();
+                        countList.add(totalCount);
+                    }
+                    BigDecimal qualified = BigDecimal.ONE.subtract(failure).divide(new BigDecimal(totalCount), 2, BigDecimal.ROUND_HALF_UP);
+                    dailyQualified.add(qualified.toPlainString());
+                    tempDto.setDailyQualified(qualified.toPlainString());
+                    tempDto.setOrgName(countCacheMap.get(k).getOrgName());
+                    dtos.add(tempDto);
+                }
+
+                // 按合格率排序
+                String orderBy = dto.getOrderBy();
+                if("desc".equals(orderBy)){
+                    dtos.sort(((o1, o2) -> {
+                        BigDecimal bd1 = new BigDecimal(o1.getDailyQualified());
+                        BigDecimal bd2 = new BigDecimal(o2.getDailyQualified());
+                        return bd2.compareTo(bd1);
+                    }));
+                }else{
+                    dtos.sort(((o1, o2) -> {
+                        BigDecimal bd1 = new BigDecimal(o1.getDailyQualified());
+                        BigDecimal bd2 = new BigDecimal(o2.getDailyQualified());
+                        return bd1.compareTo(bd2);
+                    }));
+                }
+
+                Integer reduce = countList.stream().map(Integer::parseInt).reduce(0, Integer::sum);
+                trafficFlowOrg.setCrossTotal(String.valueOf(reduce));
+                trafficFlowOrg.setAbnormalTotal(String.valueOf(abnormal.stream().map(Integer::parseInt).reduce(0, Integer::sum)));
+                trafficFlowOrg.setDailyFailureTotal(String.valueOf(dailyFailure.stream().map(BigDecimal::new).reduce(BigDecimal::add).get()));
+                trafficFlowOrg.setDailyQualifiedTotal(String.valueOf(dailyQualified.stream().map(BigDecimal::new).reduce(BigDecimal::add).get()));
+                trafficFlowOrg.setDtos(dtos);
+            }
+
+        } catch (ForestRuntimeException e) {
+            log.error("管理中心-收费站/门架接口请求失败！", e);
+            return JsonResult.error("管理中心-收费站/门架接口调用异常");
+        }
+        return JsonResult.ok(trafficFlowOrg);
+    }
+
+    @Override
+    public JsonResult<List<TrafficFlowOrgForm>> queryOrgFormData(FlowQueryDto dto) {
+        List<TrafficFlowOrgForm> rtnList = new ArrayList<>();
+
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+
+        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, Object> param = new TreeMap<>();
+        String isGantry = StrUtil.isEmpty(dto.getIsGantry()) ? "1" : dto.getIsGantry();
+        String isGantryParam = null;
+        if("4".equals(isGantry)){ //管理中心-收费站
+            isGantryParam = "0";
+        }else if("5".equals(isGantry)){ //管理中心-门架
+            isGantryParam = "3";
+        }
+        param.put("isGantry", isGantryParam);
+        param.put("orgCode", permissionInfo.getOrgCode());
+        String inOut = StrUtil.isEmpty(dto.getInout()) ? "":dto.getInout();
+        if("2".equals(inOut)){
+            inOut = "";
+        }
+        param.put("inOut", inOut);
+        String startTime = StrUtil.isEmpty(dto.getStartTime()) ? LocalDate.now().minusDays(1).toString():dto.getStartTime();
+        String endTime = StrUtil.isEmpty(dto.getEndTime()) ? LocalDate.now().toString():dto.getEndTime();
+        param.put("timeMin", startTime.concat(" 00:00:00"));
+        param.put("timeMax", endTime.concat(" 23:59:59"));
+
+        List<String> statisticsDates = new LinkedList<>();
+
+        DateTime startDate = DateUtil.parse(dto.getStartTime());
+        DateTime endDate = DateUtil.parse(dto.getEndTime());
+        while(endDate.compareTo(startDate)>=0){
+            statisticsDates.add(DateUtil.formatDate(startDate));
+            startDate = DateUtil.offsetDay(startDate, 1);
+        }
+
+        // 加入签名
+        CameraSignUtils.sign(header, param);
+        try {
+            // 发送请求
+            JSONObject resource = trafficFlowService.getOrg(header, param);
+
+            JSONObject resource2 = new JSONObject();
+            if("4".equals(dto.getIsGantry())){
+                // 收费站车道逻辑
+                param.put("inOut", "0"); //入口
+                resource = trafficFlowService.getOrg(header, param);
+
+                param.put("inOut", "1"); //出口
+                resource2 = trafficFlowService.getOrg(header, param);
+
+                if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
+                JSONObject obj = resource.getJSONObject("obj");
+                JSONArray list = obj.getJSONArray("list");
+
+                HashMap<String, Object> orgDateMap = new HashMap<>();
+                HashMap<String, Object> orgDateMap2 = new HashMap<>();
+                Set<String> orgCodes = new HashSet<>();
+
+
+                for (int i = 0; i < list.size(); i++) {
+                    JSONObject json = list.getJSONObject(i);
+                    String orgCode = json.getString("orgCode");
+                    String statisticsDate = json.getString("statisticsDate");
+                    orgDateMap.put(orgCode + "_" + statisticsDate, json);
+                    orgCodes.add(orgCode);
+                }
+
+                if(resource2 != null && resource2.size()>0){
+
+                    if(!resource2.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
+                    JSONObject obj2 = resource2.getJSONObject("obj");
+                    JSONArray list2 = obj2.getJSONArray("list");
+
+                    for (int i = 0; i < list2.size(); i++) {
+                        JSONObject json = list2.getJSONObject(i);
+                        String orgCode = json.getString("orgCode");
+                        String statisticsDate = json.getString("statisticsDate");
+                        orgDateMap2.put(orgCode + "_" + statisticsDate, json);
+                        orgCodes.add(orgCode);
+                    }
+                }
+
+                // 管理中心收费站/门架统计缓存
+                Map<String, OrgTollGantryCountCache> countCacheMap = RedisCacheConvertUtils.getCacheToMap(OrgTollGantryCountCache.class);
+
+                // 合计数据
+                TrafficFlowOrgForm totalForm = new TrafficFlowOrgForm();
+                int totalAbnormal = 0;
+                int totalCrossCount = 0;
+
+                LinkedHashMap<String, JSONObject> inLinkedHashMap = new LinkedHashMap<>();
+                LinkedHashMap<String, JSONObject> outLinkedHashMap = new LinkedHashMap<>();
+
+                for (String orgCode : orgCodes) {
+                    TrafficFlowOrgForm orgForm = new TrafficFlowOrgForm();
+                    TrafficFlowOrgForm summerForm = new TrafficFlowOrgForm();
+                    JSONArray dailyInAbnormal = new JSONArray();
+                    JSONArray dailyOutAbnormal = new JSONArray();
+
+                    Integer dailyFailureTotal = 0;
+
+
+                    for (String currentDay : statisticsDates) {
+                        String key = orgCode + "_" + currentDay;
+                        JSONObject jsonObject = JSONObject.parseObject(JSON.toJSONString(orgDateMap.get(key)));
+                        JSONObject jsonObject2 = JSONObject.parseObject(JSON.toJSONString(orgDateMap2.get(key)));
+                        int in = 0;
+                        int out = 0;
+                        if(jsonObject != null){
+                            in = jsonObject.getInteger("gzs");
+                            dailyFailureTotal += in;
+                        }else{
+                            jsonObject = new JSONObject();
+                            jsonObject.put("statisticsDate", currentDay);
+                            jsonObject.put("gzs", "0");
+                        }
+                        dailyInAbnormal.add(jsonObject);
+
+                        if(jsonObject2 != null){
+                            out = jsonObject2.getInteger("gzs");
+                            dailyFailureTotal += out;
+                        }else{
+                            jsonObject2 = new JSONObject();
+                            jsonObject2.put("statisticsDate", currentDay);
+                            jsonObject2.put("gzs", "0");
+                        }
+                        dailyOutAbnormal.add(jsonObject2);
+
+                        JSONObject temp = inLinkedHashMap.get(currentDay);
+                        if(null != temp){
+                            Integer gzs = temp.getInteger("gzs");
+                            gzs += in;
+                            temp.put("gzs", gzs);
+                        }else {
+                            inLinkedHashMap.put(currentDay, jsonObject);
+                        }
+
+                        JSONObject temp2 = outLinkedHashMap.get(currentDay);
+                        if(null != temp2){
+                            Integer gzs = temp2.getInteger("gzs");
+                            gzs += out;
+                            temp2.put("gzs", gzs);
+                        }else {
+                            outLinkedHashMap.put(currentDay, jsonObject2);
+                        }
+                    }
+
+                    // 车道数
+                    Integer tollCount = Integer.parseInt(countCacheMap.get(orgCode).getTollCount()) * 2;
+                    // 日均故障数
+                    BigDecimal dailyFailure = new BigDecimal(dailyFailureTotal).divide(new BigDecimal(statisticsDates.size()), 1, BigDecimal.ROUND_HALF_UP);
+                    // 日均合格率: 1-日均故障数/门架（车道）数量
+                    BigDecimal qualified = new BigDecimal("100").subtract(dailyFailure).multiply(new BigDecimal("100")).divide(new BigDecimal(tollCount), 2, BigDecimal.ROUND_HALF_UP);
+
+                    orgForm.setOrgName(countCacheMap.get(orgCode).getOrgName());
+                    orgForm.setCrossTotal(String.valueOf(tollCount));
+                    orgForm.setAbnormal(String.valueOf(dailyFailureTotal));
+                    orgForm.setDailyFailure(dailyFailure.toPlainString());
+                    orgForm.setDailyQualified(qualified.toPlainString());
+                    orgForm.setDailyInAbnormal(dailyInAbnormal);
+                    orgForm.setDailyOutAbnormal(dailyOutAbnormal);
+                    orgForm.setDailyAbnormal(new JSONArray());
+
+                    rtnList.add(orgForm);
+                    // 总异常
+                    totalAbnormal += dailyFailureTotal;
+                    // 总车道
+                    totalCrossCount += tollCount;
+                }
+                // 总日均故障数
+                BigDecimal dailyFailure = new BigDecimal(totalAbnormal).divide(new BigDecimal(statisticsDates.size()), 1, BigDecimal.ROUND_HALF_UP);
+                // 日均合格率: 1-日均故障数/门架（车道）数量
+                BigDecimal qualified;
+                if(totalCrossCount != 0){
+                    qualified = new BigDecimal("100").subtract(dailyFailure).multiply(new BigDecimal("100")).divide(new BigDecimal(totalCrossCount), 2, BigDecimal.ROUND_HALF_UP);
+                }else{
+                    qualified = new BigDecimal("0.00");
+                }
+
+                JSONArray inArrayTotal = new JSONArray();
+                JSONArray outArrayTotal = new JSONArray();
+                inLinkedHashMap.forEach((k,v) -> {
+                    inArrayTotal.add(v);
+                });
+                outLinkedHashMap.forEach((k,v) -> {
+                    outArrayTotal.add(v);
+                });
+
+                //获取区间日期
+                DateTime start = DateUtil.parseDate(startTime);
+                DateTime end = DateUtil.parseDate(endTime);
+                List<String> dateList = new ArrayList<>();
+                dateList.add(startTime);
+                while (start.compareTo(end) < 0){
+                    start = DateUtil.offsetDay(start, 1);
+                    dateList.add(DateUtil.formatDate(start));
+                }
+
+                if(inArrayTotal.size() == 0){
+                    for (int i = 0; i < dateList.size(); i++) {
+                        JSONObject json = new JSONObject();
+                        json.put("statisticsDate", dateList.get(i));
+                        json.put("gzs", "0");
+                        inArrayTotal.add(json);
+                    }
+                }
+
+                if(outArrayTotal.size() == 0){
+                    for (int i = 0; i < dateList.size(); i++) {
+                        JSONObject json = new JSONObject();
+                        json.put("statisticsDate", dateList.get(i));
+                        json.put("gzs", "0");
+                        outArrayTotal.add(json);
+                    }
+                }
+
+                totalForm.setOrgName("合计");
+                totalForm.setCrossTotal(String.valueOf(totalCrossCount));
+                totalForm.setAbnormal(String.valueOf(totalAbnormal));
+                totalForm.setDailyFailure(dailyFailure.toPlainString());
+                totalForm.setDailyQualified(qualified.toPlainString());
+                totalForm.setDailyInAbnormal(inArrayTotal);
+                totalForm.setDailyOutAbnormal(outArrayTotal);
+                totalForm.setDailyAbnormal(new JSONArray());
+
+                // 合格率排序
+                if("desc".equals(dto.getOrderBy())){
+                    rtnList.sort((Comparator.comparing(o -> new BigDecimal(o.getDailyQualified()))));
+                }else {
+                    rtnList.sort(((o1, o2) -> new BigDecimal(o2.getDailyQualified()).compareTo(new BigDecimal(o1.getDailyQualified()))));
+                }
+
+                rtnList.add(0, totalForm);
+            }else{
+                // 门架逻辑
+                if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
+                JSONObject obj = resource.getJSONObject("obj");
+                JSONArray list = obj.getJSONArray("list");
+
+                // 合计数据
+                TrafficFlowOrgForm totalForm = new TrafficFlowOrgForm();
+                int totalAbnormal = 0;
+                int totalCrossCount = 0;
+
+                if(CollectionUtil.isNotEmpty(list)){
+
+                    HashMap<String, Object> orgDateMap = new HashMap<>();
+                    Set<String> orgCodes = new HashSet<>();
+
+                    for (int i = 0; i < list.size(); i++) {
+                        JSONObject json = list.getJSONObject(i);
+                        String orgCode = json.getString("orgCode");
+                        String statisticsDate = json.getString("statisticsDate");
+                        orgDateMap.put(orgCode + "_" + statisticsDate, json);
+                        orgCodes.add(orgCode);
+                    }
+
+                    Map<String, OrgTollGantryCountCache> countCacheMap = RedisCacheConvertUtils.getCacheToMap(OrgTollGantryCountCache.class);
+
+                    // 按管理中心分组
+                    Map<String, List<Object>> orgMap = list.stream().collect(Collectors.groupingBy(item -> JSONObject.parseObject(JSON.toJSONString(item)).getString("orgCode")));
+
+                    LinkedHashMap<String, JSONObject> totalLinkedHashMap = new LinkedHashMap<>();
+
+                    for (String orgCode : orgCodes) {
+                        TrafficFlowOrgForm orgForm = new TrafficFlowOrgForm();
+                        TrafficFlowOrgForm summerForm = new TrafficFlowOrgForm();
+                        JSONArray dailyAbnormal = new JSONArray();
+
+                        Integer dailyFailureTotal = 0;
+
+                        for (String currentDay : statisticsDates) {
+                            String key = orgCode + "_" + currentDay;
+                            JSONObject jsonObject = JSONObject.parseObject(JSON.toJSONString(orgDateMap.get(key)));
+                            int total = 0;
+                            if(jsonObject != null){
+                                total = jsonObject.getInteger("gzs");
+                                dailyFailureTotal += total;
+                            }else{
+                                jsonObject = new JSONObject();
+                                jsonObject.put("statisticsDate", currentDay);
+                                jsonObject.put("gzs", "0");
+                            }
+                            dailyAbnormal.add(jsonObject);
+
+
+                            JSONObject temp = totalLinkedHashMap.get(currentDay);
+                            if(null != temp){
+                                Integer gzs = temp.getInteger("gzs");
+                                gzs += total;
+                                temp.put("gzs", gzs);
+                            }else {
+                                totalLinkedHashMap.put(currentDay, jsonObject);
+                            }
+                        }
+                        // 门架数
+                        Integer tollCount = Integer.parseInt(countCacheMap.get(orgCode).getGantryCount());
+                        // 日均故障数
+                        BigDecimal dailyFailure = new BigDecimal(dailyFailureTotal).divide(new BigDecimal(statisticsDates.size()), 1, BigDecimal.ROUND_HALF_UP);
+                        // 日均合格率: 1-日均故障数/门架（车道）数量
+                        BigDecimal qualified;
+                        if(tollCount == 0){
+                            qualified = new BigDecimal("0.00");
+                        }else{
+                            qualified = new BigDecimal("100").subtract(dailyFailure).multiply(new BigDecimal("100")).divide(new BigDecimal(tollCount), 2, BigDecimal.ROUND_HALF_UP);
+                        }
+
+                        orgForm.setOrgName(countCacheMap.get(orgCode).getOrgName());
+                        orgForm.setCrossTotal(String.valueOf(tollCount));
+                        orgForm.setAbnormal(String.valueOf(dailyFailureTotal));
+                        orgForm.setDailyFailure(dailyFailure.toPlainString());
+                        orgForm.setDailyQualified(qualified.toPlainString());
+                        orgForm.setDailyAbnormal(dailyAbnormal);
+                        orgForm.setDailyInAbnormal(new JSONArray());
+                        orgForm.setDailyOutAbnormal(new JSONArray());
+
+                        rtnList.add(orgForm);
+
+                        // 总异常
+                        totalAbnormal += dailyFailureTotal;
+                        // 总门架数
+                        totalCrossCount += tollCount;
+                    }
+
+                    // 总日均故障数
+                    BigDecimal dailyFailure = new BigDecimal(totalAbnormal).divide(new BigDecimal(statisticsDates.size()), 1, BigDecimal.ROUND_HALF_UP);
+                    // 日均合格率: 1-日均故障数/门架（车道）数量
+                    BigDecimal qualified = new BigDecimal("100").subtract(dailyFailure).multiply(new BigDecimal("100")).divide(new BigDecimal(totalCrossCount), 2, BigDecimal.ROUND_HALF_UP);
+
+                    JSONArray totalArrayTotal = new JSONArray();
+
+                    totalLinkedHashMap.forEach((k,v) -> {
+                        totalArrayTotal.add(v);
+                    });
+
+                    //获取区间日期
+                    DateTime start = DateUtil.parseDate(startTime);
+                    DateTime end = DateUtil.parseDate(endTime);
+                    List<String> dateList = new ArrayList<>();
+                    dateList.add(startTime);
+                    while (start.compareTo(end) < 0){
+                        start = DateUtil.offsetDay(start, 1);
+                        dateList.add(DateUtil.formatDate(start));
+                    }
+
+                    if(totalArrayTotal.size() == 0){
+                        for (int i = 0; i < dateList.size(); i++) {
+                            JSONObject json = new JSONObject();
+                            json.put("statisticsDate", dateList.get(i));
+                            json.put("gzs", "0");
+                            totalArrayTotal.add(json);
+                        }
+                    }
+
+                    totalForm.setOrgName("合计");
+                    totalForm.setCrossTotal(String.valueOf(totalCrossCount));
+                    totalForm.setAbnormal(String.valueOf(totalAbnormal));
+                    totalForm.setDailyFailure(dailyFailure.toPlainString());
+                    totalForm.setDailyQualified(qualified.toPlainString());
+                    totalForm.setDailyInAbnormal(new JSONArray());
+                    totalForm.setDailyOutAbnormal(new JSONArray());
+                    totalForm.setDailyAbnormal(totalArrayTotal);
+
+                    // 合格率排序
+                    if("desc".equals(dto.getOrderBy())){
+                        rtnList.sort((Comparator.comparing(o -> new BigDecimal(o.getDailyQualified()))));
+                    }else {
+                        rtnList.sort(((o1, o2) -> new BigDecimal(o2.getDailyQualified()).compareTo(new BigDecimal(o1.getDailyQualified()))));
+                    }
+                }
+                if(BeanUtil.isEmpty(totalForm)){
+                    totalForm.setOrgName("合计");
+                    totalForm.setCrossTotal("0");
+                    totalForm.setAbnormal("0");
+                    totalForm.setDailyFailure("0.0");
+                    totalForm.setDailyQualified("0.00");
+                    totalForm.setDailyInAbnormal(new JSONArray());
+                    totalForm.setDailyOutAbnormal(new JSONArray());
+
+                    //获取区间日期
+                    DateTime start = DateUtil.parseDate(startTime);
+                    DateTime end = DateUtil.parseDate(endTime);
+                    List<String> dateList = new ArrayList<>();
+                    dateList.add(startTime);
+                    while (start.compareTo(end) < 0){
+                        start = DateUtil.offsetDay(start, 1);
+                        dateList.add(DateUtil.formatDate(start));
+                    }
+                    JSONArray array = new JSONArray();
+                    dateList.forEach(e -> {
+                        JSONObject temp = new JSONObject();
+                        temp.put("statisticsDate", e);
+                        temp.put("gzs", "0");
+                    });
+                    totalForm.setDailyAbnormal(array);
+                }
+                rtnList.add(0, totalForm);
+            }
+
+        } catch (ForestRuntimeException e) {
+            log.error("管理中心 - 收费站/门架数据请求失败！", e);
+            return JsonResult.error("管理中心 - 收费站/门架数据请求失败");
+        }
+        return JsonResult.ok(rtnList);
+    }
+
+    @Override
+    public void exportOrgExcel(FlowQueryDto dto, HttpServletResponse response) {
+        JsonResult<List<TrafficFlowOrgForm>> jsonResult = this.queryOrgFormData(dto);
+        if(jsonResult.getCode() == JsonResult.STATUS_CODE_OK){
+            boolean flag = "4".equals(dto.getIsGantry());
+
+            List<TrafficFlowOrgForm> resource = jsonResult.getData();
+            JSONArray array;
+            if(flag){
+                array = resource.get(0).getDailyInAbnormal();
+            }else {
+                array = resource.get(0).getDailyAbnormal();
+            }
+            String startDay = dto.getStartTime().substring(5);
+
+            List<List<String>> rtnList = new ArrayList<>();
+
+            for (TrafficFlowOrgForm form : resource) {
+                List<String> lineList = new ArrayList<>();
+                lineList.add(form.getOrgName());
+                lineList.add(form.getCrossTotal());
+                lineList.add(form.getDailyFailure());
+                lineList.add(form.getDailyQualified());
+                lineList.add(form.getAbnormal());
+                if(flag){
+                    JSONArray dailyInAbnormal = form.getDailyInAbnormal();
+                    for (int i = 0; i < dailyInAbnormal.size(); i++) {
+                        JSONObject temp = dailyInAbnormal.getJSONObject(i);
+                        if(temp != null){
+                            lineList.add(temp.getString("gzs"));
+                        }else{
+                            lineList.add("");
+                        }
+                    }
+                    JSONArray dailyOutAbnormal = form.getDailyOutAbnormal();
+                    for (int i = 0; i < dailyOutAbnormal.size(); i++) {
+                        JSONObject temp = dailyOutAbnormal.getJSONObject(i);
+                        if(temp != null){
+                            lineList.add(temp.getString("gzs"));
+                        }else{
+                            lineList.add("");
+                        }
+                    }
+                }else{
+                    JSONArray abnormalArray = form.getDailyAbnormal();
+                    for (int j = 0; j < abnormalArray.size(); j++) {
+                        JSONObject temp = abnormalArray.getJSONObject(j);
+                        if(temp != null){
+                            lineList.add(temp.getString("gzs"));
+                        }else{
+                            lineList.add("");
+                        }
+                    }
+                }
+                rtnList.add(lineList);
+            }
+
+            String crossName = flag ? "收费站" : "门架";
+            try {
+                response.setCharacterEncoding("UTF-8");
+                response.setHeader("content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode("abnormalData" + ExcelTypeEnum.XLSX.getValue(), "UTF-8"));
+                EasyExcel.write(response.getOutputStream())
+                        .sheet("abnormalData")
+                        .head(flag ? orgTollHead(startDay, crossName, array.size()) : orgGantryHead(startDay, crossName, array.size()))
+                        .registerWriteHandler(new Custemhandler())
+                        .doWrite(rtnList);
+            } catch (Exception e) {
+                response.resetBuffer();
+                response.setContentType("application/json");
+                response.setCharacterEncoding("utf-8");
+                Map<String, String> map = new HashMap<String, String>();
+                map.put("status", "failure");
+                map.put("message", "下载文件失败" + e.getMessage());
+                try {
+                    response.getWriter().println(JSON.toJSONString(map));
+                } catch (IOException e1) {
+                    e1.printStackTrace();
+                }
+            }
+        }
+    }
+
     private List<List<String>> head(String crossName, String preDiffRate){
         List<List<String>> list = new ArrayList<List<String>>();
         List<String> head0 = new ArrayList<String>();
@@ -260,6 +874,92 @@ public class TollageServiceImpl implements TollageService {
         return list;
     }
 
+    private List<List<String>> orgTollHead(String startDay, String crossName, int length){
+        List<List<String>> list = new ArrayList<List<String>>();
+        // 固定列
+        List<String> head0 = new ArrayList<String>();
+        head0.add("中心");
+        head0.add("中心");
+        List<String> head1 = new ArrayList<String>();
+        head1.add("车道数量 \t\n " +
+                "(已安装物联网控制器数量)");
+        head1.add("车道数量 \t\n " +
+                "(已安装物联网控制器数量)");
+        List<String> head2 = new ArrayList<String>();
+        head2.add("日均故障数(次)");
+        head2.add("日均故障数(次)");
+        List<String> head3 = new ArrayList<String>();
+        head3.add("日均合格率");
+        head3.add("日均合格率");
+        List<String> head4 = new ArrayList<String>();
+        head4.add("异常小计(次)");
+        head4.add("异常小计(次)");
+        list.add(head0);
+        list.add(head1);
+        list.add(head2);
+        list.add(head3);
+        list.add(head4);
+
+        // 动态列
+        if(length>=1){
+            int dynamic = length*2;
+
+            for (int i = 0; i < dynamic; i++) {
+                DateTime parse = DateUtil.parse(startDay, "MM-dd");
+                int offSet = 0;
+                if(i%2 == 0){
+                    offSet = i/2;
+                }else{
+                    offSet = (i-1)/2;
+                }
+                DateTime offset = parse.offset(DateField.DAY_OF_MONTH, offSet);
+                String format = DateUtil.format(offset, "M.d");
+
+                List<String> headTemp = new ArrayList<>();
+                headTemp.add(format + "异常流水" + crossName + "数量");
+                headTemp.add(i%2 == 0 ? "入口":"出口");
+                list.add(headTemp);
+            }
+        }
+        return list;
+    }
+
+    private List<List<String>> orgGantryHead(String startDay, String crossName, int length){
+        List<List<String>> list = new ArrayList<List<String>>();
+        // 固定列
+        List<String> head0 = new ArrayList<String>();
+        head0.add("中心");
+        List<String> head1 = new ArrayList<String>();
+        head1.add("门架数量");
+        List<String> head2 = new ArrayList<String>();
+        head2.add("日均故障数(次)");
+        List<String> head3 = new ArrayList<String>();
+        head3.add("日均合格率");
+        List<String> head4 = new ArrayList<String>();
+        head4.add("异常小计(次)");
+        list.add(head0);
+        list.add(head1);
+        list.add(head2);
+        list.add(head3);
+        list.add(head4);
+
+        // 动态列
+        if(length>=1){
+            int dynamic = length;
+
+            for (int i = 0; i < dynamic; i++) {
+                DateTime parse = DateUtil.parse(startDay, "MM-dd");
+                DateTime offset = parse.offset(DateField.DAY_OF_MONTH, i);
+                String format = DateUtil.format(offset, "M.d");
+
+                List<String> headTemp = new ArrayList<>();
+                headTemp.add(format + "异常流水" + crossName + "数量");
+                list.add(headTemp);
+            }
+        }
+        return list;
+    }
+
     public <T> PageInfo<T> startPage(List<T> list, Integer pageNum, Integer pageSize) {
         PageInfo pageInfo;
         //创建Page类
@@ -280,6 +980,29 @@ public class TollageServiceImpl implements TollageService {
         //以Page创建PageInfo
         pageInfo = new PageInfo<>(page);
         return pageInfo;
+    }
+
+    /**
+     * 获取两个日期时间间隔天数
+     * @param beginDateStr
+     * @param endDateStr
+     * @return
+     */
+    public static long getDaySub(String beginDateStr, String endDateStr) {
+        long day = 1;
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+        Date beginDate;
+        Date endDate;
+        try {
+            beginDate = format.parse(beginDateStr);
+            endDate = format.parse(endDateStr);
+            day = (endDate.getTime() - beginDate.getTime()) / (24 * 60 * 60 * 1000);
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
+        System.out.println("day:" + day);
+
+        return day + 1;
     }
 
     // 获取签名用头部

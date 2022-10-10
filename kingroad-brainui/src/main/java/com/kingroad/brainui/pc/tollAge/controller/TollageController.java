@@ -494,6 +494,24 @@ public class TollageController {
         }
     }
 
+    @GetMapping("queryOrgData")
+    @ApiOperation("管理中心-收费站/门架异常-折线图")
+    public JsonResult<TrafficFlowOrg> queryOrgData(@Validated FlowQueryDto dto){
+        return tollageService.queryOrgData(dto);
+    }
+
+    @GetMapping("queryOrgForm")
+    @ApiOperation("管理中心-收费站/门架异常-表单")
+    public JsonResult<List<TrafficFlowOrgForm>> queryOrgForm(@Validated FlowQueryDto dto){
+        return tollageService.queryOrgFormData(dto);
+    }
+
+    @GetMapping("downLoadOrg")
+    @ApiOperation("管理中心-收费站/门架异常-数据导出")
+    public void downLoadOrg(@Validated FlowQueryDto dto, HttpServletResponse response){
+        tollageService.exportOrgExcel(dto, response);
+    }
+
     @GetMapping("queryFlowDetail")
     @ApiOperation("省界/收费站车流-折线图-详情")
     public JsonResult<TrafficFlowDto> queryFlowDetail(@Validated FlowQueryDto dto){

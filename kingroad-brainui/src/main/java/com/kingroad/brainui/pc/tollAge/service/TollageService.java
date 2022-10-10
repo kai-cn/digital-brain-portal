@@ -3,9 +3,12 @@ package com.kingroad.brainui.pc.tollAge.service;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.tollAge.dto.FlowQueryDto;
+import com.kingroad.brainui.pc.tollAge.dto.TrafficFlowOrg;
+import com.kingroad.brainui.pc.tollAge.dto.TrafficFlowOrgForm;
 import com.kingroad.brainui.resultutils.JsonResult;
 
 import javax.servlet.http.HttpServletResponse;
+import java.util.List;
 
 public interface TollageService {
 
@@ -26,4 +29,25 @@ public interface TollageService {
      * @param response
      */
     void exportExcel(PermissionDto permissionInfo, FlowQueryDto dto, HttpServletResponse response);
+
+    /**
+     * 管理中心异常数据查询
+     * @param dto
+     * @return
+     */
+    JsonResult<TrafficFlowOrg> queryOrgData(FlowQueryDto dto);
+
+    /**
+     * 管理中心异常数据表单查询
+     * @param dto
+     * @return
+     */
+    JsonResult<List<TrafficFlowOrgForm>> queryOrgFormData(FlowQueryDto dto);
+
+    /**
+     * 导出管理中心异常收费站/门架数据
+     * @param dto
+     * @param response
+     */
+    void exportOrgExcel(FlowQueryDto dto, HttpServletResponse response);
 }

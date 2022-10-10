@@ -26,6 +26,15 @@ public interface TrafficFlowService {
     public JSONObject getDetail(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 
     /**
+     * 获取管理中心-收费站/门架异常数
+     *
+     * @return
+     */
+    @Headers({ "Connection:close"})
+    @Post(value = "${trafficFlowUrl}/app/V1/org/statistics/get",timeout = 30000)
+    public JSONObject getOrg(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
+
+    /**
      * 收费对比分析
      * @param header
      * @param param
