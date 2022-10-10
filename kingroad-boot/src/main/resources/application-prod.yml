@@ -52,6 +52,9 @@ spring:
         max-wait: -1
         max-idle: 8
         min-idle: 0
+  mvc:
+    async:
+      request-timeout: 10000
 
 wechat:
   miniprogram:
@@ -133,3 +136,8 @@ rescue:
 
 maintain:
   tunnelPopUrl: http://36.64.4.11/intelligentPlatform/ip/organ/getUrlByTunnelCode.action
+server:
+  undertow:
+    io-threads: 16
+    worker-threads: 256
+    noRequestTimeout: 10000
