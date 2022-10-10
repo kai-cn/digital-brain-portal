@@ -314,7 +314,7 @@ public class TollageServiceImpl implements TollageService {
                         totalCount = countCacheMap.get(k).getGantryCount();
                         countList.add(totalCount);
                     }
-                    BigDecimal qualified = BigDecimal.ONE.subtract(failure).divide(new BigDecimal(totalCount), 2, BigDecimal.ROUND_HALF_UP);
+                    BigDecimal qualified = new BigDecimal("100").multiply(BigDecimal.ONE.subtract(failure.divide(new BigDecimal(totalCount), 4, BigDecimal.ROUND_HALF_UP))).setScale(2);
                     dailyQualified.add(qualified.toPlainString());
                     tempDto.setDailyQualified(qualified.toPlainString());
                     tempDto.setOrgName(countCacheMap.get(k).getOrgName());
@@ -505,7 +505,7 @@ public class TollageServiceImpl implements TollageService {
                     // 日均故障数
                     BigDecimal dailyFailure = new BigDecimal(dailyFailureTotal).divide(new BigDecimal(statisticsDates.size()), 1, BigDecimal.ROUND_HALF_UP);
                     // 日均合格率: 1-日均故障数/门架（车道）数量
-                    BigDecimal qualified = new BigDecimal("100").subtract(dailyFailure).multiply(new BigDecimal("100")).divide(new BigDecimal(tollCount), 2, BigDecimal.ROUND_HALF_UP);
+                    BigDecimal qualified = new BigDecimal("100").multiply(BigDecimal.ONE.subtract(dailyFailure.divide(new BigDecimal(tollCount), 4, BigDecimal.ROUND_HALF_UP))).setScale(2);
 
                     orgForm.setOrgName(countCacheMap.get(orgCode).getOrgName());
                     orgForm.setCrossTotal(String.valueOf(tollCount));
@@ -527,7 +527,7 @@ public class TollageServiceImpl implements TollageService {
                 // 日均合格率: 1-日均故障数/门架（车道）数量
                 BigDecimal qualified;
                 if(totalCrossCount != 0){
-                    qualified = new BigDecimal("100").subtract(dailyFailure).multiply(new BigDecimal("100")).divide(new BigDecimal(totalCrossCount), 2, BigDecimal.ROUND_HALF_UP);
+                    qualified = new BigDecimal("100").multiply(BigDecimal.ONE.subtract(dailyFailure.divide(new BigDecimal(totalCrossCount), 4, BigDecimal.ROUND_HALF_UP))).setScale(2);
                 }else{
                     qualified = new BigDecimal("0.00");
                 }
@@ -657,7 +657,7 @@ public class TollageServiceImpl implements TollageService {
                         if(tollCount == 0){
                             qualified = new BigDecimal("0.00");
                         }else{
-                            qualified = new BigDecimal("100").subtract(dailyFailure).multiply(new BigDecimal("100")).divide(new BigDecimal(tollCount), 2, BigDecimal.ROUND_HALF_UP);
+                            qualified = new BigDecimal("100").multiply(BigDecimal.ONE.subtract(dailyFailure.divide(new BigDecimal(tollCount), 4, BigDecimal.ROUND_HALF_UP))).setScale(2);
                         }
 
                         orgForm.setOrgName(countCacheMap.get(orgCode).getOrgName());
@@ -680,7 +680,7 @@ public class TollageServiceImpl implements TollageService {
                     // 总日均故障数
                     BigDecimal dailyFailure = new BigDecimal(totalAbnormal).divide(new BigDecimal(statisticsDates.size()), 1, BigDecimal.ROUND_HALF_UP);
                     // 日均合格率: 1-日均故障数/门架（车道）数量
-                    BigDecimal qualified = new BigDecimal("100").subtract(dailyFailure).multiply(new BigDecimal("100")).divide(new BigDecimal(totalCrossCount), 2, BigDecimal.ROUND_HALF_UP);
+                    BigDecimal qualified = new BigDecimal("100").multiply(BigDecimal.ONE.subtract(dailyFailure.divide(new BigDecimal(totalCrossCount), 4, BigDecimal.ROUND_HALF_UP))).setScale(2);
 
                     JSONArray totalArrayTotal = new JSONArray();
 
