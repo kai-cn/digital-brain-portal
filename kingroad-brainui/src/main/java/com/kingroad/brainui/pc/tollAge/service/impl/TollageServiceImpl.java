@@ -305,7 +305,7 @@ public class TollageServiceImpl implements TollageService {
                     // 日均合格率: 1-日均故障数/门架（车道）数量
                     String totalCount;
                     if ("4".equals(isGantry)) { //收费站
-                        totalCount = String.valueOf(Integer.parseInt(countCacheMap.get(k).getTollCount()) * 2);//车道数 = 收费站数*2
+                        totalCount = countCacheMap.get(k).getTollCount();//车道数 = 收费站数*2
                     } else {
                         totalCount = countCacheMap.get(k).getGantryCount();
                     }
@@ -451,7 +451,7 @@ public class TollageServiceImpl implements TollageService {
 
                 for (String orgCode : orgCodes) {
                     TrafficFlowOrgForm orgForm = new TrafficFlowOrgForm();
-                    TrafficFlowOrgForm summerForm = new TrafficFlowOrgForm();
+
                     JSONArray dailyInAbnormal = new JSONArray();
                     JSONArray dailyOutAbnormal = new JSONArray();
 
@@ -504,7 +504,7 @@ public class TollageServiceImpl implements TollageService {
                     }
 
                     // 车道数
-                    Integer tollCount = Integer.parseInt(countCacheMap.get(orgCode).getTollCount()) * 2;
+                    Integer tollCount = Integer.parseInt(countCacheMap.get(orgCode).getTollCount());
                     // 日均故障数
                     BigDecimal dailyFailure = new BigDecimal(dailyFailureTotal).divide(new BigDecimal(statisticsDates.size()), 1, BigDecimal.ROUND_HALF_UP);
                     // 日均合格率: 1-日均故障数/门架（车道）数量

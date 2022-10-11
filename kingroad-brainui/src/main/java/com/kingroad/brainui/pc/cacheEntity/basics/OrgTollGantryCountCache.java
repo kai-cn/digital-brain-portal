@@ -20,8 +20,8 @@ public class OrgTollGantryCountCache {
     @RedisCacheField(value = "orgCode", type = RedisCacheFieldTypeEnum.FIELD)
     private String orgCode;
 
-    @ApiModelProperty("收费站数")
-    @RedisCacheField(value = "tollCount", type = RedisCacheFieldTypeEnum.FIELD)
+    @ApiModelProperty("收费站车道数")
+    @RedisCacheField(value = "laneCount", type = RedisCacheFieldTypeEnum.FIELD)
     private String tollCount;
 
     @ApiModelProperty("门架数")
