@@ -268,8 +268,6 @@ public class TollageServiceImpl implements TollageService {
 
         List<String> countList = new ArrayList<>();
         List<String> abnormal = new ArrayList<>();
-        List<String> dailyFailure = new ArrayList<>();
-        List<String> dailyQualified = new ArrayList<>();
 
         List<AbnormalDto> dtos = new ArrayList<>();
         // 加入签名
@@ -303,19 +301,16 @@ public class TollageServiceImpl implements TollageService {
                     tempDto.setAbnormal(String.valueOf(reduce));
                     // 日均故障数: 异常/统计天数
                     BigDecimal failure = new BigDecimal(reduce).divide(new BigDecimal(period), 1, BigDecimal.ROUND_HALF_UP);
-                    dailyFailure.add(failure.toPlainString());
                     tempDto.setDailyFailure(failure.toPlainString());
                     // 日均合格率: 1-日均故障数/门架（车道）数量
                     String totalCount;
                     if ("4".equals(isGantry)) { //收费站
-                        totalCount = countCacheMap.get(k).getTollCount();
-                        countList.add(String.valueOf(Integer.parseInt(totalCount) * 2)); //车道数 = 收费站数*2
+                        totalCount = String.valueOf(Integer.parseInt(countCacheMap.get(k).getTollCount()) * 2);//车道数 = 收费站数*2
                     } else {
                         totalCount = countCacheMap.get(k).getGantryCount();
-                        countList.add(totalCount);
                     }
+                    countList.add(totalCount);
                     BigDecimal qualified = new BigDecimal("100").multiply(BigDecimal.ONE.subtract(failure.divide(new BigDecimal(totalCount), 4, BigDecimal.ROUND_HALF_UP))).setScale(2);
-                    dailyQualified.add(qualified.toPlainString());
                     tempDto.setDailyQualified(qualified.toPlainString());
                     tempDto.setOrgName(countCacheMap.get(k).getOrgName());
                     dtos.add(tempDto);
