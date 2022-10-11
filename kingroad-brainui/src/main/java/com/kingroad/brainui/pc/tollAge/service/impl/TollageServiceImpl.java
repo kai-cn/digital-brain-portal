@@ -327,21 +327,29 @@ public class TollageServiceImpl implements TollageService {
                     dtos.sort(((o1, o2) -> {
                         BigDecimal bd1 = new BigDecimal(o1.getDailyQualified());
                         BigDecimal bd2 = new BigDecimal(o2.getDailyQualified());
-                        return bd2.compareTo(bd1);
+                        return bd1.compareTo(bd2);
                     }));
                 }else{
                     dtos.sort(((o1, o2) -> {
                         BigDecimal bd1 = new BigDecimal(o1.getDailyQualified());
                         BigDecimal bd2 = new BigDecimal(o2.getDailyQualified());
-                        return bd1.compareTo(bd2);
+                        return bd2.compareTo(bd1);
                     }));
                 }
 
+                // 总车道数
                 Integer reduce = countList.stream().map(Integer::parseInt).reduce(0, Integer::sum);
+                // 总异常数
+                Integer totalAbnormal = abnormal.stream().map(Integer::parseInt).reduce(0, Integer::sum);
+                // 总日均故障数
+                BigDecimal totalFailure = new BigDecimal(totalAbnormal).divide(new BigDecimal(period), 1, BigDecimal.ROUND_HALF_UP);
+                // 总日均合格率
+                BigDecimal totalQualified = new BigDecimal("100").multiply(BigDecimal.ONE.subtract(totalFailure.divide(new BigDecimal(reduce), 4, BigDecimal.ROUND_HALF_UP))).setScale(2);
+
                 trafficFlowOrg.setCrossTotal(String.valueOf(reduce));
-                trafficFlowOrg.setAbnormalTotal(String.valueOf(abnormal.stream().map(Integer::parseInt).reduce(0, Integer::sum)));
-                trafficFlowOrg.setDailyFailureTotal(String.valueOf(dailyFailure.stream().map(BigDecimal::new).reduce(BigDecimal::add).get()));
-                trafficFlowOrg.setDailyQualifiedTotal(String.valueOf(dailyQualified.stream().map(BigDecimal::new).reduce(BigDecimal::add).get()));
+                trafficFlowOrg.setAbnormalTotal(String.valueOf(totalAbnormal));
+                trafficFlowOrg.setDailyFailureTotal(String.valueOf(totalFailure));
+                trafficFlowOrg.setDailyQualifiedTotal(String.valueOf(totalQualified));
                 trafficFlowOrg.setDtos(dtos);
             }
 
