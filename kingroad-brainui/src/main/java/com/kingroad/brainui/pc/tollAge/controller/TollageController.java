@@ -27,10 +27,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
@@ -192,7 +189,8 @@ public class TollageController {
 
     @GetMapping("queryMonthTollFlowDetail")
     @ApiOperation("本月出入口总流量(31日)")
-    public JsonResult<MonthTollFlowDetailDto> queryMonthTollFlowDetail() {
+    public JsonResult<MonthTollFlowDetailDto> queryMonthTollFlowDetail(@ApiParam(value = "历史月 [格式:yyyy-MM]")
+                                                                           @RequestParam(required = false) String historyMonth) {
         MonthTollFlowDetailDto result = new MonthTollFlowDetailDto();
         List<Integer> currentMonthTollFlow = Lists.newArrayList();
         List<Integer> lastMonthTollFlow = Lists.newArrayList();
@@ -212,40 +210,77 @@ public class TollageController {
             time.add(i+"");
         }
 
-        JSONObject monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + "_" + permissionInfo.getOrgCode(), "MONTHLY_CACHE")).orElse(new JSONObject());
+        boolean isHistoryMonth = false;
+        JSONObject monthlyCache;
+        if(StringUtils.isNotEmpty(historyMonth)){
+            DateTime selectedMonth = DateUtil.parse(historyMonth, "yyyy-MM");
+            DateTime thisMonth = DateUtil.parse(DateUtil.today(), "yyyy-MM");
+            if(thisMonth.compareTo(selectedMonth) <= 0){
+                monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + "_" + permissionInfo.getOrgCode(), "MONTHLY_CACHE")).orElse(new JSONObject());
+            }else{
+                // 历史月
+                isHistoryMonth = true;
+                TreeMap<String, String> header = getSignHeader();
+                TreeMap<String, Object> param = new TreeMap<>();
+                param.put("orgCode", permissionInfo.getOrgCode());
+                param.put("orgLevel", permissionInfo.getOrgLevel());
+                param.put("inOut", "");
+                param.put("timeMonth", historyMonth);
+
+                CameraSignUtils.sign(header, param);
+                try {
+                    JSONObject resource = trafficFlowService.getHistoryMonth(header, param);
+                    if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
+                    monthlyCache = resource.getJSONObject("obj");
+                } catch (ForestRuntimeException e) {
+                    log.error("历史月车流量数据请求失败！", e);
+                    return JsonResult.error("历史月车流量数据请求失败！");
+                }
+            }
+        }else{
+            monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + "_" + permissionInfo.getOrgCode(), "MONTHLY_CACHE")).orElse(new JSONObject());
+        }
+
 
         String monthTotalPercent = monthlyCache.getString("monthTotalPercent");
         Integer lastMonthTotal = monthlyCache.getInteger("lastMonthTotal");
-        long monthAverage = monthlyCache.getLongValue("monthAverage");
-        long yearAverage = monthlyCache.getLongValue("yearAverage");
+        String monthAverage = monthlyCache.getString("monthAverage");
+        String yearAverage = monthlyCache.getString("yearAverage");
         JSONArray jsonArray = monthlyCache.getJSONArray("dayFlows");
 
         // 获取上月总天数
         int lastMonthDays = getDayOfMonth(-1);
         if(null != jsonArray){
+            boolean finalIsHistoryMonth = isHistoryMonth;
             jsonArray.stream().forEach(item -> {
+                // 本月
                 Integer currentMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("currentFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("currentFlow");
                 Integer currentMonthTollFlowByTime1 = currentMonthTollFlowByTime;
                 if(currentMonthTollFlowByTime==0){
                     currentMonthTollFlowByTime=null;
                 }
+                // 上月
                 Integer lastMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastFlow");
                 Integer lastMonthTollFlowByTime1 = lastMonthTollFlowByTime;
                 if(lastMonthTollFlowByTime==0){
                     lastMonthTollFlowByTime=null;
                 }
+                // 去年本月
                 Integer lastYearOfMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastYearFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastYearFlow");
                 Integer lastYearOfMonthTollFlowByTime1 = lastYearOfMonthTollFlowByTime;
                 if(lastYearOfMonthTollFlowByTime==0){
                     lastYearOfMonthTollFlowByTime=null;
                 }
-                Integer netChargeFlowsByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("netChargeFlows") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("netChargeFlows");
+                // 联网收费
+                Integer netChargeFlowsByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger(finalIsHistoryMonth ? "currentLwsfFlow":"netChargeFlows") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger(finalIsHistoryMonth ? "currentLwsfFlow":"netChargeFlows");
                 if(netChargeFlowsByTime==0){
                     netChargeFlowsByTime=null;
                 }
                 String day = JSONObject.parseObject(JSON.toJSONString(item)).getString("day");
                 currentMonthTollFlow.add(currentMonthTollFlowByTime);
-                if(lastMonthTollFlow.size() < lastMonthDays){
+                if(finalIsHistoryMonth){
+                    lastMonthTollFlow.add(lastMonthTollFlowByTime);
+                }else if(lastMonthTollFlow.size() < lastMonthDays){
                     lastMonthTollFlow.add(lastMonthTollFlowByTime);
                 }
                 lastYearOfMonthTollFlow.add(lastYearOfMonthTollFlowByTime);
@@ -265,8 +300,17 @@ public class TollageController {
         result.setCompareLastYear(compareLastYear);
         result.setTime(time);
         result.setLastMonthTotal(lastMonthTotal == null ? 0 : lastMonthTotal);
+        if("NaN".equals(monthTotalPercent)){
+            monthAverage = "0";
+        }
         result.setMonthTotalPercent(monthTotalPercent == null ? "0" : monthTotalPercent);
+        if("NaN".equals(monthAverage)){
+            monthAverage = "0";
+        }
         result.setMonthAverage(new DecimalFormat("#######0.00").format(new BigDecimal(monthAverage).divide(new BigDecimal(10000))));
+        if("NaN".equals(yearAverage)){
+            yearAverage = "0";
+        }
         result.setYearAverage(new DecimalFormat("#######0.00").format(new BigDecimal(yearAverage).divide(new BigDecimal(10000))));
         return JsonResult.ok(result);
     }

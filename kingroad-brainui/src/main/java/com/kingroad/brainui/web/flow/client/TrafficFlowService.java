@@ -64,6 +64,15 @@ public interface TrafficFlowService {
     JSONObject getDay(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 
     /**
+     * 获取历史月车流量信息(pc)
+     *
+     * @return
+     */
+    @Headers({ "Connection:close"})
+    @Post(value = "${trafficFlowUrl}/flowStatis/flow/all/get", timeout = 30000)
+    JSONObject getHistoryMonth(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
+
+    /**
      * 获取简报数据
      * @param orgCode 机构编码
      * @param time 日期yyyy-MM-dd
