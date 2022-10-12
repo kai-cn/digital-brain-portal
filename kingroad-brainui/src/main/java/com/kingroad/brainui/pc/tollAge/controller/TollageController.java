@@ -254,28 +254,28 @@ public class TollageController {
             boolean finalIsHistoryMonth = isHistoryMonth;
             jsonArray.stream().forEach(item -> {
                 // 本月
-                Integer currentMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("currentFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("currentFlow");
+                Integer currentMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("currentFlow");
                 Integer currentMonthTollFlowByTime1 = currentMonthTollFlowByTime;
-                if(currentMonthTollFlowByTime==0){
+                /*if(currentMonthTollFlowByTime==0){
                     currentMonthTollFlowByTime=null;
-                }
+                }*/
                 // 上月
-                Integer lastMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastFlow");
+                Integer lastMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastFlow");
                 Integer lastMonthTollFlowByTime1 = lastMonthTollFlowByTime;
-                if(lastMonthTollFlowByTime==0){
+                /*if(lastMonthTollFlowByTime==0){
                     lastMonthTollFlowByTime=null;
-                }
+                }*/
                 // 去年本月
-                Integer lastYearOfMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastYearFlow") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastYearFlow");
+                Integer lastYearOfMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastYearFlow");
                 Integer lastYearOfMonthTollFlowByTime1 = lastYearOfMonthTollFlowByTime;
-                if(lastYearOfMonthTollFlowByTime==0){
+                /*if(lastYearOfMonthTollFlowByTime==0){
                     lastYearOfMonthTollFlowByTime=null;
-                }
+                }*/
                 // 联网收费
-                Integer netChargeFlowsByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger(finalIsHistoryMonth ? "currentLwsfFlow":"netChargeFlows") == null ? 0 : JSONObject.parseObject(JSON.toJSONString(item)).getInteger(finalIsHistoryMonth ? "currentLwsfFlow":"netChargeFlows");
-                if(netChargeFlowsByTime==0){
+                Integer netChargeFlowsByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger(finalIsHistoryMonth ? "currentLwsfFlow" : "netChargeFlows");
+                /*if(netChargeFlowsByTime==0){
                     netChargeFlowsByTime=null;
-                }
+                }*/
                 String day = JSONObject.parseObject(JSON.toJSONString(item)).getString("day");
                 currentMonthTollFlow.add(currentMonthTollFlowByTime);
                 if(finalIsHistoryMonth){
