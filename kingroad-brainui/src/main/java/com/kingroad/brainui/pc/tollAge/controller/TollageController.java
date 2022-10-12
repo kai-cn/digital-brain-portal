@@ -35,6 +35,7 @@ import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.time.LocalDate;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -213,7 +214,9 @@ public class TollageController {
         boolean isHistoryMonth = false;
         JSONObject monthlyCache;
         if(StringUtils.isNotEmpty(historyMonth)){
+            // 选定月日期
             DateTime selectedMonth = DateUtil.parse(historyMonth, "yyyy-MM");
+            // 当月日期
             DateTime thisMonth = DateUtil.parse(DateUtil.today(), "yyyy-MM");
             if(thisMonth.compareTo(selectedMonth) <= 0){
                 monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + "_" + permissionInfo.getOrgCode(), "MONTHLY_CACHE")).orElse(new JSONObject());
@@ -252,7 +255,9 @@ public class TollageController {
         int lastMonthDays = getDayOfMonth(-1);
         if(null != jsonArray){
             boolean finalIsHistoryMonth = isHistoryMonth;
+            AtomicInteger i = new AtomicInteger(1);
             jsonArray.stream().forEach(item -> {
+                i.getAndIncrement();
                 // 本月
                 Integer currentMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("currentFlow");
                 Integer currentMonthTollFlowByTime1 = currentMonthTollFlowByTime;
@@ -277,7 +282,18 @@ public class TollageController {
                     netChargeFlowsByTime=null;
                 }*/
                 String day = JSONObject.parseObject(JSON.toJSONString(item)).getString("day");
-                currentMonthTollFlow.add(currentMonthTollFlowByTime);
+                if(finalIsHistoryMonth){
+                    currentMonthTollFlow.add(currentMonthTollFlowByTime);
+                }else{
+                    int dayOfMonth = LocalDate.now().getDayOfMonth();
+                    // 判断缓存数据是否超出当前月日期
+                    if(dayOfMonth>=i.get()){
+                        currentMonthTollFlow.add(currentMonthTollFlowByTime);
+                    }else{
+                        currentMonthTollFlow.add(null);
+                    }
+                }
+
                 if(finalIsHistoryMonth){
                     lastMonthTollFlow.add(lastMonthTollFlowByTime);
                 }else if(lastMonthTollFlow.size() < lastMonthDays){
