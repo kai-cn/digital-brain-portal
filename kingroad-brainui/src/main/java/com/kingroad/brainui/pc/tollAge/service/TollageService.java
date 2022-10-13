@@ -1,5 +1,6 @@
 package com.kingroad.brainui.pc.tollAge.service;
 
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.tollAge.dto.FlowQueryDto;
@@ -50,4 +51,10 @@ public interface TollageService {
      * @param response
      */
     void exportOrgExcel(FlowQueryDto dto, HttpServletResponse response);
+
+    /**
+     * 查询差额差幅字典
+     * @return
+     */
+    JSONArray queryDict();
 }

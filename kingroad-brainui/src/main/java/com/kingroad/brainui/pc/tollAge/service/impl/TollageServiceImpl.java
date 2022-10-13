@@ -18,14 +18,18 @@ import com.kingroad.brainui.pc.cacheEntity.basics.OrgTollGantryCountCache;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.tollAge.dto.*;
+import com.kingroad.brainui.pc.tollAge.enums.CeCfEnum;
 import com.kingroad.brainui.pc.tollAge.excel.Custemhandler;
 import com.kingroad.brainui.pc.tollAge.service.TollageService;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.web.flow.client.TrafficFlowService;
 import com.kingroad.brainui.web.video.util.CameraSignUtils;
+import com.kuiren.dicts.domain.TXtDict;
+import com.kuiren.dicts.serivce.DictService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.stereotype.Service;
 
@@ -48,6 +52,8 @@ public class TollageServiceImpl implements TollageService {
     private TrafficFlowService trafficFlowService;
     @Resource
     private PermissionService permissionService;
+    @Resource
+    private DictService dictService;
 
     @Override
     public JsonResult<JSONObject> queryFlowFormData(PermissionDto permissionInfo, FlowQueryDto dto, Integer pageSize, Integer pageNum) {
@@ -245,6 +251,29 @@ public class TollageServiceImpl implements TollageService {
 
         TreeMap<String, String> header = getSignHeader();
         TreeMap<String, Object> param = new TreeMap<>();
+
+        boolean isFilter = false;
+        String condition = "";
+        String dictTypeCode = dto.getDictTypeCode();
+        String[] values = dto.getValues();
+        if(StringUtils.isNotEmpty(dictTypeCode) && values.length>0){
+            List<String> valueList = Arrays.asList(dto.getValues());
+            // sql条件拼接
+            isFilter = true;
+            String czCode = CeCfEnum.CZ.getCode();
+            String gtrStr = "";
+            if(dictTypeCode.equals(czCode)){
+                gtrStr = "gtr." + CeCfEnum.CZ.getStr();
+            }else{
+                gtrStr = "gtr." + CeCfEnum.CF.getStr();
+            }
+            for (String val : valueList) {
+                condition = gtrStr + val + " or ";
+            }
+            String substring = condition.substring(0, condition.lastIndexOf(" or "));
+            condition = "(" + substring + ")";
+        }
+
         String isGantry = StrUtil.isEmpty(dto.getIsGantry()) ? "1" : dto.getIsGantry();
         String isGantryParam = null;
         if("4".equals(isGantry)){ //管理中心-收费站
@@ -263,6 +292,7 @@ public class TollageServiceImpl implements TollageService {
         String endTime = StrUtil.isEmpty(dto.getEndTime()) ? LocalDate.now().toString():dto.getEndTime();
         param.put("timeMin", startTime.concat(" 00:00:00"));
         param.put("timeMax", endTime.concat(" 23:59:59"));
+        param.put("gtrStr", isFilter ? condition:"");
 
         TrafficFlowOrg trafficFlowOrg = new TrafficFlowOrg();
 
@@ -363,6 +393,28 @@ public class TollageServiceImpl implements TollageService {
 
         TreeMap<String, String> header = getSignHeader();
         TreeMap<String, Object> param = new TreeMap<>();
+
+        boolean isFilter = false;
+        String condition = "";
+        String dictTypeCode = dto.getDictTypeCode();
+        String[] values = dto.getValues();
+        if(StringUtils.isNotEmpty(dictTypeCode) && values.length>0){
+            List<String> valueList = Arrays.asList(dto.getValues());
+            // sql条件拼接
+            isFilter = true;
+            String czCode = CeCfEnum.CZ.getCode();
+            String gtrStr = "";
+            if(dictTypeCode.equals(czCode)){
+                gtrStr = "gtr." + CeCfEnum.CZ.getStr();
+            }else{
+                gtrStr = "gtr." + CeCfEnum.CF.getStr();
+            }
+            for (String val : valueList) {
+                condition = gtrStr + val + " or ";
+            }
+            String substring = condition.substring(0, condition.lastIndexOf(" or "));
+            condition = "(" + substring + ")";
+        }
         String isGantry = StrUtil.isEmpty(dto.getIsGantry()) ? "1" : dto.getIsGantry();
         String isGantryParam = null;
         if("4".equals(isGantry)){ //管理中心-收费站
@@ -381,6 +433,7 @@ public class TollageServiceImpl implements TollageService {
         String endTime = StrUtil.isEmpty(dto.getEndTime()) ? LocalDate.now().toString():dto.getEndTime();
         param.put("timeMin", startTime.concat(" 00:00:00"));
         param.put("timeMax", endTime.concat(" 23:59:59"));
+        param.put("gtrStr", isFilter ? condition:"");
 
         List<String> statisticsDates = new LinkedList<>();
 
@@ -843,6 +896,59 @@ public class TollageServiceImpl implements TollageService {
                 }
             }
         }
+    }
+
+    @Override
+    public JSONArray queryDict() {
+        JSONArray jsonArray = new JSONArray();
+        List<TXtDict> tempList = new ArrayList<>();
+        String czType = CeCfEnum.CZ.getCode();
+        String zfType = CeCfEnum.CF.getCode();
+        List<TXtDict> czList = dictService.findDictByType(czType);
+        List<TXtDict> cFList = dictService.findDictByType(zfType);
+
+        tempList.addAll(czList);
+        tempList.addAll(cFList);
+
+        // 字典类型id分组
+        Map<String, List<TXtDict>> collect = tempList.stream().collect(Collectors.groupingBy(TXtDict::getDictTypeId));
+        Set<String> smallMarks = tempList.stream().map(e -> e.getSmallMark()).collect(Collectors.toSet());
+
+        for (Map.Entry<String, List<TXtDict>> entry : collect.entrySet()) {
+            List<TXtDict> value = entry.getValue();
+            boolean flag = false;
+            if(czType.equals(entry.getKey())){
+                flag = true;
+            }
+
+            JSONObject jsonObject = new JSONObject();
+            JSONArray smallGroupArray = new JSONArray();
+
+            // 小分类分组
+            Map<String, List<TXtDict>> smallGroupMap = value.stream().collect(Collectors.groupingBy(TXtDict::getSmallMark));
+            for (String smallMark : smallMarks) {
+                List<TXtDict> smallGroupDtos = smallGroupMap.get(smallMark);
+                if(CollectionUtil.isNotEmpty(smallGroupDtos)){
+                    JSONArray infoArray = new JSONArray();
+                    for (TXtDict dto : smallGroupDtos) {
+                        JSONObject info = new JSONObject();
+                        info.put("name",dto.getName());
+                        info.put("val",dto.getVals());
+                        infoArray.add(info);
+                    }
+                    JSONObject smallJson = new JSONObject();
+                    smallJson.put("name", smallMark);
+                    smallJson.put("group", infoArray);
+                    smallGroupArray.add(smallJson);
+
+                    jsonObject.put("code", flag ? czType : zfType);
+                    jsonObject.put("name", flag ? "差值":"差幅");
+                    jsonObject.put("subType", smallGroupArray);
+                }
+            }
+            jsonArray.add(jsonObject);
+        }
+        return jsonArray;
     }
 
     private List<List<String>> head(String crossName, String preDiffRate){

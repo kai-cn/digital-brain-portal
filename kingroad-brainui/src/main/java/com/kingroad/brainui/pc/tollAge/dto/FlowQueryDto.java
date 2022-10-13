@@ -28,4 +28,10 @@ public class FlowQueryDto {
 
     @ApiModelProperty("钻取详情接口参数: 省界/收费站/门架名称")
     private String crossName;
+
+    @ApiModelProperty("管理中心差额差幅查询字典类型参数")
+    private String dictTypeCode;
+
+    @ApiModelProperty("管理中心差额差幅查询过滤参数,多个以逗号分隔")
+    private String[] values;
 }

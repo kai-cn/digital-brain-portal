@@ -739,6 +739,13 @@ public class TollageController {
         }
     }
 
+    @GetMapping("getCeCfDict")
+    @ApiOperation("查询差额差幅字典")
+    public JsonResult<JSONArray> getCeCfDict(){
+        JSONArray array = tollageService.queryDict();
+        return JsonResult.ok(array);
+    }
+
     // 获取签名用头部
     private TreeMap<String, String> getSignHeader() {
         TreeMap<String, String> header = new TreeMap<>();
