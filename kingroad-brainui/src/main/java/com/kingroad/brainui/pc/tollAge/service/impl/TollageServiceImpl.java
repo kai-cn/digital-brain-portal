@@ -268,7 +268,7 @@ public class TollageServiceImpl implements TollageService {
                 gtrStr = "gtr." + CeCfEnum.CF.getStr();
             }
             for (String val : valueList) {
-                condition = gtrStr + val + " or ";
+                condition += gtrStr + val + " or ";
             }
             String substring = condition.substring(0, condition.lastIndexOf(" or "));
             condition = "(" + substring + ")";
@@ -311,6 +311,14 @@ public class TollageServiceImpl implements TollageService {
 
             if(CollectionUtil.isNotEmpty(list)){
                 Map<String, OrgTollGantryCountCache> countCacheMap = RedisCacheConvertUtils.getCacheToMap(OrgTollGantryCountCache.class);
+                // 汇总所有管理中心车道/门架数
+                countCacheMap.forEach((k,v) -> {
+                    if("4".equals(isGantry)){
+                        countList.add(v.getTollCount());
+                    }else{
+                        countList.add(v.getGantryCount());
+                    }
+                });
 
                 // 按管理中心分组
                 Map<String, List<Object>> orgMap = list.stream().collect(Collectors.groupingBy(item -> JSONObject.parseObject(String.valueOf(item)).getString("orgCode")));
@@ -330,20 +338,38 @@ public class TollageServiceImpl implements TollageService {
                     abnormal.add(String.valueOf(reduce)); //异常
                     tempDto.setAbnormal(String.valueOf(reduce));
                     // 日均故障数: 异常/统计天数
-                    BigDecimal failure = new BigDecimal(reduce).divide(new BigDecimal(period), 1, BigDecimal.ROUND_HALF_UP);
+                    BigDecimal failure = new BigDecimal(reduce).divide(new BigDecimal(period), 2, BigDecimal.ROUND_HALF_UP);
                     tempDto.setDailyFailure(failure.toPlainString());
                     // 日均合格率: 1-日均故障数/门架（车道）数量
                     String totalCount;
                     if ("4".equals(isGantry)) { //收费站
-                        totalCount = countCacheMap.get(k).getTollCount();//车道数 = 收费站数*2
+                        totalCount = countCacheMap.get(k).getTollCount();
                     } else {
                         totalCount = countCacheMap.get(k).getGantryCount();
                     }
-                    countList.add(totalCount);
-                    BigDecimal qualified = new BigDecimal("100").multiply(BigDecimal.ONE.subtract(failure.divide(new BigDecimal(totalCount), 4, BigDecimal.ROUND_HALF_UP))).setScale(2);
+
+                    BigDecimal qualified = new BigDecimal("100").multiply(BigDecimal.ONE.subtract(new BigDecimal(reduce).divide(new BigDecimal(totalCount).multiply(new BigDecimal(period)), 4, BigDecimal.ROUND_HALF_UP))).setScale(2);
                     tempDto.setDailyQualified(qualified.toPlainString());
                     tempDto.setOrgName(countCacheMap.get(k).getOrgName());
                     dtos.add(tempDto);
+                }
+
+                // 补充接口遗漏管理中心数据
+                List<String> orgNameList = dtos.stream().map(AbnormalDto::getOrgName).collect(Collectors.toList());
+                List<String> missOrgNameList = new ArrayList<>();
+                countCacheMap.forEach((k,v) -> {
+                    String orgName = v.getOrgName();
+                    if(!orgNameList.contains(orgName)){
+                        missOrgNameList.add(orgName);
+                    }
+                });
+                for (String name : missOrgNameList) {
+                    AbnormalDto orgDto = new AbnormalDto();
+                    orgDto.setOrgName(name);
+                    orgDto.setAbnormal("0");
+                    orgDto.setDailyFailure("0.0");
+                    orgDto.setDailyQualified("100");
+                    dtos.add(orgDto);
                 }
 
                 // 按合格率排序
@@ -367,9 +393,9 @@ public class TollageServiceImpl implements TollageService {
                 // 总异常数
                 Integer totalAbnormal = abnormal.stream().map(Integer::parseInt).reduce(0, Integer::sum);
                 // 总日均故障数
-                BigDecimal totalFailure = new BigDecimal(totalAbnormal).divide(new BigDecimal(period), 1, BigDecimal.ROUND_HALF_UP);
+                BigDecimal totalFailure = new BigDecimal(totalAbnormal).divide(new BigDecimal(period), 2, BigDecimal.ROUND_HALF_UP);
                 // 总日均合格率
-                BigDecimal totalQualified = new BigDecimal("100").multiply(BigDecimal.ONE.subtract(totalFailure.divide(new BigDecimal(reduce), 4, BigDecimal.ROUND_HALF_UP))).setScale(2);
+                BigDecimal totalQualified = new BigDecimal("100").multiply(BigDecimal.ONE.subtract(new BigDecimal(totalAbnormal).divide(new BigDecimal(reduce).multiply(new BigDecimal(period)), 4, BigDecimal.ROUND_HALF_UP))).setScale(2);
 
                 trafficFlowOrg.setCrossTotal(String.valueOf(reduce));
                 trafficFlowOrg.setAbnormalTotal(String.valueOf(totalAbnormal));
@@ -410,7 +436,7 @@ public class TollageServiceImpl implements TollageService {
                 gtrStr = "gtr." + CeCfEnum.CF.getStr();
             }
             for (String val : valueList) {
-                condition = gtrStr + val + " or ";
+                condition += gtrStr + val + " or ";
             }
             String substring = condition.substring(0, condition.lastIndexOf(" or "));
             condition = "(" + substring + ")";
@@ -497,7 +523,16 @@ public class TollageServiceImpl implements TollageService {
                 // 合计数据
                 TrafficFlowOrgForm totalForm = new TrafficFlowOrgForm();
                 int totalAbnormal = 0;
-                int totalCrossCount = 0;
+                List<String> countList = new ArrayList<>();
+
+                // 汇总所有管理中心车道/门架数
+                countCacheMap.forEach((k,v) -> {
+                    if("4".equals(isGantry)){
+                        countList.add(v.getTollCount());
+                    }else{
+                        countList.add(v.getGantryCount());
+                    }
+                });
 
                 LinkedHashMap<String, JSONObject> inLinkedHashMap = new LinkedHashMap<>();
                 LinkedHashMap<String, JSONObject> outLinkedHashMap = new LinkedHashMap<>();
@@ -559,11 +594,13 @@ public class TollageServiceImpl implements TollageService {
                     // 车道数
                     Integer tollCount = Integer.parseInt(countCacheMap.get(orgCode).getTollCount());
                     // 日均故障数
-                    BigDecimal dailyFailure = new BigDecimal(dailyFailureTotal).divide(new BigDecimal(statisticsDates.size()), 1, BigDecimal.ROUND_HALF_UP);
+                    BigDecimal dailyFailure = new BigDecimal(dailyFailureTotal).divide(new BigDecimal(statisticsDates.size()), 2, BigDecimal.ROUND_HALF_UP);
                     // 日均合格率: 1-日均故障数/门架（车道）数量
-                    BigDecimal qualified = new BigDecimal("100").multiply(BigDecimal.ONE.subtract(dailyFailure.divide(new BigDecimal(tollCount), 4, BigDecimal.ROUND_HALF_UP))).setScale(2);
+                    // BigDecimal qualified = new BigDecimal("100").multiply(BigDecimal.ONE.subtract(dailyFailure.divide(new BigDecimal(tollCount), 4, BigDecimal.ROUND_HALF_UP))).setScale(2);
+                    BigDecimal qualified = new BigDecimal("100").multiply(BigDecimal.ONE.subtract(new BigDecimal(dailyFailureTotal).divide(new BigDecimal(tollCount).multiply(new BigDecimal(statisticsDates.size())), 4, BigDecimal.ROUND_HALF_UP))).setScale(2);
 
                     orgForm.setOrgName(countCacheMap.get(orgCode).getOrgName());
+                    orgForm.setOrgCode(orgCode);
                     orgForm.setCrossTotal(String.valueOf(tollCount));
                     orgForm.setAbnormal(String.valueOf(dailyFailureTotal));
                     orgForm.setDailyFailure(dailyFailure.toPlainString());
@@ -575,15 +612,44 @@ public class TollageServiceImpl implements TollageService {
                     rtnList.add(orgForm);
                     // 总异常
                     totalAbnormal += dailyFailureTotal;
-                    // 总车道
-                    totalCrossCount += tollCount;
+                    //totalCrossCount += tollCount;
                 }
+                // 补充接口遗漏管理中心数据
+                List<String> orgCodeList = rtnList.stream().map(TrafficFlowOrgForm::getOrgCode).collect(Collectors.toList());
+                List<String> missOrgCodeList = new ArrayList<>();
+                countCacheMap.forEach((k,v) -> {
+                    if(!orgCodeList.contains(k)){
+                        missOrgCodeList.add(k);
+                    }
+                });
+                for (String code : missOrgCodeList) {
+                    JSONArray tempArray = new JSONArray();
+                    for (String currentDay : statisticsDates) {
+                        JSONObject temp = new JSONObject();
+                        temp.put("statisticsDate", currentDay);
+                        temp.put("gzs", "0");
+                        tempArray.add(temp);
+                    }
+                    TrafficFlowOrgForm orgForm = new TrafficFlowOrgForm();
+                    orgForm.setOrgName(countCacheMap.get(code).getOrgName());
+                    orgForm.setCrossTotal(countCacheMap.get(code).getTollCount());
+                    orgForm.setAbnormal("0");
+                    orgForm.setDailyFailure("0.00");
+                    orgForm.setDailyQualified("100");
+                    orgForm.setDailyInAbnormal(tempArray);
+                    orgForm.setDailyOutAbnormal(tempArray);
+                    orgForm.setDailyAbnormal(new JSONArray());
+                    rtnList.add(orgForm);
+                }
+
+                // 总车道数
+                Integer lineCount = countList.stream().map(Integer::parseInt).reduce(0, Integer::sum);
                 // 总日均故障数
-                BigDecimal dailyFailure = new BigDecimal(totalAbnormal).divide(new BigDecimal(statisticsDates.size()), 1, BigDecimal.ROUND_HALF_UP);
+                BigDecimal dailyFailure = new BigDecimal(totalAbnormal).divide(new BigDecimal(statisticsDates.size()), 2, BigDecimal.ROUND_HALF_UP);
                 // 日均合格率: 1-日均故障数/门架（车道）数量
                 BigDecimal qualified;
-                if(totalCrossCount != 0){
-                    qualified = new BigDecimal("100").multiply(BigDecimal.ONE.subtract(dailyFailure.divide(new BigDecimal(totalCrossCount), 4, BigDecimal.ROUND_HALF_UP))).setScale(2);
+                if(lineCount != 0){
+                    qualified = new BigDecimal("100").multiply(BigDecimal.ONE.subtract(new BigDecimal(totalAbnormal).divide(new BigDecimal(lineCount).multiply(new BigDecimal(statisticsDates.size())), 4, BigDecimal.ROUND_HALF_UP))).setScale(2);
                 }else{
                     qualified = new BigDecimal("0.00");
                 }
@@ -626,7 +692,7 @@ public class TollageServiceImpl implements TollageService {
                 }
 
                 totalForm.setOrgName("合计");
-                totalForm.setCrossTotal(String.valueOf(totalCrossCount));
+                totalForm.setCrossTotal(String.valueOf(lineCount));
                 totalForm.setAbnormal(String.valueOf(totalAbnormal));
                 totalForm.setDailyFailure(dailyFailure.toPlainString());
                 totalForm.setDailyQualified(qualified.toPlainString());
@@ -668,6 +734,17 @@ public class TollageServiceImpl implements TollageService {
 
                     Map<String, OrgTollGantryCountCache> countCacheMap = RedisCacheConvertUtils.getCacheToMap(OrgTollGantryCountCache.class);
 
+                    List<String> countList = new ArrayList<>();
+
+                    // 汇总所有管理中心车道/门架数
+                    countCacheMap.forEach((k,v) -> {
+                        if("4".equals(isGantry)){
+                            countList.add(v.getTollCount());
+                        }else{
+                            countList.add(v.getGantryCount());
+                        }
+                    });
+
                     // 按管理中心分组
                     Map<String, List<Object>> orgMap = list.stream().collect(Collectors.groupingBy(item -> JSONObject.parseObject(JSON.toJSONString(item)).getString("orgCode")));
 
@@ -707,15 +784,16 @@ public class TollageServiceImpl implements TollageService {
                         // 门架数
                         Integer tollCount = Integer.parseInt(countCacheMap.get(orgCode).getGantryCount());
                         // 日均故障数
-                        BigDecimal dailyFailure = new BigDecimal(dailyFailureTotal).divide(new BigDecimal(statisticsDates.size()), 1, BigDecimal.ROUND_HALF_UP);
+                        BigDecimal dailyFailure = new BigDecimal(dailyFailureTotal).divide(new BigDecimal(statisticsDates.size()), 2, BigDecimal.ROUND_HALF_UP);
                         // 日均合格率: 1-日均故障数/门架（车道）数量
                         BigDecimal qualified;
                         if(tollCount == 0){
                             qualified = new BigDecimal("0.00");
                         }else{
-                            qualified = new BigDecimal("100").multiply(BigDecimal.ONE.subtract(dailyFailure.divide(new BigDecimal(tollCount), 4, BigDecimal.ROUND_HALF_UP))).setScale(2);
+                            qualified = new BigDecimal("100").multiply(BigDecimal.ONE.subtract(new BigDecimal(dailyFailureTotal).divide(new BigDecimal(tollCount).multiply(new BigDecimal(statisticsDates.size())), 4, BigDecimal.ROUND_HALF_UP))).setScale(2);
                         }
 
+                        orgForm.setOrgCode(orgCode);
                         orgForm.setOrgName(countCacheMap.get(orgCode).getOrgName());
                         orgForm.setCrossTotal(String.valueOf(tollCount));
                         orgForm.setAbnormal(String.valueOf(dailyFailureTotal));
@@ -729,14 +807,42 @@ public class TollageServiceImpl implements TollageService {
 
                         // 总异常
                         totalAbnormal += dailyFailureTotal;
-                        // 总门架数
-                        totalCrossCount += tollCount;
+                        //totalCrossCount += tollCount;
+                    }
+                    // 补充接口遗漏管理中心数据
+                    List<String> orgCodeList = rtnList.stream().map(TrafficFlowOrgForm::getOrgCode).collect(Collectors.toList());
+                    List<String> missOrgCodeList = new ArrayList<>();
+                    countCacheMap.forEach((k,v) -> {
+                        if(!orgCodeList.contains(k)){
+                            missOrgCodeList.add(k);
+                        }
+                    });
+                    for (String code : missOrgCodeList) {
+                        JSONArray tempArray = new JSONArray();
+                        for (String currentDay : statisticsDates) {
+                            JSONObject temp = new JSONObject();
+                            temp.put("statisticsDate", currentDay);
+                            temp.put("gzs", "0");
+                            tempArray.add(temp);
+                        }
+                        TrafficFlowOrgForm orgForm = new TrafficFlowOrgForm();
+                        orgForm.setOrgName(countCacheMap.get(code).getOrgName());
+                        orgForm.setCrossTotal(countCacheMap.get(code).getGantryCount());
+                        orgForm.setAbnormal("0");
+                        orgForm.setDailyFailure("0.00");
+                        orgForm.setDailyQualified("100");
+                        orgForm.setDailyAbnormal(tempArray);
+                        orgForm.setDailyInAbnormal(new JSONArray());
+                        orgForm.setDailyOutAbnormal(new JSONArray());
+                        rtnList.add(orgForm);
                     }
 
+                    // 总门架数
+                    Integer gantryCount = countList.stream().map(Integer::parseInt).reduce(0, Integer::sum);
                     // 总日均故障数
-                    BigDecimal dailyFailure = new BigDecimal(totalAbnormal).divide(new BigDecimal(statisticsDates.size()), 1, BigDecimal.ROUND_HALF_UP);
+                    BigDecimal dailyFailure = new BigDecimal(totalAbnormal).divide(new BigDecimal(statisticsDates.size()), 2, BigDecimal.ROUND_HALF_UP);
                     // 日均合格率: 1-日均故障数/门架（车道）数量
-                    BigDecimal qualified = new BigDecimal("100").multiply(BigDecimal.ONE.subtract(dailyFailure.divide(new BigDecimal(totalCrossCount), 4, BigDecimal.ROUND_HALF_UP))).setScale(2);
+                    BigDecimal qualified = new BigDecimal("100").multiply(BigDecimal.ONE.subtract(new BigDecimal(totalAbnormal).divide(new BigDecimal(gantryCount).multiply(new BigDecimal(statisticsDates.size())), 4, BigDecimal.ROUND_HALF_UP))).setScale(2);
 
                     JSONArray totalArrayTotal = new JSONArray();
 
@@ -764,7 +870,7 @@ public class TollageServiceImpl implements TollageService {
                     }
 
                     totalForm.setOrgName("合计");
-                    totalForm.setCrossTotal(String.valueOf(totalCrossCount));
+                    totalForm.setCrossTotal(String.valueOf(gantryCount));
                     totalForm.setAbnormal(String.valueOf(totalAbnormal));
                     totalForm.setDailyFailure(dailyFailure.toPlainString());
                     totalForm.setDailyQualified(qualified.toPlainString());

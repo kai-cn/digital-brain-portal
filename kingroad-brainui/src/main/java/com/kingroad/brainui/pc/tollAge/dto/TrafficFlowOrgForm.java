@@ -9,6 +9,8 @@ import lombok.Data;
 @ApiModel(description = "收费站/门架异常 - 表单")
 public class TrafficFlowOrgForm {
 
+    private String orgCode;
+
     @ApiModelProperty("中心")
     private String orgName;
 
