@@ -32,6 +32,12 @@ public class ResultListDto {
 	@ApiModelProperty("省界名称")
 	private String boundaryName;
 
+	@ApiModelProperty("经度")
+	private String lon;
+
+	@ApiModelProperty("纬度")
+	private String lat;
+
 	@NotEmpty
 	@ApiModelProperty("流量")
 	private String flow;

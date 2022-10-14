@@ -1,26 +1,34 @@
 package com.kingroad.brainui.pc.tollAge.controller;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.google.common.base.Objects;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.pc.cacheEntity.basics.TollCongestionCache;
 import com.kingroad.brainui.pc.cacheEntity.basics.TollStateCache;
-import com.kingroad.brainui.pc.cacheEntity.basics.TollYdBdCache;
 import com.kingroad.brainui.pc.cacheEntity.toll.*;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.tollAge.dto.*;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import com.kingroad.brainui.web.flow.client.TrafficFlowService;
+import com.kingroad.brainui.web.video.util.CameraSignUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.RandomStringUtils;
+import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.util.*;
@@ -38,6 +46,9 @@ public class ScreenTollController {
 
     @Autowired
     private PermissionService permissionService;
+
+    @Resource
+    private TrafficFlowService trafficFlowService;
 
     @GetMapping("/tollScreenData")
     @ApiOperation("收费站屏幕数据")
@@ -83,7 +94,9 @@ public class ScreenTollController {
         }).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
 
         //收费站拥堵信息(有了)
-        Map<String, TollYdBdCache> YDMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
+        //Map<String, TollYdBdCache> YDMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
+        Map<String, TollCongestionCache> YDMap = RedisCacheConvertUtils.getCacheToMap(TollCongestionCache.class);
+
         //收费站流量（有了），用作计算每个收费站车流量排名
         Map<String, CacheTollDayFlow> tollFlow = RedisCacheConvertUtils.getCacheToMap(CacheTollDayFlow.class);
 
@@ -127,7 +140,7 @@ public class ScreenTollController {
             } else {
                 for (String S : YDMap.keySet()) {
                     if (Objects.equal(YDMap.get(S).getTollCode(), tollCode)) {
-                        double congestIndex = Double.parseDouble(YDMap.get(S).getCongestIndex());
+                        /*double congestIndex = Double.parseDouble(YDMap.get(S).getCongestIndex());
                         if (congestIndex < 1.5) {
                             tollScreenInfoDto.setYdType("1");
                         } else if (congestIndex >= 1.5 && congestIndex < 2) {
@@ -135,6 +148,17 @@ public class ScreenTollController {
                         } else if (congestIndex >= 2 && congestIndex < 3) {
                             tollScreenInfoDto.setYdType("3");
                         } else {
+                            tollScreenInfoDto.setYdType("4");
+                        }
+                        break;*/
+                        //根据新缓存state字段设置
+                        if("1".equals(YDMap.get(S).getState())){
+                            tollScreenInfoDto.setYdType("1");
+                        }else if("2".equals(YDMap.get(S).getState())){
+                            tollScreenInfoDto.setYdType("2");
+                        }else if("3".equals(YDMap.get(S).getState())) {
+                            tollScreenInfoDto.setYdType("3");
+                        }else if("4".equals(YDMap.get(S).getState()) || "5".equals(YDMap.get(S).getState())) {
                             tollScreenInfoDto.setYdType("4");
                         }
                         break;
@@ -474,10 +498,123 @@ public class ScreenTollController {
         return list;
     }
 
+    @GetMapping("/overGovernanceToll")
+    @ApiOperation("治超收费站列表")
+    public JsonResult<List<OverGovernanceTollDto>> getOverGovernanceToll(){
+        List<OverGovernanceTollDto> resultList = new ArrayList<>();
+
+        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, Object> param = new TreeMap<>();
+        // 加入签名
+        CameraSignUtils.sign(header, param);
+        try {
+            JSONObject resource = trafficFlowService.getTollList(header, param);
+            if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
+            JSONArray resArray = resource.getJSONArray("obj");
+
+            if(CollectionUtil.isNotEmpty(resArray)){
+                resultList = resArray.stream().map(item -> {
+                    JSONObject json = JSONObject.parseObject(item.toString());
+                    json.put("longitude", json.getString("lon"));
+                    json.put("latitude", json.getString("lat"));
+                    return json.toJavaObject(OverGovernanceTollDto.class);
+                }).collect(Collectors.toList());
+            }
+        } catch (Exception e) {
+            log.error("治超收费站列表接口请求失败！", e);
+            return JsonResult.error("治超收费站列表接口请求失败!");
+        }
+        return JsonResult.ok(resultList);
+    }
+
+    @GetMapping("/overGovernanceVehicle/{tollCode}")
+    @ApiOperation("治超车辆列表")
+    public JsonResult<List<OverGovernanceVehicleDto>> getOverGovernanceVehicle(@PathVariable String tollCode){
+        if(StrUtil.isEmpty(tollCode)){
+            return JsonResult.error("服务区编码不能为空");
+        }
+
+        List<OverGovernanceVehicleDto> resultList = new ArrayList<>();
+        // 测试数据
+        /*OverGovernanceVehicleDto dto = new OverGovernanceVehicleDto();
+        dto.setPlateNo("赣A8888");
+        dto.setPlateType("1");
+        dto.setTotalWeight("1234");
+        dto.setOverloadRate("50%");
+        dto.setWeighTime("2022-08-12");
+        resultList.add(dto);*/
+
+        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, Object> param = new TreeMap<>();
+        param.put("tollCode", tollCode);
+        // 加入签名
+        CameraSignUtils.sign(header, param);
+        try {
+            JSONObject resource = trafficFlowService.getVehicleList(header,tollCode);
+
+            if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
+            JSONArray resArray = resource.getJSONArray("obj");
+            if(CollectionUtil.isNotEmpty(resArray)){
+                resultList = resArray.stream().map(item -> {
+                    JSONObject json = JSONObject.parseObject(item.toString());
+                    return json.toJavaObject(OverGovernanceVehicleDto.class);
+                }).collect(Collectors.toList());
+            }
+
+        } catch (Exception e) {
+            log.error("治超车辆列表接口请求失败！", e);
+            return JsonResult.error("治超车辆列表接口请求失败!");
+        }
+        return JsonResult.ok(resultList);
+    }
+
+    @GetMapping("/overGovernanceVehicleDetail/{id}")
+    @ApiOperation("治超车辆详情")
+    public JsonResult<OverGovernanceVehicleDetailDto> getOverGovernanceDetail(@PathVariable String id){
+        if(StrUtil.isEmpty(id)){
+            return JsonResult.error("id不能为空");
+        }
+
+        OverGovernanceVehicleDetailDto result = new OverGovernanceVehicleDetailDto();
+
+        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, Object> param = new TreeMap<>();
+        param.put("id", id);
+
+        // 加入签名
+        CameraSignUtils.sign(header, param);
+        try {
+            JSONObject resource = trafficFlowService.getVehicleInfo(header,id);
+
+            if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
+            JSONObject resJson = resource.getJSONObject("obj");
+            String videoUrl = resJson.getString("processVideo");
+            resJson.put("videoUrl", videoUrl);
+            if(CollectionUtil.isNotEmpty(resJson)){
+                result = resJson.toJavaObject(OverGovernanceVehicleDetailDto.class);
+            }
+
+        } catch (Exception e) {
+            log.error("治超车辆详情接口请求失败！", e);
+            return JsonResult.error("治超车辆详情接口请求失败!");
+        }
+        return JsonResult.ok(result);
+    }
+
     public int getDayOfMonth(int add){
         Calendar aCalendar = Calendar.getInstance(Locale.CHINA);
         aCalendar.set(Calendar.MONTH, aCalendar.get(Calendar.MONTH) + add);
         int day=aCalendar.getActualMaximum(Calendar.DAY_OF_MONTH);
         return day;
+    }
+
+    // 获取签名用头部
+    private TreeMap<String, String> getSignHeader() {
+        TreeMap<String, String> header = new TreeMap<>();
+        header.put("appID", "APL");
+        header.put("nonce", RandomStringUtils.randomAlphabetic(12));
+        header.put("timestamp", DateFormatUtils.format(new Date(), "yyyyMMddHHmmss"));
+        header.put("secretKey", "45d6a321-fcba-4d38-9595-c04ffe90a6c6");
+        return header;
     }
 }

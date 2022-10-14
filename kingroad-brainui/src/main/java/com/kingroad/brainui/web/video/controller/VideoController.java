@@ -1,28 +1,7 @@
 package com.kingroad.brainui.web.video.controller;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.TreeMap;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-
-import com.kingroad.brainui.utils.GPSUtil;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import shz.ToList;
 import com.kingroad.brainui.api.rescue.client.IRescueService;
 import com.kingroad.brainui.api.rescue.util.RescueSignUtil;
 import com.kingroad.brainui.commons.CacheUtil;
@@ -30,17 +9,26 @@ import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.exception.BusinessException;
 import com.kingroad.brainui.exception.ResultDataNotFoundException;
 import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.utils.GPSUtil;
 import com.kingroad.brainui.utils.HikvisionUtils;
 import com.kingroad.brainui.web.crosscache.dto.LngLatDto;
-import com.kingroad.brainui.web.video.dto.AlarmCameras;
-import com.kingroad.brainui.web.video.dto.CameraResultDto;
-import com.kingroad.brainui.web.video.dto.TypeCodeQueryDto;
-import com.kingroad.brainui.web.video.dto.VideoInfoDto;
-import com.kingroad.brainui.web.video.dto.VideoInfoQueryDto;
-import com.kingroad.brainui.web.video.dto.VideoQueryDto;
-import com.kingroad.brainui.web.video.dto.VideoResultDto;
+import com.kingroad.brainui.web.video.dto.*;
 import com.kingroad.brainui.web.video.entity.VideoPropertiesEntity;
 import com.kingroad.brainui.web.video.service.ICameraQueryService;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import shz.ToList;
+
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @Api(tags = "视频控制器")
 @RestController
@@ -107,7 +95,12 @@ public class VideoController {
 			if (StringUtils.isNotBlank(result)) {
 				JSONObject resultData = JSONObject.parseObject(result);
 				String url = resultData.getJSONObject("data").getString("url");
-				return tunnelFlag ? url.replace("http://36.200.0.3:22333", this.tunnelUrl) : url;
+//				if(url.contains("http://36.200.0.94:83") && tunnelFlag){
+//					url = url.replace("http://36.200.0.94:83", "http://172.30.4.59:83");
+//				}else if(url.contains("http://36.200.0.95:83") && tunnelFlag){
+//					url = url.replace("http://36.200.0.95:83", "http://172.30.4.201:83");
+//				}
+				return tunnelFlag ? url.replace("http://36.200.10.3:22333", this.tunnelUrl) : url;
 			}
 			return null;
 		} catch (Exception e) {
@@ -123,6 +116,18 @@ public class VideoController {
 			streamType = 1;
 		}
 		String deviceId = dto.getDeviceId();
+		if(1 == streamType)
+		{
+			JSONObject json = cache.getJsonByHashCache(ElectromechanicalConstant.MONITOR_RESOURCE_CACHE, deviceId);
+			if(null != json)
+			{
+				Integer temp = json.getInteger("streamType");
+				if(null != temp)
+				{
+					streamType = temp;
+				}
+			}
+		}
 		VideoInfoDto videoInfoDto = new VideoInfoDto();
 		videoInfoDto.setDeviceId(deviceId);
 		videoInfoDto.setStreamType(streamType);

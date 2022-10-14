@@ -10,6 +10,13 @@
 	<artifactId>kingroad-brainui</artifactId>
 
 	<dependencies>
+		<!--easyExcel-->
+		<dependency>
+			<groupId>com.alibaba</groupId>
+			<artifactId>easyexcel</artifactId>
+			<version>2.1.1</version>
+		</dependency>
+
 		<dependency>
 			<groupId>kingroad</groupId>
 			<artifactId>kingroad-cache-api</artifactId>

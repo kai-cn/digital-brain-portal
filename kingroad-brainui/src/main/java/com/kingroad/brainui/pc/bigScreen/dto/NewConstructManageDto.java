@@ -21,6 +21,13 @@ public class NewConstructManageDto {
     @ApiModelProperty("在建项目数")
     private UnderConstructCountDto underConstructCount;
 
+    @ApiModelProperty("拟建项目数")
+    private UnderConstructCountDto proposeConstructCount;
+
+    @ApiModelProperty("总里程数")
+    @RedisCacheField("totalMileage")
+    private String totalMileage;
+
     @ApiModelProperty("在建项目里程数")
     private UnderConstructMileageDto underConstructMileage;
 }

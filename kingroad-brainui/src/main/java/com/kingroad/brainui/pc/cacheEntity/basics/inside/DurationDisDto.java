@@ -15,7 +15,7 @@ import lombok.Data;
 public class DurationDisDto {
 
     @ApiModelProperty("故障处理数量")
-    @RedisCacheField("fixNum")
+    @RedisCacheField("theNum")
     private String fixNum;
 
     @ApiModelProperty("百分比")
@@ -23,11 +23,11 @@ public class DurationDisDto {
     private String percentage;
 
     @ApiModelProperty("指标类型")
-    @RedisCacheField("statisticType")
+    @RedisCacheField("statisticsTypeCode")
     private String statisticType;
 
     @ApiModelProperty("指标名称")
-    @RedisCacheField("statisticName")
+    @RedisCacheField("statisticsTypeName")
     private String statisticName;
 
 }

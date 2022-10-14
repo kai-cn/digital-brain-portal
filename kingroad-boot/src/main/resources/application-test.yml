@@ -29,8 +29,8 @@ spring:
     #useGlobalDataSourceStat: true
   redis:
     database: 3
-    host: 172.30.4.54
-    hostName: 172.30.4.54
+    host: 172.30.4.53
+    hostName: 172.30.4.53
     port: 6379
     password: admin@2021pwd
     timeout: 5000
@@ -42,10 +42,10 @@ spring:
         min-idle: 0
   redis2:
     database: 1
-    hostName: 172.30.4.54
+    host: 172.30.4.53
+    hostName: 172.30.4.53
     port: 6379
     password: admin@2021pwd
-    timeout: 5000
     jedis:
       pool:
         max-active: 8
@@ -77,18 +77,24 @@ toll:
 
 forest:
   variables:
-    rescueUrl: http://172.30.4.201:7032
+    rescueUrl: http://172.30.4.201:7032/JXRescueApi/index.php/Server
     cameraUrl: http://172.30.4.201:8999
+    trafficFlowUrl: http://172.30.4.52:8070
     crossMonitorUrl: http://172.30.4.201:7777
-    txmapUrl: http://172.30.4.201:7034
-    apploginUrl: http://36.200.1.148:8030/sso
+    txmapUrl: http://172.30.4.201:7034/ws/direction/v1/driving/
+    apploginUrl: http://172.30.4.201:8030/sso
     hendaUrl: http://172.30.4.201:7031/8809/geoserver-pg/rest
-    brainFlowRankUrl: http://172.30.4.201:8999/brainFlowRank
+    brainFlowRankUrl: http://172.30.4.52:8014/brainFlowRank
+    brainFlowRankServiceUrl: http://36.200.20.12:8072/brainFlowRank
     locationPlatformUrl: http://172.30.4.201:8030
+    tunnelUrl: http://172.30.4.201
 
 tunnel:
-  flag: false
-  url: http://127.0.0.1:22333
+  flag: true
+  url: http://localhost:22333
+  replace:
+    bf: 36.103.100.53:8070
+    af: 172.30.4.201:8070
 
 cross-monitor:
   secret-key: 3e382a53f994acb4dccaddc41f7d78a0
@@ -98,6 +104,7 @@ sso:
   mobile-url: http://106.225.147.187:7890/index.html
   mobile-error-url: http://106.225.147.187:7890/604.html
   app-login-client: 08d69c87-94fb-2579-c79a-522454000181
+  redirect-url: http://172.30.4.55:9090
 
 app:
   ios:
@@ -110,7 +117,7 @@ app:
 
 kingroad:
   resource:
-    path: /home/deployment/digital-brain/file
+    path: /home/app/deployment/java-digital-brain-portal/file
     profile: /profile
     img:
       size: 20
@@ -121,7 +128,11 @@ rescue:
     url: http://172.30.4.201:88
     videoUrl: http://172.30.4.201:6604
     account: xsgk
-    password: '000000'
+    password: 'Jlkj@2022'
   aMap:
     url: http://172.30.4.201:7035
     key: 5b803b7347d910d62dd4e4e6bca71260
+  weatherFilter: '晴,少云,晴间多云,多云,阴,有风,平静,微风,和风,清风'
+
+maintain:
+  tunnelPopUrl: http://172.30.4.201/intelligentPlatform/ip/organ/getUrlByTunnelCode.action

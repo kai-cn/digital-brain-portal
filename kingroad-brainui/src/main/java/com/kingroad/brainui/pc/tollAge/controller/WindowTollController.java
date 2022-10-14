@@ -5,7 +5,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.constant.LaneTypeConstant;
-import com.kingroad.brainui.pc.cacheEntity.basics.TollYdBdCache;
+import com.kingroad.brainui.pc.cacheEntity.basics.TollCongestionCache;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollCarFlowWeek;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollInAndOutFlowRank;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollInfo;
@@ -126,7 +126,8 @@ public class WindowTollController {
         CacheTollInAndOutFlowRank carFlowRankCache = this.getTollInAndOutFlowRank(permissionInfo.getOrgLevel(), cache);
 
         //获取收费站拥堵信息
-        Map<String, TollYdBdCache> ydBdCacheMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
+//        Map<String, TollYdBdCache> ydBdCacheMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
+        Map<String, TollCongestionCache> ydBdCacheMap = RedisCacheConvertUtils.getCacheToMap(TollCongestionCache.class);
         //获取收费站当日出入口车流量
         JSONObject dayFlow = cacheUtil.getJsonByHash("CACHE_TOLL_ACTUAL_INANDOUT_FLOW" + new SimpleDateFormat("yyyyMMdd").format(new Date()) + ":CACHE_TOLL_ACTUAL_INANDOUT_FLOW_" + tollCode);
         TollDayFlowDto tollDayFlowDto = dayFlow.toJavaObject(TollDayFlowDto.class);
@@ -195,7 +196,7 @@ public class WindowTollController {
         if (ydBdCacheMap.size() != 0) {
             for (String key : ydBdCacheMap.keySet()) {
                 if (ydBdCacheMap.get(key).getTollCode().equals(tollCode)) {
-                    double congestIndex = Double.parseDouble(ydBdCacheMap.get(key).getCongestIndex());
+                    /*double congestIndex = Double.parseDouble(ydBdCacheMap.get(key).getCongestIndex());
                     if (congestIndex < 1.5) {
                         tollOftenFlushDataDto.setYdType("1");
                     } else if (congestIndex >= 1.5 && congestIndex < 2) {
@@ -204,9 +205,20 @@ public class WindowTollController {
                         tollOftenFlushDataDto.setYdType("3");
                     } else {
                         tollOftenFlushDataDto.setYdType("4");
+                    }*/
+                    if("1".equals(ydBdCacheMap.get(key).getState())){
+                        tollOftenFlushDataDto.setYdType("1");
+                    }else if("2".equals(ydBdCacheMap.get(key).getState())){
+                        tollOftenFlushDataDto.setYdType("2");
+                    }else if("3".equals(ydBdCacheMap.get(key).getState())) {
+                        tollOftenFlushDataDto.setYdType("3");
+                    }else if("4".equals(ydBdCacheMap.get(key).getState()) || "5".equals(ydBdCacheMap.get(key).getState())) {
+                        tollOftenFlushDataDto.setYdType("4");
                     }
-                    tollOftenFlushDataDto.setDirection(ydBdCacheMap.get(key).getDirectionName());
-                    tollOftenFlushDataDto.setDuration(ydBdCacheMap.get(key).getDuration());
+//                    tollOftenFlushDataDto.setDirection(ydBdCacheMap.get(key).getDirectionName());
+                    tollOftenFlushDataDto.setDirection(ydBdCacheMap.get(key).getDirectionDesc());
+//                    tollOftenFlushDataDto.setDuration(ydBdCacheMap.get(key).getDuration());
+                    tollOftenFlushDataDto.setDuration(ydBdCacheMap.get(key).getCongestDuration());
                     tollOftenFlushDataDto.setLength(ydBdCacheMap.get(key).getCongestLength());
                     break;
                 } else {

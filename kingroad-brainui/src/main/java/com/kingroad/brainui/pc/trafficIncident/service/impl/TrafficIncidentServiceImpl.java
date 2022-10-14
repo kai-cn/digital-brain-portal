@@ -1,6 +1,7 @@
 package com.kingroad.brainui.pc.trafficIncident.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
@@ -61,7 +62,7 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
 
         String alarmId = param.getAlarmId();
         String type = param.getType();
-        TrafficIncidentInfoDto trafficIncidentInfoDto = new TrafficIncidentInfoDto();
+        TrafficIncidentInfoDto trafficIncidentInfoDto = null;
 
         if(TrafficIncidentEnum.ACCIDENT_EVENT.getType().equals(type) ||
                 TrafficIncidentEnum.RESCUE_CAR.getType().equals(type)){
@@ -239,6 +240,7 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
                     trafficIncidentListDto.setLongitude(v.getLongitude());
                     trafficIncidentListDto.setAlarmDescription(desc);
                     trafficIncidentListDto.setAlarmTime(v.getCreated());
+                    trafficIncidentListDto.setStatus(v.getStatus()); //0:尚未接警
                     return trafficIncidentListDto;
                 }).collect(Collectors.toList());
                 // 加入list中
@@ -319,6 +321,24 @@ public class TrafficIncidentServiceImpl implements TrafficIncidentService {
             });
         }
 
+        /*
+         * 设置默认车道类型
+         */
+        if(CollectionUtil.isEmpty(list)) {
+            for (int i = 1; i < 5; i++) {
+                LaneDto laneDto = new LaneDto();
+                laneDto.setType(1);
+                laneDto.setName(i + "");
+                if(i == 3)
+                {
+                    laneDto.setName("应急");
+                }else if(i == 4)
+                {
+                    laneDto.setName("匝道");
+                }
+                list.add(laneDto);
+            }
+        }
         return list;
     }
 

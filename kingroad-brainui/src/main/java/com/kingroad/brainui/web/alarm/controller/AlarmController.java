@@ -1,48 +1,32 @@
 package com.kingroad.brainui.web.alarm.controller;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Date;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map.Entry;
-import java.util.Objects;
-import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.exception.ResultDataNotFoundException;
+import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.web.alarm.dto.*;
+import com.kingroad.brainui.web.crosscache.dto.LngLatDto;
+import com.kingroad.brainui.web.video.dto.CameraResultDto;
+import com.kingroad.brainui.web.video.service.ICameraQueryService;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import com.alibaba.fastjson.JSONArray;
-import com.alibaba.fastjson.JSONObject;
-
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
 import shz.ToList;
-import com.kingroad.brainui.commons.CacheUtil;
-import com.kingroad.brainui.constant.ElectromechanicalConstant;
-import com.kingroad.brainui.exception.ResultDataNotFoundException;
-import com.kingroad.brainui.resultutils.JsonResult;
-import com.kingroad.brainui.web.alarm.dto.AlarmDataDto;
-import com.kingroad.brainui.web.alarm.dto.AlarmTypeQueryDto;
-import com.kingroad.brainui.web.alarm.dto.BnormalLatentDto;
-import com.kingroad.brainui.web.alarm.dto.ConGdInfoDto;
-import com.kingroad.brainui.web.alarm.dto.CongestionInfoDto;
-import com.kingroad.brainui.web.alarm.dto.CongestionQueryDto;
-import com.kingroad.brainui.web.alarm.dto.HelpAlarmDataDto;
-import com.kingroad.brainui.web.alarm.dto.HelpAlarmQueryDto;
-import com.kingroad.brainui.web.crosscache.dto.LngLatDto;
-import com.kingroad.brainui.web.video.dto.CameraResultDto;
-import com.kingroad.brainui.web.video.service.ICameraQueryService;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.SimpleDateFormat;
+import java.util.*;
+import java.util.Map.Entry;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Api(tags = "告警信息")
 @RestController
@@ -53,7 +37,7 @@ public class AlarmController {
 	private CacheUtil cache;
 	@Autowired
 	private ICameraQueryService cameraQueryService;
-	
+
 	@GetMapping("test")
 	public JsonResult<List<CameraResultDto>> test(){
 		List<LngLatDto> lonlats = new ArrayList<>(1);
@@ -92,7 +76,7 @@ public class AlarmController {
 
 	/**
 	 * 过滤车辆异常数据
-	 * 
+	 *
 	 * @param result    异常结果集
 	 * @param aralmType 告警类型
 	 * @return
@@ -137,7 +121,7 @@ public class AlarmController {
 
 	/**
 	 * 获取车辆异常结果集
-	 * 
+	 *
 	 * @return
 	 */
 	private List<AlarmDataDto> getCarTypeExce() {
@@ -158,7 +142,7 @@ public class AlarmController {
 
 	/**
 	 * 筛选危险驾驶数据
-	 * 
+	 *
 	 * @param result 结果集容器
 	 * @param json   危险驾驶数据
 	 * @param now    当前时间
@@ -208,7 +192,7 @@ public class AlarmController {
 
 	/**
 	 * 获取疲劳驾驶结果集，取前30个数据
-	 * 
+	 *
 	 * @param result 结果容器
 	 * @param json   疲劳驾驶数据
 	 * @param now    当前时间
@@ -258,7 +242,7 @@ public class AlarmController {
 
 	/**
 	 * 获取高德拥堵结果集
-	 * 
+	 *
 	 * @return
 	 */
 	@SuppressWarnings("unchecked")
@@ -284,7 +268,7 @@ public class AlarmController {
 			// 筛选拥堵的数据
 			Integer state = jo.getInteger("state");
 			// 拥堵长度
-			Integer distance = jo.getInteger("distance");
+			Integer distance = jo.getInteger("congestLength");
 			// 拥堵趋势
 			Integer trend = jo.getInteger("trend");
 			if (!states.contains(state)) {
@@ -305,7 +289,7 @@ public class AlarmController {
 
 	/**
 	 * 获取路况拥堵结果集
-	 * 
+	 *
 	 * @return
 	 */
 	@SuppressWarnings("unchecked")
@@ -331,7 +315,7 @@ public class AlarmController {
 			alarmDataDto.setAlarmName(state == 2 ? "缓慢" : state == 3 ? "道路拥堵" : "道路极度拥堵");
 			alarmDataDto.setCode(entry.getKey());
 			Integer travelTime = jo.getInteger("travelTime");
-			String content = jo.getString("roadName") + "  拥堵长度:" + jo.getString("length") + "米  预计通行时间约:"
+			String content = jo.getString("roadName") + "  拥堵长度:" + jo.getString("congestLength") + "米  预计通行时间约:"
 					+ (travelTime / 60) + "分钟";
 			alarmDataDto.setAlarmContent(content);
 			return alarmDataDto;
@@ -341,12 +325,12 @@ public class AlarmController {
 
 	/**
 	 * 获取救援告警结果集
-	 * 
+	 *
 	 * @return
 	 */
 	@SuppressWarnings("unchecked")
 	private List<AlarmDataDto> getHelpTypeAlarm() {
-		JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_HELP_INFO);/** 求助求援缓存key名 */ 
+		JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_HELP_INFO);/** 求助求援缓存key名 */
 		if (json == null || json.isEmpty()) {
 			return Collections.EMPTY_LIST;
 		}
@@ -473,7 +457,7 @@ public class AlarmController {
 
 	/**
 	 * 路段拥堵详情
-	 * 
+	 *
 	 * @param result 结果容器
 	 * @param code   拥堵编码
 	 */
@@ -515,7 +499,7 @@ public class AlarmController {
 
 	/**
 	 * 高德拥堵详情
-	 * 
+	 *
 	 * @param result 结果容器
 	 * @param code   拥堵编码
 	 */

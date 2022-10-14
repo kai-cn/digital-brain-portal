@@ -1,0 +1,79 @@
+package com.kingroad.brainui.pc.bridge.controller;
+
+import com.kingroad.brainui.pc.bridge.dto.*;
+import com.kingroad.brainui.pc.bridge.service.IBridgeService;
+import com.kingroad.brainui.resultutils.JsonResult;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import java.util.List;
+
+/**
+ * WeighController Description
+ *
+ * @author 59986
+ * @date 2022-08-29 10:20
+ */
+@Slf4j
+@Api(tags = "桥梁称重控制器")
+@RestController
+@RequestMapping("pc/bridge/weigh")
+public class WeighController {
+
+    @Resource
+    IBridgeService iBridgeService;
+
+    @GetMapping("/getTrafficFlow")
+    @ApiOperation("车流量汇总")
+    public JsonResult<CacheWeighTrafficFlow> getTrafficFlow(String bridgeCode){
+        CacheWeighTrafficFlow trafficFlow = iBridgeService.getTrafficFlow(bridgeCode);
+        return JsonResult.ok(trafficFlow);
+    }
+
+    @GetMapping("/getDataRatio")
+    @ApiOperation("称重数据占比")
+    public JsonResult<CacheWeighDataRatio> getDataRatio(String bridgeCode){
+        CacheWeighDataRatio dataRatio = iBridgeService.getDataRatio(bridgeCode);
+        return JsonResult.ok(dataRatio);
+    }
+
+    @GetMapping("/getDataList")
+    @ApiOperation("称重数据列表")
+    public JsonResult<List<CacheWeighDataList>> getDataList(String bridgeCode){
+        List<CacheWeighDataList> dataList = iBridgeService.getDataList(bridgeCode);
+        return JsonResult.ok(dataList);
+    }
+
+    @GetMapping("/getRealtimeMonitoring")
+    @ApiOperation("桥梁实时监测数据")
+    public JsonResult<List<RealtimeMonitoringDto>> getRealtimeMonitoring(){
+        List<RealtimeMonitoringDto> rtnList = iBridgeService.getRealtimeMonitoring();
+        return JsonResult.ok(rtnList);
+    }
+
+    @GetMapping("/getWeigh")
+    @ApiOperation("称重检测")
+    public JsonResult<WeighDto> getWeigh(){
+        WeighDto weighDto = iBridgeService.getWeigh();
+        return JsonResult.ok(weighDto);
+    }
+
+    @GetMapping("/getBridgeCount")
+    @ApiOperation("桥梁基础信息统计")
+    public JsonResult<BridgeCount> getBridgeCount(){
+        BridgeCount result = iBridgeService.getBridgeCount();
+        return JsonResult.ok(result);
+    }
+
+    @GetMapping("/getBridgeTechnical")
+    @ApiOperation("桥梁近两次技术状况信息")
+    public JsonResult<CacheBridgeTechnical> getBridgeTechnical(){
+        CacheBridgeTechnical result = iBridgeService.getBridgeTechnical();
+        return JsonResult.ok(result);
+    }
+}

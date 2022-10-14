@@ -12,6 +12,9 @@ import lombok.Data;
 @ApiModel(description = "服务区")
 public class FlowListService {
 
+    @ApiModelProperty("服务区唯一编码")
+    private String idCard;
+
     @ApiModelProperty("路段名称")
     private String sectionName;
 
@@ -20,6 +23,9 @@ public class FlowListService {
 
     @ApiModelProperty("服务区名称")
     private String serviceName;
+
+    @ApiModelProperty("服务区名称")
+    private String serviceCode;
 
     @ApiModelProperty("经度")
     private String lon;

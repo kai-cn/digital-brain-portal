@@ -120,7 +120,12 @@ public class PcVideoController {
 			if (StringUtils.isNotBlank(result)) {
 				JSONObject resultData = JSONObject.parseObject(result);
 				String url = resultData.getJSONObject("data").getString("url");
-				return tunnelFlag ? url.replace("http://36.200.0.3:22333", this.tunnelUrl) : url;
+//				if(url.contains("http://36.200.0.94:83") && tunnelFlag){
+//					url = url.replace("http://36.200.0.94:83", "http://172.30.4.59:83");
+//				}else if(url.contains("http://36.200.0.95:83") && tunnelFlag){
+//					url = url.replace("http://36.200.0.95:83", "http://172.30.4.201:83");
+//				}
+				return tunnelFlag ? url.replace("http://36.200.10.3:22333", this.tunnelUrl) : url;
 			}
 			return null;
 		} catch (Exception e) {
@@ -136,6 +141,18 @@ public class PcVideoController {
 			streamType = 1;
 		}
 		String deviceId = dto.getDeviceId();
+		if(1 == streamType)
+		{
+			JSONObject json = cache.getJsonByHashCache(ElectromechanicalConstant.MONITOR_RESOURCE_CACHE, deviceId);
+			if(null != json)
+			{
+				Integer temp = json.getInteger("streamType");
+				if(null != temp)
+				{
+					streamType = temp;
+				}
+			}
+		}
 		VideoInfoDto videoInfoDto = new VideoInfoDto();
 		videoInfoDto.setDeviceId(deviceId);
 		videoInfoDto.setStreamType(streamType);

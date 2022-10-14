@@ -19,6 +19,10 @@ public class PermissionDto {
     @RedisCacheField("orgCode")
     private String orgCode;
 
+    @ApiModelProperty("机构名称")
+    @RedisCacheField("orgName")
+    private String orgName;
+
     @ApiModelProperty("机构层级（JT:集团，LW:路网，GY:赣粤，GLZX:管理中心）")
     @RedisCacheField("orgLevel")
     private String orgLevel;

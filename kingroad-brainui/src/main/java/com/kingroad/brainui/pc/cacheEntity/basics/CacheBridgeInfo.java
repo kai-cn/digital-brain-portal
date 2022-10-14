@@ -30,6 +30,10 @@ public class CacheBridgeInfo {
     @RedisCacheField("orgCode")
     private String orgCode;
 
+    @ApiModelProperty("路段编码")
+    @RedisCacheField("sectionCode")
+    private String sectionCode;
+
     @ApiModelProperty("经度")
     @RedisCacheField("LON")
     private String longitude;

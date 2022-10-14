@@ -52,7 +52,7 @@ public interface ElectromechanicalConstant {
 	static final String CACHE_OTHERS_HITCH = "CACHE_OTHERS_HITCH";
 	/** 排障队伍缓存key名 */
 	static final String CACHE_HITCH_INFO = "CACHE_HITCH_INFO";
-	/** 求助求援缓存key名 */ 
+	/** 求助求援缓存key名 */
 	static final String CACHE_HELP_INFO = "CACHE_HELP_INFO";
 	/** 断面预警缓存key名 */
 	static final String CACHE_WARN_INFO = "CACHE_WARN_INFO";
@@ -115,25 +115,25 @@ public interface ElectromechanicalConstant {
 
 	/** 服务区门架信息缓存key名 */
 	static final String GANTRY_RELATION_CACHE = "GANTRY_RELATION_CACHE";
-	
+
 	/** 隧道水池缓存key名 */
 	static final String CACHE_FIREPOOL_INFO = "CACHE_FIREPOOL_INFO";
-	
+
 	/** 求助救援信息 */
 	static final String CACHE_OTHERS_HITCH_LST = "CACHE_OTHERS_HITCH_LST";
-	
+
 	/** 门架流水数据 */
 	static final String GANTRY_FLOW = "GANTRY_FLOW";
-	
+
 	/** 当日异常车辆 */
 	static final String CACHE_AB_VEHICLE = "CACHE_AB_VEHICLE";
-	
+
 	/** 日总通行车量 */
 	static final String CACHE_ALL_DAY_FLOW = "CACHE_ALL_DAY_FLOW";
-	
+
 	/** 月总通行车量 */
 	static final String CACHE_ALL_MON_FLOW = "CACHE_ALL_MON_FLOW";
-	
+
 	/** 单日车流量 */
 	static final String CACHE_PER_DAY_FLOW = "CACHE_PER_DAY_FLOW";
 
@@ -142,7 +142,7 @@ public interface ElectromechanicalConstant {
 
 	/** 节日车流量 */
 	static final String CACHE_HOL_DAY_FLOW = "CACHE_HOL_DAY_FLOW";
-	
+
 	/** 车流量 */
 	static final String CACHE_VEHICLE_FLOW = "CACHE_VEHICLE_FLOW";
 	/** 门架抓拍流水情况 */
@@ -151,14 +151,14 @@ public interface ElectromechanicalConstant {
 	static final String LEATEST_DEVICE_DATA = "LEATEST_DEVICE_DATA";
 	/** 异常车辆情况 */
 	static final String CACHE_LEATEST_AB_DATA = "CACHE_LEATEST_AB_DATA";
-	
+
 	/** 服务区两客一危车辆数据 */
 	static final String CACHE_SERVICE_AB_VEHICLE = "CACHE_SERVICE_AB_VEHICLE";
 
-	
 
 
-	
+
+
 	/**
 	 * 卡口，门架，收费站，服务区缓存中名称对应的key值
 	 */
@@ -174,8 +174,8 @@ public interface ElectromechanicalConstant {
 	static final String TOLL_CACHE_KEY_NAME = "stateCode";
 	/** 隧道名称的key值 */
 	static final String TUNNEL_NAME_KEY = "tunnelName";
-	
-	
+
+
 	/**
 	 * 卡口业务唯一标识，门架编号，收费站编码，服务区业务唯一编码在缓存中对应的key值
 	 */
@@ -187,20 +187,20 @@ public interface ElectromechanicalConstant {
 	static final String TOLL_CACHE_CODE_KEY = "tollCode";
 	/** 服务区业务唯一编码对应的key值 */
 	static final String SERVER_AREA_CACHE_CODE_KEY = "idCard";
-	
-	
+
+
 	/** 卡口类型key名 */
 	static final String CROSS_FLAG_TYPE_KEY = "crossFlag";
-	
-	
+
+
 	/** 流水轨迹轨迹数组key名 */
 	static final String TRAILS_HASH_TRAILSLINE_KEY = "trailsLine";
 	/** 流水轨迹轨迹信息门架编号key名 */
 	static final String TRAILS_HASH_GANTRY_CODE_KEY = "gantryCode";
 	/** 流水轨迹轨迹信息门架类型key名 */
 	static final String TRAILS_HASH_CROSSING_TYPE_KEY = "crossingType";
-	
-	
+
+
 	/** 经度key名 */
 	static final String LON_KEY = "longitude";
 	/** 维度key名 */
@@ -209,8 +209,8 @@ public interface ElectromechanicalConstant {
 	static final String GANTRY_LON_KEY = "lon";
 	/** 门架纬度key名 */
 	static final String GANTRY_LAT_KEY = "lat";
-	
-	
+
+
 	/**
 	 * 卡口类型常量
 	 */
@@ -224,8 +224,8 @@ public interface ElectromechanicalConstant {
 	static final String CROSS_FLAG_CAR = "4";
 	/** 卡口类型 : 隧道类型 */
 	static final String CROSS_FLAG_TUNNEL = "5";
-	
-	
+
+
 	/**
 	 * 卡口开放 / 关闭 状态常量
 	 */
@@ -233,12 +233,12 @@ public interface ElectromechanicalConstant {
 	static final String CLOSE_CROSS_OPEN = "1";
 	/** 卡口关闭 */
 	static final String CLOSE_CROSS_CLOSE = "0";
-	
-	
+
+
 	/** 金额初始值 */
 	static final String START_TOTAL_FEE = "0.00";
-	
-	
+
+
 	/**
 	 * 车型类型
 	 */
@@ -248,7 +248,7 @@ public interface ElectromechanicalConstant {
 	static final String CAR_TYPE_TRUCK = "2";
 	/** 作业车车型 */
 	static final String CAR_TYPE_WORK = "3";
-	
+
 	/**
 	 * 收费站状态选项卡
 	 */
@@ -260,8 +260,8 @@ public interface ElectromechanicalConstant {
 	static final String TOLL_STATUS_RAMP = "3";
 	/** 收费站动环预警 */
 	static final String TOLL_DH_ALARM = "4";
-	
-	
+
+
 	/**
 	 * 门架位置类型
 	 */
@@ -271,8 +271,8 @@ public interface ElectromechanicalConstant {
 	static final String LOCATION_TYPE_LOAD = "1";
 	/** 终点 */
 	static final String LOCATION_TYPE_END = "2";
-	
-	
+
+
 	/**
 	 * 选项栏类型常量
 	 */
@@ -282,8 +282,8 @@ public interface ElectromechanicalConstant {
 	static final String OPTION_TYPE_CONS = "2";
 	/** 排障类型 */
 	static final String OPTION_TYPE_HITCH = "3";
-	
-	
+
+
 	/**
 	 * 大屏首页右二告警类型常量
 	 */
@@ -301,8 +301,8 @@ public interface ElectromechanicalConstant {
 	static final String ALARM_TYPE_TOLL = "6";
 	/** 百度拥堵类型 */
 	static final String ALARM_TYPE_BD_YD = "7";
-	
-	
+
+
 	/**
 	 * 流量类型常量
 	 */
@@ -312,8 +312,8 @@ public interface ElectromechanicalConstant {
 	static final String FLOW_TYPE_WARN = "2";
 	/** 服务区流量 */
 	static final String FLOW_TYPE_SERVICE_AREA = "3";
-	
-	
+
+
 	/**
 	 * 流量对应的hashkey键名
 	 */
@@ -323,8 +323,8 @@ public interface ElectromechanicalConstant {
 	static final String FLOW_TYPE_WARN_CACHE_KEY_NAME = "sections";
 	/** 服务区流量类型对应的缓存hashkey值 */
 	static final String FLOW_TYPE_SERVICE_AREA_CACHE_KEY_NAME = "services";
-	
-	
+
+
 	/**
 	 * 车流量类型常量
 	 */
@@ -332,29 +332,29 @@ public interface ElectromechanicalConstant {
 	static final String CAR_FLOW_TYPE_IN = "1";
 	/** 车流量类型 出口 */
 	static final String CAR_FLOW_TYPE_OUT = "2";
-	
-	
+
+
 	/** 超速 */
 	static final String SPEEDING_YES = "1";
 	/** 正常 */
 	static final String SPEEDING_NO = "0";
-	
-	
+
+
 	static final String FULL_DATE_TIME_FORMAT = "yyyy-MM-dd HH:mm:ss";
-	
+
 	static final String FORMAT_DATE_TIME_FORMAT = "HH:mm";
-	
+
 	static final String BEFORE_FORMAT_PHONE_CAR_FLOW_DAY = "yyyy-MM-dd";
-	
+
 	static final String BEFORE_FORMAT_PHONE_CAR_FLOW_MONTH = "yyyy-MM";
-	
+
 	static final String FORMAT_PHONE_CAR_FLOW_DAY = "MM月dd日";
-	
+
 	static final String FORMAT_PHONE_CAR_FLOW_MONTH = "MM月";
-	
+
 	static final String FORMAT_PHONE_CAR_FLOW_MONTH_DAY = "dd日";
-	
-	
+
+
 	/**
 	 * 视频清晰度
 	 */
@@ -362,7 +362,7 @@ public interface ElectromechanicalConstant {
 	static final int VIDEO_CLEAR_TYPE = 0;
 	/** 标清类型 */
 	static final int VIDEO_NORM_TYPE = 1;
-	
+
 	/** 排序-倒叙 */
 	static final String ORDERBY_DESC = "desc";
 
@@ -405,9 +405,13 @@ public interface ElectromechanicalConstant {
 
 	/** 百度拥堵路段*/
 	static final String CACHE_BD_YD = "CACHE_BD_YD";
+	/** 百度拥堵路段-新 */
+	static final String CACHE_SECTION_CONGESTION = "CACHE_SECTION_CONGESTION";
 
 	/** 百度拥堵收费站*/
 	static final String CACHE_TOLL_YD_BD = "CACHE_TOLL_YD_BD";
+	/** 百度拥堵收费站-新 */
+	static final String CACHE_TOLL_CONGESTION = "CACHE_TOLL_CONGESTION";
 
 	static final String FLOW_CACHE = "FLOW_CACHE";
 
@@ -421,8 +425,27 @@ public interface ElectromechanicalConstant {
 	static final String CACHE_TRAFFIC_EVENT = "CACHE_TRAFFIC_EVENT";
 
 	/** 救援工单详情*/
-	static final String CACHE_RESCUE_ORDER_DETAIL = "CACHE_RESCUE_ORDER_DETAIL1";
+	static final String CACHE_RESCUE_ORDER_DETAIL = "CACHE_RESCUE_ORDER_DETAIL";
 
 	/** 事故救援统计（大屏） **/
 	static final String CACHE_RESCUE_STATICS = "CACHE_RESCUE_STATICS";
+	/**
+	 * 行政区划
+	 */
+	String CACHE_DISTRICTS = "CACHE_DISTRICTS";
+
+	/**
+	 * 行政区划天气
+	 */
+	String CACHE_DISTRICTS_WEATHER = "CACHE_DISTRICTS_WEATHER";
+
+	/**
+	 * 称重车流
+	 */
+	String CACHE_WEIGH_FLOW = "CACHE_WEIGH_FLOW";
+
+	/**
+	 * 称重列表
+	 */
+	String CACHE_WEIGH_LIST = "CACHE_WEIGH_LIST";
 }

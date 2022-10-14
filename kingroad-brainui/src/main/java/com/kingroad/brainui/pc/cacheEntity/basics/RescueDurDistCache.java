@@ -22,19 +22,19 @@ import java.util.List;
 public class RescueDurDistCache {
 
     @ApiModelProperty("按月统计事故")
-    @RedisCacheField(value = "countByMonthWithAccident", type = RedisCacheFieldTypeEnum.LIST)
+    @RedisCacheField(value = "statistic1ByMonthAccident", type = RedisCacheFieldTypeEnum.LIST)
     private List<DurationDisDto> countByMonthWithAccident;
 
     @ApiModelProperty("按年统计事故")
-    @RedisCacheField(value = "countByYearWithAccident", type = RedisCacheFieldTypeEnum.LIST)
+    @RedisCacheField(value = "statistic1ByYearAccident", type = RedisCacheFieldTypeEnum.LIST)
     private List<DurationDisDto> countByYearWithAccident;
 
     @ApiModelProperty("按月统计故障")
-    @RedisCacheField(value = "countByMonthWithFault", type = RedisCacheFieldTypeEnum.LIST)
+    @RedisCacheField(value = "statistic1ByMonthFault", type = RedisCacheFieldTypeEnum.LIST)
     private List<DurationDisDto> countByMonthWithFault;
 
     @ApiModelProperty("按年统计故障")
-    @RedisCacheField(value = "countByYearWithFault", type = RedisCacheFieldTypeEnum.LIST)
+    @RedisCacheField(value = "statistic1ByYearFault", type = RedisCacheFieldTypeEnum.LIST)
     private List<DurationDisDto> countByYearWithFault;
 
 }

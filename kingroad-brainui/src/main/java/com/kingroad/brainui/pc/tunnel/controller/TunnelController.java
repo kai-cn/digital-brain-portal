@@ -1,0 +1,61 @@
+package com.kingroad.brainui.pc.tunnel.controller;
+
+import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.pc.tunnel.dto.CacheTunnelAlarm;
+import com.kingroad.brainui.pc.tunnel.dto.CacheTunnelEquipFault;
+import com.kingroad.brainui.pc.tunnel.dto.DeviceOnlineDto;
+import com.kingroad.brainui.pc.tunnel.dto.TunnelMapDto;
+import com.kingroad.brainui.pc.tunnel.service.TunnelService;
+import com.kingroad.brainui.resultutils.JsonResult;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@Slf4j
+@Api(tags = "隧道控制器")
+@RestController
+@RequestMapping("pc/tunnel")
+public class TunnelController {
+
+    @Autowired
+    private CacheUtil cache;
+
+    @Autowired
+    private TunnelService tunnelService;
+
+    @GetMapping("/getTunnelMap")
+    @ApiOperation("隧道地图展示")
+    public JsonResult<TunnelMapDto> getTunnelMap(){
+        TunnelMapDto result = tunnelService.getTunnelList();
+        return JsonResult.ok(result);
+    }
+
+    @GetMapping("/getDeviceOnline")
+    @ApiOperation("获取设备在线率及数量")
+    public JsonResult<DeviceOnlineDto> getDeviceOnline(){
+        JSONObject json = tunnelService.getDeviceOnlineData();
+        DeviceOnlineDto result = json.toJavaObject(DeviceOnlineDto.class);
+        return JsonResult.ok(result);
+    }
+
+    @GetMapping("/getTunnelAlarms")
+    @ApiOperation("隧道实时报警")
+    public JsonResult<List<CacheTunnelAlarm>> getTunnelAlarms(){
+        List<CacheTunnelAlarm> resultList = tunnelService.getTunnelAlarms();
+        return JsonResult.ok(resultList);
+    }
+
+    @GetMapping("/getTunnelEquipFaults")
+    @ApiOperation("隧道设备故障信息")
+    public JsonResult<List<CacheTunnelEquipFault>> getTunnelEquipFaults(){
+        List<CacheTunnelEquipFault> resultList = tunnelService.getTunnelEquipFaults();
+        return JsonResult.ok(resultList);
+    }
+}

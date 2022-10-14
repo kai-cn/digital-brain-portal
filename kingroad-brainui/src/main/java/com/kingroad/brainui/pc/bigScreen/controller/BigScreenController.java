@@ -1,8 +1,15 @@
 package com.kingroad.brainui.pc.bigScreen.controller;
 
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.DateException;
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUnit;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.enums.HolidayEnum;
 import com.kingroad.brainui.pc.bigScreen.dto.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.*;
@@ -14,10 +21,13 @@ import com.kingroad.brainui.pc.cacheEntity.business.inside.MainStatisticsDto;
 import com.kingroad.brainui.pc.cacheEntity.section.SectionYdStatistic;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheScreenAllCarFlow;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollYDStatistic;
+import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
 import com.kingroad.brainui.pc.maintain.dto.*;
 import com.kingroad.brainui.pc.maintain.service.MaintainService;
 import com.kingroad.brainui.pc.monitor.dto.MonitorOnlineDto;
 import com.kingroad.brainui.pc.monitor.service.MonitorService;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenConstructDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenInvestmentDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.BigScreenOnlineDto;
@@ -46,6 +56,7 @@ import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
 /**
@@ -73,6 +84,9 @@ public class BigScreenController {
     @Autowired
     private MonitorService monitorService;
 
+    @Autowired
+    private PermissionService permissionService;
+
     @GetMapping("/getHighwayAssets")
     @ApiOperation("公路资产-数据统计")
     public JsonResult<RoadAsserCache> getHighwayAssets() {
@@ -88,6 +102,9 @@ public class BigScreenController {
     @GetMapping("/getHighwayAssets/info")
     @ApiOperation("公路资产-桥梁基础信息(列表)")
     public JsonResult<List<BridgeInfoDto>> getHighwayAssetsInfo() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        List<String> sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
+
         List<CacheBridgeInfo> bridgeInfoList = new ArrayList<>();
         Map<String, CacheBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheBridgeInfo.class);
         cacheToMap.forEach((k,v) -> {
@@ -102,7 +119,7 @@ public class BigScreenController {
                 }
                 cacheBridgeInfo.setBridgePic(split);
             }
-            if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgeType())){
+            if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgeType()) && sectionCodes.contains(cacheBridgeInfo.getSectionCode())){
                 bridgeInfoList.add(cacheBridgeInfo);
             }
         });
@@ -209,69 +226,131 @@ public class BigScreenController {
     @GetMapping("/getHolDayFlowData/{key}")
     @ApiOperation("全路网车流量(节假日)")
     public JsonResult<List<CacheHolDayFlow>> getHolDayFlowData(@ApiParam(value = "1:中秋,2:清明,3:五一,4:春节,5:国庆,6:端午,7:元旦", required = true) @PathVariable int key){
-        Map<String, List<CacheHolDayFlow>> cacheToMap = RedisCacheConvertUtils.getCacheListToMap(CacheHolDayFlow.class);
-        String holDayKey = null;
-        int dayCount = 0;
-        switch(key){
-            case 1:
-                holDayKey = "中秋_5";
-                dayCount = cacheToMap.get(holDayKey).size()-2; break;
-            case 2:
-                holDayKey = "清明_2";
-                dayCount = cacheToMap.get(holDayKey).size()-2; break;
-            case 3:
-                holDayKey = "五一_3";
-                dayCount = cacheToMap.get(holDayKey).size()-2; break;
-            case 4:
-                holDayKey = "春节_1";
-                dayCount = cacheToMap.get(holDayKey).size()-2; break;
-            case 5:
-                holDayKey = "国庆_6";
-                dayCount = cacheToMap.get(holDayKey).size()-2; break;
-            case 6:
-                holDayKey = "端午_4";
-                dayCount = cacheToMap.get(holDayKey).size()-2; break;
-            case 7:
-                holDayKey = "元旦_0";
-                dayCount = cacheToMap.get(holDayKey).size()-2; break;
-        }
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
         List<CacheHolDayFlow> resultList = new ArrayList<>();
-        String finalHolDayKey = holDayKey;//节日名称
-        int finalDayCount = dayCount;//实际假期天数
-        cacheToMap.keySet().forEach(k -> {
-            if(finalHolDayKey.equals(k)){
-                List<CacheHolDayFlow> list = cacheToMap.get(k);
-                for (int i = 0; i < list.size(); i++) {
-                    String day = null;//替换字段(前一天,第一天...,后一天)
-                    switch (i){
-                        case 0:
-                            day = "前一天";
-                            list.get(i).setDate(day); break;
-                        case 1:
-                            day = "第"+ arabicNumToChineseNum(i) +"天";
-                            list.get(i).setDate(day); break;
-                        case 2:
-                        case 3:
-                        case 4:
-                        case 5:
-                        case 6:
-                        case 7:
-                        case 8:
-                        case 9:
-                            if(finalDayCount-i<0){
-                                day = "后一天";
-                            }else{
+        Map<String, List<CacheHolDayFlow>> cacheToMap = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCacheListToMap(CacheHolDayFlow.class), "_" + orgCode);
+
+        if(CollectionUtil.isNotEmpty(cacheToMap)){
+            String holDayKey = null;
+            int dayCount = 0;
+            switch(key){
+                case 1:
+                    holDayKey = "中秋_5";
+                    dayCount = cacheToMap.get(holDayKey).size()-2; break;
+                case 2:
+                    holDayKey = "清明_2";
+                    dayCount = cacheToMap.get(holDayKey).size()-2; break;
+                case 3:
+                    holDayKey = "五一_3";
+                    dayCount = cacheToMap.get(holDayKey).size()-2; break;
+                case 4:
+                    holDayKey = "春节_1";
+                    dayCount = cacheToMap.get(holDayKey).size()-2; break;
+                case 5:
+                    holDayKey = "国庆_6";
+                    dayCount = cacheToMap.get(holDayKey).size()-2; break;
+                case 6:
+                    holDayKey = "端午_4";
+                    dayCount = cacheToMap.get(holDayKey).size()-2; break;
+                case 7:
+                    holDayKey = "元旦_0";
+                    dayCount = cacheToMap.get(holDayKey).size()-2; break;
+            }
+
+            String finalHolDayKey = holDayKey;//节日名称
+            int finalDayCount = dayCount;//实际假期天数
+            cacheToMap.keySet().forEach(k -> {
+                if(finalHolDayKey.equals(k)){
+                    List<CacheHolDayFlow> list = cacheToMap.get(k);
+                    for (int i = 0; i < list.size(); i++) {
+                        String day = null;//替换字段(前一天,第一天...,后一天)
+                        switch (i){
+                            case 0:
+                                day = "前一天";
+                                list.get(i).setDate(day); break;
+                            case 1:
                                 day = "第"+ arabicNumToChineseNum(i) +"天";
-                            }
-                            list.get(i).setDate(day); break;
-                        default:
-                            log.error("假期天数超出限制"); break;
+                                list.get(i).setDate(day); break;
+                            case 2:
+                            case 3:
+                            case 4:
+                            case 5:
+                            case 6:
+                            case 7:
+                            case 8:
+                            case 9:
+                                if(finalDayCount-i<0){
+                                    day = "后一天";
+                                }else{
+                                    day = "第"+ arabicNumToChineseNum(i) +"天";
+                                }
+                                list.get(i).setDate(day); break;
+                            default:
+                                log.error("假期天数超出限制"); break;
+                        }
+                    }
+                    resultList.addAll(list);
+                }
+            });
+        }
+        return JsonResult.ok(resultList);
+    }
+
+    @GetMapping("/getRecentHoliday")
+    @ApiOperation("获取最近节假日类型")
+    public JsonResult<Map<String, String>> getRecentHoliday()
+    {
+        Map<String, String> rtn = new HashMap<>(2);
+        DateTime dateTime = DateUtil.beginOfDay(DateUtil.date());
+
+        JSONObject holidayJson = cacheUtil.getJsonByHash("CACHE_HOLIDAY");
+        if(CollectionUtil.isNotEmpty(holidayJson))
+        {
+            String year = String.valueOf(dateTime.year());
+            Set<Map.Entry<String, Object>> entries = holidayJson.entrySet();
+            Optional<Map> min = null;
+            try {
+                min = entries.stream().filter(s -> s.getKey().contains(year))
+                        .filter(s -> null != s.getValue() && s.getValue() instanceof Map)
+                        .map(v -> (Map) v.getValue())
+                        .filter(m -> null != m.get("holiday") && null != m.get("holidayName"))
+                        .filter(m -> DateUtil.parseDate(m.get("holiday").toString()).compareTo(dateTime) < 0)
+                        .min(Comparator.comparingLong(m -> {
+                            Long between = 365L;
+                            Object holiday = m.get("holiday");
+
+                            DateTime dateTime1 = DateUtil.parseDate(holiday.toString());
+                            between = DateUtil.between(dateTime, dateTime1, DateUnit.DAY);
+
+                            return between;
+                        }));
+            } catch (DateException ex) {
+                log.error("假期缓存获取异常");
+            }
+            if(min.isPresent())
+            {
+                Map map = min.get();
+                Object hdObj = map.get("holidayName");
+                if(null != hdObj)
+                {
+                    String nameByCode = HolidayEnum.getCodeByName(hdObj.toString());
+                    if(null != nameByCode)
+                    {
+                        rtn.put("key", nameByCode);
+                        rtn.put("value", hdObj.toString());
                     }
                 }
-                resultList.addAll(list);
             }
-        });
-        return JsonResult.ok(resultList);
+
+        }else
+        {
+            rtn.put("key", HolidayEnum.NEWYEAR.getCode());
+            rtn.put("value", HolidayEnum.NEWYEAR.getName());
+        }
+
+        return JsonResult.ok(rtn);
     }
 
     private char[] cnArr = new char[]{'一', '二', '三', '四', '五', '六', '七', '八', '九'};
@@ -335,8 +414,24 @@ public class BigScreenController {
     @GetMapping("/getCurrentCarFlowData")
     @ApiOperation("实时路况(当日出、入口车流量)")
     public JsonResult<CacheCarFlow> getCurrentCarFlowData(){
-        CacheCarFlow cache = RedisCacheConvertUtils.getCache(CacheCarFlow.class);
-        return JsonResult.ok(cache);
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String[] split = permissionInfo.getSectionCode().split(",");
+        BigDecimal inCarFlow = BigDecimal.ZERO;
+        BigDecimal outCarFlow = BigDecimal.ZERO;
+        String yearMonthDay = DateUtil.format(new Date(), ServiceAreaConstant.YYYY_MM_DD);
+
+        for (String code : split) {
+            JSONObject flowJson = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_CAR_FLOW + yearMonthDay + ":" + ElectromechanicalConstant.CACHE_CAR_FLOW + "_" + code + "_" + yearMonthDay);
+            if(null != flowJson && !flowJson.isEmpty()){
+                inCarFlow = inCarFlow.add(Optional.ofNullable(flowJson.getBigDecimal("in_car_flow")).orElse(BigDecimal.ZERO));
+                outCarFlow = outCarFlow.add(Optional.ofNullable(flowJson.getBigDecimal("out_car_flow")).orElse(BigDecimal.ZERO));
+            }
+        }
+        CacheCarFlow result = new CacheCarFlow();
+        result.setInCarFlow(Integer.parseInt(inCarFlow.toString()));
+        result.setOutCarFlow(Integer.parseInt(outCarFlow.toString()));
+
+        return JsonResult.ok(result);
     }
 
     @GetMapping("/getCurrentCarFlowSectionData")
@@ -377,6 +472,7 @@ public class BigScreenController {
         if(StringUtils.isEmpty(startCode) || StringUtils.isEmpty(endCode)){
             return JsonResult.error("起始门架编码和终点门架编码不能为空");
         }
+        AtomicBoolean flag = new AtomicBoolean(false);
         GantryRangeSpeedDto result = new GantryRangeSpeedDto();
         String gantryCode = startCode.concat("_").concat(endCode);
         Map<String, CacheGantryRangeSpeed> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheGantryRangeSpeed.class);
@@ -405,10 +501,15 @@ public class BigScreenController {
                     i++;
                 }
                 ReflectBeanUtil.copy(cacheGantryRangeSpeed,result);
+                flag.set(true);
                 result.setPoints(pathList);
             }
         });
-        return JsonResult.ok(result);
+        if(flag.get()){
+            return JsonResult.ok(result);
+        }else{
+            return JsonResult.error("实时路况缓存失效");
+        }
     }
 
     @GetMapping("/getPersonnelOnDuty")
@@ -447,6 +548,17 @@ public class BigScreenController {
         return JsonResult.ok(result);
     }
 
+    @GetMapping("/getEquipmentInfo")
+    @ApiOperation("大屏机电养护 - 新")
+    public JsonResult<List<EquipmentDetailDto>> getEquipmentInfo() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
+        CacheEquipmentInfo cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheEquipmentInfo.class), "_" + orgCode);
+        List<EquipmentDetailDto> equipmentList = cacheWithSuffix.getEquipment();
+
+        return JsonResult.ok(equipmentList);
+    }
 
     @GetMapping("/construct")
     @ApiOperation("大屏建管工程")
@@ -523,8 +635,9 @@ public class BigScreenController {
     @ApiOperation("路段拥堵")
     public JsonResult<SectionYdDto> getSectionYd() {
         SectionYdDto result = new SectionYdDto();
-        List<SectionYdTimeRank> collect = RedisCacheConvertUtils.getCacheToMap(SectionYdTimeRank.class).values().stream()
-                .sorted(Comparator.comparing(x -> x.getRank()))
+//        List<SectionYdTimeRank> collect = RedisCacheConvertUtils.getCacheToMap(SectionYdTimeRank.class).values().stream()
+        List<SectionCongestionCache> collect = RedisCacheConvertUtils.getCacheToMap(SectionCongestionCache.class).values().stream()
+                .sorted(Comparator.comparing(SectionCongestionCache::getDuration))
                 .filter(x -> x.getDuration().compareTo(new BigDecimal("0")) != 0)
                 .collect(Collectors.toList());
         final BigDecimal[] bigDecimal = {new BigDecimal("0")};

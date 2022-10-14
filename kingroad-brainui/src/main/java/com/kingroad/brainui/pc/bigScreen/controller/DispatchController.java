@@ -2,8 +2,7 @@ package com.kingroad.brainui.pc.bigScreen.controller;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.date.DatePattern;
-import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
@@ -11,23 +10,21 @@ import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.enums.AccidentEnum;
 import com.kingroad.brainui.enums.PeriodEnum;
-import com.kingroad.brainui.pc.bigScreen.dto.AccidentEventWithVehicleDetailDto;
-import com.kingroad.brainui.pc.bigScreen.dto.AccidentEventWithVehicleDto;
-import com.kingroad.brainui.pc.bigScreen.dto.DispatchDetailDto;
-import com.kingroad.brainui.pc.bigScreen.dto.RescueOrderDto;
+import com.kingroad.brainui.pc.bigScreen.dto.*;
 import com.kingroad.brainui.pc.bigScreen.service.IDisPatchService;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.*;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
-import com.kingroad.brainui.pc.trafficIncident.dto.*;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import com.kingroad.brainui.tool.cache.util.RedisUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -35,10 +32,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Api(tags = "大屏调度云")
@@ -48,6 +43,12 @@ public class DispatchController {
 
     @Autowired
     private CacheUtil cacheUtil;
+    
+    @Autowired
+    private RedisUtil redisUtil;
+
+    @Value("${rescue.weatherFilter}")
+    private String weatherFilter;
 
     @Autowired
     private PermissionService permissionService;
@@ -55,6 +56,10 @@ public class DispatchController {
     @Resource
     private IDisPatchService disPatchService;
 
+    /**
+     * 管理里程
+     * @return
+     */
     @GetMapping("/getManagementMileage")
     @ApiOperation("管理里程")
     public JsonResult<ManagementMileageCache> getManagementMileage() {
@@ -68,6 +73,10 @@ public class DispatchController {
         return JsonResult.ok(result);
     }
 
+    /**
+     * 救援大队
+     * @return
+     */
     @GetMapping("/getRescueTeam")
     @ApiOperation("救援大队")
     public JsonResult<RescueTeamCache> getRescueTeam() {
@@ -81,6 +90,10 @@ public class DispatchController {
         return JsonResult.ok(result);
     }
 
+    /**
+     * 待命人车
+     * @return
+     */
     @GetMapping("/getStandbyCarAndPerson")
     @ApiOperation("待命人车")
     public JsonResult<StandbyCarAndPersonCache> getStandbyCarAndPerson() {
@@ -94,6 +107,10 @@ public class DispatchController {
         return JsonResult.ok(result);
     }
 
+    /**
+     * 救援人员构成
+     * @return
+     */
     @GetMapping("/getRescuePersonComposition")
     @ApiOperation("救援人员构成")
     public JsonResult<RescuePersonCompositionCache> getRescuePersonComposition() {
@@ -107,8 +124,12 @@ public class DispatchController {
         return JsonResult.ok(cacheWithSuffix);
     }
 
+    /**
+     * 救援车辆构成占比
+     * @return
+     */
     @GetMapping("/getRescueCarComposition")
-    @ApiOperation("救援车辆构成")
+    @ApiOperation("救援车辆构成占比")
     public JsonResult<RescueCarCompositionCache> getRescueCarComposition() {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
@@ -120,6 +141,11 @@ public class DispatchController {
         return JsonResult.ok(cacheWithSuffix);
     }
 
+    /**
+     * 救援工单概况
+     * @param params
+     * @return
+     */
     @GetMapping("/getRescueWorkOrderCondition")
     @ApiOperation("救援工单概况")
     public JsonResult<List<StagnationPointInfo>> getRescueWorkOrderCondition(@Validated RescueOrderDto params) {
@@ -155,6 +181,64 @@ public class DispatchController {
 
         return JsonResult.ok(resultList);
     }
+
+    /**
+     * 驻点基础数据-列表
+     * @return
+     */
+    @GetMapping("/getStagnationPointData")
+    @ApiOperation("驻点基础数据-列表")
+    public JsonResult<List<StagnationPoint>> getStagnationPointData(){
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
+        Map<String, StagnationPoint> cacheToMap =
+                RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                        RedisCacheConvertUtils.getCacheToMap(StagnationPoint.class), "_" + orgCode);
+
+        List<StagnationPoint> resultList = new ArrayList<>();
+        cacheToMap.forEach((k, v) -> resultList.add(v));
+
+        return JsonResult.ok(resultList);
+    }
+
+    /**
+     * 驻点基础数据-详情
+     * @param pointId
+     * @return
+     */
+    @GetMapping("/getStagnationPointData/{pointId}")
+    @ApiOperation("驻点基础数据-详情")
+    public JsonResult<StagnationPointDetail> getStagnationPointDetail(@ApiParam(name = "pointId", value = "驻点id")@PathVariable String pointId){
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
+        StagnationPointDetail rtn = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCacheByKey(pointId, StagnationPointDetail.class), "_" + orgCode);
+        if(null != rtn)
+        {
+            List<PersonConfigDto> personConfigDto = rtn.getPersonConfig();
+            Integer personCount = personConfigDto.stream().filter(v -> NumberUtil.isNumber(v.getConfigItemValue()))
+                    .map(d -> Integer.parseInt(d.getConfigItemValue())).reduce(0, Integer::sum);
+            rtn.setPersonCount(String.valueOf(personCount));
+            List<PersonConfigDto> vehicleConfig = rtn.getVehicleConfig();
+            Integer vehicleCount = vehicleConfig.stream().filter(v -> NumberUtil.isNumber(v.getConfigItemValue()))
+                    .map(d -> Integer.parseInt(d.getConfigItemValue())).reduce(0, Integer::sum);
+            rtn.setVehicleCount(String.valueOf(vehicleCount));
+            SectionScopeDto serviceScope = rtn.getServiceScope();
+            String mileage = serviceScope.getMileage();
+            if(StrUtil.isNotEmpty(mileage))
+            {
+                String k = mileage.replaceAll("K", "").replaceAll("\\+", ".");
+                serviceScope.setMileage(k);
+            }
+            List<SectionDto> temp = serviceScope.getSectionScope();
+            List<SectionDto> collect = temp.stream().filter(i -> StrUtil.isNotEmpty(i.getRoadName())).collect(Collectors.toList());
+            serviceScope.setSectionScope(collect);
+        }
+        return JsonResult.ok(rtn);
+    }
+
 
     /**
      * 救援实时统计数据
@@ -353,6 +437,11 @@ public class DispatchController {
         return JsonResult.ok(rtn);
     }
 
+    /**
+     * 救援工单详情
+     * @param rescueNo
+     * @return
+     */
     @ApiOperation("救援工单详情")
     @GetMapping("/getAccAndRescueCarDetail/{rescueNo}")
     public JsonResult<AccidentEventWithVehicleDetailDto> getRescueCarDetail(@ApiParam(name = "rescueNo", value = "救援工单号")@PathVariable String rescueNo)
@@ -365,11 +454,58 @@ public class DispatchController {
                 rtn = rescue.toJavaObject(AccidentEventWithVehicleDetailDto.class);
                 if(null != rtn)
                 {
+                    String typename = rtn.getTypename();
+                    if ("事故".equals(typename)) {
+                        rtn.setTypeCode("1");
+                    } else if ("故障".equals(typename)) {
+                        rtn.setTypeCode("2");
+                    }
                     disPatchService.handleDetails(rtn);
                 }
             }
+            return JsonResult.ok(rtn);
+        }else
+        {
+            return JsonResult.error("救援工单缓存已失效！");
         }
-        return JsonResult.ok(rtn);
+    }
+
+    /**
+     * 天气实况
+     * @return
+     */
+    @ApiOperation("天气实况")
+    @GetMapping("/getWeatherInfo")
+    public JsonResult<List<WeatherInfoDto>> getWeatherInfo()
+    {
+        List<JSONObject> o = (List<JSONObject>)redisUtil.get(ElectromechanicalConstant.CACHE_DISTRICTS_WEATHER);
+        List<WeatherInfoDto> list = new ArrayList<>();
+        List<String> collect = Arrays.stream(weatherFilter.split(",")).collect(Collectors.toList());
+        for (JSONObject jsonObject : o) {
+            WeatherInfoDto temp = jsonObject.toJavaObject(WeatherInfoDto.class);
+            if(!collect.contains(temp.getWeather()))
+            {
+                list.add(temp);
+            }
+        }
+        return JsonResult.ok(list);
+    }
+
+    /**
+     * 频发路段
+     * @return
+     */
+    @ApiOperation("频发路段")
+    @GetMapping("/getFrequentIncident")
+    public JsonResult<List<SectionIndDto>> getFrequentIncident()
+    {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
+        FreqIncidCache cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCache(FreqIncidCache.class), "_" + orgCode);
+        List<SectionIndDto> list = cacheWithSuffix.getList();
+        return JsonResult.ok(list);
     }
 
 }

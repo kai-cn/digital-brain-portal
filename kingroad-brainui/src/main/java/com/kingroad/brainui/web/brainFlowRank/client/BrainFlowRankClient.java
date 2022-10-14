@@ -127,7 +127,7 @@ public interface BrainFlowRankClient {
 	 * @return
 	 */
 	@Headers({ "Connection:close"})
-	@Post("${brainFlowRankUrl}/service/getServiceList")
+	@Post("${brainFlowRankServiceUrl}/service/getServiceList")
 	public JSONObject getServiceList(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 
 	/**

@@ -1,30 +1,7 @@
 package com.kingroad.brainui.web.option.controller;
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Map.Entry;
-
-import javax.servlet.http.HttpServletRequest;
-
-import java.util.Set;
-
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.enums.OptionEnum;
@@ -33,16 +10,22 @@ import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.utils.IpUtil;
 import com.kingroad.brainui.utils.ReflectBeanUtil;
 import com.kingroad.brainui.web.crosscache.dto.LngLatDto;
-import com.kingroad.brainui.web.option.dto.HitchTeamInfoDto;
-import com.kingroad.brainui.web.option.dto.OptionDataDto;
-import com.kingroad.brainui.web.option.dto.OptionDetailDto;
-import com.kingroad.brainui.web.option.dto.OptionDetailInfoDto;
-import com.kingroad.brainui.web.option.dto.OptionQueryDto;
-import com.kingroad.brainui.web.option.dto.OptionStaticResultDto;
-import com.kingroad.brainui.web.option.dto.OptionTypeQueryDto;
-import com.kingroad.brainui.web.option.dto.OrderQueryDto;
+import com.kingroad.brainui.web.option.dto.*;
 import com.kingroad.brainui.web.video.dto.CameraResultDto;
 import com.kingroad.brainui.web.video.service.ICameraQueryService;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.servlet.http.HttpServletRequest;
+import java.math.BigDecimal;
+import java.util.*;
+import java.util.Map.Entry;
 @Api(tags = "选项栏数据信息")
 @RestController
 @RequestMapping("option")
@@ -81,7 +64,8 @@ public class OptionController {
 		/** 获取排障作业数量缓存信息 */
 		int hitchCount = cache.getCountForHashCache(ElectromechanicalConstant.CACHE_OTHERS_HITCH);
 		/** 获取收费站拥堵缓存信息 */
-		int rampCount = cache.getCountForHashCache(ElectromechanicalConstant.CACHE_TOLL_YD_BD);
+//		int rampCount = cache.getCountForHashCache(ElectromechanicalConstant.CACHE_TOLL_YD_BD);
+		int rampCount = cache.getCountForHashCache(ElectromechanicalConstant.CACHE_TOLL_CONGESTION);
 		OptionStaticResultDto result = new OptionStaticResultDto();
 		result.setCloseLaneCount(closeLaneCount);
 		result.setCloseTollCount(closeTollCount);
@@ -361,7 +345,8 @@ public class OptionController {
 				total = cache.getCountForHashCache(ElectromechanicalConstant.TOLL_HASH_CACHE_KEY);
 
 				/** 获取收费站拥堵缓存信息 */
-				int rampCount = cache.getCountForHashCache(ElectromechanicalConstant.CACHE_TOLL_YD_BD);
+//				int rampCount = cache.getCountForHashCache(ElectromechanicalConstant.CACHE_TOLL_YD_BD);
+				int rampCount = cache.getCountForHashCache(ElectromechanicalConstant.CACHE_TOLL_CONGESTION);
 				num = rampCount;
 				break;
 			case "3"://车道管控

@@ -23,8 +23,8 @@ public class CarTypeDto {
     private String statisticsTypeName;
 
     @ApiModelProperty("统计数量")
-    @RedisCacheField("countNum")
-    private String countNum;
+    @RedisCacheField("theNum")
+    private String theNum;
 
     @ApiModelProperty("占比")
     @RedisCacheField("percentage")

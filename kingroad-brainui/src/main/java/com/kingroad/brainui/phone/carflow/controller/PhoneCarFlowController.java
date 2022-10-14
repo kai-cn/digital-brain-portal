@@ -1,5 +1,21 @@
 package com.kingroad.brainui.phone.carflow.controller;
 
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.exception.BusinessException;
+import com.kingroad.brainui.phone.carflow.dto.*;
+import com.kingroad.brainui.resultutils.JsonResult;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
@@ -11,56 +27,40 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import com.alibaba.fastjson.JSONArray;
-import com.alibaba.fastjson.JSONObject;
-
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import com.kingroad.brainui.commons.CacheUtil;
-import com.kingroad.brainui.constant.ElectromechanicalConstant;
-import com.kingroad.brainui.exception.BusinessException;
-import com.kingroad.brainui.phone.carflow.dto.*;
-import com.kingroad.brainui.resultutils.JsonResult;
 @Api(tags = "移动端车流量")
 @RestController
 @RequestMapping("phone/carflow")
+@Slf4j
 public class PhoneCarFlowController {
 
 	@Autowired
 	private CacheUtil cache;
-	
+
 	enum CarFLowEnum{
 		MONTH_DAY, MONTH, DAY,;
 	}
-	
+
 	enum DateFormat{
-		
+
 		BEFORE, AFTER;
 	}
-	
+
 	enum CarDayTypeEnum{
 		DAY, MONTH, HOLDAY;
 	}
-	
+
 	enum CarDayFlowLineEnum{
 		DAY, WEEK, MONTH, YEAR,;
 	}
-	
+
 	enum CarFlowLineEnum{
 		DAY, MONTH, YEAR, NATIONAL, MIDAUTUMN, DRAGON, MAYDAY, MEMORIAL, CHINESENEWYEAR, NEWYEAR,;
 	}
-	
+
 	enum FlowTypeEnum{
 		NOW, LAST,;
 	}
-	
+
 	@GetMapping("totalCarFlow")
 	@ApiOperation("详情_日 / 月 总通行车流")
 	public JsonResult<PhoneTotalCarFlowDto> getTotalCarFlow(){
@@ -72,7 +72,7 @@ public class PhoneCarFlowController {
 		result.setMonthFlow(getCarTotalFlow(monthFlowJson, startFlow, CarFLowEnum.MONTH));
 		return JsonResult.ok(result);
 	}
-	
+
 	@GetMapping("carDayFlow")
 	@ApiOperation("详情_单日 /月日/节日车流")
 	public JsonResult<PhoneCarDayFlowDto> getCarDayFlow(){
@@ -86,7 +86,7 @@ public class PhoneCarFlowController {
 		result.setHolDayFlow(InstallHolDay(holDayJson, startFlow));
 		return JsonResult.ok(result);
 	}
-	
+
 	@GetMapping("carDayFlowLine")
 	@ApiOperation("详情_出入口车流量时间折线图")
 	public JsonResult<PhoneCarDayFlowLinePhotoDto> getCarDayFlowLine(){
@@ -101,7 +101,7 @@ public class PhoneCarFlowController {
 		result.setWeekOutflow(getFlows(vehicleJson.getJSONObject("weekOut"), time, nowIndex, CarDayFlowLineEnum.WEEK));
 		return JsonResult.ok(result);
 	}
-	
+
 	@GetMapping("carFlowTrendLine")
 	@ApiOperation("详情_车流量趋势折线图")
 	public JsonResult<PhoneCarFlowTrendLineDto> carFlowTrend(){
@@ -198,7 +198,7 @@ public class PhoneCarFlowController {
 					.mapToObj(index -> arr.getJSONObject(index).getBigDecimal(flag ? "total" : "lastTotal"));
 		}).collect(Collectors.toList());
 	}
-	
+
 	private List<String> getFlowHolDate(JSONObject venhicleFlowJson, Predicate<String> predicate, SimpleDateFormat before, SimpleDateFormat after) {
 		if(venhicleFlowJson == null) return Collections.emptyList();
 		return venhicleFlowJson.keySet().stream().filter(predicate).flatMap(key -> {
@@ -315,7 +315,7 @@ public class PhoneCarFlowController {
 			return dto;
 		}).sorted((e1, e2) -> e2.getSort() - e1.getSort()).collect(Collectors.toList());
 	}
-	
+
 	private <T> BigDecimal getSum(Collection<T> collection, Function<T, BigDecimal> function, Predicate<T> predicate) {
 		if(collection.isEmpty()) return new BigDecimal(0);
 		return collection.stream().filter(predicate).map(function).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -363,7 +363,7 @@ public class PhoneCarFlowController {
 				averageOut = json.getBigDecimal("out");
 				averageTotal = json.getBigDecimal("total");
 				growth = json.getBigDecimal("growth");
-				
+
 				try {
 					growthRate = json.getBigDecimal("growthRate");
 				}catch(Exception ex) {
@@ -379,7 +379,7 @@ public class PhoneCarFlowController {
 			dto.setGrowthRate(growthRate == null ? startFlow : growthRate);
 			return dto;
 		}).collect(Collectors.toList());
-		
+
 	}
 
 	/**
@@ -413,9 +413,9 @@ public class PhoneCarFlowController {
 			dto.setFlow(flow == null ? startFlow : flow);
 			return dto;
 		}).collect(Collectors.toList());
-		
+
 	}
-	
+
 	private SimpleDateFormat getFormatByFlowEnum(CarFLowEnum flowEnum, DateFormat formatEnum) {
 		switch (flowEnum) {
 		case DAY:

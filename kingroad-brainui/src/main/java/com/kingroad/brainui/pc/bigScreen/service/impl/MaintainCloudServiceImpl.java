@@ -1,0 +1,263 @@
+package com.kingroad.brainui.pc.bigScreen.service.impl;
+
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.StrUtil;
+import com.kingroad.brainui.pc.bigScreen.service.IMaintainCloudService;
+import com.kingroad.brainui.pc.cacheEntity.basics.*;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.MaintainSiteDetailDto;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.MaintainSiteTypeDto;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.MaintenanceTypeDetail;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.TypeDto;
+import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
+
+/**
+ * MaintainServiceImpl
+ * service实现类
+ *
+ * @author lew
+ * @date 2022-06-27 11:16
+ */
+@Slf4j
+@Service
+public class MaintainCloudServiceImpl implements IMaintainCloudService {
+
+    @Override
+    public MileageDto getMileageCache(String orgCode) {
+        MileageDto rtn = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCache(MileageDto.class), "_" + orgCode);
+        return rtn;
+    }
+
+    @Override
+    public BridgeCache getBridgeCache(List<String> sectionCodeList) {
+        BridgeCache rtn = null;
+        if(CollectionUtil.isNotEmpty(sectionCodeList))
+        {
+            List<BridgeCache> collect = sectionCodeList.stream()
+                    .map(s -> RedisCacheConvertUtils.getCacheByKey(s, BridgeCache.class))
+                    // 过滤未取到的缓存
+                    .filter(d -> (null != d.getTotalNums()) && (null != d.getCompLastYear()) && (null !=d.getBridgeType()))
+                    .collect(Collectors.toList());
+            rtn = sumBridge(collect);
+        }
+
+        return rtn;
+    }
+
+    @Override
+    public TunnelInfoCache getTunnelCache(List<String> sectionCodeList) {
+        TunnelInfoCache rtn = null;
+        if(CollectionUtil.isNotEmpty(sectionCodeList))
+        {
+            List<TunnelInfoCache> collect = sectionCodeList.stream()
+                    .map(s -> RedisCacheConvertUtils.getCacheByKey(s, TunnelInfoCache.class))
+                    // 过滤未取到的缓存
+                    .filter(d -> (null != d.getTotalNums()) && (null != d.getCompLastYear()) && (null !=d.getTunnelType()))
+                    .collect(Collectors.toList());
+            rtn = sumTunnelInfo(collect);
+        }
+        return rtn;
+    }
+
+    @Override
+    public List<OrderStatisticsCache> getOrderStatistics(String orgCode, String dateType) {
+
+        String dt = "statisticsBy" + dateType;
+        List<OrderStatisticsCache> caches = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCacheListByKey(dt, OrderStatisticsCache.class), "_" + orgCode);
+        return caches;
+    }
+
+    @Override
+    public MaintainConstructionCache getConstructCache(List<String> sectionCodeList) {
+        MaintainConstructionCache result = new MaintainConstructionCache();
+
+        List<MaintainConstructionCache> list = new ArrayList<>();
+        Map<String, MaintainConstructionCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(MaintainConstructionCache.class);
+        sectionCodeList.forEach(sectionCode -> {
+            cacheToMap.forEach((k,v) -> {
+                if(k.equals(sectionCode)){
+                    MaintainConstructionCache dto = cacheToMap.get(k);
+                    list.add(dto);
+                }
+            });
+        });
+
+        if(CollectionUtil.isNotEmpty(list)){
+            Integer totalNums = list.stream().map(MaintainConstructionCache::getTotalNums).reduce(0, Integer::sum);
+
+            List<MaintenanceTypeDetail> typeList = new ArrayList<>();
+            list.forEach(e -> {
+                List<MaintenanceTypeDetail> maintenanceType = e.getMaintenanceType();
+                typeList.addAll(maintenanceType);
+            });
+            Map<String, List<MaintenanceTypeDetail>> collectMap = typeList.stream().collect(Collectors.groupingBy(MaintenanceTypeDetail::getTypeName));
+
+            List<MaintenanceTypeDetail> mtdList = new ArrayList<>();
+            collectMap.forEach((k,v) -> {
+                MaintenanceTypeDetail mtd = new MaintenanceTypeDetail();
+                mtd.setTypeName(k);
+                Integer reduce = v.stream().map(MaintenanceTypeDetail::getNums).reduce(0, Integer::sum);
+                mtd.setNums(reduce);
+                mtdList.add(mtd);
+            });
+
+            result.setTotalNums(totalNums);
+            result.setMaintenanceType(mtdList);
+        }
+
+        return result;
+    }
+
+    @Override
+    public MaintainCache getMaintainCache(String orgCode) {
+
+        MaintainCache cache = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCache(MaintainCache.class), "_" + orgCode);
+
+        if(null != cache)
+        {
+            List<MaintainSiteTypeDto> failureDetail = cache.getFailureDetail();
+
+            Map<String, List<MaintainSiteTypeDto>> typeMap = failureDetail.stream().collect(Collectors.groupingBy(MaintainSiteTypeDto::getTypeCode));
+
+            List<MaintainSiteDetailDto> collect = typeMap.keySet().stream().sorted().map(m -> {
+                List<MaintainSiteTypeDto> list = typeMap.get(m);
+                // 用于处理相同数量排名相同
+                AtomicInteger i = new AtomicInteger(1);
+                AtomicInteger lastRank = new AtomicInteger(1);
+                AtomicInteger lastNums = new AtomicInteger(-1);
+                list = list.stream()
+                        .sorted(Comparator.comparing(l -> Integer.parseInt(l.getFailures()), Comparator.reverseOrder()))
+                        .peek(l -> {
+                            String failures = l.getFailures();
+                            int temp = 0;
+                            if(StrUtil.isNotEmpty(failures))
+                            {
+                                temp = Integer.parseInt(failures);
+                            }
+
+                            if(lastNums.get() == -1)
+                            {
+                                lastNums.set(temp);
+                            }
+                            if(lastNums.get() == temp)
+                            {
+                                l.setRank(lastRank.get());
+                            }
+                            else
+                            {
+                                l.setRank(i.get());
+                                lastRank.set(i.get());
+                                lastNums.set(temp);
+                            }
+                            i.incrementAndGet();
+                        })
+                        .collect(Collectors.toList());
+                MaintainSiteTypeDto dto = list.get(0);
+                MaintainSiteDetailDto r = new MaintainSiteDetailDto();
+                r.setTypeCode(m);
+                r.setTypeName(dto.getTypeName());
+                r.setDetailList(list);
+                return r;
+            }).collect(Collectors.toList());
+            cache.setTypeList(collect);
+            cache.setFailureDetail(null);
+        }
+        return cache;
+    }
+
+    /**
+     * 汇总路段数据
+     *
+     * @param caches 缓存实体集合
+     * @return 缓存实体
+     */
+    private BridgeCache sumBridge(List<BridgeCache> caches)
+    {
+        BridgeCache rtn = new BridgeCache();
+        long sumCompLastYear = 0L;
+        long sumTotalNums = 0L;
+        Map<String, String> total = new HashMap<>();
+        for (BridgeCache cach : caches) {
+            long compLastYear = cach.getCompLastYear();
+            long totalNums = Long.parseLong(cach.getTotalNums());
+            List<TypeDto> bridgeType = cach.getBridgeType();
+            Map<String, String> collect = bridgeType.stream().collect(Collectors.toMap(TypeDto::getTypeName, TypeDto::getNums));
+
+            sumCompLastYear += compLastYear;
+            sumTotalNums += totalNums;
+            sumMap(total, collect);
+        }
+        List<TypeDto> collect = total.entrySet().stream().map(e -> {
+            TypeDto typeDto = new TypeDto();
+            typeDto.setTypeName(e.getKey());
+            typeDto.setNums(e.getValue());
+            return typeDto;
+        }).collect(Collectors.toList());
+        rtn.setBridgeType(collect);
+        rtn.setCompLastYear(sumCompLastYear);
+        rtn.setTotalNums(sumTotalNums + "");
+        return rtn;
+    }
+
+    /**
+     * 汇总路段数据
+     *
+     * @param caches 缓存实体集合
+     * @return 缓存实体
+     */
+    private TunnelInfoCache sumTunnelInfo(List<TunnelInfoCache> caches)
+    {
+        TunnelInfoCache rtn = new TunnelInfoCache();
+        long sumCompLastYear = 0L;
+        long sumTotalNums = 0L;
+        Map<String, String> total = new HashMap<>();
+        for (TunnelInfoCache cach : caches) {
+            long compLastYear = cach.getCompLastYear();
+            long totalNums = Long.parseLong(cach.getTotalNums());
+            List<TypeDto> bridgeType = cach.getTunnelType();
+            Map<String, String> collect = bridgeType.stream().collect(Collectors.toMap(TypeDto::getTypeName, TypeDto::getNums));
+
+            sumCompLastYear += compLastYear;
+            sumTotalNums += totalNums;
+            sumMap(total, collect);
+        }
+        List<TypeDto> collect = total.entrySet().stream().map(e -> {
+            TypeDto typeDto = new TypeDto();
+            typeDto.setTypeName(e.getKey());
+            typeDto.setNums(e.getValue());
+            return typeDto;
+        }).collect(Collectors.toList());
+        rtn.setTunnelType(collect);
+        rtn.setCompLastYear(sumCompLastYear);
+        rtn.setTotalNums(sumTotalNums + "");
+        return rtn;
+    }
+
+    /**
+     * 计算分类汇总
+     * @param totalMap 合计map
+     * @param singleMap 单路段map
+     */
+    private void sumMap(Map<String, String> totalMap, Map<String, String> singleMap)
+    {
+        for (Map.Entry<String, String> entry : singleMap.entrySet()) {
+            String key = entry.getKey();
+            long val = Long.parseLong(entry.getValue());
+
+            if(totalMap.containsKey(key))
+            {
+                long ori = Long.parseLong(totalMap.get(key));
+                val += ori;
+            }
+            totalMap.put(key, String.valueOf(val));
+        }
+    }
+}

@@ -2,17 +2,17 @@ spring:
   datasource:
     type: com.alibaba.druid.pool.DruidDataSource
     driverClassName: com.mysql.cj.jdbc.Driver
-    #    url: jdbc:mysql://localhost:3306/digital-brain-portal?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
-    #    username: root
-    #    password: root
+#    url: jdbc:mysql://localhost:3306/digital-brain-portal?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
+#    username: root
+#    password: root
     #测试库
     url: jdbc:mysql://172.30.4.58:3306/digital-brain-portal?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
     username: root
     password: admin_2021Az
     #正式库
-    #    url: jdbc:mysql://36.200.1.150:3306/digital-brain-portal?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
-    #    username: dbportal
-    #    password: dbportal@2021#!$
+#    url: jdbc:mysql://36.200.1.150:3306/digital-brain-portal?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
+#    username: dbportal
+#    password: dbportal@2021#!$
     initialSize: 1
     minIdle: 3
     maxActive: 20
@@ -41,10 +41,10 @@ spring:
     hostName: 172.30.4.54
     port: 6379
     password: admin@2021pwd
-    #    host: 36.200.20.18
-    #    hostName: 36.200.20.18
-    #    port: 6379
-    #    password: lwxxh@2021pwd
+#    host: 36.200.20.18
+#    hostName: 36.200.20.18
+#    port: 6379
+#    password: lwxxh@2021pwd
     timeout: 5000
     jedis:
       pool:
@@ -58,10 +58,10 @@ spring:
     hostName: 172.30.4.54
     port: 6379
     password: admin@2021pwd
-    #    host: 36.200.20.18
-    #    hostName: 36.200.20.18
-    #    port: 6379
-    #    password: lwxxh@2021pwd
+#    host: 36.200.20.18
+#    hostName: 36.200.20.18
+#    port: 6379
+#    password: lwxxh@2021pwd
     timeout: 5000
     jedis:
       pool:
@@ -87,21 +87,24 @@ toll:
     videoUser: admin
     videoPassword: 123qwe!@
     videoLoginUrl: www.baidu.com
-    host: 36.200.0.2
+    host: 172.30.4.201:7030
     appKey: 28626112
     secret: 1szWEVuHKDxcm1AGBlzu
-    scheme: https://
+    scheme: http://
 
 forest:
   variables:
-    rescueUrl: http://36.200.1.153:7890/JXRescueApi/index.php/Server
-    cameraUrl: http://36.107.100.107:8012
+    rescueUrl: http://172.30.4.201:7032/JXRescueApi/index.php/Server
+    cameraUrl: http://172.30.4.201:8999
+    trafficFlowUrl: http://172.30.4.52:8070
     crossMonitorUrl: http://36.200.1.151:7777
     txmapUrl: http://36.200.1.153:7890/ws/direction/v1/driving/
     apploginUrl: http://36.200.1.148:8030/sso
     hendaUrl: https://yhxt.jxgsgl.com:7031/8809/geoserver-pg/rest
     brainFlowRankUrl: http://36.200.1.148:8999/brainFlowRank
+    brainFlowRankServiceUrl: http://36.200.20.12:8072/brainFlowRank
     locationPlatformUrl: http://36.200.0.115:8030
+    tunnelUrl: http://172.30.101.64:8070
 
 tunnel:
   flag: false
@@ -114,6 +117,7 @@ sso:
   mobile-url: http://106.225.147.187:7890/index.html
   mobile-error-url: http://106.225.147.187:7890/604.html
   app-login-client: 08d69c87-94fb-2579-c79a-522454000181
+  redirect-url: http://172.30.4.55:9090
 
 app:
   ios:
@@ -132,3 +136,18 @@ kingroad:
     img:
       size: 20
       type: jpg,jpeg,gif,png,bmp
+
+rescue:
+  cms:
+    url: http://cms.dasikj.com:88
+    videoUrl: http://cms.dasikj.com:6604
+    account: xsgk
+    password: 'Jlkj@2022'
+  aMap:
+    url: https://restapi.amap.com
+    key: 5b803b7347d910d62dd4e4e6bca71260
+  weatherFilter: '晴,少云,晴间多云,多云,阴,有风,平静,微风,和风,清风'
+
+
+maintain:
+  tunnelPopUrl: http://172.30.4.201/intelligentPlatform/ip/organ/getUrlByTunnelCode.action

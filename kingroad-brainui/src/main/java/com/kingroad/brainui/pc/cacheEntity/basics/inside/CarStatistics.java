@@ -25,7 +25,16 @@ public class CarStatistics {
     @RedisCacheField("proportion")
     private String proportion;
 
-    @ApiModelProperty("车辆类型")
+    @ApiModelProperty("车辆类型: 114001 拖车" +
+            "114010 吊车" +
+            "114020 平板" +
+            "114030 随车吊" +
+            "114035 皮卡" +
+            "114040 转运车" +
+            "114050 抢修车" +
+            "114060 维护车" +
+            "114070 指挥车" +
+            "114080 办公用车")
     @RedisCacheField("carType")
     private String carType;
 

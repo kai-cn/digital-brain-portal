@@ -23,7 +23,7 @@ public class RescueEventsDto {
     private String rescueTypeName;
 
     @ApiModelProperty("统计数量")
-    @RedisCacheField("countNum")
-    private String countNum;
+    @RedisCacheField("theNum")
+    private String theNum;
 
 }

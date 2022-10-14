@@ -1,22 +1,26 @@
 package com.kingroad.brainui.commons;
 
-import java.util.List;
-import java.util.Map;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.stereotype.Component;
-import org.springframework.util.ObjectUtils;
-
+import cn.hutool.core.bean.BeanUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.utils.JSONArrayImpl;
 import com.kingroad.brainui.utils.JSONObjectImpl;
-
-import cn.hutool.core.bean.BeanUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
+import org.springframework.data.redis.core.ConvertingCursor;
+import org.springframework.data.redis.core.Cursor;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.ScanOptions;
+import org.springframework.data.redis.serializer.RedisSerializer;
+import org.springframework.stereotype.Component;
+import org.springframework.util.ObjectUtils;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Component
@@ -66,8 +70,15 @@ public class CacheUtil {
 		return null;
 	}
 
+	/**
+	 * 获取值为list的缓存
+	 *
+	 * @param cacheKey key
+	 * @return list
+	 */
 	public JSONArray getJsonByListCache(String cacheKey) {
-		Object result = redisTemplate.opsForList().leftPop(cacheKey);
+		// 取出所有值 0开始，-1结束
+		Object result = redisTemplate.opsForList().range(cacheKey, 0, -1);
 		if (ObjectUtils.isEmpty(result)) {
 			return null;
 		}
@@ -80,6 +91,90 @@ public class CacheUtil {
 			return new JSONArrayImpl((JSONArray) result);
 		}
 		return null;
+	}
+
+	/**
+	 * 统计相似key值个数
+	 * redis通配符：
+	 * 1、*: 通配任意多个字符
+	 * 2、?: 通配单个字符
+	 * 3、[]: 通配括号内的某1个字符
+	 * @param key 通配key
+	 * @return 缓存个数
+	 */
+	public Long getSize(String key)
+	{
+		Cursor cursor = null;
+		Long l = 0L;
+		try {
+			ScanOptions options = ScanOptions.scanOptions().count(10000).match(key).build();
+			RedisSerializer<String> redisSerializer = (RedisSerializer<String>) redisTemplate.getKeySerializer();
+			cursor = (Cursor) redisTemplate.executeWithStickyConnection(redisConnection -> new ConvertingCursor<>(redisConnection.scan(options), redisSerializer::deserialize));
+			if(null != cursor)
+			{
+				while (cursor.hasNext())
+				{
+					cursor.next();
+					l++;
+				}
+			}
+		}catch (Exception e)
+		{
+			log.error("e", e);
+		}finally {
+			if(null != cursor)
+			{
+				try {
+					cursor.close();
+				} catch (IOException e) {
+					throw new RuntimeException(e);
+				}
+			}
+		}
+
+		return l;
+	}
+
+	/**
+	 * 获取相似key值列表
+	 * redis通配符：
+	 * 1、*: 通配任意多个字符
+	 * 2、?: 通配单个字符
+	 * 3、[]: 通配括号内的某1个字符
+	 * @param key 通配key
+	 * @return 所有匹配的键
+	 */
+	public List<String> getKeys(String key)
+	{
+		List<String> list = new ArrayList<>();
+		Cursor cursor = null;
+		try {
+			ScanOptions options = ScanOptions.scanOptions().count(10000).match(key).build();
+			RedisSerializer<String> redisSerializer = (RedisSerializer<String>) redisTemplate.getKeySerializer();
+			cursor = (Cursor) redisTemplate.executeWithStickyConnection(redisConnection -> new ConvertingCursor<>(redisConnection.scan(options), redisSerializer::deserialize));
+			if(null != cursor)
+			{
+				while (cursor.hasNext())
+				{
+					String s = cursor.next().toString();
+					list.add(s);
+				}
+			}
+		}catch (Exception e)
+		{
+			log.error("e", e);
+		}finally {
+			if(null != cursor)
+			{
+				try {
+					cursor.close();
+				} catch (IOException e) {
+					throw new RuntimeException(e);
+				}
+			}
+		}
+
+		return list;
 	}
 
 	private String getCacheObjName(Object obj) {
