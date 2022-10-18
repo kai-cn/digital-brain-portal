@@ -480,12 +480,13 @@ public class DispatchController {
     {
         List<JSONObject> o = (List<JSONObject>)redisUtil.get(ElectromechanicalConstant.CACHE_DISTRICTS_WEATHER);
         List<WeatherInfoDto> list = new ArrayList<>();
-        List<String> collect = Arrays.stream(weatherFilter.split(",")).collect(Collectors.toList());
-        for (JSONObject jsonObject : o) {
-            WeatherInfoDto temp = jsonObject.toJavaObject(WeatherInfoDto.class);
-            if(!collect.contains(temp.getWeather()))
-            {
-                list.add(temp);
+        if(null != o) {
+            List<String> collect = Arrays.stream(weatherFilter.split(",")).collect(Collectors.toList());
+            for (JSONObject jsonObject : o) {
+                WeatherInfoDto temp = jsonObject.toJavaObject(WeatherInfoDto.class);
+                if (!collect.contains(temp.getWeather())) {
+                    list.add(temp);
+                }
             }
         }
         return JsonResult.ok(list);
