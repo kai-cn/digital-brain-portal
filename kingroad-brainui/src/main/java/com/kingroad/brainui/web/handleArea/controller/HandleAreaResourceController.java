@@ -29,9 +29,10 @@ public class HandleAreaResourceController {
 
 	@Autowired
 	private ICameraService cameraService;
-	
+
+	@Deprecated
 	@GetMapping("resourceList")
-	@ApiOperation("列表_区域资源列表")
+	@ApiOperation("列表_区域资源列表（已废弃）")
 	public JsonResult<JSONArray> getResourceList(@Validated ResourceQueryDto dto){
 		TreeMap<String, String> header = getSignHeader();
 		TreeMap<String, Object> param = new TreeMap<>();

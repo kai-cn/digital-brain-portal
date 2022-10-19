@@ -75,8 +75,9 @@ public class CrossCacheController {
 	 * @param dto 类型{1:门架, 2:收费站, 3:服务区}
 	 * @return 卡口基础数据
 	 */
+	@Deprecated
 	@GetMapping("crossNameListByCrossFlag")
-	@ApiOperation("列表_卡口数据信息")
+	@ApiOperation("列表_卡口数据信息（已废弃）")
 	public JsonResult<List<CrossBaseResultDto>> getCrossNameListByCrossFlag(@Validated CrossTypeQueryDto dto) {
 		JSONObject json;
 		String type = dto.getType();
@@ -210,8 +211,9 @@ public class CrossCacheController {
 	 * @param queryDto 车牌号
 	 * @return 卡口详情数据结果集
 	 */
+	@Deprecated
 	@GetMapping("getCarData")
-	@ApiOperation("列表_车牌号对应的行驶车辆位置信息集")
+	@ApiOperation("列表_车牌号对应的行驶车辆位置信息集（已废弃）")
 	public JsonResult<List<CrossCarDataResultDto>> getCrossDataByCARHashCache(
 			@Validated CrossCarBaseQueryDto queryDto) {
 		String code = queryDto.getCode();
@@ -236,8 +238,9 @@ public class CrossCacheController {
 		return JsonResult.ok(result);
 	}
 
+	@Deprecated
 	@GetMapping("getLineInfo")
-	@ApiOperation("详情_车量行驶轨迹")
+	@ApiOperation("详情_车量行驶轨迹（已废弃）")
 	public JsonResult<CrossCarDataResultDto> getLineInfo(@Validated CrossCarQueryDto dto) {
 		String code = dto.getCode();
 		String colorCode = dto.getColorCode();

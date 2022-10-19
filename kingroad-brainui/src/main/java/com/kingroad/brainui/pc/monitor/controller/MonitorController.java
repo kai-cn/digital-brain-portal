@@ -24,8 +24,9 @@ public class MonitorController {
     @Autowired
     private MonitorService service;
 
+    @Deprecated
     @GetMapping("")
-    @ApiOperation("获取监控在线率")
+    @ApiOperation("获取监控在线率（已废弃）")
     public JsonResult<MonitorOnlineDto> getMonitorOnlineStatistic(){
         return JsonResult.ok(this.service.getMonitorOnlineStatistic());
     }

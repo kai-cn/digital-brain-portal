@@ -69,8 +69,9 @@ public class SectionController {
     @Value("${section.fees.three}")
     Integer feesThree;
 
+    @Deprecated
     @GetMapping("/infoList")
-    @ApiOperation("路段_当日流量（画点数据未定）")
+    @ApiOperation("路段_当日流量（画点数据未定）（已废弃）")
     public JsonResult<SectionResultDto> infoList(@Validated SectionTypeDto dto) {
         SectionResultDto result;
         String type = dto.getType();

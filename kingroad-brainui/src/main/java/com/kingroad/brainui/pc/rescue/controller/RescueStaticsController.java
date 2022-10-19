@@ -27,8 +27,9 @@ public class RescueStaticsController {
     @Autowired
     private RescueStaticsService service;
 
+    @Deprecated
     @GetMapping("statics")
-    @ApiOperation("故救援统计")
+    @ApiOperation("故救援统计（已废弃）")
     public JsonResult<RescueStaticsDto> getRescueStatics(){
         return JsonResult.ok(this.service.getRescueStatics());
     }

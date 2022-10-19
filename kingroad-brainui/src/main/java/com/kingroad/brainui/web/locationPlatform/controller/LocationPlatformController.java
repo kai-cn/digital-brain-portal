@@ -45,8 +45,9 @@ public class LocationPlatformController {
     final int SUCCESSCODE = 200;
     final int ERRORCODE = 505;
 
+    @Deprecated
     @GetMapping("/getEquipmentVideo")
-    @ApiOperation("获取设备视频流")
+    @ApiOperation("获取设备视频流（已废弃）")
     public JsonResult<WsDto> getEquipmentVideo(@Validated WsDto dto) {
         try {
             JSONObject jsonRedis = cache.getJsonByHash(ElectromechanicalConstant.LOCATION_PLATFORM_EQUIPMENT);
@@ -100,8 +101,10 @@ public class LocationPlatformController {
             return JsonResult.error("视频流获取失败");
         }
     }
+
+    @Deprecated
     @GetMapping("/getHisGis")
-    @ApiOperation("获取轨迹")
+    @ApiOperation("获取轨迹（已废弃）")
     public JsonResult<List<ReturnLngLatDto>> getEquipmentVideo(@Validated HisGisDto dto) {
         TreeMap<String, Object> param = new TreeMap<>();
         TreeMap<String, String> header = getHeader();

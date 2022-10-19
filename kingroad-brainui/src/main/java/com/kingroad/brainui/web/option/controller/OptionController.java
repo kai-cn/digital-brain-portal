@@ -36,8 +36,9 @@ public class OptionController {
 	@Autowired
 	private ICameraQueryService cameraQueryService;
 
+	@Deprecated
 	@GetMapping("optionInfo")
-	@ApiOperation("详情_选项栏统计数据信息")
+	@ApiOperation("详情_选项栏统计数据信息（已废弃）")
 	public JsonResult<OptionStaticResultDto> getOptionInfo(){
 		/** 获取关闭收费站数量缓存信息 */
 		JSONObject closeTollJson = cache.getJsonByHash(ElectromechanicalConstant.TOLL_CLOSE_STATIC_HASH_CACHE_KEY);
@@ -159,9 +160,10 @@ public class OptionController {
 		return openNum == null || 0 == openNum;
 	}
 
+	@Deprecated
 	@SuppressWarnings("unchecked")
 	@GetMapping("helpOption")
-	@ApiOperation("列表_选项栏业务数据集")
+	@ApiOperation("列表_选项栏业务数据集（已废弃）")
 	public JsonResult<List<OptionDataDto>> getHelpOptionData(@Validated OptionTypeQueryDto dto){
 		JSONObject json;
 		String optionType = dto.getOptionType();
@@ -212,10 +214,10 @@ public class OptionController {
 		return JsonResult.ok(result);
 	}
 
-
+	@Deprecated
 	@SuppressWarnings("unchecked")
 	@GetMapping("helpOptionCamera")
-	@ApiOperation("列表_选项栏业务摄像头数据集")
+	@ApiOperation("列表_选项栏业务摄像头数据集（已废弃）")
 	public JsonResult<List<CameraResultDto>> getHelpOptionDataCamera(@Validated OptionTypeQueryDto dto){
 		JSONObject json;
 		String optionType = dto.getOptionType();
@@ -250,8 +252,9 @@ public class OptionController {
 		return JsonResult.ok(cameraQueryService.batch(points));
 	}
 
+	@Deprecated
 	@GetMapping("optionDetail")
-	@ApiOperation("详情_救援 / 排障详情信息")
+	@ApiOperation("详情_救援 / 排障详情信息（已废弃）")
 	public JsonResult<OptionDetailDto> getOrderDetail(@Validated OrderQueryDto dto){
 		JSONObject jo;
 		OptionDetailDto result = new OptionDetailDto();

@@ -70,8 +70,9 @@ public class WeighController {
         return JsonResult.ok(result);
     }
 
+    @Deprecated
     @GetMapping("/getBridgeTechnical")
-    @ApiOperation("桥梁近两次技术状况信息")
+    @ApiOperation("桥梁近两次技术状况信息（已废弃）")
     public JsonResult<CacheBridgeTechnical> getBridgeTechnical(){
         CacheBridgeTechnical result = iBridgeService.getBridgeTechnical();
         return JsonResult.ok(result);

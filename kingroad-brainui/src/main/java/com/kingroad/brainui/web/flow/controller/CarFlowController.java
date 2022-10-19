@@ -34,8 +34,9 @@ public class CarFlowController {
 	@Autowired
 	private CacheUtil cache;
 
+	@Deprecated
 	@GetMapping("flowInfo")
-	@ApiOperation("列表_流量排行")
+	@ApiOperation("列表_流量排行（已废弃）")
 	public JsonResult<List<FlowInfoDto>> getFlowInfo(@Validated FlowTypeQueryDto dto) {
 		JSONArray arr;
 		switch (dto.getFlowType()) {
@@ -84,8 +85,9 @@ public class CarFlowController {
 		return JsonResult.ok(result);
 	}
 
+	@Deprecated
 	@GetMapping("flowRank")
-	@ApiOperation("列表_流量排行弹框")
+	@ApiOperation("列表_流量排行弹框（已废弃）")
 	public JsonResult<FlowRankDto> getFlowRank(@Validated FlowTypeRankQueryDto dto) {
 		String flowType = dto.getFlowType();
 		FlowRankDto result = new FlowRankDto();

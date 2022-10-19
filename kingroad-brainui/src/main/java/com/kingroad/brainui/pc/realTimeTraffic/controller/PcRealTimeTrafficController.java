@@ -110,8 +110,9 @@ public class PcRealTimeTrafficController {
 		return JsonResult.ok(result);
 	}
 
+	@Deprecated
 	@GetMapping("getTrafficInfo")
-	@ApiOperation("获取事故故障详情，包含救援车")
+	@ApiOperation("获取事故故障详情，包含救援车（已废弃）")
 	public JsonResult<RescueInfoDto> getTrafficInfo(@Validated TrafficInfo dto) {
 		RescueInfoDto result = new RescueInfoDto();
 		/** 事故故障点信息 */

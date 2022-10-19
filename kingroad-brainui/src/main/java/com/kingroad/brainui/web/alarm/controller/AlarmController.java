@@ -360,9 +360,10 @@ public class AlarmController {
 		return result;
 	}
 
+	@Deprecated
 	@GetMapping("alarmDataCamera")
 	@SuppressWarnings("unchecked")
-	@ApiOperation("列表_路况预警摄像头列表信息")
+	@ApiOperation("列表_路况预警摄像头列表信息（已废弃）")
 	public JsonResult<List<CameraResultDto>> getAlarmDataListCamera() {
 		JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_GD_YD);
 		if (json == null || json.isEmpty()) {
@@ -391,8 +392,9 @@ public class AlarmController {
 		return JsonResult.ok(cameraQueryService.batch(points));
 	}
 
+	@Deprecated
 	@GetMapping("helpAlarm")
-	@ApiOperation("详情_求助救援位置详情")
+	@ApiOperation("详情_求助救援位置详情（已废弃）")
 	public JsonResult<HelpAlarmDataDto> getHelpAlarmData(@Validated HelpAlarmQueryDto dto) {
 		JSONObject json = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_HELP_INFO, dto.getCode());
 		if (json == null || json.isEmpty()) {
@@ -430,8 +432,9 @@ public class AlarmController {
 		return Stream.generate(() -> "*").limit(val.toString().length()).collect(Collectors.joining());
 	}
 
+	@Deprecated
 	@GetMapping("getCongestionInfo")
-	@ApiOperation("详情_拥堵信息详情")
+	@ApiOperation("详情_拥堵信息详情（已废弃）")
 	public JsonResult<List<CongestionInfoDto>> getCongestionInfo(@Validated CongestionQueryDto dto) {
 //		return JsonResult.flash("查询的记录不存在");
 		String code = dto.getCode();
@@ -584,8 +587,9 @@ public class AlarmController {
 		return new LngLatDto(split[0], split[1]);
 	}
 
+	@Deprecated
 	@GetMapping("getCongestionList")
-	@ApiOperation("列表_拥堵信息列表")
+	@ApiOperation("列表_拥堵信息列表（已废弃）")
 	public JsonResult<List<CongestionInfoDto>> getCongestionList() {
 
 		List<Integer> states = Arrays.asList(2, 3, 4);
@@ -594,8 +598,9 @@ public class AlarmController {
 		return JsonResult.ok(resultList);
 	}
 
+	@Deprecated
 	@GetMapping("getGdConList")
-	@ApiOperation("列表_高德交通事件列表")
+	@ApiOperation("列表_高德交通事件列表（已废弃）")
 	public JsonResult<List<ConGdInfoDto>> getGdConList() {
 		// 查询所有缓存
 		JSONObject obj = cache.getJsonByHash(ElectromechanicalConstant.CACHE_GD_CON);
@@ -693,8 +698,9 @@ public class AlarmController {
 		return resultList;
 	}
 
+	@Deprecated
 	@GetMapping("getCongestionListCamera")
-	@ApiOperation("列表_拥堵摄像头信息列表")
+	@ApiOperation("列表_拥堵摄像头信息列表（已废弃）")
 	public JsonResult<List<CameraResultDto>> getCongestionListCamera() {
 		JSONObject obj = cache.getJsonByHash(ElectromechanicalConstant.CACHE_GD_YD);
 		if (obj == null || obj.isEmpty()) {

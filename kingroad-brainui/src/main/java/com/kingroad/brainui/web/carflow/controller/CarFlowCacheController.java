@@ -136,8 +136,9 @@ public class CarFlowCacheController {
 		return decimalFormat.format(new BigDecimal(value.toString()).divide(new BigDecimal(100), 2, RoundingMode.HALF_UP));
 	}
 
+	@Deprecated
 	@GetMapping("specialCarFlow")
-	@ApiOperation("详情_重点车流量信息")
+	@ApiOperation("详情_重点车流量信息（已废弃）")
 	public JsonResult<SpecialCarFlowInfoDto> getSpecialCarFlowData(){
 		JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_SPECIAL_CAR_FLOW);
 		SpecialCarFlowInfoDto info = new SpecialCarFlowInfoDto();
@@ -156,8 +157,9 @@ public class CarFlowCacheController {
 		return JsonResult.ok(info);
 	}
 
+	@Deprecated
 	@GetMapping("carFlowTrend")
-	@ApiOperation("详情_车流量变化信息")
+	@ApiOperation("详情_车流量变化信息（已废弃）")
 	public JsonResult<CarFlowTrendDto> getCarFlowTrendData(CarFlowQueryDto dto){
 		JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_FLOW_TREND);
 		CarFlowTrendDto info = new CarFlowTrendDto();
