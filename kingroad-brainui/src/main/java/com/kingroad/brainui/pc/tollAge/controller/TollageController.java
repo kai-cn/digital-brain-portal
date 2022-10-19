@@ -405,8 +405,9 @@ public class TollageController {
         return JsonResult.ok(result);
     }
 
+    @Deprecated
     @GetMapping("queryTodayTollFlowSummary")
-    @ApiOperation("出入口总流量概览")
+    @ApiOperation("出入口总流量概览（已废弃）")
     public JsonResult<TodayTollFlowSummaryDto> queryTodayTollFlowSummary() {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();

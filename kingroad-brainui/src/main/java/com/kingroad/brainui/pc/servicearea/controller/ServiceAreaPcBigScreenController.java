@@ -25,8 +25,9 @@ public class ServiceAreaPcBigScreenController {
     @Autowired
     private ServiceAreaBigScreenService service;
 
+    @Deprecated
     @GetMapping("getBigScreenVehicle")
-    @ApiOperation("大屏_两客一危")
+    @ApiOperation("大屏_两客一危（已废弃）")
     public JsonResult<ServiceAreaPopupVehicleDto> getBigScreenVehicle(){
         return JsonResult.ok(this.service.getBigScreenVehicle());
     }

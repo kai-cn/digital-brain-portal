@@ -23,8 +23,9 @@ import java.util.Map;
 @RequestMapping("pc/lineNumber")
 public class TollLineNumberController {
 
+    @Deprecated
     @GetMapping("/getDifLineNumToll")
-    @ApiOperation("获取车道总数量对应不上的收费站")
+    @ApiOperation("获取车道总数量对应不上的收费站（已废弃）")
     public JsonResult<List<String>> getTollOftenFlushData() {
 
         Map<String, TollCache> cacheMap = RedisCacheConvertUtils.getCacheToMap(TollCache.class);

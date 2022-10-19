@@ -480,8 +480,9 @@ public class BrainFlowRankController {
 	}
 
 
+	@Deprecated
 	@GetMapping("/getRatio")
-	@ApiOperation("数据_流量占比")
+	@ApiOperation("数据_流量占比（已废弃）")
 	public JsonResult<ResultRatioDto> getRatio(@Validated QueryRatioChangeDto dto){
 		TreeMap<String, Object> param = new TreeMap<>();
 
@@ -523,8 +524,9 @@ public class BrainFlowRankController {
 	}
 
 
+	@Deprecated
 	@GetMapping("/getChange")
-	@ApiOperation("数据_变化趋势")
+	@ApiOperation("数据_变化趋势（已废弃）")
 	public JsonResult<ResultChangeDto> getChange(@Validated QueryRatioChangeDto dto){
 		TreeMap<String, Object> param = new TreeMap<>();
 

@@ -36,9 +36,10 @@ public class LaneCacheController {
 
 	@Autowired
 	private CacheUtil cache;
-	
+
+	@Deprecated
 	@GetMapping("laneDataList")
-	@ApiOperation("列表_收费站车道列表")
+	@ApiOperation("列表_收费站车道列表（已废弃）")
 	public JsonResult<List<LaneDataInfoDto>> getLaneDataListInfo(@Validated TollCodeQueryDto dto){
 		List<LaneDataInfoDto> result;
 		String tollCode = dto.getTollCode();

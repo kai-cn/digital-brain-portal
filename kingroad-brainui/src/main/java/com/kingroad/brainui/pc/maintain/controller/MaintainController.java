@@ -38,8 +38,9 @@ public class MaintainController {
     @Autowired
     private PermissionService permissionService;
 
+    @Deprecated
     @GetMapping("/safetySupervision/rescueDetail")
-    @ApiOperation("安监救援详情")
+    @ApiOperation("安监救援详情（已废弃）")
     public JsonResult<List<RescueDto>> getRescueDetail(){
         List<RescueDto> result = new ArrayList<>();
         //事故点(故障点)
@@ -98,8 +99,9 @@ public class MaintainController {
         return carList;
     }
 
+    @Deprecated
     @GetMapping("/maintain/detail")
-    @ApiOperation("养护详细信息")
+    @ApiOperation("养护详细信息（已废弃）")
     public JsonResult<List<MaintainDetailDto>> getMaintainDetail(){
         List<MaintainDetailDto> result = new ArrayList<>();
 

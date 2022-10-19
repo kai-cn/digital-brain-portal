@@ -522,8 +522,9 @@ public class BigScreenController {
         return JsonResult.ok(jt);
     }
 
+    @Deprecated
     @GetMapping("/getServiceOperate")
-    @ApiOperation("右侧服务区运营")
+    @ApiOperation("右侧服务区运营（已废弃）")
     public JsonResult<ServiceAreaRightBoardDto> getServiceOperate() {
         ServiceAreaRightBoardDto serviceAreaRightBoardDto = service.rightBoard();
         return JsonResult.ok(serviceAreaRightBoardDto);
@@ -536,8 +537,9 @@ public class BigScreenController {
         return JsonResult.ok(bigScreenVehicle);
     }
 
+    @Deprecated
     @GetMapping("/online")
-    @ApiOperation("大屏机电养护在线率")
+    @ApiOperation("大屏机电养护在线率（已废弃）")
     public JsonResult<BigScreenOnlineDto> getOnline() {
         CacheEquipmentOnline cache = RedisCacheConvertUtils.getCache(CacheEquipmentOnline.class);
         BigScreenOnlineDto result = new BigScreenOnlineDto();
@@ -560,8 +562,9 @@ public class BigScreenController {
         return JsonResult.ok(equipmentList);
     }
 
+    @Deprecated
     @GetMapping("/construct")
-    @ApiOperation("大屏建管工程")
+    @ApiOperation("大屏建管工程（已废弃）")
     public JsonResult<BigScreenConstructDto> getConstruct() {
         CacheConstructManage cache = RedisCacheConvertUtils.getCache(CacheConstructManage.class);
         BigScreenConstructDto result = new BigScreenConstructDto();
@@ -582,8 +585,9 @@ public class BigScreenController {
         return JsonResult.ok(result);
     }
 
+    @Deprecated
     @GetMapping("/leftFlowData")
-    @ApiOperation("全路网当日车流量")
+    @ApiOperation("全路网当日车流量（已废弃）")
     public JsonResult<BigScreenLeftFlowDataDto> getBigScreenLeftFlowData() {
 
         JSONObject jsonByHash = cacheUtil.getJsonByHash("CACHE_PC_SCREEN_CAR_FLOW_" + new SimpleDateFormat("yyyyMMdd").format(new Date()));
@@ -611,8 +615,9 @@ public class BigScreenController {
         return JsonResult.ok(bigScreenLeftFlowDataDto);
     }
 
+    @Deprecated
     @GetMapping("/getYd")
-    @ApiOperation("当日拥堵")
+    @ApiOperation("当日拥堵（已废弃）")
     public JsonResult<YdDto> getYd() {
         YdDto result = new YdDto();
         Double sum = 0.0;
@@ -711,8 +716,9 @@ public class BigScreenController {
         return JsonResult.ok(this.maintainService.getRepairDetailDetail(maintainId));
     }
 
+    @Deprecated
     @GetMapping("/getEquipmentOnline")
-    @ApiOperation("获取设备的在线率")
+    @ApiOperation("获取设备的在线率（已废弃）")
     public JsonResult<EquipmentOnlineDto> getEquipmentOnline(){
         return JsonResult.ok(this.maintainService.getEquipmentOnline());
     }
