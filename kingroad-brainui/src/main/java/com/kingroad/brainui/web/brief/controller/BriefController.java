@@ -179,7 +179,7 @@ public class BriefController {
         {
             return JsonResult.error("传入时间格式异常！");
         }
-        String tempDate = DateUtil.formatDate(DateUtil.offsetDay(DateUtil.date(), -1));
+        String tempDate = DateUtil.formatDate(DateUtil.date());
         if(date.equals(tempDate))
         {
             return this.carFlow();
