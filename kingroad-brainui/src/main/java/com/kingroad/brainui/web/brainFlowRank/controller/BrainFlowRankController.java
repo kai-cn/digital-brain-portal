@@ -197,7 +197,7 @@ public class BrainFlowRankController {
 			return Collections.emptyList();
 		}
 		String orgName = null;
-		if ("".equals(dto.getOrgCode()) && dto.getOrgCode()!=null){
+		if (!"".equals(dto.getOrgCode()) && dto.getOrgCode()!=null){
 			JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.MANAGE_CENTER_ORG_CACHE);
 			Set<String> strings = json.keySet();
 			for (String key:strings) {
@@ -225,7 +225,7 @@ public class BrainFlowRankController {
 					result.add(resultCacheDto);
 				}
 			}else {
-				if (orgName.equals(boundaryGantry.getJSONObject(key).getString("orgName"))){
+				if (orgName!=null && orgName.equals(boundaryGantry.getJSONObject(key).getString("orgName"))){
 					ResultCacheDto resultCacheDto = boundaryGantry.getJSONObject(key).toJavaObject(ResultCacheDto.class);
 					for (String key2:gantrykey) {
 						String gantryName = gantryCache.getJSONObject(key2).getString("gantryName");

@@ -157,7 +157,12 @@ public class BigScreenController {
     @ApiOperation("全路网车流量(日月年)")
     public JsonResult<FlowCacheDto> getCarFlowData(){
         FlowCacheDto result = new FlowCacheDto();
-        CarFlowCache cache = RedisCacheConvertUtils.getCache(CarFlowCache.class);
+
+        //获取权限
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
+        CarFlowCache cache = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CarFlowCache.class), "_" + orgCode);
 
         //获取当前时间
         Calendar instance = Calendar.getInstance();
