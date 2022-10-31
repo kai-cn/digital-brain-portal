@@ -96,8 +96,8 @@ public class BrainFlowRankController {
 				result = getTollCache(dto);
 				break;
 			case SERVICE:
-				/*result = getServiceCache(dto);*/
-				result = new ArrayList<>();
+				result = getServiceCache(dto);
+//				result = new ArrayList<>();
 				break;
 			default:
 				return JsonResult.error("参数错误");
@@ -131,10 +131,10 @@ public class BrainFlowRankController {
 		}
 		List<ResultCacheDto> result = new ArrayList<>();
 		Set<String> strings = json.keySet();
-		if (dto.getOrgCode()=="" || dto.getOrgCode()==null){
+		if ("".equals(dto.getOrgCode()) || dto.getOrgCode()==null){
 			for (String key:strings) {
 				ResultCacheDto resultCacheDto = json.getJSONObject(key).toJavaObject(ResultCacheDto.class);
-				if (resultCacheDto.getServiceCode()!=null && resultCacheDto.getServiceCode()!="" && resultCacheDto!=null){
+				if (resultCacheDto.getServiceCode()!=null && !"".equals(resultCacheDto.getServiceCode()) && resultCacheDto!=null){
 					result.add(resultCacheDto);
 				}
 			}
@@ -143,7 +143,7 @@ public class BrainFlowRankController {
 				String orgCode = json.getJSONObject(key).getString("orgCode");
 				if (dto.getOrgCode().equals(orgCode)){
 					ResultCacheDto resultCacheDto = json.getJSONObject(key).toJavaObject(ResultCacheDto.class);
-					if (resultCacheDto.getServiceCode()!=null && resultCacheDto.getServiceCode()!="" && resultCacheDto!=null){
+					if (resultCacheDto.getServiceCode()!=null && !"".equals(resultCacheDto.getServiceCode()) && resultCacheDto!=null){
 						result.add(resultCacheDto);
 					}
 				}
@@ -166,10 +166,10 @@ public class BrainFlowRankController {
 		}
 		List<ResultCacheDto> result = new ArrayList<>();
 		Set<String> strings = json.keySet();
-		if (dto.getOrgCode()=="" || dto.getOrgCode()==null){
+		if ("".equals(dto.getOrgCode()) || dto.getOrgCode()==null){
 			for (String key:strings) {
 				ResultCacheDto resultCacheDto = json.getJSONObject(key).toJavaObject(ResultCacheDto.class);
-				if (resultCacheDto.getTollCode()!=null && resultCacheDto.getTollCode()!="" && resultCacheDto!=null){
+				if (resultCacheDto.getTollCode()!=null && !"".equals(resultCacheDto.getTollCode()) && resultCacheDto!=null){
 					result.add(resultCacheDto);
 				}
 			}
@@ -178,7 +178,7 @@ public class BrainFlowRankController {
 				String orgCode = json.getJSONObject(key).getString("orgCode");
 				if (dto.getOrgCode().equals(orgCode)){
 					ResultCacheDto resultCacheDto = json.getJSONObject(key).toJavaObject(ResultCacheDto.class);
-					if (resultCacheDto.getTollCode()!=null && resultCacheDto.getTollCode()!="" && resultCacheDto!=null){
+					if (resultCacheDto.getTollCode()!=null && !"".equals(resultCacheDto.getTollCode()) && resultCacheDto!=null){
 						result.add(resultCacheDto);
 					}
 				}
@@ -197,7 +197,7 @@ public class BrainFlowRankController {
 			return Collections.emptyList();
 		}
 		String orgName = null;
-		if (!"".equals(dto.getOrgCode()) && dto.getOrgCode()!=null){
+		if ("".equals(dto.getOrgCode()) || dto.getOrgCode()==null){
 			JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.MANAGE_CENTER_ORG_CACHE);
 			Set<String> strings = json.keySet();
 			for (String key:strings) {
@@ -221,7 +221,7 @@ public class BrainFlowRankController {
 						resultCacheDto.setGantryCode(gantryCache.getJSONObject(key2).getString("gantryCode"));
 					}
 				}
-				if (resultCacheDto.getGantryCode()!=null && "".equals(resultCacheDto.getGantryCode()) && resultCacheDto!=null){
+				if (resultCacheDto.getGantryCode()!=null && !"".equals(resultCacheDto.getGantryCode()) && resultCacheDto!=null){
 					result.add(resultCacheDto);
 				}
 			}else {
@@ -233,7 +233,7 @@ public class BrainFlowRankController {
 							resultCacheDto.setGantryCode(gantryCache.getJSONObject(key2).getString("gantryCode"));
 						}
 					}
-					if (resultCacheDto.getGantryCode()!=null && "".equals(resultCacheDto.getGantryCode()) && resultCacheDto!=null){
+					if (resultCacheDto.getGantryCode()!=null && !"".equals(resultCacheDto.getGantryCode()) && resultCacheDto!=null){
 						result.add(resultCacheDto);
 					}
 				}
@@ -256,7 +256,7 @@ public class BrainFlowRankController {
 		if ("".equals(dto.getOrgCode()) || dto.getOrgCode()==null){
 			for (String key:strings) {
 				ResultCacheDto resultCacheDto = json.getJSONObject(key).toJavaObject(ResultCacheDto.class);
-				if (resultCacheDto.getSectionCode()!=null && "".equals(resultCacheDto.getSectionCode()) && resultCacheDto!=null){
+				if (resultCacheDto.getSectionCode()!=null && !"".equals(resultCacheDto.getSectionCode()) && resultCacheDto!=null){
 					result.add(resultCacheDto);
 				}
 			}
@@ -265,7 +265,7 @@ public class BrainFlowRankController {
 				String orgCode = json.getJSONObject(key).getString("orgCode");
 				if (dto.getOrgCode().equals(orgCode)){
 					ResultCacheDto resultCacheDto = json.getJSONObject(key).toJavaObject(ResultCacheDto.class);
-					if (resultCacheDto.getSectionCode()!=null && "".equals(resultCacheDto.getSectionCode()) && resultCacheDto!=null){
+					if (resultCacheDto.getSectionCode()!=null && !"".equals(resultCacheDto.getSectionCode()) && resultCacheDto!=null){
 						result.add(resultCacheDto);
 					}
 				}
