@@ -947,21 +947,19 @@ public class TollageServiceImpl implements TollageService {
                 lineList.add(form.getAbnormal());
                 if(flag){
                     JSONArray dailyInAbnormal = form.getDailyInAbnormal();
-                    for (int i = 0; i < dailyInAbnormal.size(); i++) {
-                        JSONObject temp = dailyInAbnormal.getJSONObject(i);
-                        if(temp != null){
-                            lineList.add(temp.getString("gzs"));
-                        }else{
-                            lineList.add("");
-                        }
-                    }
                     JSONArray dailyOutAbnormal = form.getDailyOutAbnormal();
-                    for (int i = 0; i < dailyOutAbnormal.size(); i++) {
-                        JSONObject temp = dailyOutAbnormal.getJSONObject(i);
-                        if(temp != null){
-                            lineList.add(temp.getString("gzs"));
+                    for (int i = 0; i < dailyInAbnormal.size(); i++) {
+                        JSONObject tempIn = dailyInAbnormal.getJSONObject(i);
+                        JSONObject tempOut = dailyOutAbnormal.getJSONObject(i);
+                        if(tempIn != null){
+                            lineList.add(tempIn.getString("gzs"));
                         }else{
-                            lineList.add("");
+                            lineList.add("0");
+                        }
+                        if(tempOut != null){
+                            lineList.add(tempOut.getString("gzs"));
+                        }else{
+                            lineList.add("0");
                         }
                     }
                 }else{
@@ -971,7 +969,7 @@ public class TollageServiceImpl implements TollageService {
                         if(temp != null){
                             lineList.add(temp.getString("gzs"));
                         }else{
-                            lineList.add("");
+                            lineList.add("0");
                         }
                     }
                 }
