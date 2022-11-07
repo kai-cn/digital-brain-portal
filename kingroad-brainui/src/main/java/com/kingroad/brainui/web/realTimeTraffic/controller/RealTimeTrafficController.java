@@ -1050,7 +1050,7 @@ public class RealTimeTrafficController {
 			String trend = bdJsonObject.getString("trend");
 			String trendStr = "1".equals(trend) ? "拥堵" : "2".equals(trend)?"趋向严重":"趋向疏通";
 			dto.setEventDesc(bdJsonObject.getString("roadName")
-					+"  拥堵长度:"+bdJsonObject.getDouble("congestLength") * 1000
+					+"  拥堵长度:"+bdJsonObject.getDouble("congestLength")
 					+"米  拥堵趋势:"+trendStr);
 			result.add(dto);
 		}
