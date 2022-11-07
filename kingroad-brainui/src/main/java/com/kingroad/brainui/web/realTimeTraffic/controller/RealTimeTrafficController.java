@@ -925,8 +925,7 @@ public class RealTimeTrafficController {
 					info.setStateName(stateName);
 					info.setStartAddress(jsonObject.getString("startAddress"));
 					info.setEndAddress(jsonObject.getString("endAddress"));
-					Double distance = Double.valueOf(jsonObject.getString("congestLength")) * 1000;
-					info.setDistance(distance.toString());
+					info.setDistance(jsonObject.getString("congestLength"));
 					info.setSpeed(new BigDecimal(jsonObject.getString("speed")));
 					info.setDurationMin(jsonObject.getString("congestDuration"));
 					info.setTrend(jsonObject.getString("trend"));
