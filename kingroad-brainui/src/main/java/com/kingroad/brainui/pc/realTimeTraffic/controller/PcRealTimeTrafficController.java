@@ -709,8 +709,7 @@ public class PcRealTimeTrafficController {
 					info.setStartAddress(jsonObject.getString("startAddress"));
 					info.setEndAddress(jsonObject.getString("endAddress"));
 
-					BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).multiply(new BigDecimal(1000)).setScale(2, BigDecimal.ROUND_HALF_UP);
-					info.setDistance(distance.toString());
+					info.setDistance(jsonObject.getString("congestLength"));
 					info.setSpeed(new BigDecimal(jsonObject.getString("speed")));
 					info.setDurationMin(jsonObject.getString("congestDuration"));
 //					info.setTrend(jsonObject.getString("extraEventStatus"));
@@ -823,8 +822,7 @@ public class PcRealTimeTrafficController {
 							info.setStartAddress(getAddress(jsonObject.getString("semantic")));
 							info.setEndAddress(getAddress(jsonObject.getString("congestTailDesc")));
 
-							BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).multiply(new BigDecimal(1000)).setScale(2, BigDecimal.ROUND_HALF_UP);
-							info.setDistance(distance.toString());
+							info.setDistance(jsonObject.getString("congestLength"));
 							info.setSpeed(new BigDecimal(jsonObject.getString("speed")));
 							info.setDurationMin(jsonObject.getString("congestDuration"));
 							info.setTrend(jsonObject.getString("extraEventStatus"));
