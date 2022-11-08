@@ -19,6 +19,7 @@ import com.kingroad.brainui.web.flow.client.TrafficFlowService;
 import com.kingroad.brainui.web.video.util.CameraSignUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
@@ -52,7 +53,7 @@ public class ScreenTollController {
 
     @GetMapping("/tollScreenData")
     @ApiOperation("收费站屏幕数据")
-    public JsonResult<TollScreenDataDto> selectScreenTollData() {
+    public JsonResult<TollScreenDataDto> selectScreenTollData(@ApiParam(value = "app端调用参数:phone") String callType) {
         TollScreenDataDto tollScreenDataDto = new TollScreenDataDto();
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         // 缓存中获取不到权限中路段的信息
@@ -249,6 +250,14 @@ public class ScreenTollController {
                 String substring = key.substring(0, key.indexOf("_"));
                 return tollCodeList.contains(substring);
             }).count();
+        }
+        // app端合并严重拥堵为拥堵
+        if("phone".equals(callType)){
+            for (TollScreenInfoDto dto : list) {
+                if("4".equals(dto.getYdType())){
+                    dto.setYdType("3");
+                }
+            }
         }
         tollScreenDataDto.setTollList(list);
         tollScreenDataDto.setCloseNumber(String.valueOf(closeCount));

@@ -41,6 +41,12 @@ public class AlarmDataDto {
 	@ApiModelProperty("事件描述")
 	private String eventDesc;
 
+	@ApiModelProperty("app事件描述")
+	private String eventDescApp;
+
+	@ApiModelProperty("app弹窗标题")
+	private String brief;
+
 	@ApiModelProperty("开始时间")
 	private String startTime;
 
@@ -72,6 +78,9 @@ public class AlarmDataDto {
 
 	@ApiModelProperty("简易线路信息")
 	private List<LngLatStateDto> statePoints;
+
+	@ApiModelProperty("方向")
+	private String direction;
 
 	//以下字段为救援详情冗余字段
 	@ApiModelProperty("救援状态")
