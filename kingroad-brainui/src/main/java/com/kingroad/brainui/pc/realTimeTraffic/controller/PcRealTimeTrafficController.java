@@ -1,5 +1,7 @@
 package com.kingroad.brainui.pc.realTimeTraffic.controller;
 
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
@@ -12,7 +14,10 @@ import com.kingroad.brainui.pc.cacheEntity.business.CacheRescueDetail;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.DetailDto;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.SafPointDto;
 import com.kingroad.brainui.pc.cacheEntity.section.LocationPlatformCache;
+import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollInfo;
 import com.kingroad.brainui.pc.realTimeTraffic.dto.*;
+import com.kingroad.brainui.pc.tollAge.controller.ScreenTollController;
+import com.kingroad.brainui.pc.tollAge.dto.TollScreenInfoDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.GPSUtil;
@@ -43,6 +48,9 @@ public class PcRealTimeTrafficController {
 
 	@Autowired
 	private CacheUtil cache;
+
+	@Autowired
+	private ScreenTollController screenTollController;
 
 	@GetMapping("realTimeTiafficStatic")
 	@ApiOperation("详情_实时路况数量信息详情")
@@ -830,6 +838,7 @@ public class PcRealTimeTrafficController {
 			alarmDataDto.setName(stateName);
 			// 时间戳 单位秒
 			String startTime = jsonObject.getString("startTime");
+			alarmDataDto.setStartTime(startTime);
 //			Long aLong = Long.valueOf(startTime) * 1000;
 //			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");// 这个是你要转成后的时间的格式
 //			String sd = sdf.format(new Date(aLong)); // 时间戳转换成时间
@@ -840,6 +849,13 @@ public class PcRealTimeTrafficController {
 			alarmDataDto.setStartAddress(jsonObject.getString("startAddress"));
 			// 终点，百度文档：拥堵末端描述
 //			alarmDataDto.setEndAddress(getAddress(jsonObject.getString("congestTailDesc")));
+			// app端描述
+			DateTime parse = DateUtil.parse(startTime, "yyyy-MM-dd HH:mm:ss");
+			String format = DateUtil.format(parse, "yyyy年MM月dd日 HH:mm");
+			String appContent = jsonObject.getString("roadCode") + jsonObject.getString("roadName") + "，" + format + "开始拥堵，拥堵长度" + distance.setScale(0, BigDecimal.ROUND_DOWN).toString() + "米";
+			// app端弹窗标题
+			String brief = jsonObject.getString("roadCode") + jsonObject.getString("roadName") + "拥堵";
+
 			alarmDataDto.setEndAddress(jsonObject.getString("endAddress"));
 			alarmDataDto.setDistance(distance.toString());
 			alarmDataDto.setTrend(trendStr);
@@ -847,6 +863,9 @@ public class PcRealTimeTrafficController {
 			alarmDataDto.setStateName(stateName);
 			alarmDataDto.setSpeed(new BigDecimal(jsonObject.getString("speed")));
 			alarmDataDto.setEventDesc(content);
+			alarmDataDto.setEventDescApp(appContent);
+			alarmDataDto.setBrief(brief);
+			alarmDataDto.setDirection(jsonObject.getString("direction"));
 			return alarmDataDto;
 		}));
 		return collect;
@@ -925,6 +944,9 @@ public class PcRealTimeTrafficController {
 	 * @return
 	 */
 	private List<TrafficRoadTollDto> getBdTollStationsCongestionNum() {
+		List<TollScreenInfoDto> tollList = screenTollController.selectScreenTollData("").getData().getTollList();
+		List<TollScreenInfoDto> collect = tollList.stream().filter(e -> !"1".equals(e.getYdType())).collect(Collectors.toList());
+
 		JSONObject tollCacheJson = cache.getJsonByHash(ElectromechanicalConstant.TOLL_CACHE);
 		//JSONObject bdCacheJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_YD_BD);
 		JSONObject bdCacheJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_CONGESTION);
@@ -942,7 +964,7 @@ public class PcRealTimeTrafficController {
 					dto.setCode(toll);
 				}
 			}
-			dto.setType("6");
+			dto.setCategory("6"); //拥堵收费站类型:6
 //			dto.setName(bdJsonObject.getString("stationName"));
 			dto.setName(bdJsonObject.getString("tollName"));
 //			Long startTime = bdJsonObject.getLong("startTime") * 1000;
@@ -958,8 +980,25 @@ public class PcRealTimeTrafficController {
 //					+ bdJsonObject.getDouble("congestLength") * 1000 + "米  拥堵趋势:" + continueString);
 			dto.setEventDesc(bdJsonObject.getString("directionDesc") + "  拥堵长度:"
 					+ bdJsonObject.getDouble("congestLength") + "米  拥堵趋势:" + trendStr);
+			dto.setLenght(bdJsonObject.getBigDecimal("congestLength").setScale(0, BigDecimal.ROUND_DOWN).intValue());
 			result.add(dto);
 		}
+		// 设置经纬度、拥堵类型
+		for (TrafficRoadTollDto dto : result) {
+			for (TollScreenInfoDto baseDto : collect) {
+				if(dto.getCode().equals(baseDto.getTollCode())){
+					dto.setLatitude(baseDto.getLatitude());
+					dto.setLongitude(baseDto.getLongitude());
+					dto.setTollName(baseDto.getTollName());
+					CacheTollInfo cacheTollInfo = RedisCacheConvertUtils.getCacheByKey(dto.getCode(), CacheTollInfo.class);
+					dto.setOrgName(cacheTollInfo.getOrgName());
+					//ydType:1畅通 2缓行 3拥堵
+					String type = "2".equals(baseDto.getYdType()) ? "101" : "102";
+					dto.setType(type);
+				}
+			}
+		}
+
 		return result;
 	}
 
