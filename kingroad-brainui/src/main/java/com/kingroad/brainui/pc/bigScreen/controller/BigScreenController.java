@@ -645,24 +645,40 @@ public class BigScreenController {
     @ApiOperation("路段拥堵")
     public JsonResult<SectionYdDto> getSectionYd() {
         SectionYdDto result = new SectionYdDto();
-//        List<SectionYdTimeRank> collect = RedisCacheConvertUtils.getCacheToMap(SectionYdTimeRank.class).values().stream()
-        List<SectionCongestionCache> collect = RedisCacheConvertUtils.getCacheToMap(SectionCongestionCache.class).values().stream()
-                .sorted(Comparator.comparing(SectionCongestionCache::getDuration))
+        List<SectionCongestionCache> tempList = RedisCacheConvertUtils.getCacheToMap(SectionCongestionCache.class).values().stream()
                 .filter(x -> x.getDuration().compareTo(new BigDecimal("0")) != 0)
                 .collect(Collectors.toList());
-        final BigDecimal[] bigDecimal = {new BigDecimal("0")};
-        final Integer[] num = {0};
-        collect.forEach(dto -> {
-            /*dto.setDuration(dto.getDuration().multiply(new BigDecimal("60")).setScale(0,BigDecimal.ROUND_DOWN));*/
-            bigDecimal[0] = bigDecimal[0].add(dto.getDuration());
-            if (dto.getDuration().compareTo(new BigDecimal("0")) == 1){
-                num[0]++;
+        Map<String, SectionCongestionCache> tempMap = new HashMap<>();
+
+        for (SectionCongestionCache co : tempList) {
+            String sectionCode = co.getSectionCode();
+            BigDecimal duration = co.getDuration();
+            if(tempMap.containsKey(sectionCode))
+            {
+                SectionCongestionCache tempCo = tempMap.get(sectionCode);
+                BigDecimal tempDura = tempCo.getDuration();
+                if(tempDura.compareTo(duration) > 0)
+                {
+                    duration = tempDura;
+                }
+                co.setDuration(duration);
             }
-            dto.setDurationString(getHM(dto.getDuration()));
-        });
+            co.setDurationString(getHM(duration));
+            tempMap.put(sectionCode, co);
+        }
+        List<SectionCongestionCache> collect = tempMap.values().stream()
+                .sorted(Comparator.comparing(SectionCongestionCache::getDuration))
+                .collect(Collectors.toList());
+
+        BigDecimal total = BigDecimal.ZERO;
+        int num = 0;
+        for (SectionCongestionCache co : collect) {
+            total = total.add(co.getDuration());
+            num++;
+        }
         result.setYdList(collect);
-        result.setYdTotalTime(bigDecimal[0].divide(new BigDecimal("60"),2,BigDecimal.ROUND_DOWN).toString());
-        result.setYdTotalNum(num[0].toString());
+        result.setYdTotalTime(total.divide(new BigDecimal(60),2, RoundingMode.DOWN).toString());
+        result.setYdTotalNum(String.valueOf(num));
         return JsonResult.ok(result);
     }
 
