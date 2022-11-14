@@ -852,9 +852,11 @@ public class PcRealTimeTrafficController {
 			// app端描述
 			DateTime parse = DateUtil.parse(startTime, "yyyy-MM-dd HH:mm:ss");
 			String format = DateUtil.format(parse, "yyyy年MM月dd日 HH:mm");
-			String appContent = jsonObject.getString("roadCode") + jsonObject.getString("roadName") + "，" + format + "开始拥堵，拥堵长度" + distance.setScale(0, BigDecimal.ROUND_DOWN).toString() + "米";
+			String roadCode = jsonObject.getString("roadCode");
+			roadCode = roadCode==null ? "":roadCode;
+			String appContent = roadCode + jsonObject.getString("roadName") + "，" + format + "开始拥堵，拥堵长度" + distance.setScale(0, BigDecimal.ROUND_DOWN).toString() + "米";
 			// app端弹窗标题
-			String brief = jsonObject.getString("roadCode") + jsonObject.getString("roadName") + "拥堵";
+			String brief = roadCode + jsonObject.getString("roadName") + "拥堵";
 
 			alarmDataDto.setEndAddress(jsonObject.getString("endAddress"));
 			alarmDataDto.setDistance(distance.toString());
