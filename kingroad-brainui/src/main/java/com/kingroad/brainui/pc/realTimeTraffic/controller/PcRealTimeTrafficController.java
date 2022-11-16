@@ -858,7 +858,7 @@ public class PcRealTimeTrafficController {
 			// app端弹窗标题
 			String brief = roadCode + jsonObject.getString("roadName") + "拥堵";
 			String sectionName = StrUtil.trimToEmpty(jsonObject.getString("sectionName"));
-			sectionName = sectionName==null ? "":"-"+sectionName;
+			sectionName = StringUtils.isEmpty(sectionName) ? "":"-"+sectionName;
 
 			alarmDataDto.setEndAddress(jsonObject.getString("endAddress"));
 			alarmDataDto.setDistance(distance.toString());
