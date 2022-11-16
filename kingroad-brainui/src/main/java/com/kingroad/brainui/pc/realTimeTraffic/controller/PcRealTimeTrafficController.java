@@ -868,6 +868,7 @@ public class PcRealTimeTrafficController {
 			alarmDataDto.setEventDescApp(appContent);
 			alarmDataDto.setBrief(brief);
 			alarmDataDto.setDirection(jsonObject.getString("direction"));
+			alarmDataDto.setBelongSection(roadCode + jsonObject.getString("roadName") + jsonObject.getString("sectionName"));
 			return alarmDataDto;
 		}));
 		return collect;
