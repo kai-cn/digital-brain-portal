@@ -82,6 +82,9 @@ public class AlarmDataDto {
 	@ApiModelProperty("方向")
 	private String direction;
 
+	@ApiModelProperty("所在路段")
+	private String belongSection;
+
 	//以下字段为救援详情冗余字段
 	@ApiModelProperty("救援状态")
 	private String helpStatus;
