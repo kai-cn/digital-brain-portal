@@ -857,6 +857,8 @@ public class PcRealTimeTrafficController {
 			String appContent = roadCode + jsonObject.getString("roadName") + "，" + format + "开始拥堵，拥堵长度" + distance.setScale(0, BigDecimal.ROUND_DOWN).toString() + "米";
 			// app端弹窗标题
 			String brief = roadCode + jsonObject.getString("roadName") + "拥堵";
+			String sectionName = StrUtil.trimToEmpty(jsonObject.getString("sectionName"));
+			sectionName = sectionName==null ? "":"-"+sectionName;
 
 			alarmDataDto.setEndAddress(jsonObject.getString("endAddress"));
 			alarmDataDto.setDistance(distance.toString());
@@ -868,7 +870,7 @@ public class PcRealTimeTrafficController {
 			alarmDataDto.setEventDescApp(appContent);
 			alarmDataDto.setBrief(brief);
 			alarmDataDto.setDirection(jsonObject.getString("direction"));
-			alarmDataDto.setBelongSection(roadCode + jsonObject.getString("roadName") + "-" + jsonObject.getString("sectionName"));
+			alarmDataDto.setBelongSection(roadCode + jsonObject.getString("roadName") + sectionName);
 			return alarmDataDto;
 		}));
 		return collect;
