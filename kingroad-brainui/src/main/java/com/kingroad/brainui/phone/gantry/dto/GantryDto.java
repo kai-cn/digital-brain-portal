@@ -47,4 +47,10 @@ public class GantryDto {
 
 	@ApiModelProperty("流水状态[0:正常, 1:异常]")
 	private int flowStatus;
+
+	@ApiModelProperty("附近 - 距离")
+	private String nearbyDistance;
+
+	@ApiModelProperty("GIS坐标类型 [1:收费站 2:服务区 3:隧道 4:桥梁 5:门架]")
+	private String GISType;
 }

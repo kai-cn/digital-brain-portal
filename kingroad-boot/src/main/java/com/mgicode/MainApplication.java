@@ -31,7 +31,7 @@ import tk.mybatis.spring.annotation.MapperScan;
 		"top.x951" }, exclude = { DataSourceAutoConfiguration.class, HibernateJpaAutoConfiguration.class })
 //@EnableWebMvc
 @Configuration
-@MapperScan(basePackages = { "com.mgicode.**.mapper", "com.lanyuan.*.mapper", "com.kingroad.*.mapper",
+@MapperScan(basePackages = { "com.mgicode.**.mapper", "com.lanyuan.*.mapper", "com.kingroad.**.mapper",
 		"com.lanyuan.*.*.mapper", "com.kuiren.*.mapper", "top.x951.*.mapper" })
 @ImportResource(locations = { "classpath*:/spring/config-spring*.xml",
 		"classpath*:/META-INF/spring/mgicode-base-base.xml", "classpath*:/META-INF/spring/*.xml" })

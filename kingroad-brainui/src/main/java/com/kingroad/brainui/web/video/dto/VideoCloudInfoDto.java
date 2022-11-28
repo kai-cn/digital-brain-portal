@@ -7,13 +7,13 @@ import lombok.Data;
 @Data
 @ApiModel(description = "云视频设备[设施]查询结果")
 public class VideoCloudInfoDto {
-	
+
 	@ApiModelProperty("设备[设施]ID")
 	private String deviceId;
-	
+
 	@ApiModelProperty("设备[设施]名称")
 	private String name;
-	
+
 	@ApiModelProperty("设备[设施]经度")
 	private String longitude;
 
@@ -44,4 +44,9 @@ public class VideoCloudInfoDto {
 	@ApiModelProperty("路段名称")
 	private String sectionName;
 
+	@ApiModelProperty("附近 - 距离")
+	private String nearbyDistance;
+
+	@ApiModelProperty("GIS坐标类型 [1:收费站 2:服务区 3:隧道 4:桥梁 5:门架]")
+	private String GISType;
 }
