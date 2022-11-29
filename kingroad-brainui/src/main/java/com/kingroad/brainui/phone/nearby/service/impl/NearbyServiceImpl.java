@@ -33,6 +33,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -115,46 +116,6 @@ public class NearbyServiceImpl implements INearbyService {
     @Override
     public BasePointSummaryDto searchAllPoints(String longitude, String latitude) {
         BasePointSummaryDto result = new BasePointSummaryDto();
-        /*List<TollScreenInfoDto> tolls = new ArrayList<>(this.getTollList());
-        List<ServiceAreaMainBoardDto> serviceAreas = new ArrayList<>(this.getServiceAreaList());
-        List<GantryDto> gantries = new ArrayList<>(this.getGantryList());
-        List<VideoCloudInfoDto> tunnels = new ArrayList<>(this.getTunnelList());
-        List<BridgeInfoDto> bridges = new ArrayList<>(this.getBridgeList());
-
-        tunnels.removeIf(e -> StrUtil.isEmpty(e.getLatitude()) || StrUtil.isEmpty(e.getLongitude()));
-        serviceAreas.removeIf(e -> StrUtil.isEmpty(e.getLatitude()) || StrUtil.isEmpty(e.getLongitude()));
-        gantries.removeIf(e -> StrUtil.isEmpty(e.getLatitude()) || StrUtil.isEmpty(e.getLongitude()));
-        tunnels.removeIf(e -> StrUtil.isEmpty(e.getLatitude()) || StrUtil.isEmpty(e.getLongitude()));
-        bridges.removeIf(e -> StrUtil.isEmpty(e.getLatitude()) || StrUtil.isEmpty(e.getLongitude()));
-
-        double lon = Double.parseDouble(longitude);
-        double lat = Double.parseDouble(latitude);
-
-        for (TollScreenInfoDto dto : tolls) {
-            String distance = getDistance(lon, lat, Double.parseDouble(dto.getLongitude()), Double.parseDouble(dto.getLatitude()));
-            dto.setNearbyDistance(distance);
-        }
-
-        for (ServiceAreaMainBoardDto dto : serviceAreas) {
-            String distance = getDistance(lon, lat, Double.parseDouble(dto.getLongitude()), Double.parseDouble(dto.getLatitude()));
-            dto.setNearbyDistance(distance);
-        }
-
-        for (GantryDto dto : gantries) {
-            String distance = getDistance(lon, lat, Double.parseDouble(dto.getLongitude()), Double.parseDouble(dto.getLatitude()));
-            dto.setNearbyDistance(distance);
-        }
-
-        for (VideoCloudInfoDto dto : tunnels) {
-            String distance = getDistance(lon, lat, Double.parseDouble(dto.getLongitude()), Double.parseDouble(dto.getLatitude()));
-            dto.setNearbyDistance(distance);
-        }
-
-        for (BridgeInfoDto dto : bridges) {
-            String distance = getDistance(lon, lat, Double.parseDouble(dto.getLongitude()), Double.parseDouble(dto.getLatitude()));
-            dto.setNearbyDistance(distance);
-        }*/
-
         List<BasePointDto> basePointDtos = baseInfoMapper.selectByLonLatAndDistance(longitude, latitude, null, null);
         // 收费站
         List<BasePointDto> baseTolls = basePointDtos.stream().filter(e -> PointTypeEnum.TOLL.getType().equals(e.getType())).collect(Collectors.toList());
@@ -190,19 +151,20 @@ public class NearbyServiceImpl implements INearbyService {
         List<TollScreenInfoDto> rtnList = new ArrayList<>();
         List<TollScreenInfoDto> targetList = screenTollController.selectScreenTollData("phone").getData().getTollList();
 
-        for (TollScreenInfoDto tollScreenInfoDto : targetList) {
-            for (BasePointDto basePointDto : resTolls) {
-                if(tollScreenInfoDto.getTollCode().equals(basePointDto.getCode())){
-                    CacheTollInfo cacheTollInfo = RedisCacheConvertUtils.getCacheByKey(tollScreenInfoDto.getTollCode(), CacheTollInfo.class);
-                    if(null != cacheTollInfo){
-                        tollScreenInfoDto.setOrgName(cacheTollInfo.getOrgName());
-                    }
-                    tollScreenInfoDto.setNearbyDistance(basePointDto.getDistance());
-                    tollScreenInfoDto.setGISType(PointTypeEnum.TOLL.getCode());
-                    rtnList.add(tollScreenInfoDto);
+        Map<String, TollScreenInfoDto> map = targetList.stream().collect(Collectors.toMap(TollScreenInfoDto::getTollCode, Function.identity()));
+        for (BasePointDto baseDto : resTolls) {
+            TollScreenInfoDto dto = map.get(baseDto.getCode());
+            if(dto != null){
+                CacheTollInfo cacheTollInfo = RedisCacheConvertUtils.getCacheByKey(dto.getTollCode(), CacheTollInfo.class);
+                if(null != cacheTollInfo){
+                    dto.setOrgName(cacheTollInfo.getOrgName());
                 }
+                dto.setNearbyDistance(baseDto.getDistance());
+                dto.setGISType(PointTypeEnum.TOLL.getCode());
+                rtnList.add(dto);
             }
         }
+
         return rtnList;
     }
 
@@ -216,18 +178,18 @@ public class NearbyServiceImpl implements INearbyService {
 //        List<ServiceAreaMainBoardDto> targetServiceAreas = serviceAreaPcController.mainBoard().getData().getServiceAreaMainBoardDtoList();
         List<ServiceAreaMainBoardDto> targetServiceAreas = getServiceAreaList();
 
-        for (ServiceAreaMainBoardDto serviceArea : targetServiceAreas) {
-            for (BasePointDto basePointDto : resServiceAreas) {
-                if(serviceArea.getIdCard().equals(basePointDto.getIdCard())){
-                    // 两客一危
-                    JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + basePointDto.getIdCard());
-                    if(null != jsonObject){
-                        serviceArea.setVehicleStatus(jsonObject.size() > 0 ? 1 : 0);
-                    }
-                    serviceArea.setNearbyDistance(basePointDto.getDistance());
-                    serviceArea.setGISType(PointTypeEnum.SERVICE.getCode());
-                    rtnList.add(serviceArea);
+        Map<String, ServiceAreaMainBoardDto> map = targetServiceAreas.stream().collect(Collectors.toMap(ServiceAreaMainBoardDto::getIdCard, Function.identity()));
+        for (BasePointDto baseDto : resServiceAreas) {
+            ServiceAreaMainBoardDto dto = map.get(baseDto.getIdCard());
+            if(dto != null){
+                // 两客一危
+                JSONObject jsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_AB_VEHICLE + baseDto.getIdCard());
+                if(null != jsonObject){
+                    dto.setVehicleStatus(jsonObject.size() > 0 ? 1 : 0);
                 }
+                dto.setNearbyDistance(baseDto.getDistance());
+                dto.setGISType(PointTypeEnum.SERVICE.getCode());
+                rtnList.add(dto);
             }
         }
         return rtnList;
@@ -242,13 +204,13 @@ public class NearbyServiceImpl implements INearbyService {
         List<GantryDto> rtnList = new ArrayList<>();
         List<GantryDto> targetGantrys = gantryPhoneController.gantryList().getData().getGantrys();
 
-        for (GantryDto gantryDto : targetGantrys) {
-            for (BasePointDto basePointDto : resGantrys) {
-                if(gantryDto.getCode().equals(basePointDto.getCode())){
-                    gantryDto.setNearbyDistance(basePointDto.getDistance());
-                    gantryDto.setGISType(PointTypeEnum.GANTRY.getCode());
-                    rtnList.add(gantryDto);
-                }
+        Map<String, GantryDto> map = targetGantrys.stream().collect(Collectors.toMap(GantryDto::getCode, Function.identity()));
+        for (BasePointDto baseDto : resGantrys) {
+            GantryDto dto = map.get(baseDto.getCode());
+            if(dto != null){
+                dto.setNearbyDistance(baseDto.getDistance());
+                dto.setGISType(PointTypeEnum.GANTRY.getCode());
+                rtnList.add(dto);
             }
         }
         return rtnList;
@@ -263,13 +225,13 @@ public class NearbyServiceImpl implements INearbyService {
         List<VideoCloudInfoDto> rtnList = new ArrayList<>();
         List<VideoCloudInfoDto> targetTunnels = getTunnelList();
 
-        for (VideoCloudInfoDto dto : targetTunnels) {
-            for (BasePointDto basePointDto : resTunnels) {
-                if(dto.getDeviceId().equals(basePointDto.getCode())){
-                    dto.setNearbyDistance(basePointDto.getDistance());
-                    dto.setGISType(PointTypeEnum.TUNNEL.getCode());
-                    rtnList.add(dto);
-                }
+        Map<String, VideoCloudInfoDto> map = targetTunnels.stream().collect(Collectors.toMap(VideoCloudInfoDto::getDeviceId, Function.identity()));
+        for (BasePointDto baseDto : resTunnels) {
+            VideoCloudInfoDto dto = map.get(baseDto.getCode());
+            if(dto != null){
+                dto.setNearbyDistance(baseDto.getDistance());
+                dto.setGISType(PointTypeEnum.TUNNEL.getCode());
+                rtnList.add(dto);
             }
         }
         return rtnList;
@@ -284,13 +246,13 @@ public class NearbyServiceImpl implements INearbyService {
         List<BridgeInfoDto> rtnList = new ArrayList<>();
         List<BridgeInfoDto> targetBridges = bigScreenController.getHighwayAssetsInfo().getData();
 
-        for (BridgeInfoDto dto : targetBridges) {
-            for (BasePointDto basePointDto : resBridges) {
-                if(dto.getKeyCode().equals(basePointDto.getIdCard())){
-                    dto.setNearbyDistance(basePointDto.getDistance());
-                    dto.setGISType(PointTypeEnum.BRIDGE.getCode());
-                    rtnList.add(dto);
-                }
+        Map<String, BridgeInfoDto> map = targetBridges.stream().collect(Collectors.toMap(BridgeInfoDto::getKeyCode, Function.identity()));
+        for (BasePointDto baseDto : resBridges) {
+            BridgeInfoDto dto = map.get(baseDto.getIdCard());
+            if(dto != null){
+                dto.setNearbyDistance(baseDto.getDistance());
+                dto.setGISType(PointTypeEnum.BRIDGE.getCode());
+                rtnList.add(dto);
             }
         }
         return rtnList;

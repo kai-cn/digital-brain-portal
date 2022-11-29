@@ -17,6 +17,9 @@ public class BridgeInfoDto {
     @ApiModelProperty("桥梁名称")
     private String bridgeName;
 
+    @ApiModelProperty("桥梁分类 1：一类、2：二类、3：三类、4：四类、5：五类")
+    private String bridgeType;
+
     @ApiModelProperty("管理中心名称")
     private String orgName;
 
