@@ -110,6 +110,7 @@ public class BigScreenController {
         cacheToMap.forEach((k,v) -> {
             CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
             cacheBridgeInfo.setKeyCode(k);
+            cacheBridgeInfo.setBridgeType(v.getBridgeType());
             if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgePicString())){
                 String[] split = cacheBridgeInfo.getBridgePicString().split(",");
                 for (int i = 0; i < split.length; i++) {

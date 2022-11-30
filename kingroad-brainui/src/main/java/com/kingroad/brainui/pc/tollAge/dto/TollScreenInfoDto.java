@@ -46,4 +46,12 @@ public class TollScreenInfoDto {
     @ApiModelProperty("是否是春运保障收费站：0：否；1：是")
     private String focusToll = "0";
 
+    @ApiModelProperty("附近 - 距离")
+    private String nearbyDistance;
+
+    @ApiModelProperty("GIS坐标类型 [1:收费站 2:服务区 3:隧道 4:桥梁 5:门架]")
+    private String GISType;
+
+    @ApiModelProperty("管理中心名称")
+    private String orgName;
 }
