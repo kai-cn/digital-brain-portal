@@ -1,7 +1,5 @@
 package com.kingroad.brainui.pc.maintain.service.impl;
 
-import com.alibaba.fastjson.JSONObject;
-import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.pc.bigScreen.dto.MaintainInfoDto;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheEquipmentOnline;
 import com.kingroad.brainui.pc.cacheEntity.business.CacheMaintain;
@@ -12,12 +10,14 @@ import com.kingroad.brainui.pc.maintain.dto.MaintainDto;
 import com.kingroad.brainui.pc.maintain.dto.MaintainRepairDetailDto;
 import com.kingroad.brainui.pc.maintain.dto.PatrolCarDto;
 import com.kingroad.brainui.pc.maintain.service.MaintainService;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.ReflectBeanUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -31,9 +31,15 @@ import java.util.stream.Collectors;
 @Service
 public class MaintainServiceImpl implements MaintainService {
 
+    @Resource
+    private PermissionService permissionService;
+
     @Override
     public MaintainDto getBigScreenMaintainStatistics() {
-        CacheMaintain cacheMaintain = RedisCacheConvertUtils.getCache(CacheMaintain.class);
+        // 权限拆分
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+        CacheMaintain cacheMaintain = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheMaintain.class), "_"+orgCode);
         return ReflectBeanUtil.copy(cacheMaintain, MaintainDto.class);
     }
 
