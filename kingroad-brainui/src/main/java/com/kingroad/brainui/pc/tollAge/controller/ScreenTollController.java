@@ -188,8 +188,16 @@ public class ScreenTollController {
             // 获取车道总数
             laneTotalCount = laneTotalCount + laneCount;
             //从收费站车流量缓存中拿到收费站排名
-            tollScreenInfoDto.setTollFlowRank(tollFlow.get(cacheToMap.get(key).getTollCode()).getFlowRank());
-            tollScreenInfoDto.setFlow(tollFlow.get(cacheToMap.get(key).getTollCode()).getFlow());
+            if(CollectionUtil.isNotEmpty(tollFlow)){
+                CacheTollDayFlow cacheTollDayFlow = tollFlow.get(cacheToMap.get(key).getTollCode());
+                CacheTollDayFlow tollDayFlow = tollFlow.get(cacheToMap.get(key).getTollCode());
+                if(cacheTollDayFlow != null){
+                    tollScreenInfoDto.setTollFlowRank(cacheTollDayFlow.getFlowRank());
+                }
+                if(tollDayFlow != null){
+                    tollScreenInfoDto.setFlow(tollDayFlow.getFlow());
+                }
+            }
             tollScreenInfoDto.setLongitude(tollCache.getLongitude());
             tollScreenInfoDto.setLatitude(tollCache.getLatitude());
             tollScreenInfoDto.setTollCode(tollCache.getTollCode());
