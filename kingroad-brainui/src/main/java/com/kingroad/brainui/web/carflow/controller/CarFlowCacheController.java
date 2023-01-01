@@ -272,6 +272,10 @@ public class CarFlowCacheController {
 			}
 		}
 
+		JSONObject flowJson = cache.getJsonByHash("CACHE_PC_SCREEN_CAR_FLOW_" + yearMonthDay);
+		inCarFlow = flowJson.getBigDecimal("in_flow");
+		outCarFlow = flowJson.getBigDecimal("out_flow");
+
 		result.setDayPassFlow(inCarFlow);
 		result.setDayServFlow(outCarFlow);
 		result.setCurPassFlow(curPassFlow);
