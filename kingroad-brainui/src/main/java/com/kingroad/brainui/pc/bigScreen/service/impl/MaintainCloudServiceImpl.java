@@ -80,6 +80,8 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
                 format = "yyyy";
             }else if("Month".equals(dateType)){
                 format = "yyyy-MM";
+            }else if("Week".equals(dateType)){
+                format = "yyyy/MM/dd";
             }else{
                 format = "MM/dd";
             }
@@ -87,6 +89,16 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
             DateTime date2 = DateUtil.parse(t2.getDateTime(), format);
             return date1.compareTo(date2);
         });
+
+        if("Week".equals(dateType)){
+            for (OrderStatisticsCache cache : caches) {
+                String dateTime = cache.getDateTime();
+                DateTime parse = DateUtil.parse(dateTime, "yyyy/MM/dd");
+                dateTime = DateUtil.format(parse, "MM/dd");
+                cache.setDateTime(dateTime);
+            }
+        }
+
         return caches;
     }
 
