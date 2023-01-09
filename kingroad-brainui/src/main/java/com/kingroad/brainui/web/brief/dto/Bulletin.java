@@ -15,6 +15,12 @@ public class Bulletin {
     @ApiModelProperty("出入口总流量")
     private String totalFlow;
 
+    @ApiModelProperty("入口总流量")
+    private String totalIn;
+
+    @ApiModelProperty("出口总流量")
+    private String totalOut;
+
     @ApiModelProperty("客车占比")
     private String carFlowRatio;
 
