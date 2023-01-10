@@ -85,4 +85,11 @@ public class WeighController {
         List<CacheWeighPoint> rtnList = iBridgeService.getWeighPointList();
         return JsonResult.ok(rtnList);
     }
+
+    @GetMapping("/getOverWeighFlow")
+    @ApiOperation("超重车辆")
+    public JsonResult<List<RealtimeMonitoringDto>> getOverWeighFlow(){
+        List<RealtimeMonitoringDto> rtnList = iBridgeService.getRealtimeMonitoringNew();
+        return JsonResult.ok(rtnList);
+    }
 }

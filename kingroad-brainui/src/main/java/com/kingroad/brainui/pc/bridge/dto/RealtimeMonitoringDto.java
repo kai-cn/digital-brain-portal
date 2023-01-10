@@ -5,7 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 @Data
-@ApiModel("桥梁实时监测数据")
+@ApiModel("超重车辆实时监测数据")
 public class RealtimeMonitoringDto {
 
     @ApiModelProperty("桥梁列表主键")
@@ -34,4 +34,7 @@ public class RealtimeMonitoringDto {
 
     @ApiModelProperty("车牌号")
     private String plateNo;
+
+    @ApiModelProperty("所属管理中心")
+    private String orgName;
 }
