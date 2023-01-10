@@ -267,6 +267,7 @@ public class BridgeServiceImpl implements IBridgeService {
             List<CacheWeighDataList> list = this.getDataList(code);
             for (CacheWeighDataList weigh : list) {
                 RealtimeMonitoringDto dto = new RealtimeMonitoringDto();
+                dto.setBridgeCode(code);
                 dto.setPlateNo(weigh.getPlateNo());
                 dto.setBridgeName(weigh.getLocation());
                 dto.setTime(weigh.getCheckTime());
