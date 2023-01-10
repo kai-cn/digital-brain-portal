@@ -53,7 +53,7 @@ public class WeighController {
     @GetMapping("/getRealtimeMonitoring")
     @ApiOperation("桥梁实时监测数据")
     public JsonResult<List<RealtimeMonitoringDto>> getRealtimeMonitoring(){
-        List<RealtimeMonitoringDto> rtnList = iBridgeService.getRealtimeMonitoring();
+        List<RealtimeMonitoringDto> rtnList = iBridgeService.getRealtimeMonitoringNew();
         return JsonResult.ok(rtnList);
     }
 
@@ -86,8 +86,8 @@ public class WeighController {
         return JsonResult.ok(rtnList);
     }
 
-    @GetMapping("/getOverWeighFlow")
-    @ApiOperation("超重车辆")
+//    @GetMapping("/getOverWeighFlow")
+//    @ApiOperation("超重车辆")
     public JsonResult<List<RealtimeMonitoringDto>> getOverWeighFlow(){
         List<RealtimeMonitoringDto> rtnList = iBridgeService.getRealtimeMonitoringNew();
         return JsonResult.ok(rtnList);
