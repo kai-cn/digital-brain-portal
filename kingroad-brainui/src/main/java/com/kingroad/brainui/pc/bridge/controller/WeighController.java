@@ -2,6 +2,7 @@ package com.kingroad.brainui.pc.bridge.controller;
 
 import com.kingroad.brainui.pc.bridge.dto.*;
 import com.kingroad.brainui.pc.bridge.service.IBridgeService;
+import com.kingroad.brainui.pc.cacheEntity.basics.CacheWeighPoint;
 import com.kingroad.brainui.resultutils.JsonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -76,5 +77,12 @@ public class WeighController {
     public JsonResult<CacheBridgeTechnical> getBridgeTechnical(){
         CacheBridgeTechnical result = iBridgeService.getBridgeTechnical();
         return JsonResult.ok(result);
+    }
+
+    @GetMapping("/getWeighPointList")
+    @ApiOperation("称重检测列表")
+    public JsonResult<List<CacheWeighPoint>> getWeighPointList(){
+        List<CacheWeighPoint> rtnList = iBridgeService.getWeighPointList();
+        return JsonResult.ok(rtnList);
     }
 }
