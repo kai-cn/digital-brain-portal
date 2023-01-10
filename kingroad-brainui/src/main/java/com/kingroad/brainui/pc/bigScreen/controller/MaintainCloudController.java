@@ -173,12 +173,12 @@ public class MaintainCloudController {
     /**
      * 设备工单统计
      *
-     * @param dateType Year-年、Month-月、Day-日
+     * @param dateType Year-年、Month-月、Day-日、Week-近一周
      * @return json
      */
     @GetMapping("/getOrderStatistics/{dateType}")
     @ApiOperation("设备工单统计")
-    public JsonResult<Object> getOrderStatistics(@ApiParam(name = "dateType", value = "Year:年,Month:月,Day:日")@PathVariable String dateType)
+    public JsonResult<Object> getOrderStatistics(@ApiParam(name = "dateType", value = "Year:年,Month:月,Day:日,Week:近一周")@PathVariable String dateType)
     {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         List<OrderStatisticsCache> orderStatistics = maintainCloudService.getOrderStatistics(permissionInfo.getOrgCode(), dateType);

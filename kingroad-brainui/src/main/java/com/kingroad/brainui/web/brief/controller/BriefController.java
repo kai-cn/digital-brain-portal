@@ -165,7 +165,7 @@ public class BriefController {
 
     @GetMapping("/carFlow/{date}")
     @ApiOperation("每日简介")
-    public JsonResult<BriefCarDto> carFlow(@ApiParam(value = "date格式: xxxx-xx-xx", required = true)@PathVariable String date) {
+    public JsonResult<BriefCarDto> carFlow(@ApiParam(value = "date格式: yyyy-MM-dd", required = true)@PathVariable String date) {
         BriefCarDto result = new BriefCarDto();
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         if(null == permissionInfo){

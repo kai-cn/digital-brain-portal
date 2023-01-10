@@ -8,6 +8,7 @@ import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.pc.bridge.dto.*;
 import com.kingroad.brainui.pc.bridge.service.IBridgeService;
 import com.kingroad.brainui.pc.cacheEntity.basics.CacheBridgeInfo;
+import com.kingroad.brainui.pc.cacheEntity.basics.CacheWeighPoint;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
@@ -231,6 +232,19 @@ public class BridgeServiceImpl implements IBridgeService {
 
         result = RedisCacheConvertUtils.getCache(CacheBridgeTechnical.class);
         return result;
+    }
+
+    @Override
+    public List<CacheWeighPoint> getWeighPointList() {
+        List<CacheWeighPoint> rtnList = new ArrayList<>();
+
+        Map<String, CacheWeighPoint> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheWeighPoint.class);
+        cacheToMap.forEach((k,v) -> {
+            CacheWeighPoint point = cacheToMap.get(k);
+            point.setKeyCode(k);
+            rtnList.add(point);
+        });
+        return rtnList;
     }
 
 }

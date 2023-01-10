@@ -1,6 +1,8 @@
 package com.kingroad.brainui.pc.bigScreen.service.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import com.kingroad.brainui.pc.bigScreen.service.IMaintainCloudService;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
@@ -71,6 +73,32 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
         String dt = "statisticsBy" + dateType;
         List<OrderStatisticsCache> caches = RedisCacheConvertUtils.getCacheWithSuffix(() ->
                 RedisCacheConvertUtils.getCacheListByKey(dt, OrderStatisticsCache.class), "_" + orgCode);
+
+        caches.sort((t1,t2) -> {
+            String format;
+            if("Year".equals(dateType)){
+                format = "yyyy";
+            }else if("Month".equals(dateType)){
+                format = "yyyy-MM";
+            }else if("Week".equals(dateType)){
+                format = "yyyy/MM/dd";
+            }else{
+                format = "MM/dd";
+            }
+            DateTime date1 = DateUtil.parse(t1.getDateTime(), format);
+            DateTime date2 = DateUtil.parse(t2.getDateTime(), format);
+            return date1.compareTo(date2);
+        });
+
+        if("Week".equals(dateType)){
+            for (OrderStatisticsCache cache : caches) {
+                String dateTime = cache.getDateTime();
+                DateTime parse = DateUtil.parse(dateTime, "yyyy/MM/dd");
+                dateTime = DateUtil.format(parse, "MM/dd");
+                cache.setDateTime(dateTime);
+            }
+        }
+
         return caches;
     }
 
