@@ -262,7 +262,7 @@ public class BridgeServiceImpl implements IBridgeService {
         Map<String, CacheWeighPoint> cacheWeighPointMap = RedisCacheConvertUtils.getCacheToMap(CacheWeighPoint.class);
         Set<String> codes = cacheWeighPointMap.keySet();
 
-        List<CacheWeighDataList> tempList = new ArrayList<>();
+//        List<CacheWeighDataList> tempList = new ArrayList<>();
         for (String code : codes) {
             List<CacheWeighDataList> list = this.getDataList(code);
             for (CacheWeighDataList weigh : list) {
@@ -277,14 +277,15 @@ public class BridgeServiceImpl implements IBridgeService {
                     String orgCode = cacheByKey.getOrgCode();
                     PermissionDto cacheByKey2 = RedisCacheConvertUtils.getCacheByKey(orgCode, PermissionDto.class);
                     dto.setOrgName(cacheByKey2.getOrgName());
-                }else{
-                    dto.setOrgName(cacheWeighPoint.getOrgName());
+                    rtnList.add(dto);
                 }
-                rtnList.add(dto);
+//                else{
+//                    dto.setOrgName(cacheWeighPoint.getOrgName());
+//                }
             }
-            tempList.addAll(list);
+//            tempList.addAll(list);
         }
-        for (CacheWeighDataList dto : tempList) {
+        for (RealtimeMonitoringDto dto : rtnList) {
             if("车牌".equals(dto.getPlateNo())){
                 dto.setPlateNo("未识别车牌");
             }
