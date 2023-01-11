@@ -28,4 +28,6 @@ public interface IBridgeService {
     CacheBridgeTechnical getBridgeTechnical();
 
     List<CacheWeighPoint> getWeighPointList();
+
+    List<RealtimeMonitoringDto> getRealtimeMonitoringNew();
 }

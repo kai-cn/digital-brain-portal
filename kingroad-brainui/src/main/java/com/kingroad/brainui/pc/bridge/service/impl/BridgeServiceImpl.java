@@ -242,9 +242,58 @@ public class BridgeServiceImpl implements IBridgeService {
         cacheToMap.forEach((k,v) -> {
             CacheWeighPoint point = cacheToMap.get(k);
             point.setKeyCode(k);
+            String pointType = point.getPointType();
+            if(CacheWeighPoint.BRIDGE.equals(pointType)){
+                CacheBridgeInfo cacheByKey = RedisCacheConvertUtils.getCacheByKey(point.getSfbm(), CacheBridgeInfo.class);
+                point.setOrgCode(cacheByKey.getOrgCode());
+                PermissionDto cacheByKey2 = RedisCacheConvertUtils.getCacheByKey(cacheByKey.getOrgCode(), PermissionDto.class);
+                point.setOrgName(cacheByKey2.getOrgName());
+            }
+
             rtnList.add(point);
         });
         return rtnList;
+    }
+
+    @Override
+    public List<RealtimeMonitoringDto> getRealtimeMonitoringNew() {
+        List<RealtimeMonitoringDto> rtnList = new ArrayList<>();
+
+        Map<String, CacheWeighPoint> cacheWeighPointMap = RedisCacheConvertUtils.getCacheToMap(CacheWeighPoint.class);
+        Set<String> codes = cacheWeighPointMap.keySet();
+
+//        List<CacheWeighDataList> tempList = new ArrayList<>();
+        for (String code : codes) {
+            List<CacheWeighDataList> list = this.getDataList(code);
+            for (CacheWeighDataList weigh : list) {
+                RealtimeMonitoringDto dto = new RealtimeMonitoringDto();
+                dto.setBridgeCode(code);
+                dto.setPlateNo(weigh.getPlateNo());
+                dto.setBridgeName(weigh.getLocation());
+                dto.setTime(weigh.getCheckTime());
+                CacheWeighPoint cacheWeighPoint = cacheWeighPointMap.get(code);
+                if(CacheWeighPoint.BRIDGE.equals(cacheWeighPoint.getPointType())){
+                    CacheBridgeInfo cacheByKey = RedisCacheConvertUtils.getCacheByKey(cacheWeighPoint.getSfbm(), CacheBridgeInfo.class);
+                    String orgCode = cacheByKey.getOrgCode();
+                    PermissionDto cacheByKey2 = RedisCacheConvertUtils.getCacheByKey(orgCode, PermissionDto.class);
+                    dto.setOrgName(cacheByKey2.getOrgName());
+                    rtnList.add(dto);
+                }
+//                else{
+//                    dto.setOrgName(cacheWeighPoint.getOrgName());
+//                }
+            }
+//            tempList.addAll(list);
+        }
+        for (RealtimeMonitoringDto dto : rtnList) {
+            if("车牌".equals(dto.getPlateNo())){
+                dto.setPlateNo("未识别车牌");
+            }
+        }
+
+        //时间倒序取前十
+        rtnList.sort((e1,e2) -> DateUtil.parse(e2.getTime()).compareTo(DateUtil.parse(e1.getTime())));
+        return rtnList.stream().limit(10).collect(Collectors.toList());
     }
 
 }
