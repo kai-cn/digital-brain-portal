@@ -44,4 +44,12 @@ public class CacheWeighPoint {
     @ApiModelProperty("管理中心名称")
     @RedisCacheField("orgName")
     private String orgName;
+
+    @ApiModelProperty("相邻省份名称")
+    @RedisCacheField("nextProvince")
+    private String neighbourName;
+
+    @ApiModelProperty("相邻省份地区编码")
+    @RedisCacheField("nextProvinceCode")
+    private String neighbourCode;
 }
