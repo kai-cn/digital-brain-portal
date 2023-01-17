@@ -330,19 +330,6 @@ public class BigScreenController {
      */
     private List<CacheHolDayFlow> handleSpringFestivalTravelData(TrafficFlowDto lastYearDto, TrafficFlowDto currentYearDto){
         List<CacheHolDayFlow> resultList = new ArrayList<>();
-        //获取区间日期
-        List<String> statisticsDate;
-        String startTime = "2022-01-17";
-        String endTime = "2022-02-25";
-        DateTime start = DateUtil.parseDate(startTime);
-        DateTime end = DateUtil.parseDate(endTime);
-        List<String> dateList = new ArrayList<>();
-        dateList.add(startTime);
-        while (start.compareTo(end) < 0){
-            start = DateUtil.offsetDay(start, 1);
-            dateList.add(DateUtil.formatDate(start));
-        }
-        statisticsDate = dateList;
         if(lastYearDto != null){
             int size = lastYearDto.getZps().size();
             for (int i = 0; i < size; i++) {
@@ -351,13 +338,9 @@ public class BigScreenController {
                 CacheHolDayFlow flow = new CacheHolDayFlow();
                 flow.setLastTotal(zpsLast.get(i));
                 flow.setTotal(zpsCurrent.get(i));
-                flow.setDate(i+1 + "");
+                flow.setDate(currentYearDto.getStatisticsDate().get(i));
                 resultList.add(flow);
             }
-            for (CacheHolDayFlow flow : resultList) {
-                flow.setDate("第" + flow.getDate() + "天");
-            }
-
             return resultList;
         }
         return resultList;
