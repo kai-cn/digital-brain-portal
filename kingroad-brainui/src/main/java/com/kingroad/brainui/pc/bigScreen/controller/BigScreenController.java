@@ -6,7 +6,9 @@ import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.dtflys.forest.exceptions.ForestRuntimeException;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.enums.HolidayEnum;
@@ -36,14 +38,19 @@ import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaRightBoardDto;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaService;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaVehicleService;
 import com.kingroad.brainui.pc.tollAge.dto.BigScreenLeftFlowDataDto;
+import com.kingroad.brainui.pc.tollAge.dto.TrafficFlowDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.ReflectBeanUtil;
+import com.kingroad.brainui.web.flow.client.TrafficFlowService;
+import com.kingroad.brainui.web.video.util.CameraSignUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -51,6 +58,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
@@ -86,6 +94,9 @@ public class BigScreenController {
 
     @Autowired
     private PermissionService permissionService;
+
+    @Resource
+    private TrafficFlowService trafficFlowService;
 
     @GetMapping("/getHighwayAssets")
     @ApiOperation("公路资产-数据统计")
@@ -231,7 +242,7 @@ public class BigScreenController {
 
     @GetMapping("/getHolDayFlowData/{key}")
     @ApiOperation("全路网车流量(节假日)")
-    public JsonResult<List<CacheHolDayFlow>> getHolDayFlowData(@ApiParam(value = "1:中秋,2:清明,3:五一,4:春节,5:国庆,6:端午,7:元旦", required = true) @PathVariable int key){
+    public JsonResult<List<CacheHolDayFlow>> getHolDayFlowData(@ApiParam(value = "0:春运期间(不包含在最近节假日接口内),1:中秋,2:清明,3:五一,4:春节,5:国庆,6:端午,7:元旦", required = true) @PathVariable int key){
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
 
@@ -242,6 +253,12 @@ public class BigScreenController {
             String holDayKey = null;
             int dayCount = 0;
             switch(key){
+                case 0:
+                    //取接口总流量数据
+                    TrafficFlowDto lastYearDto = querySpringFestivalTravelData(permissionInfo,"2022-01-17","2022-02-25");
+                    TrafficFlowDto currentYearDto = querySpringFestivalTravelData(permissionInfo,"2023-01-07","2023-02-15");
+                    resultList = handleSpringFestivalTravelData(lastYearDto, currentYearDto);
+                    return JsonResult.ok(resultList);
                 case 1:
                     holDayKey = "中秋_5";
                     dayCount = cacheToMap.get(holDayKey).size()-2; break;
@@ -267,6 +284,7 @@ public class BigScreenController {
 
             String finalHolDayKey = holDayKey;//节日名称
             int finalDayCount = dayCount;//实际假期天数
+            List<CacheHolDayFlow> finalResultList = resultList;
             cacheToMap.keySet().forEach(k -> {
                 if(finalHolDayKey.equals(k)){
                     List<CacheHolDayFlow> list = cacheToMap.get(k);
@@ -297,11 +315,120 @@ public class BigScreenController {
                                 log.error("假期天数超出限制"); break;
                         }
                     }
-                    resultList.addAll(list);
+                    finalResultList.addAll(list);
                 }
             });
         }
         return JsonResult.ok(resultList);
+    }
+
+    /**
+     * 处理去年和今年春运数据
+     * @param lastYearDto
+     * @param currentYearDto
+     * @return
+     */
+    private List<CacheHolDayFlow> handleSpringFestivalTravelData(TrafficFlowDto lastYearDto, TrafficFlowDto currentYearDto){
+        List<CacheHolDayFlow> resultList = new ArrayList<>();
+        if(lastYearDto != null){
+            int size = lastYearDto.getZps().size();
+            for (int i = 0; i < size; i++) {
+                List<String> zpsLast = lastYearDto.getZps();
+                List<String> zpsCurrent = currentYearDto.getZps();
+                CacheHolDayFlow flow = new CacheHolDayFlow();
+                flow.setLastTotal(zpsLast.get(i));
+                flow.setTotal(zpsCurrent.get(i));
+                flow.setDate(currentYearDto.getStatisticsDate().get(i));
+                resultList.add(flow);
+            }
+            return resultList;
+        }
+        return resultList;
+    }
+
+    //查询2022、2023春运期间数据
+    private TrafficFlowDto querySpringFestivalTravelData(PermissionDto permissionInfo, String startTime, String endTime){
+        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, Object> param = new TreeMap<>();
+        param.put("isGantry", "2"); //总流量
+        param.put("orgCode", permissionInfo.getOrgCode());
+        param.put("inOut", "");
+        param.put("orderBy", "all");
+        param.put("timeMin", startTime.concat(" 00:00:00"));
+        param.put("timeMax", endTime.concat(" 23:59:59"));
+
+        TrafficFlowDto trafficFlowDto = new TrafficFlowDto();
+        // 加入签名
+        CameraSignUtils.sign(header, param);
+        try {
+            JSONObject resource = trafficFlowService.get(header, param);
+
+            JSONObject obj = resource.getJSONObject("obj");
+            JSONArray list = obj.getJSONArray("list");
+
+            List<String> statisticsDate = new ArrayList<>();
+            List<String> crossName = new ArrayList<>();
+            List<String> zps = new ArrayList<>();
+            List<String> lss = new ArrayList<>();
+            List<String> ce = new ArrayList<>();
+            List<String> cf = new ArrayList<>();
+            List<String> positiveRange = new ArrayList<>();
+            List<String> negativeRange = new ArrayList<>();
+            //获取区间日期
+            DateTime start = DateUtil.parseDate(startTime);
+            DateTime end = DateUtil.parseDate(endTime);
+            List<String> dateList = new ArrayList<>();
+            dateList.add(startTime);
+            while (start.compareTo(end) < 0){
+                start = DateUtil.offsetDay(start, 1);
+                dateList.add(DateUtil.formatDate(start));
+            }
+            statisticsDate = dateList;
+
+            if(CollectionUtil.isNotEmpty(list)){
+                Map<String, JSONObject> map = new LinkedHashMap<>();
+                for (int i = 0; i < list.size(); i++) {
+                    JSONObject jsonObject = list.getJSONObject(i);
+                    String date = jsonObject.getString("statisticsDate");
+                    map.put(date, jsonObject);
+                }
+                //判断选定日期是否缺失数据
+                for (int i = 0; i < dateList.size(); i++) {
+                    JSONObject jsonObject = map.get(dateList.get(i));
+                    if(jsonObject != null){
+                        BigDecimal cf1 = jsonObject.getBigDecimal("cf");
+                        cf1 = cf1==null ? BigDecimal.ZERO : cf1;
+                        positiveRange.add(cf1.compareTo(BigDecimal.ZERO) < 0 ? null : cf1.toString());
+                        negativeRange.add(cf1.compareTo(BigDecimal.ZERO) > 0 ? null : cf1.toString());
+                        zps.add(jsonObject.getString("zps")==null ? "":jsonObject.getString("zps"));
+                        lss.add(jsonObject.getString("lss")==null ? "":jsonObject.getString("lss"));
+                        ce.add(String.valueOf(Integer.parseInt(zps.get(i)) - Integer.parseInt(lss.get(i))));
+                    }else{
+                        positiveRange.add(null);
+                        negativeRange.add(null);
+                        zps.add("0");
+                        lss.add("0");
+                    }
+                }
+            }
+
+            trafficFlowDto.setLwsfCount(obj.getString("lwsfCount"));
+            trafficFlowDto.setBrainCount(obj.getString("brainCount"));
+            trafficFlowDto.setZce(obj.getString("zce"));
+            trafficFlowDto.setZcf(obj.getString("zcf"));
+            trafficFlowDto.setCrossName(crossName);
+            trafficFlowDto.setStatisticsDate(statisticsDate);
+            trafficFlowDto.setPositiveRange(positiveRange);
+            trafficFlowDto.setNegativeRange(negativeRange);
+            trafficFlowDto.setZps(zps);
+            trafficFlowDto.setLss(lss);
+            trafficFlowDto.setCe(ce);
+            trafficFlowDto.setCf(cf);
+            return trafficFlowDto;
+        }catch (ForestRuntimeException e){
+            log.error("春运期间数据请求失败！", e);
+            return null;
+        }
     }
 
     @GetMapping("/getRecentHoliday")
@@ -765,6 +892,16 @@ public class BigScreenController {
     public JsonResult<NewConstructManageDto> getNewConstruct() {
         CacheNewConstructManage cache = RedisCacheConvertUtils.getCache(CacheNewConstructManage.class);
         return JsonResult.ok(ReflectBeanUtil.copy(cache, NewConstructManageDto.class));
+    }
+
+    // 获取签名用头部
+    private TreeMap<String, String> getSignHeader() {
+        TreeMap<String, String> header = new TreeMap<>();
+        header.put("appID", "APL");
+        header.put("nonce", RandomStringUtils.randomAlphabetic(12));
+        header.put("timestamp", DateFormatUtils.format(new Date(), "yyyyMMddHHmmss"));
+        header.put("secretKey", "45d6a321-fcba-4d38-9595-c04ffe90a6c6");
+        return header;
     }
 
 }
