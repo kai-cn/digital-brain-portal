@@ -406,8 +406,8 @@ public class BigScreenController {
                     }else{
                         positiveRange.add(null);
                         negativeRange.add(null);
-                        zps.add("0");
-                        lss.add("0");
+                        zps.add("");
+                        lss.add("");
                     }
                 }
             }
