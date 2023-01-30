@@ -1001,6 +1001,7 @@ public class PcRealTimeTrafficController {
 				dto.setEventDesc(bdJsonObject.getString("directionDesc") + "  拥堵长度:"
 						+ bdJsonObject.getDouble("congestLength") + "米  拥堵趋势:" + trendStr);
 				dto.setLenght(bdJsonObject.getBigDecimal("congestLength").setScale(0, BigDecimal.ROUND_DOWN).intValue());
+				dto.setName(bdJsonObject.getString("tollName"));
 			}
 			dto.setCategory("6"); //拥堵收费站类型:6
 
