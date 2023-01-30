@@ -272,6 +272,7 @@ public class PcRealTimeTrafficController {
 	 */
 	private List<AlarmDataDto> getRoadCongestionAlarmList(JSONObject gdYdJson) {
 		if (gdYdJson == null) {
+			log.debug("CACHE_GD_YD 缓存为空!");
 			return Collections.emptyList();
 		}
 		List<Integer> states = Arrays.asList(2, 3, 4);
@@ -328,6 +329,7 @@ public class PcRealTimeTrafficController {
 	private List<CongestionInfoDto> getRoadCongestionNum(JSONObject gdYdJson) {
 
 		if (gdYdJson == null) {
+			log.debug("CACHE_GD_YD 缓存为空!");
 			return Collections.emptyList();
 		}
 		List<Integer> states = Arrays.asList(2, 3, 4);
@@ -675,6 +677,7 @@ public class PcRealTimeTrafficController {
 	private List<CongestionInfoDto> getBdRoadCongestionNumNew(JSONObject bdYdJson) {
 
 		if (bdYdJson == null) {
+			log.debug("CACHE_SECTION_CONGESTION 缓存为空!");
 			return Collections.emptyList();
 		}
 		List<CongestionInfoDto> result = new LinkedList<>();
@@ -808,6 +811,7 @@ public class PcRealTimeTrafficController {
 
 	private List<AlarmDataDto> getBdRoadCongestionAlarmListNew(JSONObject bdYdJson) {
 		if (bdYdJson == null) {
+			log.debug("CACHE_SECTION_CONGESTION 缓存为空!");
 			return Collections.emptyList();
 		}
 		List<AlarmDataDto> collect = ToList.collect(bdYdJson.keySet().stream().filter(key -> {
@@ -956,6 +960,11 @@ public class PcRealTimeTrafficController {
 		//JSONObject bdCacheJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_YD_BD);
 		JSONObject bdCacheJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_CONGESTION);
 		if (bdCacheJson == null) {
+			log.debug("CACHE_TOLL_CONGESTION 缓存为空!");
+			return Collections.emptyList();
+		}
+		if(tollCacheJson == null){
+			log.debug("TOLL_CACHE 缓存为空!");
 			return Collections.emptyList();
 		}
 		List<TrafficRoadTollDto> result = new ArrayList<>();
@@ -965,27 +974,31 @@ public class PcRealTimeTrafficController {
 			for (String toll : tollCacheJson.keySet()) {
 				JSONObject tollJsonObject = tollCacheJson.getJSONObject(toll);
 //				if (tollJsonObject.getString("tollName").equals(bdJsonObject.getString("stationName"))) {
-				if (tollJsonObject.getString("tollName").equals(bdJsonObject.getString("tollName"))) {
-					dto.setCode(toll);
+				if (tollJsonObject != null) {
+					String name = tollJsonObject.getString("tollName");
+					if(name != null && name.equals(bdJsonObject.getString("tollName"))){
+						dto.setCode(toll);
+					}
 				}
 			}
+			if(bdJsonObject != null){
+				dto.setStartTime(bdJsonObject.getString("startTime"));
+				String trend = bdJsonObject.getString("trend");
+				String trendStr = "1".equals(trend) ? "拥堵" : "2".equals(trend)?"趋向严重":"趋向疏通";
+				dto.setEventDesc(bdJsonObject.getString("directionDesc") + "  拥堵长度:"
+						+ bdJsonObject.getDouble("congestLength") + "米  拥堵趋势:" + trendStr);
+				dto.setLenght(bdJsonObject.getBigDecimal("congestLength").setScale(0, BigDecimal.ROUND_DOWN).intValue());
+			}
 			dto.setCategory("6"); //拥堵收费站类型:6
-//			dto.setName(bdJsonObject.getString("stationName"));
-			dto.setName(bdJsonObject.getString("tollName"));
+
 //			Long startTime = bdJsonObject.getLong("startTime") * 1000;
 //			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");// 这个是你要转成后的时间的格式
 //			String sd = sdf.format(new Date(startTime)); // 时间戳转换成时间
 //			dto.setStartTime(sd);
-			dto.setStartTime(bdJsonObject.getString("startTime"));
-			String trend = bdJsonObject.getString("trend");
-			String trendStr = "1".equals(trend) ? "拥堵" : "2".equals(trend)?"趋向严重":"趋向疏通";
 //			Integer continueInt = bdJsonObject.getInteger("continueCongestStatus");
 //			String continueString = continueInt == 1 ? "发生拥堵" : continueInt == 2 ? "拥堵减缓" : "拥堵加剧";
 //			dto.setEventDesc(bdJsonObject.getString("roadName") + "  拥堵长度:"
 //					+ bdJsonObject.getDouble("congestLength") * 1000 + "米  拥堵趋势:" + continueString);
-			dto.setEventDesc(bdJsonObject.getString("directionDesc") + "  拥堵长度:"
-					+ bdJsonObject.getDouble("congestLength") + "米  拥堵趋势:" + trendStr);
-			dto.setLenght(bdJsonObject.getBigDecimal("congestLength").setScale(0, BigDecimal.ROUND_DOWN).intValue());
 			result.add(dto);
 		}
 		// 设置经纬度、拥堵类型
