@@ -685,53 +685,56 @@ public class PcRealTimeTrafficController {
 			JSONObject jsonObject = bdYdJson.getJSONObject(key);
 			if(null != jsonObject) {
 				Object[] lonlats = (Object[]) jsonObject.get("lonlats");
-				String[] strLonlats = (String[]) lonlats;
-				int length = strLonlats.length;
-				String[] split;
+				if(null != lonlats)
+				{
+					String[] strLonlats = (String[]) lonlats;
+					int length = strLonlats.length;
+					String[] split;
 
-				for (int i = 0; i < length; i++) {
-					String state = jsonObject.getString("state");
-					if ("1".equals(state)) {
-						continue;
-					}
-					split = strLonlats[i].split(";");
-					List<String> lonlatList = Arrays.asList(split);
-					CongestionInfoDto info = new CongestionInfoDto();
+					for (int i = 0; i < length; i++) {
+						String state = jsonObject.getString("state");
+						if ("1".equals(state)) {
+							continue;
+						}
+						split = strLonlats[i].split(";");
+						List<String> lonlatList = Arrays.asList(split);
+						CongestionInfoDto info = new CongestionInfoDto();
 
-					info.setType(state);
-					info.setState(Integer.valueOf(state));
-					info.setStateName("2".equals(state) ? "缓行" : "3".equals(state) ? "拥堵" : "严重拥堵");
-					info.setStartAddress(jsonObject.getString("startAddress"));
-					info.setEndAddress(jsonObject.getString("endAddress"));
+						info.setType(state);
+						info.setState(Integer.valueOf(state));
+						info.setStateName("2".equals(state) ? "缓行" : "3".equals(state) ? "拥堵" : "严重拥堵");
+						info.setStartAddress(jsonObject.getString("startAddress"));
+						info.setEndAddress(jsonObject.getString("endAddress"));
 
-					info.setDistance(jsonObject.getString("congestLength"));
-					info.setSpeed(new BigDecimal(jsonObject.getString("speed")));
-					info.setDurationMin(jsonObject.getString("congestDuration"));
-					String trend = jsonObject.getString("trend");
-					String trendStr = "1".equals(trend) ? "拥堵" : "2".equals(trend) ? "趋向严重" : "趋向疏通";
+						info.setDistance(jsonObject.getString("congestLength"));
+						info.setSpeed(new BigDecimal(jsonObject.getString("speed")));
+						info.setDurationMin(jsonObject.getString("congestDuration"));
+						String trend = jsonObject.getString("trend");
+						String trendStr = "1".equals(trend) ? "拥堵" : "2".equals(trend) ? "趋向严重" : "趋向疏通";
 
-					info.setTrend(trendStr);
-					info.setRoadName(jsonObject.getString("roadName"));
-					info.setCode(key);
-					if (!lonlatList.isEmpty()) {
-						List<LngLatDto> lngLatDtos = new ArrayList<>();
-						for (String lngLatStr : lonlatList) {
-							if (StrUtil.isNotEmpty(lngLatStr) && lngLatStr.contains(",")) {
-								String[] lngLatArray = lngLatStr.split(",");
-								if (lngLatArray.length == 2) {
-									LngLatDto dto = new LngLatDto();
-									dto.setLongitude(lngLatArray[0]);
-									dto.setLatitude(lngLatArray[1]);
-									lngLatDtos.add(dto);
+						info.setTrend(trendStr);
+						info.setRoadName(jsonObject.getString("roadName"));
+						info.setCode(key);
+						if (!lonlatList.isEmpty()) {
+							List<LngLatDto> lngLatDtos = new ArrayList<>();
+							for (String lngLatStr : lonlatList) {
+								if (StrUtil.isNotEmpty(lngLatStr) && lngLatStr.contains(",")) {
+									String[] lngLatArray = lngLatStr.split(",");
+									if (lngLatArray.length == 2) {
+										LngLatDto dto = new LngLatDto();
+										dto.setLongitude(lngLatArray[0]);
+										dto.setLatitude(lngLatArray[1]);
+										lngLatDtos.add(dto);
+									}
 								}
 							}
+							info.setPoints(lngLatDtos);
 						}
-						info.setPoints(lngLatDtos);
+						// 获取摄像头集合
+						info.setCameraList(Collections.emptyList());
+						info.setCategory(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
+						result.add(info);
 					}
-					// 获取摄像头集合
-					info.setCameraList(Collections.emptyList());
-					info.setCategory(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
-					result.add(info);
 				}
 			}
 		}
@@ -960,7 +963,7 @@ public class PcRealTimeTrafficController {
 		List<TollScreenInfoDto> collect = new ArrayList<>();
 		if(CollectionUtil.isNotEmpty(tollList))
 		{
-			tollList.stream().filter(e -> !"1".equals(e.getYdType())).collect(Collectors.toList());
+			collect = tollList.stream().filter(e -> !"1".equals(e.getYdType())).collect(Collectors.toList());
 		}else {
 			log.debug("TollScreenDataDto List为空!");
 		}
