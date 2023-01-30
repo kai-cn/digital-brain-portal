@@ -271,13 +271,13 @@ public class PcRealTimeTrafficController {
 	 * @return
 	 */
 	private List<AlarmDataDto> getRoadCongestionAlarmList(JSONObject gdYdJson) {
-		if (gdYdJson == null) {
+		if (gdYdJson == null || gdYdJson.size()==0) {
 			log.debug("CACHE_GD_YD 缓存为空!");
 			return Collections.emptyList();
 		}
 		List<Integer> states = Arrays.asList(2, 3, 4);
 		List<AlarmDataDto> collect = ToList.collect(gdYdJson.keySet().stream()
-				.filter(key -> states.contains(gdYdJson.getJSONObject(key).getInteger("state"))).map(key -> {
+				.filter(key -> null != gdYdJson.getJSONObject(key) && states.contains(gdYdJson.getJSONObject(key).getInteger("state"))).map(key -> {
 					JSONObject jsonObject = gdYdJson.getJSONObject(key);
 					// 筛选拥堵的数据
 					Integer state = jsonObject.getInteger("state");
@@ -328,7 +328,7 @@ public class PcRealTimeTrafficController {
 	 */
 	private List<CongestionInfoDto> getRoadCongestionNum(JSONObject gdYdJson) {
 
-		if (gdYdJson == null) {
+		if (gdYdJson == null || gdYdJson.size()==0) {
 			log.debug("CACHE_GD_YD 缓存为空!");
 			return Collections.emptyList();
 		}
@@ -676,7 +676,7 @@ public class PcRealTimeTrafficController {
 	 */
 	private List<CongestionInfoDto> getBdRoadCongestionNumNew(JSONObject bdYdJson) {
 
-		if (bdYdJson == null) {
+		if (bdYdJson == null || bdYdJson.size()==0) {
 			log.debug("CACHE_SECTION_CONGESTION 缓存为空!");
 			return Collections.emptyList();
 		}
@@ -810,7 +810,7 @@ public class PcRealTimeTrafficController {
 	}
 
 	private List<AlarmDataDto> getBdRoadCongestionAlarmListNew(JSONObject bdYdJson) {
-		if (bdYdJson == null) {
+		if (bdYdJson == null || bdYdJson.size()==0) {
 			log.debug("CACHE_SECTION_CONGESTION 缓存为空!");
 			return Collections.emptyList();
 		}
@@ -959,25 +959,23 @@ public class PcRealTimeTrafficController {
 		JSONObject tollCacheJson = cache.getJsonByHash(ElectromechanicalConstant.TOLL_CACHE);
 		//JSONObject bdCacheJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_YD_BD);
 		JSONObject bdCacheJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_CONGESTION);
-		if (bdCacheJson == null) {
+		if (bdCacheJson == null || bdCacheJson.size()==0) {
 			log.debug("CACHE_TOLL_CONGESTION 缓存为空!");
-			return Collections.emptyList();
-		}
-		if(tollCacheJson == null){
-			log.debug("TOLL_CACHE 缓存为空!");
 			return Collections.emptyList();
 		}
 		List<TrafficRoadTollDto> result = new ArrayList<>();
 		for (String key : bdCacheJson.keySet()) {
 			JSONObject bdJsonObject = bdCacheJson.getJSONObject(key);
 			TrafficRoadTollDto dto = new TrafficRoadTollDto();
-			for (String toll : tollCacheJson.keySet()) {
-				JSONObject tollJsonObject = tollCacheJson.getJSONObject(toll);
-//				if (tollJsonObject.getString("tollName").equals(bdJsonObject.getString("stationName"))) {
-				if (tollJsonObject != null) {
-					String name = tollJsonObject.getString("tollName");
-					if(name != null && name.equals(bdJsonObject.getString("tollName"))){
-						dto.setCode(toll);
+			if(tollCacheJson != null){
+				for (String toll : tollCacheJson.keySet()) {
+					JSONObject tollJsonObject = tollCacheJson.getJSONObject(toll);
+//					if (tollJsonObject.getString("tollName").equals(bdJsonObject.getString("stationName"))) {
+					if (tollJsonObject != null) {
+						String name = tollJsonObject.getString("tollName");
+						if(name != null && name.equals(bdJsonObject.getString("tollName"))){
+							dto.setCode(toll);
+						}
 					}
 				}
 			}
