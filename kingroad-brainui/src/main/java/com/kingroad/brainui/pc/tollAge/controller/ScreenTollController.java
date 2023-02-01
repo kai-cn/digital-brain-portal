@@ -1,6 +1,8 @@
 package com.kingroad.brainui.pc.tollAge.controller;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
@@ -479,6 +481,14 @@ public class ScreenTollController {
         cacheCurrentMonthActualCharge.getLastYearLastMonthCharge().sort(Comparator.comparing(x -> Integer.valueOf(x.getDay().replace("日",""))));
         cacheCurrentMonthActualCharge.getLastYearNextMonthCharge().sort(Comparator.comparing(x -> Integer.valueOf(x.getDay().replace("日",""))));
 
+        //减9天
+        List<LastYearMonthChargeDto> currentYearLastMonthCharge = cacheCurrentMonthActualCharge.getCurrentYearLastMonthCharge();
+
+        //分隔数据
+        List<List<LastYearMonthChargeDto>> lists = handleRecentlyData(currentYearLastMonthCharge);
+
+        cacheCurrentMonthActualCharge.setCurrentYearLastMonthCharge(lists.get(0));
+        cacheCurrentMonthActualCharge.setCurrentYearLastMonthChargeNew(lists.get(1));
 
 
         cacheCurrentYearActualCharge.getLastYearMonthCharge()
@@ -501,6 +511,48 @@ public class ScreenTollController {
         detailsFeeDto.setCacheCurrentMonthActualCharge(cacheCurrentMonthActualCharge);
         detailsFeeDto.setCacheCurrentYearActualCharge(cacheCurrentYearActualCharge);
         return JsonResult.ok(detailsFeeDto);
+    }
+
+    /**
+     * 分隔虚线数据
+     * @param currentYearLastMonthCharge
+     * @return
+     */
+    private List<List<LastYearMonthChargeDto>> handleRecentlyData(List<LastYearMonthChargeDto> currentYearLastMonthCharge){
+        List<List<LastYearMonthChargeDto>> rtnList = new ArrayList<>();
+        List<LastYearMonthChargeDto> oldList = new ArrayList<>();
+        List<LastYearMonthChargeDto> newList = new ArrayList<>();
+
+        //计算分隔点
+        int nowDay = DateUtil.thisDayOfMonth();
+        int offNum = 11 - nowDay;
+        if(offNum > 0){
+            //上月总天数 - 1
+            DateTime lastMonth = DateUtil.endOfMonth(DateUtil.lastMonth());
+            Integer length = Integer.parseInt(DateUtil.format(lastMonth, "dd"));
+            //多减去一天(画线)
+            int splitDay = length - offNum - 1;
+            for (int i = 0; i < length; i++) {
+                LastYearMonthChargeDto dto = currentYearLastMonthCharge.get(i);
+                //上月
+                int dayInt = i+1;//当前日期
+                if (i>=splitDay){
+                    newList.add(dto);
+                    if(i>splitDay){
+                        oldList.add(new LastYearMonthChargeDto(dayInt +"日",""));
+                    }else if(i==splitDay){
+                        oldList.add(dto);
+                    }
+                }else{
+                    newList.add(new LastYearMonthChargeDto(dayInt +"日",""));
+                    oldList.add(dto);
+                }
+            }
+        }
+
+        rtnList.add(oldList);
+        rtnList.add(newList);
+        return rtnList;
     }
 
     public List<LastYearMonthChargeDto> getList(int add){

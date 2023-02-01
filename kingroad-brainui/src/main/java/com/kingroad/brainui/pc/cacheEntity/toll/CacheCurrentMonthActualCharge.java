@@ -1,7 +1,6 @@
 package com.kingroad.brainui.pc.cacheEntity.toll;
 
 import com.kingroad.brainui.pc.tollAge.dto.CurrentMonthChargeDto;
-import com.kingroad.brainui.pc.tollAge.dto.DayFlowDto;
 import com.kingroad.brainui.pc.tollAge.dto.LastYearMonthChargeDto;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
@@ -44,6 +43,9 @@ public class CacheCurrentMonthActualCharge {
     @ApiModelProperty("本年上月")
     @RedisCacheField(value = "currentYearLastMonthCharge",type = RedisCacheFieldTypeEnum.LIST)
     private List<LastYearMonthChargeDto> currentYearLastMonthCharge;
+
+    @ApiModelProperty("本年上月 - 近十天")
+    private List<LastYearMonthChargeDto> currentYearLastMonthChargeNew;
 
     @ApiModelProperty("去年上月")
     @RedisCacheField(value = "lastYearLastMonthCharge",type = RedisCacheFieldTypeEnum.LIST)
