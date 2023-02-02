@@ -24,6 +24,7 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -481,14 +482,13 @@ public class ScreenTollController {
         cacheCurrentMonthActualCharge.getLastYearLastMonthCharge().sort(Comparator.comparing(x -> Integer.valueOf(x.getDay().replace("日",""))));
         cacheCurrentMonthActualCharge.getLastYearNextMonthCharge().sort(Comparator.comparing(x -> Integer.valueOf(x.getDay().replace("日",""))));
 
-        //减9天
         List<LastYearMonthChargeDto> currentYearLastMonthCharge = cacheCurrentMonthActualCharge.getCurrentYearLastMonthCharge();
 
-        //分隔数据
+        //分割本年上月数据
         List<List<LastYearMonthChargeDto>> lists = handleRecentlyData(currentYearLastMonthCharge);
 
-        cacheCurrentMonthActualCharge.setCurrentYearLastMonthCharge(lists.get(0));
-        cacheCurrentMonthActualCharge.setCurrentYearLastMonthChargeNew(lists.get(1));
+        cacheCurrentMonthActualCharge.setCurrentYearLastMonthCharge(lists.get(0));//实线
+        cacheCurrentMonthActualCharge.setCurrentYearLastMonthChargeNew(lists.get(1));//虚线(近十天)
 
 
         cacheCurrentYearActualCharge.getLastYearMonthCharge()
@@ -514,28 +514,47 @@ public class ScreenTollController {
     }
 
     /**
-     * 分隔虚线数据
-     * @param currentYearLastMonthCharge
-     * @return
+     * 分隔上月数据
+     * @param currentYearLastMonthCharge 上月缓存数据集
+     * @return 分隔后的数据集
      */
     private List<List<LastYearMonthChargeDto>> handleRecentlyData(List<LastYearMonthChargeDto> currentYearLastMonthCharge){
         List<List<LastYearMonthChargeDto>> rtnList = new ArrayList<>();
-        List<LastYearMonthChargeDto> oldList = new ArrayList<>();
-        List<LastYearMonthChargeDto> newList = new ArrayList<>();
+        List<LastYearMonthChargeDto> oldList = new ArrayList<>();//实线
+        List<LastYearMonthChargeDto> newList = new ArrayList<>();//虚线(近十天)
 
-        //计算分隔点
+        //上月总天数
+        DateTime lastMonth = DateUtil.endOfMonth(DateUtil.lastMonth());
+        int length = Integer.parseInt(DateUtil.format(lastMonth, "dd"));
+
+        //判断参数集合是否缺失数据
+        for (int i = 0; i < length; i++) {
+            LastYearMonthChargeDto dto = currentYearLastMonthCharge.get(i);
+            //实际日期
+            int actualDay = i+1;
+            if(dto != null && StringUtils.isNotEmpty(dto.getDay())){
+                String day = dto.getDay();
+                String substring = day.substring(0, day.length()-1);
+                if(!substring.equals(actualDay+"")){
+                    currentYearLastMonthCharge.add(i, new LastYearMonthChargeDto(actualDay +"日",""));
+                }
+            }else{
+                currentYearLastMonthCharge.add(i, new LastYearMonthChargeDto(actualDay +"日",""));
+            }
+        }
+
+        //当月日期数
         int nowDay = DateUtil.thisDayOfMonth();
+        //偏移量
         int offNum = 11 - nowDay;
         if(offNum > 0){
-            //上月总天数 - 1
-            DateTime lastMonth = DateUtil.endOfMonth(DateUtil.lastMonth());
-            Integer length = Integer.parseInt(DateUtil.format(lastMonth, "dd"));
-            //多减去一天(画线)
+            //计算分隔点日期: 月末日期 - 偏移量
+            //画线起始点需要多一个点,多减去一天
             int splitDay = length - offNum - 1;
             for (int i = 0; i < length; i++) {
                 LastYearMonthChargeDto dto = currentYearLastMonthCharge.get(i);
-                //上月
-                int dayInt = i+1;//当前日期
+                //当前日期
+                int dayInt = i+1;
                 if (i>=splitDay){
                     newList.add(dto);
                     if(i>splitDay){
