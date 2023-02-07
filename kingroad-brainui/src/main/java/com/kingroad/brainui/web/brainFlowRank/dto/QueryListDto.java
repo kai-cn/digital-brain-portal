@@ -57,6 +57,6 @@ public class QueryListDto {
 	private String order;
 
 	@NotEmpty
-	@ApiModelProperty(value = "流量名称[1:路段,2:省界,3:收费站,4:服务区]", required = true)
+	@ApiModelProperty(value = "流量名称[1:路段,2:省界,3:收费站,4:服务区,5:实得收费]", required = true)
 	private String flowName;
 }

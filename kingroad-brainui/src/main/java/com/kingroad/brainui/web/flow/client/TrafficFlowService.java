@@ -83,6 +83,14 @@ public interface TrafficFlowService {
     JSONObject getBulletin(@Query("orgCode")String orgCode, @Query("time")String time);
 
     /**
+     * 获取简报数据 -- 大脑、联网收费
+     * @return json
+     */
+    @Headers({ "Connection:close"})
+    @Post(value = "${trafficFlowUrl}/flowStatis/cache/bulletin/get", timeout = 30000)
+    JSONObject getBulletinNew(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
+
+    /**
      * 通行费数据获取
      *
      * @return

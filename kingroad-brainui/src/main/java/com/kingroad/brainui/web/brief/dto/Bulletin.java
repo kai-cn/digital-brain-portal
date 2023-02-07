@@ -24,6 +24,9 @@ public class Bulletin {
     @ApiModelProperty("客车占比")
     private String carFlowRatio;
 
+    @ApiModelProperty("客车数量")
+    private String carFlowNum;
+
     @ApiModelProperty("出省")
     private String outBoundaryFlow;
 
@@ -35,6 +38,9 @@ public class Bulletin {
 
     @ApiModelProperty("货车占比")
     private String truckFlowRatio;
+
+    @ApiModelProperty("货车数量")
+    private String truckFlowNum;
 
     @ApiModelProperty("较上个月日均增加")
     private String lastMonGrate;

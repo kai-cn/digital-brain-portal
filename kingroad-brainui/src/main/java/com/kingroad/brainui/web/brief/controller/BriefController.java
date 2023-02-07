@@ -3,6 +3,7 @@ package com.kingroad.brainui.web.brief.controller;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateException;
+import cn.hutool.core.date.DateField;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.NumberUtil;
@@ -25,6 +26,7 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -165,7 +167,8 @@ public class BriefController {
 
     @GetMapping("/carFlow/{date}")
     @ApiOperation("每日简介")
-    public JsonResult<BriefCarDto> carFlow(@ApiParam(value = "date格式: yyyy-MM-dd", required = true)@PathVariable String date) {
+    public JsonResult<BriefCarDto> carFlow(@ApiParam(value = "date格式: yyyy-MM-dd", required = true)@PathVariable String date,
+                                           @ApiParam(value = "数据源: 0-联网收费,1-数字大脑", required = false)  String isBrain) {
         BriefCarDto result = new BriefCarDto();
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         if(null == permissionInfo){
@@ -174,6 +177,9 @@ public class BriefController {
         String orgCode = permissionInfo.getOrgCode();
         String orgLevel = permissionInfo.getOrgLevel();
         try {
+            if(StringUtils.isBlank(date)){
+                date = DateUtil.format(DateUtil.offset(DateUtil.date(), DateField.DAY_OF_MONTH, -1), "yyyy-MM-dd");
+            }
             DateTime dateTime = DateUtil.parseDate(date);
         }catch (DateException de)
         {
@@ -183,12 +189,42 @@ public class BriefController {
         String todayDate = DateUtil.formatDate(DateUtil.date());
         if(date.equals(yestDate) || date.equals(todayDate))
         {
-            return this.carFlow();
+            date = DateUtil.format(DateUtil.offset(DateUtil.date(), DateField.DAY_OF_MONTH, -1), "yyyy-MM-dd");
         }
+
         if(StrUtil.isNotEmpty(orgCode) && StrUtil.isNotEmpty(date)) {
             String formatDate = date.replaceAll("-", "");
             // 简报
-            JSONObject bulletin = trafficFlowService.getBulletin(orgCode, date);
+            if(StrUtil.isEmpty(isBrain)){
+                isBrain = "1";
+            }
+            if(!"0".equals(isBrain)){ //0:联网收费
+                isBrain = "1";
+            }
+
+            TreeMap<String, String> headerNew = getSignHeader();
+            TreeMap<String, Object> paramNew = new TreeMap<>();
+            paramNew.put("orgCode", orgCode);
+            paramNew.put("orgLevel", orgLevel);
+            paramNew.put("isBrain", isBrain);
+            paramNew.put("timeDate", date);
+            // 加入签名
+            CameraSignUtils.sign(headerNew, paramNew);
+
+            JSONObject resJson = trafficFlowService.getBulletinNew(headerNew, paramNew);
+            JSONObject bulletin = new JSONObject();
+            if(resJson != null){
+                bulletin = resJson.getJSONObject("obj");
+                if(bulletin != null){
+                    BigDecimal totalFlow = bulletin.getBigDecimal("totalFlow"); //辆
+                    BigDecimal carFlowRatio = bulletin.getBigDecimal("carFlowRatio");
+                    BigDecimal truckFlowRatio = bulletin.getBigDecimal("truckFlowRatio");
+                    String carFlowNum = totalFlow.multiply(carFlowRatio).multiply(new BigDecimal("0.0001")).divide(new BigDecimal("100")).setScale(2, BigDecimal.ROUND_HALF_UP).toPlainString();
+                    String truckFlowNum = totalFlow.multiply(truckFlowRatio).multiply(new BigDecimal("0.0001")).divide(new BigDecimal("100")).setScale(2, BigDecimal.ROUND_HALF_UP).toPlainString();
+                    bulletin.put("carFlowNum", carFlowNum);
+                    bulletin.put("truckFlowNum", truckFlowNum);
+                }
+            }
             result.setBulletin(bulletin == null ? new Bulletin() : bulletin.toJavaObject(Bulletin.class));
 
             // 路段总流量
@@ -303,6 +339,11 @@ public class BriefController {
         }
 
         return JsonResult.ok(result);
+    }
+    @GetMapping("/carFlowNew")
+    @ApiOperation("每日简介(新增联网收费)")
+    public JsonResult<BriefCarDto> carFlowNew(String date,String isBrain){
+        return this.carFlow(date, isBrain);
     }
 
     public JsonResult<List<ResultListDto>> sendPostGetList(TreeMap<String, Object> param, String methodName, String msg,

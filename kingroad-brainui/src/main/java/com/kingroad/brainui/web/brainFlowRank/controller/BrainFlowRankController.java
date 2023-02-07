@@ -1,5 +1,8 @@
 package com.kingroad.brainui.web.brainFlowRank.controller;
 
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
@@ -18,6 +21,7 @@ import com.kingroad.brainui.utils.ReflectBeanUtil;
 import com.kingroad.brainui.web.brainFlowRank.client.BrainFlowRankClient;
 import com.kingroad.brainui.web.brainFlowRank.dto.*;
 import com.kingroad.brainui.web.brief.dto.*;
+import com.kingroad.brainui.web.flow.client.TrafficFlowService;
 import com.kingroad.brainui.web.video.util.CameraSignUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -30,7 +34,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
@@ -42,6 +48,9 @@ import java.util.stream.Collectors;
 @Api(tags = "流量信息")
 @RequestMapping("brainFlowRank")
 public class BrainFlowRankController {
+
+	@Resource
+	private TrafficFlowService trafficFlowService;
 
 	@Autowired
 	private BrainFlowRankClient brainFlowRankClient;
@@ -77,6 +86,7 @@ public class BrainFlowRankController {
 	final String BOUNDARY = "2";
 	final String TOLL = "3";
 	final String SERVICE = "4";
+	final String FEE = "5";
 
 	@GetMapping("/getCache")
 	@ApiOperation("缓存_获取")
@@ -473,10 +483,84 @@ public class BrainFlowRankController {
 				result = sendPostGetList(param, "getServiceList", "服务区流量_列表",dto.getOrder().equals(ASC)?true:dto.getOrder().equals(DESC)?false:true,false);
 				/*result = JsonResult.ok(new ArrayList<>());*/
 				break;
+			case FEE:
+				QueryFeeDto queryFeeDto = new QueryFeeDto();
+				queryFeeDto.setOrder(dto.getOrder());
+				queryFeeDto.setTime(DateUtil.format(dto.getTime(), "yyyy-MM-dd"));
+				queryFeeDto.setTimeType(dto.getTimeType());
+				result = getRealFee(queryFeeDto);
+				break;
 			default:
 				return JsonResult.error("参数错误");
 		}
 		return result;
+	}
+
+	/**
+	 * 更多实得收费
+	 * @param dto
+	 * @return
+	 */
+	private JsonResult<List<ResultListDto>> getRealFee(@Validated QueryFeeDto dto){
+		List<ResultListDto> rtnList = new ArrayList<>();
+		PermissionDto permissionInfo = permissionService.getPermissionInfo();
+		if(null == permissionInfo){
+			return JsonResult.ok();
+		}
+		String orgCode = permissionInfo.getOrgCode();
+		String orgLevel = permissionInfo.getOrgLevel();
+
+		// 更多实得通行费
+		TreeMap<String, String> header = getSignHeader();
+		TreeMap<String, Object> paramMap = new TreeMap<>();
+		paramMap.put("orgCode", orgCode);
+		paramMap.put("orgLevel", orgLevel);
+		paramMap.put("date", dto.getTime());
+		// 加入签名
+		CameraSignUtils.sign(header, paramMap);
+		JSONObject feeObject = trafficFlowService.getFeeList(header, paramMap);
+
+		if(JsonResult.STATUS_CODE_OK == feeObject.getInteger("code")){
+
+			JSONArray array = feeObject.getJSONArray("list");
+			for (int i = 0; i < array.size(); i++) {
+				JSONObject jsonObject = array.getJSONObject(i);
+				jsonObject.put("flow", jsonObject.getString("feelReal"));
+				jsonObject.put("orgName", jsonObject.getString("manageName"));
+				String sectionName = jsonObject.getString("sectionName");
+				if(!sectionName.contains("段")){
+					sectionName += "段";
+				}
+				jsonObject.put("sectionName", jsonObject.getString("roadCode") + jsonObject.getString("roadName") + sectionName);
+			}
+			rtnList = array.toJavaList(ResultListDto.class);
+			if(CollectionUtil.isNotEmpty(rtnList)){
+				for (ResultListDto fee : rtnList) {
+					String feelReal = fee.getFlow();
+					if(StrUtil.isNotEmpty(feelReal) && NumberUtil.isNumber(feelReal)){
+						BigDecimal bigDecimal = new BigDecimal(feelReal);
+						feelReal = bigDecimal.multiply(new BigDecimal(0.0001d))
+								.setScale(2, RoundingMode.HALF_UP).toPlainString();
+						fee.setFlow(feelReal);
+					}
+				}
+			}
+		}
+
+		if("asc".equals(dto.getOrder())){
+			rtnList.sort(((o1, o2) -> {
+				BigDecimal b1 = new BigDecimal(o1.getFlow());
+				BigDecimal b2 = new BigDecimal(o2.getFlow());
+				return b1.compareTo(b2);
+			}));
+		}else{
+			rtnList.sort(((o1, o2) -> {
+				BigDecimal b1 = new BigDecimal(o1.getFlow());
+				BigDecimal b2 = new BigDecimal(o2.getFlow());
+				return b2.compareTo(b1);
+			}));
+		}
+		return JsonResult.ok(rtnList);
 	}
 
 
