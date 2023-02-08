@@ -1,6 +1,7 @@
 package com.kingroad.brainui.web.brainFlowRank.controller;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
@@ -515,7 +516,17 @@ public class BrainFlowRankController {
 		TreeMap<String, Object> paramMap = new TreeMap<>();
 		paramMap.put("orgCode", orgCode);
 		paramMap.put("orgLevel", orgLevel);
-		paramMap.put("date", dto.getTime());
+		String format = "";
+		String timeType = dto.getTimeType();
+		if("0".equals(timeType)){ //日月年
+			format = "yyyy-MM-dd";
+		}else if("1".equals(timeType)){ //年月
+			format = "yyyy-MM";
+		}else{
+			format = "yyyy"; //年
+		}
+		DateTime parse = DateUtil.parse(dto.getTime(), format);
+		paramMap.put("date", DateUtil.format(parse, format));
 		// 加入签名
 		CameraSignUtils.sign(header, paramMap);
 		JSONObject feeObject = trafficFlowService.getFeeList(header, paramMap);
