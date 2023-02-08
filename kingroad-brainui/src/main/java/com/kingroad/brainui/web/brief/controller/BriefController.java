@@ -210,11 +210,18 @@ public class BriefController {
             paramNew.put("timeDate", date);
             // 加入签名
             CameraSignUtils.sign(headerNew, paramNew);
-
-            JSONObject resJson = trafficFlowService.getBulletinNew(headerNew, paramNew);
             JSONObject bulletin = new JSONObject();
+            JSONObject resJson = new JSONObject();
+            if("1".equals(isBrain)){
+                bulletin = trafficFlowService.getBulletin(orgCode,date);
+            }else{
+                resJson = trafficFlowService.getBulletinNew(headerNew, paramNew);
+                if(resJson!=null){
+                    bulletin = resJson.getJSONObject("obj");
+                }
+            }
+
             if(resJson != null){
-                bulletin = resJson.getJSONObject("obj");
                 if(bulletin != null){
                     BigDecimal totalFlow = bulletin.getBigDecimal("totalFlow"); //辆
                     BigDecimal carFlowRatio = bulletin.getBigDecimal("carFlowRatio");
