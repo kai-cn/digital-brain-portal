@@ -49,4 +49,5 @@ public class ElectricalMaintenanceDetailVo {
 
 	private String sectionId;
 
+	private String reportTime;
 }
