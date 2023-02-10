@@ -772,8 +772,13 @@ public class BigScreenController {
     @GetMapping("/getSectionYd")
     @ApiOperation("路段拥堵")
     public JsonResult<SectionYdDto> getSectionYd() {
+        //获取权限
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        List<String> sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
+
         SectionYdDto result = new SectionYdDto();
         List<SectionCongestionCache> tempList = RedisCacheConvertUtils.getCacheToMap(SectionCongestionCache.class).values().stream()
+                .filter(x -> sectionCodes.contains(x.getSectionCode()))
                 .filter(x -> x.getDuration().compareTo(new BigDecimal("0")) != 0)
                 .collect(Collectors.toList());
         Map<String, SectionCongestionCache> tempMap = new HashMap<>();
