@@ -249,11 +249,11 @@ public class CarFlowCacheController {
 
 		BigDecimal startFlow = new BigDecimal(0);
 		String[] split = sectionCode.split(",");
-		BigDecimal inCarFlow = new BigDecimal(0);
-		BigDecimal outCarFlow = new BigDecimal(0);
-		BigDecimal curPassFlow = new BigDecimal(0);
+		BigDecimal inCarFlow = new BigDecimal(0);//入口车流
+		BigDecimal outCarFlow = new BigDecimal(0);//出口车流
+		BigDecimal curPassFlow = new BigDecimal(0);//通行总车流
 		BigDecimal curServFlow = new BigDecimal(0);
-		BigDecimal serviceFlowCapacity = new BigDecimal(0);
+		BigDecimal serviceFlowCapacity = new BigDecimal(0);//服务区能力
 		CarFlowResultDto result = new CarFlowResultDto();
 		for (String code : split) {
 			JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_CURRENT_CAR_FLOW + ":" + ElectromechanicalConstant.CACHE_CURRENT_CAR_FLOW + "_" + code);
@@ -272,9 +272,9 @@ public class CarFlowCacheController {
 			}
 		}
 
-		JSONObject flowJson = cache.getJsonByHash("CACHE_PC_SCREEN_CAR_FLOW_" + yearMonthDay);
+		/*JSONObject flowJson = cache.getJsonByHash("CACHE_PC_SCREEN_CAR_FLOW_" + yearMonthDay);
 		inCarFlow = flowJson.getBigDecimal("in_flow");
-		outCarFlow = flowJson.getBigDecimal("out_flow");
+		outCarFlow = flowJson.getBigDecimal("out_flow");*/
 
 		result.setDayPassFlow(inCarFlow);
 		result.setDayServFlow(outCarFlow);

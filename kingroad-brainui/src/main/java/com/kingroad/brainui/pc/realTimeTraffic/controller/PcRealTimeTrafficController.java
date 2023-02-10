@@ -16,6 +16,8 @@ import com.kingroad.brainui.pc.cacheEntity.business.inside.DetailDto;
 import com.kingroad.brainui.pc.cacheEntity.business.inside.SafPointDto;
 import com.kingroad.brainui.pc.cacheEntity.section.LocationPlatformCache;
 import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollInfo;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.realTimeTraffic.dto.*;
 import com.kingroad.brainui.pc.tollAge.controller.ScreenTollController;
 import com.kingroad.brainui.pc.tollAge.dto.TollScreenInfoDto;
@@ -53,6 +55,9 @@ public class PcRealTimeTrafficController {
 	@Autowired
 	private ScreenTollController screenTollController;
 
+	@Autowired
+	private PermissionService permissionService;
+
 	@GetMapping("realTimeTiafficStatic")
 	@ApiOperation("详情_实时路况数量信息详情")
 	public JsonResult<RealTimeTrafficStaticDto> getRealTimeTiafficStatic(@Validated TrafficControlTypeQueryDto dto) {
@@ -74,7 +79,7 @@ public class PcRealTimeTrafficController {
 			roadCongestingAlarmList = getRoadCongestionAlarmList(gdYdJson);
 		} else {
 			JSONObject bdYdJson = this.cache.getJsonByHash(ElectromechanicalConstant.CACHE_SECTION_CONGESTION);
-			/** 百度-拥堵路段路线列表 */
+			/** 百度-拥堵路段路线列表(经纬度画线点) */
 			roadCongestionList = getBdRoadCongestionNumNew(bdYdJson);
 
 			/** 百度-拥堵路段信息列表 */
@@ -675,6 +680,9 @@ public class PcRealTimeTrafficController {
 	 * @return
 	 */
 	private List<CongestionInfoDto> getBdRoadCongestionNumNew(JSONObject bdYdJson) {
+		//获取用户权限
+		PermissionDto permissionInfo = permissionService.getPermissionInfo();
+		List<String> sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
 
 		if (bdYdJson == null || bdYdJson.size()==0) {
 			log.debug("CACHE_SECTION_CONGESTION 缓存为空!");
@@ -684,6 +692,11 @@ public class PcRealTimeTrafficController {
 		for (String key : bdYdJson.keySet()) {
 			JSONObject jsonObject = bdYdJson.getJSONObject(key);
 			if(null != jsonObject) {
+				//根据sectionCode过滤
+				if(!sectionCodes.contains(jsonObject.getString("sectionCode"))){
+					continue;
+				}
+
 				Object[] lonlats = (Object[]) jsonObject.get("lonlats");
 				if(null != lonlats)
 				{
@@ -815,12 +828,22 @@ public class PcRealTimeTrafficController {
 	}
 
 	private List<AlarmDataDto> getBdRoadCongestionAlarmListNew(JSONObject bdYdJson) {
+		//获取用户权限
+		PermissionDto permissionInfo = permissionService.getPermissionInfo();
+		String[] split = permissionInfo.getSectionCode().split(",");
+		List<String> sectionCodes = Arrays.asList(split);
+
 		if (bdYdJson == null || bdYdJson.size()==0) {
 			log.debug("CACHE_SECTION_CONGESTION 缓存为空!");
 			return Collections.emptyList();
 		}
 		List<AlarmDataDto> collect =
 				ToList.collect(bdYdJson.keySet().stream().filter(key -> null != bdYdJson.getJSONObject(key))
+					.filter(key -> {
+						JSONObject jsonObject = bdYdJson.getJSONObject(key);
+						String sectionCode = jsonObject.getString("sectionCode");
+						return sectionCodes.contains(sectionCode);
+					})
 					.filter(key -> {
 						JSONObject jsonObject = bdYdJson.getJSONObject(key);
 						String state = jsonObject.getString("state");
@@ -959,6 +982,9 @@ public class PcRealTimeTrafficController {
 	 * @return
 	 */
 	private List<TrafficRoadTollDto> getBdTollStationsCongestionNum() {
+		PermissionDto permissionInfo = permissionService.getPermissionInfo();
+		List<String> sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
+
 		List<TollScreenInfoDto> tollList = screenTollController.selectScreenTollData("").getData().getTollList();
 		List<TollScreenInfoDto> collect = new ArrayList<>();
 		if(CollectionUtil.isNotEmpty(tollList))
@@ -977,6 +1003,7 @@ public class PcRealTimeTrafficController {
 		}
 		List<TrafficRoadTollDto> result = new ArrayList<>();
 		for (String key : bdCacheJson.keySet()) {
+			boolean isAuthorize = true;
 			JSONObject bdJsonObject = bdCacheJson.getJSONObject(key);
 			TrafficRoadTollDto dto = new TrafficRoadTollDto();
 			if(tollCacheJson != null){
@@ -986,6 +1013,11 @@ public class PcRealTimeTrafficController {
 					if (tollJsonObject != null) {
 						String name = tollJsonObject.getString("tollName");
 						if(name != null && name.equals(bdJsonObject.getString("tollName"))){
+							//按 sectionCode过滤
+							String sectionCode = tollJsonObject.getString("sectionCode");
+							if(!sectionCodes.contains(sectionCode)){
+								isAuthorize = false;
+							}
 							dto.setCode(toll);
 						}
 					}
@@ -1013,7 +1045,9 @@ public class PcRealTimeTrafficController {
 //			String continueString = continueInt == 1 ? "发生拥堵" : continueInt == 2 ? "拥堵减缓" : "拥堵加剧";
 //			dto.setEventDesc(bdJsonObject.getString("roadName") + "  拥堵长度:"
 //					+ bdJsonObject.getDouble("congestLength") * 1000 + "米  拥堵趋势:" + continueString);
-			result.add(dto);
+			if(isAuthorize){
+				result.add(dto);
+			}
 		}
 		// 设置经纬度、拥堵类型
 		for (TrafficRoadTollDto dto : result) {

@@ -458,7 +458,9 @@ public class TollageController {
         try {
             // 发送请求
             JSONObject resource = trafficFlowService.get(header, param);
-            log.debug(resource.toJSONString());
+            if(resource == null){
+                return JsonResult.error("省界/收费站接口数据获取失败");
+            }
 
             if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
             JSONObject obj = resource.getJSONObject("obj");
