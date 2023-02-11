@@ -79,6 +79,7 @@ public class ScreenTollController {
         Map<String, CacheTollInfo> tollInfoMap = RedisCacheConvertUtils.getCacheToMap(CacheTollInfo.class);
         //收费站基础信息（有了）
         Map<String, TollStateCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(TollStateCache.class);
+        Map<String, TollCache> cacheToMap2 = RedisCacheConvertUtils.getCacheToMap(TollCache.class);
         // 将收费站数据根据路段编号权限过滤
         cacheToMap = cacheToMap.entrySet().stream().filter(v -> {
             TollStateCache tollStateCache = v.getValue();
@@ -270,9 +271,22 @@ public class ScreenTollController {
                 }
             }
         }
+        // 当前用户按路段编码过滤拥堵缓存
+        List<TollCongestionCache> currentYDList = YDMap.values().stream()
+                .filter(e -> {
+                    boolean flag = false;
+                    String tollCode = e.getTollCode();
+                    TollCache tollCache = cacheToMap2.get(tollCode);
+                    if(tollCache != null){
+                        flag = sectionCode.contains(tollCache.getSectionCode());
+                    }
+                    return flag;
+                })
+                .collect(Collectors.toList());
+
         tollScreenDataDto.setTollList(list);
         tollScreenDataDto.setCloseNumber(String.valueOf(closeCount));
-        tollScreenDataDto.setYdNumber(String.valueOf(YDMap.size()));
+        tollScreenDataDto.setYdNumber(String.valueOf(currentYDList.size()));
         //计算车道管控数量，直接用车道管控缓存的size
         tollScreenDataDto.setControlRate(String.valueOf(Optional.ofNullable(tollLaneCount).orElse(0L)));
         tollScreenDataDto.setTotalToll(totalToll);
