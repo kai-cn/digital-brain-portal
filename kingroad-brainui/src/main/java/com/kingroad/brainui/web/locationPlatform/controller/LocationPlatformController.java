@@ -92,7 +92,7 @@ public class LocationPlatformController {
                 dto.setUrl(deviceLiveAddr.getString("data"));
                 return JsonResult.ok(dto);
             }else if (ERRORCODE == rtnCode){
-                return JsonResult.error(deviceLiveAddr.getString("msg"));
+                return JsonResult.error("视频流获取失败");
             }else {
                 return JsonResult.error("视频流获取失败");
             }

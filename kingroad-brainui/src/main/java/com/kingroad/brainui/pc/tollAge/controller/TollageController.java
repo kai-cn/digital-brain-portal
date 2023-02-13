@@ -115,7 +115,7 @@ public class TollageController {
                 // 发送请求
                 JSONObject resource = trafficFlowService.getDay(header, param);
 
-                if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
+                if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error("日出入口流量数据请求失败");
                 JSONArray list = resource.getJSONArray("list");
                 List<Integer> hour = new ArrayList<>();
                 if(CollectionUtil.isNotEmpty(list)){
@@ -233,7 +233,7 @@ public class TollageController {
                 CameraSignUtils.sign(header, param);
                 try {
                     JSONObject resource = trafficFlowService.getHistoryMonth(header, param);
-                    if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
+                    if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error("历史月车流量数据请求失败");
                     monthlyCache = resource.getJSONObject("obj");
                 } catch (ForestRuntimeException e) {
                     log.error("历史月车流量数据请求失败！", e);
@@ -462,7 +462,7 @@ public class TollageController {
                 return JsonResult.error("省界/收费站接口数据获取失败");
             }
 
-            if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
+            if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error("省界/收费站接口数据获取失败");
             JSONObject obj = resource.getJSONObject("obj");
             JSONArray list = obj.getJSONArray("list");
 
@@ -602,7 +602,7 @@ public class TollageController {
             // 发送请求
             JSONObject resource = trafficFlowService.getDetail(header, param);
 
-            if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error(resource.getString("msg"));
+            if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error("省界/收费站接口数据获取失败");
             JSONObject obj = resource.getJSONObject("obj");
             JSONArray list = obj.getJSONArray("list");
 
