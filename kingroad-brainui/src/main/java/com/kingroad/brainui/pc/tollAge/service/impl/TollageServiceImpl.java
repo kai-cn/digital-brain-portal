@@ -14,6 +14,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.dtflys.forest.exceptions.ForestRuntimeException;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageInfo;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.basics.OrgTollGantryCountCache;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
@@ -311,15 +312,25 @@ public class TollageServiceImpl implements TollageService {
 
             if(CollectionUtil.isNotEmpty(list)){
                 Map<String, OrgTollGantryCountCache> countCacheMap = RedisCacheConvertUtils.getCacheToMap(OrgTollGantryCountCache.class);
-                // 汇总所有管理中心车道/门架数
-                countCacheMap.forEach((k,v) -> {
-                    if("4".equals(isGantry)){
-                        countList.add(v.getTollCount());
-                    }else{
-                        countList.add(v.getGantryCount());
-                    }
-                });
 
+                if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(permissionInfo.getOrgLevel())){
+                    //管理中心车道/门架数
+                    OrgTollGantryCountCache orgCrossCount = RedisCacheConvertUtils.getCacheByKey(permissionInfo.getOrgCode(), OrgTollGantryCountCache.class);
+                    if("4".equals(isGantry)){
+                        countList.add(orgCrossCount.getTollCount());
+                    }else{
+                        countList.add(orgCrossCount.getGantryCount());
+                    }
+                }else{
+                    // 集团|路网: 汇总所有管理中心车道/门架数
+                    countCacheMap.forEach((k,v) -> {
+                        if("4".equals(isGantry)){
+                            countList.add(v.getTollCount());
+                        }else{
+                            countList.add(v.getGantryCount());
+                        }
+                    });
+                }
                 // 按管理中心分组
                 Map<String, List<Object>> orgMap = list.stream().collect(Collectors.groupingBy(item -> JSONObject.parseObject(String.valueOf(item)).getString("orgCode")));
 
