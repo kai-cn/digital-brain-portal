@@ -336,9 +336,20 @@ public class BigScreenController {
                 List<String> zpsLast = lastYearDto.getZps();
                 List<String> zpsCurrent = currentYearDto.getZps();
                 CacheHolDayFlow flow = new CacheHolDayFlow();
-                flow.setLastTotal(zpsLast.get(i));
-                flow.setTotal(zpsCurrent.get(i));
+                String lastTotal = zpsLast.get(i);
+                String total = zpsCurrent.get(i);
+                BigDecimal last = new BigDecimal(lastTotal);
+                BigDecimal sub = new BigDecimal(total).subtract(last);
+                boolean isZero = false;
+                if(BigDecimal.ZERO.compareTo(last)==0 || BigDecimal.ZERO.compareTo(sub)==0){
+                    isZero = true;
+                }
+                //（本年-去年）/去年 * 100%
+                String growthRate = isZero ? "0" : sub.divide(new BigDecimal(lastTotal), 5, BigDecimal.ROUND_HALF_UP).multiply(new BigDecimal("100")).setScale(3, BigDecimal.ROUND_HALF_UP).toPlainString();
+                flow.setLastTotal(lastTotal);
+                flow.setTotal(total);
                 flow.setDate(currentYearDto.getStatisticsDate().get(i));
+                flow.setGrowthRate(growthRate);
                 resultList.add(flow);
             }
             return resultList;
