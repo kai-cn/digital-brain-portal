@@ -2,15 +2,18 @@ package com.kingroad.brainui.pc.permission.controller;
 
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
-import com.kingroad.brainui.pc.safetySupervision.dto.CountDto;
 import com.kingroad.brainui.resultutils.JsonResult;
+import com.kuiren.org.domain.TOrg;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * @author yangfu
@@ -28,6 +31,21 @@ public class PermissionController {
     @GetMapping("")
     @ApiOperation("pc用户权限信息")
     public JsonResult<PermissionDto> getPermission(){
-        return JsonResult.ok(this.permissionService.getPermissionInfo());
+        return JsonResult.ok(this.permissionService.getRawPermissionInfo());
+    }
+
+    @GetMapping("/userOrg")
+    @ApiOperation("pc用户组织（管理中心以上层级）")
+    public JsonResult<List<TOrg>> getUserOrg()
+    {
+        return JsonResult.ok(permissionService.getUserOrg());
+    }
+
+    @GetMapping("/orgSelect")
+    @ApiOperation("用户组织选择")
+    public JsonResult orgSelect(@RequestParam String orgCode)
+    {
+        permissionService.orgSelect(orgCode);
+        return JsonResult.ok();
     }
 }

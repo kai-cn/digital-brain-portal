@@ -1,6 +1,9 @@
 package com.kingroad.brainui.pc.permission.service;
 
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kuiren.org.domain.TOrg;
+
+import java.util.List;
 
 /**
  * @author yangfu
@@ -9,9 +12,29 @@ import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 public interface PermissionService {
 
     /**
-     * 获取权限信息
+     * 获取权限信息（含判断选择组织信息）
      *
      * @return 对象
      */
     PermissionDto getPermissionInfo();
+
+    /**
+     * 获取默认权限信息
+     *
+     * @return 对象
+     */
+    PermissionDto getRawPermissionInfo();
+
+    /**
+     * pc用户组织（管理中心以上层级）
+     * @return treeList
+     */
+    List<TOrg> getUserOrg();
+
+    /**
+     * 用户组织选择
+     * @param orgCode 组织编码
+     */
+    void orgSelect(String orgCode);
+
 }
