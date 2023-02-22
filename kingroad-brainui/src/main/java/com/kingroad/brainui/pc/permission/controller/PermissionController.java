@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author yangfu
@@ -36,7 +37,7 @@ public class PermissionController {
 
     @GetMapping("/userOrg")
     @ApiOperation("pc用户组织（管理中心以上层级）")
-    public JsonResult<List<TOrg>> getUserOrg()
+    public JsonResult<Map> getUserOrg()
     {
         return JsonResult.ok(permissionService.getUserOrg());
     }

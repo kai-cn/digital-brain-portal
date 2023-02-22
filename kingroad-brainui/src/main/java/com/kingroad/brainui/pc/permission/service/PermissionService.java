@@ -4,6 +4,7 @@ import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kuiren.org.domain.TOrg;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author yangfu
@@ -29,7 +30,7 @@ public interface PermissionService {
      * pc用户组织（管理中心以上层级）
      * @return treeList
      */
-    List<TOrg> getUserOrg();
+    Map getUserOrg();
 
     /**
      * 用户组织选择

@@ -1,5 +1,6 @@
 package com.kingroad.brainui.pc.permission.service.impl;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.kingroad.brainui.exception.BusinessException;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -52,38 +54,13 @@ public class PermissionServiceImpl implements PermissionService {
         /*
          * 获取权限信息
          */
-        PermissionDto permissionDto = new PermissionDto();
-
-        // 判断用户是否选择其他组织
-        String selectOrg = redis.get("userSelect-" + token);
-        if(StrUtil.isNotEmpty(selectOrg))
+        PermissionDto permissionDto = redis.get("userSelect-" + token, PermissionDto.class);
+        if(null != permissionDto)
         {
-            TOrg orgInfo = orgService.findByPK(selectOrg);
-            if(null != orgInfo)
-            {
-                String[] levels = new String(defaultLevel.getBytes(StandardCharsets.ISO_8859_1), StandardCharsets.UTF_8).split(",");
-                String orgLevel = "";
-                for (String level : levels) {
-                    String name = level.split("_")[0];
-                    String value = level.split("_")[1];
-
-                    if(orgInfo.getName().contains(name)) {
-                        if(orgInfo.getName().contains("交通运输厅")) {
-                            orgLevel = value;
-                            continue;
-                        }
-                        orgLevel = value;
-                    }
-                }
-                if(StrUtil.isNotEmpty(orgLevel))
-                {
-                    permissionDto.setOrgCode(orgInfo.getId());
-                    permissionDto.setOrgLevel(orgLevel);
-                    String sectionCode= orgService.getOrgSection(orgInfo.getId());
-                    permissionDto.setSectionCode(sectionCode);
-                    return permissionDto;
-                }
-            }
+            return permissionDto;
+        }else
+        {
+            permissionDto = new PermissionDto();
         }
         permissionDto.setOrgCode(user.getSqOrgId());
         permissionDto.setOrgLevel(user.getOrgLevel());
@@ -106,7 +83,7 @@ public class PermissionServiceImpl implements PermissionService {
     }
 
     @Override
-    public List<TOrg> getUserOrg() {
+    public Map getUserOrg() {
         User user = AuthContext.getCurrentUser();
         if (null == user) {
             throw new BusinessException("用户不存在");
@@ -143,8 +120,23 @@ public class PermissionServiceImpl implements PermissionService {
 
             // 清空根节点父类id
             filterList.get(0).put("parentId", null);
-            List<TOrg> treeData = new ChildrenBuilder().build(filterList, "id", "parentId", "children", null);
-            return treeData;
+            List<Map<String, Object>> treeData = new ChildrenBuilder().build(filterList, "id", "parentId", "children", null);
+            String token = UserToken.userTokenLocal.get();
+            PermissionDto permissionDto = redis.get("userSelect-" + token, PermissionDto.class);
+            Map<String, Object> rtn = new HashMap<>(2);
+            rtn.put("treeData", treeData);
+            if(null != permissionDto)
+            {
+                rtn.put("orgName", permissionDto.getOrgName());
+            }else
+            {
+                if(CollectionUtil.isNotEmpty(treeData))
+                {
+                    Map<String, Object> tOrg = treeData.get(0);
+                    rtn.put("orgName", tOrg.get("shortName"));
+                }
+            }
+            return rtn;
         }
         return null;
     }
@@ -156,6 +148,34 @@ public class PermissionServiceImpl implements PermissionService {
         if (null == user) {
             throw new BusinessException("用户不存在");
         }
-        redis.set("userSelect-" + token, orgCode, Constants.TOKEN_EXPIRES_HOUR2);
+        PermissionDto permissionDto = new PermissionDto();
+
+        TOrg orgInfo = orgService.findByPK(orgCode);
+        if(null != orgInfo)
+        {
+            String[] levels = new String(defaultLevel.getBytes(StandardCharsets.ISO_8859_1), StandardCharsets.UTF_8).split(",");
+            String orgLevel = "";
+            for (String level : levels) {
+                String name = level.split("_")[0];
+                String value = level.split("_")[1];
+
+                if(orgInfo.getName().contains(name)) {
+                    if(orgInfo.getName().contains("交通运输厅")) {
+                        orgLevel = value;
+                        continue;
+                    }
+                    orgLevel = value;
+                }
+            }
+            if(StrUtil.isNotEmpty(orgLevel))
+            {
+                permissionDto.setOrgCode(orgInfo.getId());
+                permissionDto.setOrgLevel(orgLevel);
+                String sectionCode= orgService.getOrgSection(orgInfo.getId());
+                permissionDto.setSectionCode(sectionCode);
+                permissionDto.setOrgName(orgInfo.getShortName());
+                redis.set("userSelect-" + token, permissionDto, Constants.TOKEN_EXPIRES_HOUR2);
+            }
+        }
     }
 }
