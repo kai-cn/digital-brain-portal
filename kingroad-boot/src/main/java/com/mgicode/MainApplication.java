@@ -35,7 +35,7 @@ import tk.mybatis.spring.annotation.MapperScan;
 		"com.lanyuan.*.*.mapper", "com.kuiren.*.mapper", "top.x951.*.mapper" })
 @ImportResource(locations = { "classpath*:/spring/config-spring*.xml",
 		"classpath*:/META-INF/spring/mgicode-base-base.xml", "classpath*:/META-INF/spring/*.xml" })
-@ForestScan("com.kingroad.brainui.**.client")
+@ForestScan(basePackages = {"com.kingroad.brainui.**.client", "com.kingroad.**.api"})
 @EnableScheduling
 public class MainApplication {
 

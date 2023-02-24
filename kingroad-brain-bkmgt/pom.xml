@@ -68,7 +68,12 @@
 			<groupId>kingroad</groupId>
 			<artifactId>kingroad-msg</artifactId>
 		</dependency>
-	</dependencies>
 
+		<!-- forest -->
+        <dependency>
+            <groupId>com.dtflys.forest</groupId>
+            <artifactId>forest-spring-boot-starter</artifactId>
+        </dependency>
+    </dependencies>
 
 </project>
