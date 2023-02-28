@@ -31,4 +31,8 @@ public class MonthTollFlowDetailDto {
     private String monthAverage;
     @ApiModelProperty("本年日均")
     private String yearAverage;
+    @ApiModelProperty("上月日均(万辆)")
+    private String lastMonthAverage;
+    @ApiModelProperty("环比增长/减少")
+    private String compare;
 }

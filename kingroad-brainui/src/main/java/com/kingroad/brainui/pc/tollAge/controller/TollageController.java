@@ -1,6 +1,7 @@
 package com.kingroad.brainui.pc.tollAge.controller;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.DateField;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
@@ -252,7 +253,7 @@ public class TollageController {
         JSONArray jsonArray = monthlyCache.getJSONArray("dayFlows");
 
         // 获取上月总天数
-        int lastMonthDays = getDayOfMonth(-1);
+        int lastMonthDays = StringUtils.isEmpty(historyMonth) ? getDayOfMonth(-1):getLastSelectMonth(historyMonth);
         if(null != jsonArray){
             boolean finalIsHistoryMonth = isHistoryMonth;
             AtomicInteger i = new AtomicInteger(1);
@@ -308,6 +309,21 @@ public class TollageController {
             });
         }
 
+        lastMonthTotal = lastMonthTotal == null ? 0 : lastMonthTotal;
+        //上月日均: 上月总流量(万辆)/上月天数
+        String lastMonthAverage = new BigDecimal(lastMonthTotal).divide(new BigDecimal("10000")).divide(new BigDecimal(lastMonthDays), 2, BigDecimal.ROUND_HALF_UP).toPlainString();
+        //环比: (本月-上月)/上月
+        String compare;
+        Integer cur = currentMonthTollFlow.stream().filter(Objects::nonNull).reduce(0, Integer::sum);
+        BigDecimal subtract = new BigDecimal(cur).subtract(new BigDecimal(lastMonthTotal));
+        if(BigDecimal.ZERO.compareTo(subtract)==0 || BigDecimal.ZERO.compareTo(new BigDecimal(lastMonthTotal))==0){
+            compare = "0";
+        }else{
+            compare = getCompare(cur, lastMonthTotal);
+            //去掉%
+            compare = compare.substring(0,compare.length()-1);
+        }
+
         result.setCurrentMonthTollFlow(currentMonthTollFlow);
         result.setLastMonthTollFlow(lastMonthTollFlow);
         result.setLastYearOfMonthTollFlow(lastYearOfMonthTollFlow);
@@ -315,7 +331,9 @@ public class TollageController {
         result.setCompareLastMonth(compareLastMonth);
         result.setCompareLastYear(compareLastYear);
         result.setTime(time);
-        result.setLastMonthTotal(lastMonthTotal == null ? 0 : lastMonthTotal);
+        result.setLastMonthTotal(lastMonthTotal);
+        result.setLastMonthAverage(lastMonthAverage);
+        result.setCompare(compare);
         if("NaN".equals(monthTotalPercent)){
             monthAverage = "0";
         }
@@ -763,8 +781,8 @@ public class TollageController {
         if (null==last || null==now || last == 0 || now == 0){
             return "-";
         }else {
-            BigDecimal bigDecimal = new BigDecimal((now - last)*100).divide(new BigDecimal(last),2,BigDecimal.ROUND_HALF_UP);
-            return bigDecimal.toString()+"%";
+            BigDecimal bigDecimal = new BigDecimal(now).subtract(new BigDecimal(last)).multiply(new BigDecimal("100")).divide(new BigDecimal(last),2,BigDecimal.ROUND_HALF_UP);
+            return bigDecimal.toPlainString()+"%";
         }
     }
 
@@ -783,6 +801,16 @@ public class TollageController {
         aCalendar.set(Calendar.DAY_OF_MONTH, 0);
         // 获取一个月最后一天的日期
         return aCalendar.getActualMaximum(Calendar.DAY_OF_MONTH);
+    }
+
+    /**
+     * 获取选定历史月上一个月的总天数
+     * @return
+     */
+    public int getLastSelectMonth(String month){
+        DateTime parse = DateUtil.parse(month,"yyyy-MM");
+        DateTime lastMonth = DateUtil.endOfMonth(DateUtil.offsetMonth(parse, -1));
+        return lastMonth.getField(DateField.DAY_OF_MONTH);
     }
 
     /**

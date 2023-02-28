@@ -141,3 +141,9 @@ server:
     io-threads: 16
     worker-threads: 256
     noRequestTimeout: 10000
+
+data-sync:
+  baseUrl: http://36.200.20.48:8030
+  tokenUrl: http://36.200.20.48:8070
+  clientId: 08d69d53-6003-b0f7-c79a-523744000004
+  secretKey: asdfasdfaggggsdf
