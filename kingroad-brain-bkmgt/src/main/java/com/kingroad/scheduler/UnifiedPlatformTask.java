@@ -19,6 +19,7 @@ import com.mgicode.frame.cache.redis.RedisUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -62,11 +63,11 @@ public class UnifiedPlatformTask {
 
     @PostConstruct
     public void init() {
-        /*syncIncreaseOrgData();
-        syncIncreaseUserData();*/
+        syncIncreaseOrgData();
+        syncIncreaseUserData();
     }
 
-//    @Scheduled(cron = "0 0/5 * * * ?")
+    @Scheduled(cron = "0 0/5 * * * ?")
     void syncIncreaseOrgData() {
         log.info("----------------开始同步机构增量数据------------");
 
@@ -83,7 +84,7 @@ public class UnifiedPlatformTask {
         log.info("----------------机构增量数据同步完毕-------------");
     }
 
-//    @Scheduled(cron = "0 0/5 * * * ?")
+    @Scheduled(cron = "0 0/5 * * * ?")
     void syncIncreaseUserData() {
         log.info("----------------开始同步人员增量数据------------");
 
