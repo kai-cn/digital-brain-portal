@@ -42,6 +42,9 @@ public class Bulletin {
     @ApiModelProperty("货车数量")
     private String truckFlowNum;
 
+    @ApiModelProperty("货车较前一日环比")
+    private String truckGrowthRate;
+
     @ApiModelProperty("较上个月日均增加")
     private String lastMonGrate;
 

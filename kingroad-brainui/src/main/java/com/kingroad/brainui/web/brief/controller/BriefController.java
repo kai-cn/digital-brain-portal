@@ -203,6 +203,7 @@ public class BriefController {
             }
 
             TreeMap<String, String> headerNew = getSignHeader();
+            TreeMap<String, String> lastHeaderNew = getSignHeader();
             TreeMap<String, Object> paramNew = new TreeMap<>();
             paramNew.put("orgCode", orgCode);
             paramNew.put("orgLevel", orgLevel);
@@ -211,13 +212,29 @@ public class BriefController {
             // 加入签名
             CameraSignUtils.sign(headerNew, paramNew);
             JSONObject bulletin = new JSONObject();
+            JSONObject lastBulletin = new JSONObject();
+            //前一天
+            DateTime parse = DateUtil.parse(date, "yyyy-MM-dd");
+            DateTime offset = DateUtil.offset(parse, DateField.DAY_OF_MONTH, -1);
+            String lastDate = DateUtil.format(offset, "yyyy-MM-dd");
+            TreeMap<String, Object> lastParamNew = new TreeMap<>();
+            lastParamNew.put("orgCode", orgCode);
+            lastParamNew.put("orgLevel", orgLevel);
+            lastParamNew.put("isBrain", isBrain);
+            lastParamNew.put("timeDate", lastDate);
+            CameraSignUtils.sign(lastHeaderNew, lastParamNew);
+
             JSONObject resJson = new JSONObject();
+            JSONObject lastJson = new JSONObject();
             if("1".equals(isBrain)){
                 bulletin = trafficFlowService.getBulletin(orgCode,date);
+                lastBulletin = trafficFlowService.getBulletin(orgCode,lastDate);
             }else{
                 resJson = trafficFlowService.getBulletinNew(headerNew, paramNew);
+                lastJson = trafficFlowService.getBulletinNew(headerNew, lastParamNew);
                 if(resJson!=null){
                     bulletin = resJson.getJSONObject("obj");
+                    lastBulletin = lastJson.getJSONObject("obj");
                 }
             }
 
@@ -230,6 +247,14 @@ public class BriefController {
                     String truckFlowNum = totalFlow.multiply(truckFlowRatio).multiply(new BigDecimal("0.0001")).divide(new BigDecimal("100")).setScale(2, BigDecimal.ROUND_HALF_UP).toPlainString();
                     bulletin.put("carFlowNum", carFlowNum);
                     bulletin.put("truckFlowNum", truckFlowNum);
+
+                    //昨日货车流量
+                    BigDecimal lastTotalFlow = lastBulletin.getBigDecimal("totalFlow"); //辆
+                    BigDecimal lastTruckFlowRatio = lastBulletin.getBigDecimal("truckFlowRatio");
+                    String lastTruckFlowNum = lastTotalFlow.multiply(lastTruckFlowRatio).multiply(new BigDecimal("0.0001")).divide(new BigDecimal("100")).setScale(2, BigDecimal.ROUND_HALF_UP).toPlainString();
+                    //货车环比增长/减少: (当天货车-前一天)/前一天
+                    String truckGrowthRate = new BigDecimal(truckFlowNum).subtract(new BigDecimal(lastTruckFlowNum)).divide(new BigDecimal(lastTruckFlowNum),2,BigDecimal.ROUND_HALF_UP).toPlainString();
+                    bulletin.put("truckGrowthRate",truckGrowthRate);
                 }
             }
             result.setBulletin(bulletin == null ? new Bulletin() : bulletin.toJavaObject(Bulletin.class));
