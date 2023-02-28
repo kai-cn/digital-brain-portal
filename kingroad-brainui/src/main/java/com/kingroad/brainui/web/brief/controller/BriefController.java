@@ -253,7 +253,7 @@ public class BriefController {
                     BigDecimal lastTruckFlowRatio = lastBulletin.getBigDecimal("truckFlowRatio");
                     String lastTruckFlowNum = lastTotalFlow.multiply(lastTruckFlowRatio).multiply(new BigDecimal("0.0001")).divide(new BigDecimal("100")).setScale(2, BigDecimal.ROUND_HALF_UP).toPlainString();
                     //货车环比增长/减少: (当天货车-前一天)/前一天
-                    String truckGrowthRate = new BigDecimal(truckFlowNum).subtract(new BigDecimal(lastTruckFlowNum)).divide(new BigDecimal(lastTruckFlowNum),2,BigDecimal.ROUND_HALF_UP).toPlainString();
+                    String truckGrowthRate = new BigDecimal(truckFlowNum).subtract(new BigDecimal(lastTruckFlowNum)).multiply(new BigDecimal("100")).divide(new BigDecimal(lastTruckFlowNum),2,BigDecimal.ROUND_HALF_UP).toPlainString();
                     bulletin.put("truckGrowthRate",truckGrowthRate);
                 }
             }
