@@ -312,16 +312,15 @@ public class TollageController {
         lastMonthTotal = lastMonthTotal == null ? 0 : lastMonthTotal;
         //上月日均: 上月总流量(万辆)/上月天数
         String lastMonthAverage = new BigDecimal(lastMonthTotal).divide(new BigDecimal("10000")).divide(new BigDecimal(lastMonthDays), 2, BigDecimal.ROUND_HALF_UP).toPlainString();
-        //环比: (本月-上月)/上月
+        //环比: (本月日均-上月日均)/上月日均
         String compare;
-        Integer cur = currentMonthTollFlow.stream().filter(Objects::nonNull).reduce(0, Integer::sum);
-        BigDecimal subtract = new BigDecimal(cur).subtract(new BigDecimal(lastMonthTotal));
-        if(BigDecimal.ZERO.compareTo(subtract)==0 || BigDecimal.ZERO.compareTo(new BigDecimal(lastMonthTotal))==0){
+        BigDecimal cur = new BigDecimal(monthAverage).divide(new BigDecimal("10000"), 2, BigDecimal.ROUND_HALF_UP);
+        BigDecimal subtract = cur.subtract(new BigDecimal(lastMonthAverage));
+        if(BigDecimal.ZERO.compareTo(subtract)==0 || BigDecimal.ZERO.compareTo(new BigDecimal(lastMonthAverage))==0){
             compare = "0";
         }else{
-            compare = getCompare(cur, lastMonthTotal);
-            //去掉%
-            compare = compare.substring(0,compare.length()-1);
+            BigDecimal bigDecimal = subtract.multiply(new BigDecimal("100")).divide(new BigDecimal(lastMonthAverage),2,BigDecimal.ROUND_HALF_UP);
+            compare = bigDecimal.toPlainString();
         }
 
         result.setCurrentMonthTollFlow(currentMonthTollFlow);
