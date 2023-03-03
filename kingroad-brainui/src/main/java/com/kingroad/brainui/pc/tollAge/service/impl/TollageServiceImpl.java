@@ -589,7 +589,9 @@ public class TollageServiceImpl implements TollageService {
                             gzs += in;
                             temp.put("gzs", gzs);
                         }else {
-                            inLinkedHashMap.put(currentDay, jsonObject);
+                            JSONObject copyJson = new JSONObject();
+                            BeanUtil.copyProperties(jsonObject, copyJson);
+                            inLinkedHashMap.put(currentDay, copyJson);
                         }
 
                         JSONObject temp2 = outLinkedHashMap.get(currentDay);
@@ -598,9 +600,9 @@ public class TollageServiceImpl implements TollageService {
                             gzs += out;
                             temp2.put("gzs", gzs);
                         }else {
-                            JSONObject jsonObject1 = new JSONObject();
-                            BeanUtil.copyProperties(jsonObject2,jsonObject1);
-                            outLinkedHashMap.put(currentDay, jsonObject1);
+                            JSONObject copyJson = new JSONObject();
+                            BeanUtil.copyProperties(jsonObject2,copyJson);
+                            outLinkedHashMap.put(currentDay, copyJson);
                         }
                     }
 
