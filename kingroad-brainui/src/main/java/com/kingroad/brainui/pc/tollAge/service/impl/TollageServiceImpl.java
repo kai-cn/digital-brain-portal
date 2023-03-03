@@ -598,7 +598,9 @@ public class TollageServiceImpl implements TollageService {
                             gzs += out;
                             temp2.put("gzs", gzs);
                         }else {
-                            outLinkedHashMap.put(currentDay, jsonObject2);
+                            JSONObject jsonObject1 = new JSONObject();
+                            BeanUtil.copyProperties(jsonObject2,jsonObject1);
+                            outLinkedHashMap.put(currentDay, jsonObject1);
                         }
                     }
 
@@ -789,7 +791,9 @@ public class TollageServiceImpl implements TollageService {
                                 gzs += total;
                                 temp.put("gzs", gzs);
                             }else {
-                                totalLinkedHashMap.put(currentDay, jsonObject);
+                                JSONObject jsonObject1 = new JSONObject();
+                                BeanUtil.copyProperties(jsonObject, jsonObject1);
+                                totalLinkedHashMap.put(currentDay, jsonObject1);
                             }
                         }
                         // 门架数
