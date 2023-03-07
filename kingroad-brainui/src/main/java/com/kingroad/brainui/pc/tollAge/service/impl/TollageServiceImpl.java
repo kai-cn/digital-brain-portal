@@ -219,8 +219,11 @@ public class TollageServiceImpl implements TollageService {
         int startInt = Integer.parseInt(startStr.substring(startStr.lastIndexOf("-")+1));
         int endInt = Integer.parseInt(endStr.substring(endStr.lastIndexOf("-")+1));
         int diff = endInt - startInt + 1;
+        DateTime parse = DateUtil.parse(startStr, "yyyy-MM-dd");
+        String offsetStart = DateUtil.format(DateUtil.offsetDay(parse, -(diff)), "yyyy-MM-dd");
+        String offsetEnd = DateUtil.format(DateUtil.offsetDay(parse, -1), "yyyy-MM-dd");
         String preDiffRate = "前" + diff + "天偏差率 \r\n" +
-                startStr + "~" + endStr + "偏差率";
+                offsetStart + "~" + offsetEnd + "偏差率";
 
         try {
             response.setCharacterEncoding("UTF-8");
