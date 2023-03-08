@@ -448,4 +448,18 @@ public interface ElectromechanicalConstant {
 	 * 称重列表
 	 */
 	String CACHE_WEIGH_LIST = "CACHE_WEIGH_LIST";
+
+	/**
+	 * 查询类型
+	 */
+	String QUERY_TYPE_SECTION = "1";
+	String QUERY_TYPE_TOLL = "2";
+	String QUERY_TYPE_SERVICE = "3";
+
+	/**
+	 * 前台正序 -- 对应数值降序
+	 * 前台倒序 -- 对应数值升序
+	 */
+	String POSITIVE_SEQUENCE = "desc";
+	String NEGATIVE_SEQUENCE = "asc";
 }
