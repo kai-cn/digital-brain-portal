@@ -126,10 +126,6 @@ public class PermissionServiceImpl implements PermissionService {
                 String levelCode = (String) e.get("levelCode");
                 int length = levelCode.split("#").length;
                 return length < 4;
-            }).sorted((e1,e2) -> {
-                Integer num1 = (Integer) e1.get("sortedNum");
-                Integer num2 = (Integer) e2.get("sortedNum");
-                return new BigDecimal(num1).compareTo(new BigDecimal(num2));
             }).collect(Collectors.toList());
             //管理中心 4层
             List<Map<String, Object>> sortList = filterList.stream().filter(e -> {
