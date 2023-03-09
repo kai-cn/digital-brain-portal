@@ -169,20 +169,32 @@ public class NewEnergyServiceImpl implements INewEnergyService {
                             //本年
                             ComparisonChartDto cur = new ComparisonChartDto();
                             cur.setMonth((String) dateArray.get(i));
-                            cur.setFlow(String.valueOf(nowFlowArray.get(i)));
-                            cur.setRatio(new BigDecimal(String.valueOf(nowRatioArray.get(i))).multiply(new BigDecimal("100")).setScale(2, BigDecimal.ROUND_HALF_UP).toPlainString());
+                            String flow = String.valueOf(nowFlowArray.get(i));
+                            flow = "null".equals(flow) ? "":flow;
+                            cur.setFlow(flow);
+                            String curRatio = String.valueOf(nowRatioArray.get(i));
+                            curRatio = !"null".equals(curRatio) && StringUtils.isNotBlank(curRatio) ? new BigDecimal(curRatio).multiply(new BigDecimal("100")).setScale(2, BigDecimal.ROUND_HALF_UP).toPlainString():"";
+                            cur.setRatio(curRatio);
                             curChars.add(cur);
                             //去年
                             ComparisonChartDto last = new ComparisonChartDto();
                             last.setMonth((String) dateArray.get(i));
-                            last.setFlow(String.valueOf(lastFlowArray.get(i)));
-                            last.setRatio(new BigDecimal(String.valueOf(lastRatioArray.get(i))).multiply(new BigDecimal("100")).setScale(2, BigDecimal.ROUND_HALF_UP).toPlainString());
+                            String lastFlow = String.valueOf(lastFlowArray.get(i));
+                            lastFlow = "null".equals(lastFlow) ? "":lastFlow;
+                            last.setFlow(lastFlow);
+                            String lastRatio = String.valueOf(lastRatioArray.get(i));
+                            lastRatio = !"null".equals(lastRatio) && StringUtils.isNotBlank(lastRatio) ? new BigDecimal(lastRatio).multiply(new BigDecimal("100")).setScale(2, BigDecimal.ROUND_HALF_UP).toPlainString():"";
+                            last.setRatio(lastRatio);
                             lastChars.add(last);
                             //前年
                             ComparisonChartDto beforeLast = new ComparisonChartDto();
                             beforeLast.setMonth((String) dateArray.get(i));
-                            beforeLast.setFlow(String.valueOf(beforeLastFlowArray.get(i)));
-                            beforeLast.setRatio(new BigDecimal(String.valueOf(beforeLastRatioArray.get(i))).multiply(new BigDecimal("100")).setScale(2, BigDecimal.ROUND_HALF_UP).toPlainString());
+                            String beforeLastFlow = String.valueOf(beforeLastFlowArray.get(i));
+                            beforeLastFlow = "null".equals(beforeLastFlow) ? "":beforeLastFlow;
+                            beforeLast.setFlow(beforeLastFlow);
+                            String beforeLastRatio = String.valueOf(beforeLastRatioArray.get(i));
+                            beforeLastRatio = !"null".equals(beforeLastRatio) && StringUtils.isNotBlank(beforeLastRatio) ? new BigDecimal(beforeLastRatio).multiply(new BigDecimal("100")).setScale(2, BigDecimal.ROUND_HALF_UP).toPlainString():"";
+                            beforeLast.setRatio(beforeLastRatio);
                             beforeLastChars.add(beforeLast);
                         }
                     }else{
