@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -120,7 +121,32 @@ public class PermissionServiceImpl implements PermissionService {
 
             // 清空根节点父类id
             filterList.get(0).put("parentId", null);
-            List<Map<String, Object>> treeData = new ChildrenBuilder().build(filterList, "id", "parentId", "children", null);
+            //levelCode 前4层不排序
+            List<Map<String, Object>> noSortList = filterList.stream().filter(e -> {
+                String levelCode = (String) e.get("levelCode");
+                int length = levelCode.split("#").length;
+                return length < 4;
+            }).sorted((e1,e2) -> {
+                Integer num1 = (Integer) e1.get("sortedNum");
+                Integer num2 = (Integer) e2.get("sortedNum");
+                return new BigDecimal(num1).compareTo(new BigDecimal(num2));
+            }).collect(Collectors.toList());
+            //管理中心 4层
+            List<Map<String, Object>> sortList = filterList.stream().filter(e -> {
+                String levelCode = (String) e.get("levelCode");
+                int length = levelCode.split("#").length;
+                return length >= 4;
+            }).sorted((e1,e2) -> {
+                Integer num1 = (Integer) e1.get("sortedNum");
+                Integer num2 = (Integer) e2.get("sortedNum");
+                return new BigDecimal(num1).compareTo(new BigDecimal(num2));
+            }).collect(Collectors.toList());
+
+            List<Map<String, Object>> newList = new ArrayList<>();
+            newList.addAll(noSortList);
+            newList.addAll(sortList);
+
+            List<Map<String, Object>> treeData = new ChildrenBuilder().build(newList, "id", "parentId", "children", null);
             String token = UserToken.userTokenLocal.get();
             PermissionDto permissionDto = redis.get("userSelect-" + token, PermissionDto.class);
             Map<String, Object> rtn = new HashMap<>(2);
