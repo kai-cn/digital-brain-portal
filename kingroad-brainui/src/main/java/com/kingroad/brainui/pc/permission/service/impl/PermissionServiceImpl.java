@@ -1,6 +1,5 @@
 package com.kingroad.brainui.pc.permission.service.impl;
 
-import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.kingroad.brainui.exception.BusinessException;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
@@ -103,8 +102,9 @@ public class PermissionServiceImpl implements PermissionService {
             String[] levels = new String(defaultLevel.getBytes(StandardCharsets.ISO_8859_1), StandardCharsets.UTF_8).split(",");
             for (String level : levels) {
                 String s = level.split("_")[0];
-                if("赣粤高速".contains(s))
+                if("赣粤高速".contains(s) && "GY".equals(user.getOrgLevel()))
                 {
+                    levelList.add("赣粤高速");
                     continue;
                 }
                 levelList.add(s);
@@ -143,6 +143,11 @@ public class PermissionServiceImpl implements PermissionService {
             newList.addAll(sortList);
 
             List<Map<String, Object>> treeData = new ChildrenBuilder().build(newList, "id", "parentId", "children", null);
+            Map<String, Object> tOrg = treeData.get(0);
+            Object shortName = tOrg.get("shortName");
+            if(null == tOrg.get("children")){
+                treeData = new ArrayList<>();
+            }
             String token = UserToken.userTokenLocal.get();
             PermissionDto permissionDto = redis.get("userSelect-" + token, PermissionDto.class);
             Map<String, Object> rtn = new HashMap<>(2);
@@ -152,11 +157,7 @@ public class PermissionServiceImpl implements PermissionService {
                 rtn.put("orgName", permissionDto.getOrgName());
             }else
             {
-                if(CollectionUtil.isNotEmpty(treeData))
-                {
-                    Map<String, Object> tOrg = treeData.get(0);
-                    rtn.put("orgName", tOrg.get("shortName"));
-                }
+                rtn.put("orgName", shortName);
             }
             return rtn;
         }

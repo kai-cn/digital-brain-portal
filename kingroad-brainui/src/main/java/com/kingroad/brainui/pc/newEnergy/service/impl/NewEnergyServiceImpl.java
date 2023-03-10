@@ -318,6 +318,7 @@ public class NewEnergyServiceImpl implements INewEnergyService {
                 //单独处理赣粤/集团管理中心编码
                 //orgCode = ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel) ? orgCode:"";
                 param.put("orgCode", "");
+                param.put("sectionCode", sectionCode);
                 param.put("tollCode", "");
                 param.put("tollName", "");
                 param.put("direction", "");
