@@ -153,7 +153,7 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
         {
             List<MaintainSiteTypeDto> failureDetail = cache.getFailureDetail();
 
-            Map<String, List<MaintainSiteTypeDto>> typeMap = failureDetail.stream().collect(Collectors.groupingBy(MaintainSiteTypeDto::getTypeCode));
+            Map<String, List<MaintainSiteTypeDto>> typeMap = failureDetail.stream().filter(e -> e.getTypeCode()!=null).collect(Collectors.groupingBy(MaintainSiteTypeDto::getTypeCode));
 
             List<MaintainSiteDetailDto> collect = typeMap.keySet().stream().sorted().map(m -> {
                 List<MaintainSiteTypeDto> list = typeMap.get(m);
