@@ -8,6 +8,9 @@ import lombok.Data;
 @ApiModel(description = "省界/收费站车流 请求参数")
 public class FlowQueryDto {
 
+    @ApiModelProperty("车流类型 [0:总流量 1:客车 2:货车]")
+    private String flowType;
+
     @ApiModelProperty("省界/收费站标识 [0:收费站,1:省界,2:总流量,3:门架,4:管理中心-收费站,5:管理中心-门架]")
     private String isGantry;
 

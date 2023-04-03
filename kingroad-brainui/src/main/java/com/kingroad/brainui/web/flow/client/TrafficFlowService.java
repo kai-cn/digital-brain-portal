@@ -8,7 +8,7 @@ import java.util.Map;
 public interface TrafficFlowService {
 
     /**
-     * 获取出入口车流量信息(pc)
+     * 车流偏差分析(总流量/省界/收费站/门架)
      *
      * @return
      */
@@ -17,7 +17,7 @@ public interface TrafficFlowService {
     public JSONObject get(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 
     /**
-     * 获取出入口车流量信息(pc) - 车辆详情
+     * 车流偏差分析 - 车辆详情
      *
      * @return
      */

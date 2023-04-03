@@ -468,6 +468,10 @@ public class TollageController {
         String endTime = StrUtil.isEmpty(dto.getEndTime()) ? LocalDate.now().toString():dto.getEndTime();
         param.put("timeMin", startTime.concat(" 00:00:00"));
         param.put("timeMax", endTime.concat(" 23:59:59"));
+        String flowType = dto.getFlowType();
+        flowType = StrUtil.isEmpty(flowType) ? "0" : flowType;
+        flowType = "1".equals(flowType) ? "1" : ("2".equals(flowType) ? "2":"0");
+        param.put("type", flowType);
 
         TrafficFlowDto trafficFlowDto = new TrafficFlowDto();
         // 加入签名
@@ -612,6 +616,10 @@ public class TollageController {
         param.put("timeMin", startTime.concat(" 00:00:00"));
         param.put("timeMax", endTime.concat(" 23:59:59"));
         param.put("crossName", dto.getCrossName());
+        String flowType = dto.getFlowType();
+        flowType = StrUtil.isEmpty(flowType) ? "0" : flowType;
+        flowType = "1".equals(flowType) ? "1" : ("2".equals(flowType) ? "2":"0");
+        param.put("type", flowType);
 
         // 加入签名
         CameraSignUtils.sign(header, param);

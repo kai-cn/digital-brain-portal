@@ -72,6 +72,10 @@ public class TollageServiceImpl implements TollageService {
         String endTime = StrUtil.isEmpty(dto.getEndTime()) ? LocalDate.now().toString():dto.getEndTime();
         param.put("timeMin", startTime.concat(" 00:00:00"));
         param.put("timeMax", endTime.concat(" 23:59:59"));
+        String flowType = dto.getFlowType();
+        flowType = StrUtil.isEmpty(flowType) ? "0" : flowType;
+        flowType = "1".equals(flowType) ? "1" : ("2".equals(flowType) ? "2":"0");
+        param.put("type", flowType);
 
         JSONObject jsonObject = new JSONObject();
         PageInfo<TrafficFlowFormDto> pageInfo = new PageInfo<>();
@@ -142,6 +146,10 @@ public class TollageServiceImpl implements TollageService {
         String endTime = StrUtil.isEmpty(dto.getEndTime()) ? LocalDate.now().toString():dto.getEndTime();
         param.put("timeMin", startTime.concat(" 00:00:00"));
         param.put("timeMax", endTime.concat(" 23:59:59"));
+        String flowType = dto.getFlowType();
+        flowType = StrUtil.isEmpty(flowType) ? "0" : flowType;
+        flowType = "1".equals(flowType) ? "1" : ("2".equals(flowType) ? "2":"0");
+        param.put("type", flowType);
 
         List<TrafficFlowFormDto> rtnList = new ArrayList<>();
         // 加入签名
