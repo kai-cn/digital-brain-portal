@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.tollAge.dto.FlowQueryDto;
+import com.kingroad.brainui.pc.tollAge.dto.MonthTollFlowDetailDto;
 import com.kingroad.brainui.pc.tollAge.dto.TrafficFlowOrg;
 import com.kingroad.brainui.pc.tollAge.dto.TrafficFlowOrgForm;
 import com.kingroad.brainui.resultutils.JsonResult;
@@ -64,4 +65,11 @@ public interface TollageService {
      * @return
      */
     JSONObject queryTopFlowAndDate(String monthDate);
+
+    /**
+     * 选定月份出入口总流量(31日)
+     * @param historyMonth
+     * @return
+     */
+    JsonResult<MonthTollFlowDetailDto> queryMonthTollFlowDetail(String historyMonth);
 }

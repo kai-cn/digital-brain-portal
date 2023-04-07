@@ -14,11 +14,13 @@ import com.alibaba.fastjson.JSONObject;
 import com.dtflys.forest.exceptions.ForestRuntimeException;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageInfo;
+import com.google.common.collect.Lists;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.basics.OrgTollGantryCountCache;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
-import com.kingroad.brainui.pc.tollAge.controller.TollageController;
 import com.kingroad.brainui.pc.tollAge.dto.*;
 import com.kingroad.brainui.pc.tollAge.enums.CeCfEnum;
 import com.kingroad.brainui.pc.tollAge.excel.Custemhandler;
@@ -33,6 +35,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -40,24 +43,26 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.URLEncoder;
+import java.text.DecimalFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 @Service
 @Slf4j
 public class TollageServiceImpl implements TollageService {
 
+    @Autowired
+    private CacheUtil cache;
     @Resource
     private TrafficFlowService trafficFlowService;
     @Resource
     private PermissionService permissionService;
     @Resource
     private DictService dictService;
-    @Resource
-    private TollageController tollageController;
 
     @Override
     public JsonResult<JSONObject> queryFlowFormData(PermissionDto permissionInfo, FlowQueryDto dto, Integer pageSize, Integer pageNum) {
@@ -1088,7 +1093,7 @@ public class TollageServiceImpl implements TollageService {
 
     @Override
     public JSONObject queryTopFlowAndDate(String monthDate) {
-        JsonResult<MonthTollFlowDetailDto> resJson = tollageController.queryMonthTollFlowDetail(monthDate);
+        JsonResult<MonthTollFlowDetailDto> resJson = this.queryMonthTollFlowDetail(monthDate);
         String topFlow = "";
         String topDate = "";
         if(resJson.getCode() == JsonResult.STATUS_CODE_OK){
@@ -1117,6 +1122,163 @@ public class TollageServiceImpl implements TollageService {
         rtnJson.put("topFlow",topFlow);
         rtnJson.put("topDate",topDate);
         return rtnJson;
+    }
+
+    @Override
+    public JsonResult<MonthTollFlowDetailDto> queryMonthTollFlowDetail(String historyMonth) {
+        MonthTollFlowDetailDto result = new MonthTollFlowDetailDto();
+        List<Integer> currentMonthTollFlow = Lists.newArrayList();
+        List<Integer> lastMonthTollFlow = Lists.newArrayList();
+        List<Integer> lastYearOfMonthTollFlow = Lists.newArrayList();
+        List<Integer> netChargeFlows = Lists.newArrayList();
+        List<String> compareLastMonth = Lists.newArrayList();
+        List<String> compareLastYear = Lists.newArrayList();
+
+        // 获取用户权限信息
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        if(null == permissionInfo){
+            return JsonResult.ok(result);
+        }
+
+        List<String> time = Lists.newArrayList();
+        for (int i=1; i<=31; i++){
+            time.add(i+"");
+        }
+
+        boolean isHistoryMonth = false;
+        JSONObject monthlyCache;
+        if(StringUtils.isNotEmpty(historyMonth)){
+            // 选定月日期
+            DateTime selectedMonth = DateUtil.parse(historyMonth, "yyyy-MM");
+            // 当月日期
+            DateTime thisMonth = DateUtil.parse(DateUtil.today(), "yyyy-MM");
+            if(thisMonth.compareTo(selectedMonth) <= 0){
+                monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + "_" + permissionInfo.getOrgCode(), "MONTHLY_CACHE")).orElse(new JSONObject());
+            }else{
+                // 历史月
+                isHistoryMonth = true;
+                TreeMap<String, String> header = getSignHeader();
+                TreeMap<String, Object> param = new TreeMap<>();
+                param.put("orgCode", permissionInfo.getOrgCode());
+                param.put("orgLevel", permissionInfo.getOrgLevel());
+                param.put("inOut", "");
+                param.put("timeMonth", historyMonth);
+
+                CameraSignUtils.sign(header, param);
+                try {
+                    JSONObject resource = trafficFlowService.getHistoryMonth(header, param);
+                    if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) return JsonResult.error("历史月车流量数据请求失败");
+                    monthlyCache = resource.getJSONObject("obj");
+                } catch (ForestRuntimeException e) {
+                    log.error("历史月车流量数据请求失败！", e);
+                    return JsonResult.error("历史月车流量数据请求失败！");
+                }
+            }
+        }else{
+            monthlyCache = Optional.ofNullable(cache.getJsonByHashCache(ElectromechanicalConstant.FLOW_CACHE + "_" + permissionInfo.getOrgCode(), "MONTHLY_CACHE")).orElse(new JSONObject());
+        }
+
+
+        String monthTotalPercent = monthlyCache.getString("monthTotalPercent");
+        Integer lastMonthTotal = monthlyCache.getInteger("lastMonthTotal");
+        String monthAverage = monthlyCache.getString("monthAverage");
+        String yearAverage = monthlyCache.getString("yearAverage");
+        JSONArray jsonArray = monthlyCache.getJSONArray("dayFlows");
+
+        // 获取上月总天数
+        int lastMonthDays = StringUtils.isEmpty(historyMonth) ? getDayOfMonth(-1):getLastSelectMonth(historyMonth);
+        if(null != jsonArray){
+            boolean finalIsHistoryMonth = isHistoryMonth;
+            AtomicInteger i = new AtomicInteger(1);
+            jsonArray.stream().forEach(item -> {
+                i.getAndIncrement();
+                // 本月
+                Integer currentMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("currentFlow");
+                Integer currentMonthTollFlowByTime1 = currentMonthTollFlowByTime;
+                /*if(currentMonthTollFlowByTime==0){
+                    currentMonthTollFlowByTime=null;
+                }*/
+                // 上月
+                Integer lastMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastFlow");
+                Integer lastMonthTollFlowByTime1 = lastMonthTollFlowByTime;
+                /*if(lastMonthTollFlowByTime==0){
+                    lastMonthTollFlowByTime=null;
+                }*/
+                // 去年本月
+                Integer lastYearOfMonthTollFlowByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger("lastYearFlow");
+                Integer lastYearOfMonthTollFlowByTime1 = lastYearOfMonthTollFlowByTime;
+                /*if(lastYearOfMonthTollFlowByTime==0){
+                    lastYearOfMonthTollFlowByTime=null;
+                }*/
+                // 联网收费
+                Integer netChargeFlowsByTime = JSONObject.parseObject(JSON.toJSONString(item)).getInteger(finalIsHistoryMonth ? "currentLwsfFlow" : "netChargeFlows");
+                /*if(netChargeFlowsByTime==0){
+                    netChargeFlowsByTime=null;
+                }*/
+                String day = JSONObject.parseObject(JSON.toJSONString(item)).getString("day");
+                if(finalIsHistoryMonth){
+                    currentMonthTollFlow.add(currentMonthTollFlowByTime);
+                }else{
+                    int dayOfMonth = LocalDate.now().getDayOfMonth();
+                    // 判断缓存数据是否超出当前月日期
+                    if(dayOfMonth>=i.get()){
+                        currentMonthTollFlow.add(currentMonthTollFlowByTime);
+                    }else{
+                        currentMonthTollFlow.add(null);
+                    }
+                }
+
+                if(finalIsHistoryMonth){
+                    lastMonthTollFlow.add(lastMonthTollFlowByTime);
+                }else if(lastMonthTollFlow.size() < lastMonthDays){
+                    lastMonthTollFlow.add(lastMonthTollFlowByTime);
+                }
+                lastYearOfMonthTollFlow.add(lastYearOfMonthTollFlowByTime);
+                netChargeFlows.add(netChargeFlowsByTime);
+                /*环比*/
+                compareLastMonth.add(getCompare(currentMonthTollFlowByTime1, lastMonthTollFlowByTime1));
+                /*同比*/
+                compareLastYear.add(getCompare(currentMonthTollFlowByTime1, lastYearOfMonthTollFlowByTime1));
+            });
+        }
+
+        lastMonthTotal = lastMonthTotal == null ? 0 : lastMonthTotal;
+        //上月日均: 上月总流量(万辆)/上月天数
+        String lastMonthAverage = new BigDecimal(lastMonthTotal).divide(new BigDecimal("10000")).divide(new BigDecimal(lastMonthDays), 2, BigDecimal.ROUND_HALF_UP).toPlainString();
+        //环比: (本月日均-上月日均)/上月日均
+        String compare;
+        BigDecimal cur = new BigDecimal(monthAverage).divide(new BigDecimal("10000"), 2, BigDecimal.ROUND_HALF_UP);
+        BigDecimal subtract = cur.subtract(new BigDecimal(lastMonthAverage));
+        if(BigDecimal.ZERO.compareTo(subtract)==0 || BigDecimal.ZERO.compareTo(new BigDecimal(lastMonthAverage))==0){
+            compare = "0";
+        }else{
+            BigDecimal bigDecimal = subtract.multiply(new BigDecimal("100")).divide(new BigDecimal(lastMonthAverage),2,BigDecimal.ROUND_HALF_UP);
+            compare = bigDecimal.toPlainString();
+        }
+
+        result.setCurrentMonthTollFlow(currentMonthTollFlow);
+        result.setLastMonthTollFlow(lastMonthTollFlow);
+        result.setLastYearOfMonthTollFlow(lastYearOfMonthTollFlow);
+        result.setNetChargeFlows(netChargeFlows);
+        result.setCompareLastMonth(compareLastMonth);
+        result.setCompareLastYear(compareLastYear);
+        result.setTime(time);
+        result.setLastMonthTotal(lastMonthTotal);
+        result.setLastMonthAverage(lastMonthAverage);
+        result.setCompare(compare);
+        if("NaN".equals(monthTotalPercent)){
+            monthAverage = "0";
+        }
+        result.setMonthTotalPercent(monthTotalPercent == null ? "0" : monthTotalPercent);
+        if("NaN".equals(monthAverage)){
+            monthAverage = "0";
+        }
+        result.setMonthAverage(new DecimalFormat("#######0.00").format(new BigDecimal(monthAverage).divide(new BigDecimal(10000))));
+        if("NaN".equals(yearAverage)){
+            yearAverage = "0";
+        }
+        result.setYearAverage(new DecimalFormat("#######0.00").format(new BigDecimal(yearAverage).divide(new BigDecimal(10000))));
+        return JsonResult.ok(result);
     }
 
     private List<List<String>> head(String crossName, String preDiffRate){
@@ -1280,6 +1442,42 @@ public class TollageServiceImpl implements TollageService {
         System.out.println("day:" + day);
 
         return day + 1;
+    }
+
+    /**
+     * 原：0 表示本月
+     * 先: 1表示本月
+     * 为不影响原调用方法，设置月份时 做 +1 操作
+     * @param add 1表示本月
+     * @return 最大天数
+     */
+    public int getDayOfMonth(int add){
+        Calendar aCalendar = Calendar.getInstance();
+        // 设置月份
+        aCalendar.add(Calendar.MONTH, add + 1);
+        //获取这个月的前一天,即上个月的最后一天.
+        aCalendar.set(Calendar.DAY_OF_MONTH, 0);
+        // 获取一个月最后一天的日期
+        return aCalendar.getActualMaximum(Calendar.DAY_OF_MONTH);
+    }
+
+    /**
+     * 获取选定历史月上一个月的总天数
+     * @return
+     */
+    public int getLastSelectMonth(String month){
+        DateTime parse = DateUtil.parse(month,"yyyy-MM");
+        DateTime lastMonth = DateUtil.endOfMonth(DateUtil.offsetMonth(parse, -1));
+        return lastMonth.getField(DateField.DAY_OF_MONTH);
+    }
+
+    public String getCompare(Integer now, Integer last){
+        if (null==last || null==now || last == 0 || now == 0){
+            return "-";
+        }else {
+            BigDecimal bigDecimal = new BigDecimal(now).subtract(new BigDecimal(last)).multiply(new BigDecimal("100")).divide(new BigDecimal(last),2,BigDecimal.ROUND_HALF_UP);
+            return bigDecimal.toPlainString()+"%";
+        }
     }
 
     // 获取签名用头部
