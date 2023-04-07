@@ -57,4 +57,11 @@ public interface TollageService {
      * @return
      */
     JSONArray queryDict();
+
+    /**
+     * 查询某月最高流量日期与数值
+     * @param monthDate 格式:yyyy-MM
+     * @return
+     */
+    JSONObject queryTopFlowAndDate(String monthDate);
 }

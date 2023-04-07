@@ -18,6 +18,7 @@ import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.basics.OrgTollGantryCountCache;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
+import com.kingroad.brainui.pc.tollAge.controller.TollageController;
 import com.kingroad.brainui.pc.tollAge.dto.*;
 import com.kingroad.brainui.pc.tollAge.enums.CeCfEnum;
 import com.kingroad.brainui.pc.tollAge.excel.Custemhandler;
@@ -55,6 +56,8 @@ public class TollageServiceImpl implements TollageService {
     private PermissionService permissionService;
     @Resource
     private DictService dictService;
+    @Resource
+    private TollageController tollageController;
 
     @Override
     public JsonResult<JSONObject> queryFlowFormData(PermissionDto permissionInfo, FlowQueryDto dto, Integer pageSize, Integer pageNum) {
@@ -1081,6 +1084,39 @@ public class TollageServiceImpl implements TollageService {
             jsonArray.add(jsonObject);
         }
         return jsonArray;
+    }
+
+    @Override
+    public JSONObject queryTopFlowAndDate(String monthDate) {
+        JsonResult<MonthTollFlowDetailDto> resJson = tollageController.queryMonthTollFlowDetail(monthDate);
+        String topFlow = "";
+        String topDate = "";
+        if(resJson.getCode() == JsonResult.STATUS_CODE_OK){
+            MonthTollFlowDetailDto data = resJson.getData();
+            List<Integer> currentMonthTollFlow = data.getCurrentMonthTollFlow();
+            //空元素处理
+            List<Integer> collect = currentMonthTollFlow.stream().map(e -> {
+                if (e == null) {
+                    e = 0;
+                }
+                return e;
+            }).collect(Collectors.toList());
+            List<String> dataTime = data.getTime();
+            //最高车流
+            Integer max = Collections.max(collect);
+            topFlow = String.valueOf(max);
+            int i = currentMonthTollFlow.indexOf(max);
+            String time = dataTime.get(i);
+            //日期为个位数则补零
+            time = time.length()==1 ? "0"+time:time;
+            //最高车流对应年月日 yyyy-MM-dd
+            topDate = monthDate + "-" + time;
+        }
+
+        JSONObject rtnJson = new JSONObject();
+        rtnJson.put("topFlow",topFlow);
+        rtnJson.put("topDate",topDate);
+        return rtnJson;
     }
 
     private List<List<String>> head(String crossName, String preDiffRate){
