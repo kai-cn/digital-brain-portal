@@ -67,8 +67,15 @@ public interface TollageService {
     JSONObject queryTopFlowAndDate(String monthDate);
 
     /**
+     * 按日期查询车流量
+     * @param dayTime 格式:yyyy-MM-dd
+     * @return
+     */
+    String queryDayFlow(String dayTime);
+
+    /**
      * 选定月份出入口总流量(31日)
-     * @param historyMonth
+     * @param historyMonth 格式:yyyy-MM
      * @return
      */
     JsonResult<MonthTollFlowDetailDto> queryMonthTollFlowDetail(String historyMonth);

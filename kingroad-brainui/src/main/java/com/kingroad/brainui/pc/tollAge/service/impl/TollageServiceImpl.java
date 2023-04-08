@@ -1125,6 +1125,25 @@ public class TollageServiceImpl implements TollageService {
     }
 
     @Override
+    public String queryDayFlow(String dayTime) {
+        DateTime dateTime = DateUtil.parse(dayTime,"yyyy-MM-dd");
+        String format = DateUtil.format(dateTime, "yyyy-MM");
+        JsonResult<MonthTollFlowDetailDto> resJson = this.queryMonthTollFlowDetail(format);
+        String flow = "";
+        if(resJson.getCode() == JsonResult.STATUS_CODE_OK){
+            MonthTollFlowDetailDto data = resJson.getData();
+            List<Integer> currentMonthTollFlow = data.getCurrentMonthTollFlow();
+            List<String> time = data.getTime();
+
+            String substring = dayTime.substring(dayTime.lastIndexOf("-") + 1);
+            String target = String.valueOf(Integer.parseInt(substring));
+            int i = time.indexOf(target);
+            flow = String.valueOf(currentMonthTollFlow.get(i));
+        }
+        return flow;
+    }
+
+    @Override
     public JsonResult<MonthTollFlowDetailDto> queryMonthTollFlowDetail(String historyMonth) {
         MonthTollFlowDetailDto result = new MonthTollFlowDetailDto();
         List<Integer> currentMonthTollFlow = Lists.newArrayList();
