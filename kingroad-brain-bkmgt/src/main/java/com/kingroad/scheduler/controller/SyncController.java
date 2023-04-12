@@ -2,7 +2,6 @@ package com.kingroad.scheduler.controller;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
-import com.kingroad.constant.DeliveryConstants;
 import com.kingroad.scheduler.service.ISyncService;
 import com.kuiren.common.easyui.RetData;
 import com.kuiren.uums.domain.TUser;
@@ -79,7 +78,7 @@ public class SyncController {
             dataService.saveSyncData("INTER_USER", tUser.getId(), "xt_user", "UPDATE");
         }
         //用户信息修改推送
-        this.userDelivery(DeliveryConstants.UPDATE_USER, tUser, null);
+//        this.userDelivery(DeliveryConstants.UPDATE_USER, tUser, null);
         System.out.println("-------------------");
         System.out.println(JSONObject.parseObject(JSON.toJSONString(tUser)));
         System.out.println("-------------------");
@@ -115,7 +114,7 @@ public class SyncController {
                     return RetData.error("两次输入的密码不一致");
                 }
                 //修改密码下发同步
-                this.userDelivery(DeliveryConstants.PWD_USER, u, oldPwd);
+//                this.userDelivery(DeliveryConstants.PWD_USER, u, oldPwd);
                 return RetData.succuess("", "修改密码成功，请采用新的密码重新登录");
             } else {
                 return RetData.error("你输入的原始密码不对");
