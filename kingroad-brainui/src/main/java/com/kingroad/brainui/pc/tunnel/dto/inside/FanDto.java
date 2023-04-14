@@ -1,0 +1,18 @@
+package com.kingroad.brainui.pc.tunnel.dto.inside;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+import java.util.List;
+
+@Data
+@ApiModel("风机设备")
+public class FanDto {
+
+    @ApiModelProperty("风机名称")
+    private List<FanDetail> fans;
+
+    @ApiModelProperty("0：无告警,1：有告警")
+    private String state;
+}

@@ -2,18 +2,17 @@ package com.kingroad.brainui.pc.tunnel.controller;
 
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
-import com.kingroad.brainui.pc.tunnel.dto.CacheTunnelAlarm;
-import com.kingroad.brainui.pc.tunnel.dto.CacheTunnelEquipFault;
-import com.kingroad.brainui.pc.tunnel.dto.DeviceOnlineDto;
-import com.kingroad.brainui.pc.tunnel.dto.TunnelMapDto;
+import com.kingroad.brainui.pc.tunnel.dto.*;
 import com.kingroad.brainui.pc.tunnel.service.TunnelService;
 import com.kingroad.brainui.resultutils.JsonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -57,5 +56,27 @@ public class TunnelController {
     public JsonResult<List<CacheTunnelEquipFault>> getTunnelEquipFaults(){
         List<CacheTunnelEquipFault> resultList = tunnelService.getTunnelEquipFaults();
         return JsonResult.ok(resultList);
+    }
+
+    @GetMapping("/getDynamicLoopTunnelMap")
+    @ApiOperation("动环隧道地图展示")
+    public JsonResult<TunnelMapDto> getDynamicTunnelMap(){
+        TunnelMapDto result = tunnelService.getDynamicTunnelList();
+        return JsonResult.ok(result);
+    }
+
+    @GetMapping("/getDynamicLoopTunnelInfo")
+    @ApiOperation("动环隧道隧道信息及动环选项卡")
+    public JsonResult<DynamicLoopTunnelInfoDto> getDynamicTunnelInfo(@RequestParam String tunnelCode){
+        DynamicLoopTunnelInfoDto result = tunnelService.getDynamicTunnelInfo(tunnelCode);
+        return JsonResult.ok(result);
+    }
+
+    @GetMapping("/getDynamicLoopDeviceInfo")
+    @ApiOperation("动环设备报警信息")
+    public JsonResult<DynamicLoopDeviceDto> getDynamicLoopDeviceInfo(@ApiParam("隧道编码") @RequestParam String tunnelCode,
+                                                                           @ApiParam("选项卡编码") @RequestParam String key){
+        DynamicLoopDeviceDto result = tunnelService.getDynamicLoopDeviceInfo(tunnelCode, key);
+        return JsonResult.ok(result);
     }
 }

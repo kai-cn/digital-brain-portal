@@ -194,4 +194,10 @@ public interface ElectromechanicalConstantPC {
 	static final String PERMISSION_GLZX = "GLZX";
 
 	String CACHE_SERVICE_SATISFACTION = "CACHE_SERVICE_SATISFACTION";
+
+	/** 动环隧道告警缓存 */
+	String CACHE_TUNNEL_DYNAMIC_ALARM = "CACHE_TUNNEL_DYNAMIC_ALARM";
+
+	/** 动环隧道详情 */
+	String CACHE_TUNNEL_DYNAMIC_DETAIL = "CACHE_TUNNEL_DYNAMIC_DETAIL:";
 }

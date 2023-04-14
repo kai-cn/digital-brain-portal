@@ -38,6 +38,6 @@ public class CacheTunnel {
     @ApiModelProperty("监控平台展示url")
     private String url;
 
-    @ApiModelProperty("是否报警（0：否，1：是）")
+    @ApiModelProperty("是否报警（0：否，1：是，2：无动环设备）")
     private String isAlarm;
 }

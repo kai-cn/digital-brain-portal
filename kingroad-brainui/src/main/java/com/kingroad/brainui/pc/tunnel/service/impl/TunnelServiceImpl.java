@@ -5,13 +5,21 @@ import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.dtflys.forest.exceptions.ForestRuntimeException;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.tunnel.client.ITunnelApi;
 import com.kingroad.brainui.pc.tunnel.dto.*;
+import com.kingroad.brainui.pc.tunnel.dto.inside.*;
 import com.kingroad.brainui.pc.tunnel.service.TunnelService;
+import com.kingroad.brainui.pc.video.service.VideoService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import com.kingroad.brainui.tool.cache.util.RedisUtil;
+import com.kingroad.brainui.web.video.dto.TunnelDetailDto;
+import com.kingroad.brainui.web.video.dto.VideoCloudDataDto;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -28,6 +36,15 @@ public class TunnelServiceImpl implements TunnelService {
 
     @Autowired
     private PermissionService permissionService;
+
+    @Autowired
+    private CacheUtil cache;
+
+    @Autowired
+    private VideoService videoService;
+
+    @Autowired
+    private RedisUtil redisUtil;
 
     @Override
     public JSONObject getDeviceOnlineData() {
@@ -177,6 +194,190 @@ public class TunnelServiceImpl implements TunnelService {
         });
 
         return rtnList;
+    }
+
+    @Override
+    public TunnelMapDto getDynamicTunnelList() {
+        TunnelMapDto result = new TunnelMapDto();
+        Integer alarmTotal = 0;
+        List<CacheTunnel> rtnList = new ArrayList<>();
+
+        //取告警状态
+        JSONObject cacheJsonByHash = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_TUNNEL_DYNAMIC_ALARM);
+        //隧道基础信息
+        Map<String, CacheTunnel> baseTunnelMap = RedisCacheConvertUtils.getCacheToMap(CacheTunnel.class);
+
+        // 权限过滤
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String[] sectionCodes = permissionInfo.getSectionCode().split(",");
+        List<String> list = Arrays.asList(sectionCodes);
+        baseTunnelMap.forEach((k,v) -> {
+            String sectionCode = v.getSectionCode();
+            if(list.contains(sectionCode)){
+                v.setIsAlarm(cacheJsonByHash.getString(k));
+                rtnList.add(v);
+            }
+        });
+
+        for (CacheTunnel cacheTunnel : rtnList) {
+            if("1".equals(cacheTunnel.getIsAlarm())){
+                alarmTotal++;
+            }
+            if(StringUtils.isBlank(cacheTunnel.getIsAlarm())){
+                //未匹配隧道设置为无设备
+                cacheTunnel.setIsAlarm("2");
+            }
+        }
+
+        result.setAlarmTotal(alarmTotal);
+        result.setTunnelList(rtnList);
+        return result;
+    }
+
+    @Override
+    public DynamicLoopTunnelInfoDto getDynamicTunnelInfo(String tunnelCode) {
+        DynamicLoopTunnelInfoDto result = new DynamicLoopTunnelInfoDto();
+        //隧道基础信息取管理中心和隧道名
+        Map<String, CacheTunnel> baseTunnelMap = RedisCacheConvertUtils.getCacheToMap(CacheTunnel.class);
+        CacheTunnel cacheTunnel = baseTunnelMap.get(tunnelCode);
+        String tunnelName = cacheTunnel.getTunnelName();
+        String orgName = cacheTunnel.getOrgName();
+        //底部弹窗隧道详情信息
+        VideoCloudDataDto videoTunnelData = videoService.getVideoTunnelData(tunnelCode);
+        TunnelDetailDto tunnelData = videoTunnelData.getTunnelData();
+        //选项卡红点报警状态
+        List<OptionDto> options = new ArrayList<>();
+        List<Object> cacheList = redisUtil.lGet(ElectromechanicalConstantPC.CACHE_TUNNEL_DYNAMIC_DETAIL + tunnelCode, 0, -1);
+        //发电间报警状态: 切换后根据所属配电房具体展示
+        for (Object o : cacheList) {
+            HashMap cacheMap = (HashMap) o;
+            HashMap infoMap = (HashMap)cacheMap.get("info");
+            List<HashMap> roomList = (List<HashMap>) infoMap.get("roomList");
+            if(CollectionUtil.isNotEmpty(roomList)){
+                for (HashMap map : roomList) {
+                    String roomName = (String) map.get("name");
+                    String state = (String) map.get("state");
+                    OptionDto dto = new OptionDto(roomName,"",state,"");
+                    if("发电间".equals(roomName)){
+                        dto.setKey("electric");
+                        dto.setSortNum("1");
+                    }else if("主机房".equals(roomName)){
+                        dto.setKey("main");
+                        dto.setSortNum("2");
+                    }else if("高压间".equals(roomName)){
+                        dto.setKey("highTension");
+                        dto.setSortNum("3");
+                    }else if("低压间".equals(roomName)){
+                        dto.setKey("lowTension");
+                        dto.setSortNum("4");
+                    }
+                    options.add(dto);
+                }
+                break;
+            }
+        }
+        options.sort((e1,e2) -> {
+            Integer num1 = Integer.parseInt(e1.getSortNum());
+            Integer num2 = Integer.parseInt(e2.getSortNum());
+            return num1-num2;
+        });
+
+        result.setTunnelName(tunnelName);
+        result.setOrgName(orgName);
+        result.setTunnelDetailDto(tunnelData);
+        result.setOptionDto(options);
+        return result;
+    }
+
+    @Override
+    public DynamicLoopDeviceDto getDynamicLoopDeviceInfo(String tunnelCode, String key) {
+        DynamicLoopDeviceDto result = new DynamicLoopDeviceDto();
+        List<HumitureDto> humitureDtos = new ArrayList<>();
+        List<ArefactionDto> arefactionDtos = new ArrayList<>();
+        FanDto fanDto = new FanDto();
+        FireControlDto fireControlDto = new FireControlDto();
+        EPS eps = new EPS();
+        UPS ups = new UPS();
+        DistributionDto distributionDto = new DistributionDto();
+        //CACHE_TUNNEL_DYNAMIC_DETAIL:隧道编码
+        List<Object> cacheList = redisUtil.lGet(ElectromechanicalConstantPC.CACHE_TUNNEL_DYNAMIC_DETAIL + tunnelCode, 0, -1);
+
+        String optionName="";
+        switch (key){
+            case "electric":
+                optionName = "发电间"; break;
+            case "main":
+                optionName = "主机房"; break;
+            case "highTension":
+                optionName = "高压间"; break;
+            case "lowTension":
+                optionName = "低压间"; break;
+        }
+
+        for (Object o : cacheList) {
+            HashMap cacheMap = (HashMap) o;
+            String name = (String) cacheMap.get("name");
+            HashMap infoMap = (HashMap)cacheMap.get("info");
+            //发电间/主机房/高压间/低压间 动态设备集合
+            List<HashMap> roomList = (List<HashMap>) infoMap.get("roomList");
+
+            for (HashMap tempMap : roomList) {
+                String roomName = (String) tempMap.get("name");
+                String redPoint = (String)tempMap.get("state");
+                //根据key值动态存入设备
+                if(optionName.equals(roomName)){
+                    HashMap tempHumidityMap = (HashMap) tempMap.get("tempHumidity");
+                    HumitureDto tempHumidity = new JSONObject(tempHumidityMap).toJavaObject(HumitureDto.class);
+                    tempHumidity.setDistributionName(name);
+                    tempHumidity.setRedPoint(redPoint);
+
+                    HashMap arefactionMap = (HashMap) tempMap.get("arefaction");
+                    ArefactionDto arefaction = new JSONObject(arefactionMap).toJavaObject(ArefactionDto.class);
+                    arefaction.setDistributionName(name);
+                    arefaction.setRedPoint(redPoint);
+                    humitureDtos.add(tempHumidity);
+                    arefactionDtos.add(arefaction);
+                }
+            }
+
+            //固定设备
+            //风机
+            HashMap fanMap = (HashMap) infoMap.get("fan");
+            JSONObject fanJson = new JSONObject(fanMap);
+            fanDto.setFans(fanJson.getJSONArray("list").toJavaList(FanDetail.class));
+            fanDto.setState(fanJson.getString("state"));
+            //消防漏水
+            HashMap fireControlMap = (HashMap) infoMap.get("fireControl");
+            JSONObject fireJson = new JSONObject(fireControlMap);
+            fireControlDto = fireJson.toJavaObject(FireControlDto.class);
+            //eps
+            HashMap epsMap = (HashMap) infoMap.get("eps");
+            eps = new JSONObject(epsMap).toJavaObject(EPS.class);
+            //ups
+            HashMap upsMap = (HashMap) infoMap.get("ups");
+            ups = new JSONObject(upsMap).toJavaObject(UPS.class);
+            //配电
+            HashMap distributionMap = (HashMap) infoMap.get("distribution");
+            JSONObject distrJson = new JSONObject(distributionMap);
+            distributionDto.setLineOne(distrJson.getString("1qf"));
+            distributionDto.setLineTwo(distrJson.getString("2qf"));
+            distributionDto.setLineThree(distrJson.getString("3qf"));
+            distributionDto.setLineFour(distrJson.getString("4qf"));
+            distributionDto.setState(distrJson.getString("state"));
+
+            //非发电间选项结束循环
+            if(!"electric".equals(key)){
+                break;
+            }
+        }
+        result.setHumitureDtos(humitureDtos);
+        result.setArefactionDtos(arefactionDtos);
+        result.setFanDto(fanDto);
+        result.setFireControlDto(fireControlDto);
+        result.setEps(eps);
+        result.setUps(ups);
+        result.setDistributionDto(distributionDto);
+        return result;
     }
 
     /**
