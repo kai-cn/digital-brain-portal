@@ -15,7 +15,7 @@ public class OptionDto {
     @ApiModelProperty("选项卡名称")
     private String optionName;
 
-    @ApiModelProperty("electric:发电间, main:主机房, highTension:高压间, lowTension:低压间")
+    @ApiModelProperty("选项卡编码")
     private String key;
 
     @ApiModelProperty("0：无告警,1：有告警")

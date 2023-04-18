@@ -257,30 +257,12 @@ public class TunnelServiceImpl implements TunnelService {
                 for (HashMap map : roomList) {
                     String roomName = (String) map.get("name");
                     String state = (String) map.get("state");
-                    OptionDto dto = new OptionDto(roomName,"",state,"");
-                    if("发电间".equals(roomName)){
-                        dto.setKey("electric");
-                        dto.setSortNum("1");
-                    }else if("主机房".equals(roomName)){
-                        dto.setKey("main");
-                        dto.setSortNum("2");
-                    }else if("高压间".equals(roomName)){
-                        dto.setKey("highTension");
-                        dto.setSortNum("3");
-                    }else if("低压间".equals(roomName)){
-                        dto.setKey("lowTension");
-                        dto.setSortNum("4");
-                    }
+                    OptionDto dto = new OptionDto(roomName,roomName,state,"");
                     options.add(dto);
                 }
                 break;
             }
         }
-        options.sort((e1,e2) -> {
-            Integer num1 = Integer.parseInt(e1.getSortNum());
-            Integer num2 = Integer.parseInt(e2.getSortNum());
-            return num1-num2;
-        });
 
         result.setTunnelName(tunnelName);
         result.setOrgName(orgName);
@@ -302,18 +284,6 @@ public class TunnelServiceImpl implements TunnelService {
         //CACHE_TUNNEL_DYNAMIC_DETAIL:隧道编码
         List<Object> cacheList = redisUtil.lGet(ElectromechanicalConstantPC.CACHE_TUNNEL_DYNAMIC_DETAIL + tunnelCode, 0, -1);
 
-        String optionName="";
-        switch (key){
-            case "electric":
-                optionName = "发电间"; break;
-            case "main":
-                optionName = "主机房"; break;
-            case "highTension":
-                optionName = "高压间"; break;
-            case "lowTension":
-                optionName = "低压间"; break;
-        }
-
         for (Object o : cacheList) {
             HashMap cacheMap = (HashMap) o;
             String name = (String) cacheMap.get("name");
@@ -325,7 +295,7 @@ public class TunnelServiceImpl implements TunnelService {
                 String roomName = (String) tempMap.get("name");
                 String redPoint = (String)tempMap.get("state");
                 //根据key值动态存入设备
-                if(optionName.equals(roomName)){
+                if(key.equals(roomName)){
                     HashMap tempHumidityMap = (HashMap) tempMap.get("tempHumidity");
                     HumitureDto tempHumidity = new JSONObject(tempHumidityMap).toJavaObject(HumitureDto.class);
                     tempHumidity.setDistributionName(name);
@@ -366,7 +336,7 @@ public class TunnelServiceImpl implements TunnelService {
             distributionDto.setState(distrJson.getString("state"));
 
             //非发电间选项结束循环
-            if(!"electric".equals(key)){
+            if(!"发电间".equals(key)){
                 break;
             }
         }

@@ -20,6 +20,6 @@ public class DistributionDto {
     @ApiModelProperty("4路（0：关,1：开）")
     private String lineFour;
 
-    @ApiModelProperty("0：无告警,1：有告警")
+    @ApiModelProperty("0：无告警,1：有告警,2：无数据")
     private String state;
 }

@@ -17,7 +17,7 @@ public class HumitureDto {
     @ApiModelProperty("湿度")
     private String humidity;
 
-    @ApiModelProperty("0：无告警,1：有告警")
+    @ApiModelProperty("0：无告警,1：有告警,2：无数据")
     private String state;
 
     @ApiModelProperty("红点状态  0：无,1：有")

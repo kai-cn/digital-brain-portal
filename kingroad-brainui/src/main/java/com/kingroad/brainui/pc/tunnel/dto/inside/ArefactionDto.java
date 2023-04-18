@@ -35,7 +35,7 @@ public class ArefactionDto {
     @ApiModelProperty("水满（0：关,1：开）")
     private String waterFull;
 
-    @ApiModelProperty("0：无告警,1：有告警")
+    @ApiModelProperty("0：无告警,1：有告警,2：无数据")
     private String state;
 
     @ApiModelProperty("发电间红点状态  0：无,1：有")
