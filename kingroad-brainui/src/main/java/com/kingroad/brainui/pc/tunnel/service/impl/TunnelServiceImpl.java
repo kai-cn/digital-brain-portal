@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -298,11 +299,52 @@ public class TunnelServiceImpl implements TunnelService {
                 if(key.equals(roomName)){
                     HashMap tempHumidityMap = (HashMap) tempMap.get("tempHumidity");
                     HumitureDto tempHumidity = new JSONObject(tempHumidityMap).toJavaObject(HumitureDto.class);
+                    String temp = tempHumidity.getTemp();
+                    String humidity = tempHumidity.getHumidity();
+                    if("null".equals(temp)){
+                        tempHumidity.setTemp("");
+                    }
+                    if("null".equals(humidity)){
+                        tempHumidity.setHumidity("");
+                    }
                     tempHumidity.setDistributionName(name);
                     tempHumidity.setRedPoint(redPoint);
 
                     HashMap arefactionMap = (HashMap) tempMap.get("arefaction");
                     ArefactionDto arefaction = new JSONObject(arefactionMap).toJavaObject(ArefactionDto.class);
+                    String presume = arefaction.getPresume();
+                    String present = arefaction.getPresent();
+                    String compressor = arefaction.getCompressor();
+                    String defrost = arefaction.getDefrost();
+                    String highWind = arefaction.getHighWind();
+                    String lowWind = arefaction.getLowWind();
+                    String anion = arefaction.getAnion();
+                    String waterFull = arefaction.getWaterFull();
+                    if("null".equals(presume)){
+                        arefaction.setPresume("");
+                    }
+                    if("null".equals(present)){
+                        arefaction.setPresent("");
+                    }
+                    if("null".equals(compressor)){
+                        arefaction.setCompressor("");
+                    }
+                    if("null".equals(defrost)){
+                        arefaction.setDefrost("");
+                    }
+                    if("null".equals(highWind)){
+                        arefaction.setHighWind("");
+                    }
+                    if("null".equals(lowWind)){
+                        arefaction.setLowWind("");
+                    }
+                    if("null".equals(anion)){
+                        arefaction.setAnion("");
+                    }
+                    if("null".equals(waterFull)){
+                        arefaction.setWaterFull("");
+                    }
+
                     arefaction.setDistributionName(name);
                     arefaction.setRedPoint(redPoint);
                     humitureDtos.add(tempHumidity);
@@ -315,6 +357,14 @@ public class TunnelServiceImpl implements TunnelService {
             HashMap fanMap = (HashMap) infoMap.get("fan");
             JSONObject fanJson = new JSONObject(fanMap);
             fanDto.setFans(fanJson.getJSONArray("list").toJavaList(FanDetail.class));
+            List<FanDetail> fans = fanDto.getFans();
+            List<FanDetail> collect = fans.stream().peek(e -> {
+                String value = e.getValue();
+                if("null".equals(value)){
+                    e.setValue("");
+                }
+            }).collect(Collectors.toList());
+            fanDto.setFans(collect);
             fanDto.setState(fanJson.getString("state"));
             //消防漏水
             HashMap fireControlMap = (HashMap) infoMap.get("fireControl");
@@ -323,16 +373,74 @@ public class TunnelServiceImpl implements TunnelService {
             //eps
             HashMap epsMap = (HashMap) infoMap.get("eps");
             eps = new JSONObject(epsMap).toJavaObject(EPS.class);
+            String forward = eps.getForward();
+            String negative = eps.getNegative();
+            String volume = eps.getVolume();
+            String backupTime = eps.getBackupTime();
+            if("null".equals(forward)){
+                eps.setForward("");
+            }
+            if("null".equals(negative)){
+                eps.setNegative("");
+            }
+            if("null".equals(volume)){
+                eps.setVolume("");
+            }
+            if("null".equals(backupTime)){
+                eps.setBackupTime("");
+            }
+
             //ups
             HashMap upsMap = (HashMap) infoMap.get("ups");
             ups = new JSONObject(upsMap).toJavaObject(UPS.class);
+            String supply = ups.getSupply();
+            String forward2 = ups.getForward();
+            String negative2 = ups.getNegative();
+            String volume1 = ups.getVolume();
+            String remainingTime = ups.getRemainingTime();
+            String temp = ups.getTemp();
+            if("null".equals(supply)){
+                ups.setSupply("");
+            }
+            if("null".equals(forward2)){
+                ups.setForward("");
+            }
+            if("null".equals(negative2)){
+                ups.setNegative("");
+            }
+            if("null".equals(volume1)){
+                ups.setVolume("");
+            }
+            if("null".equals(remainingTime)){
+                ups.setRemainingTime("");
+            }
+            if("null".equals(temp)){
+                ups.setTemp("");
+            }
+
             //配电
             HashMap distributionMap = (HashMap) infoMap.get("distribution");
             JSONObject distrJson = new JSONObject(distributionMap);
-            distributionDto.setLineOne(distrJson.getString("1qf"));
-            distributionDto.setLineTwo(distrJson.getString("2qf"));
-            distributionDto.setLineThree(distrJson.getString("3qf"));
-            distributionDto.setLineFour(distrJson.getString("4qf"));
+            String lineOne = distrJson.getString("1qf");
+            String lineTwo = distrJson.getString("2qf");
+            String lineThree = distrJson.getString("3qf");
+            String lineFour = distrJson.getString("4qf");
+            if("null".equals(lineOne)){
+                lineOne = "";
+            }
+            if("null".equals(lineTwo)){
+                lineTwo = "";
+            }
+            if("null".equals(lineThree)){
+                lineThree = "";
+            }
+            if("null".equals(lineFour)){
+                lineFour = "";
+            }
+            distributionDto.setLineOne(lineOne);
+            distributionDto.setLineTwo(lineTwo);
+            distributionDto.setLineThree(lineThree);
+            distributionDto.setLineFour(lineFour);
             distributionDto.setState(distrJson.getString("state"));
 
             //非发电间选项结束循环
