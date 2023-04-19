@@ -442,11 +442,6 @@ public class TunnelServiceImpl implements TunnelService {
             distributionDto.setLineThree(lineThree);
             distributionDto.setLineFour(lineFour);
             distributionDto.setState(distrJson.getString("state"));
-
-            //非发电间选项结束循环
-            if(!"发电间".equals(key)){
-                break;
-            }
         }
         result.setHumitureDtos(humitureDtos);
         result.setArefactionDtos(arefactionDtos);
