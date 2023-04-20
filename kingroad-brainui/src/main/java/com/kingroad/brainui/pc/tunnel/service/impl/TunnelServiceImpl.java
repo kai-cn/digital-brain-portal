@@ -3,6 +3,7 @@ package com.kingroad.brainui.pc.tunnel.service.impl;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.dtflys.forest.exceptions.ForestRuntimeException;
 import com.kingroad.brainui.commons.CacheUtil;
@@ -26,7 +27,6 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -273,106 +273,28 @@ public class TunnelServiceImpl implements TunnelService {
     }
 
     @Override
-    public DynamicLoopDeviceDto getDynamicLoopDeviceInfo(String tunnelCode, String key) {
-        DynamicLoopDeviceDto result = new DynamicLoopDeviceDto();
-        List<HumitureDto> humitureDtos = new ArrayList<>();
-        List<ArefactionDto> arefactionDtos = new ArrayList<>();
-        FanDto fanDto = new FanDto();
-        FireControlDto fireControlDto = new FireControlDto();
-        EPS eps = new EPS();
-        UPS ups = new UPS();
-        DistributionDto distributionDto = new DistributionDto();
-        //CACHE_TUNNEL_DYNAMIC_DETAIL:隧道编码
+    public List<DynamicLoopDeviceDto> getDynamicLoopDeviceInfo(String tunnelCode) {
+        List<DynamicLoopDeviceDto> rtnList = new ArrayList<>();
+
         List<Object> cacheList = redisUtil.lGet(ElectromechanicalConstantPC.CACHE_TUNNEL_DYNAMIC_DETAIL + tunnelCode, 0, -1);
 
         for (Object o : cacheList) {
-            HashMap cacheMap = (HashMap) o;
-            String name = (String) cacheMap.get("name");
-            HashMap infoMap = (HashMap)cacheMap.get("info");
-            //发电间/主机房/高压间/低压间 动态设备集合
-            List<HashMap> roomList = (List<HashMap>) infoMap.get("roomList");
-
-            for (HashMap tempMap : roomList) {
-                String roomName = (String) tempMap.get("name");
-                String redPoint = (String)tempMap.get("state");
-                //根据key值动态存入设备
-                if(key.equals(roomName)){
-                    HashMap tempHumidityMap = (HashMap) tempMap.get("tempHumidity");
-                    HumitureDto tempHumidity = new JSONObject(tempHumidityMap).toJavaObject(HumitureDto.class);
-                    String temp = tempHumidity.getTemp();
-                    String humidity = tempHumidity.getHumidity();
-                    if("null".equals(temp)){
-                        tempHumidity.setTemp("");
-                    }
-                    if("null".equals(humidity)){
-                        tempHumidity.setHumidity("");
-                    }
-                    tempHumidity.setDistributionName(name);
-                    tempHumidity.setRedPoint(redPoint);
-
-                    HashMap arefactionMap = (HashMap) tempMap.get("arefaction");
-                    ArefactionDto arefaction = new JSONObject(arefactionMap).toJavaObject(ArefactionDto.class);
-                    String presume = arefaction.getPresume();
-                    String present = arefaction.getPresent();
-                    String compressor = arefaction.getCompressor();
-                    String defrost = arefaction.getDefrost();
-                    String highWind = arefaction.getHighWind();
-                    String lowWind = arefaction.getLowWind();
-                    String anion = arefaction.getAnion();
-                    String waterFull = arefaction.getWaterFull();
-                    if("null".equals(presume)){
-                        arefaction.setPresume("");
-                    }
-                    if("null".equals(present)){
-                        arefaction.setPresent("");
-                    }
-                    if("null".equals(compressor)){
-                        arefaction.setCompressor("");
-                    }
-                    if("null".equals(defrost)){
-                        arefaction.setDefrost("");
-                    }
-                    if("null".equals(highWind)){
-                        arefaction.setHighWind("");
-                    }
-                    if("null".equals(lowWind)){
-                        arefaction.setLowWind("");
-                    }
-                    if("null".equals(anion)){
-                        arefaction.setAnion("");
-                    }
-                    if("null".equals(waterFull)){
-                        arefaction.setWaterFull("");
-                    }
-
-                    arefaction.setDistributionName(name);
-                    arefaction.setRedPoint(redPoint);
-                    humitureDtos.add(tempHumidity);
-                    arefactionDtos.add(arefaction);
-                }
-            }
-
-            //固定设备
+            DynamicLoopDeviceDto dto = new DynamicLoopDeviceDto();
+            HashMap<String,Object> map = (HashMap) o;
+            String name = (String) map.get("name");
+            HashMap infoMap = (HashMap)map.get("info");
+            dto.setName(name);
             //风机
-            HashMap fanMap = (HashMap) infoMap.get("fan");
-            JSONObject fanJson = new JSONObject(fanMap);
-            fanDto.setFans(fanJson.getJSONArray("list").toJavaList(FanDetail.class));
-            List<FanDetail> fans = fanDto.getFans();
-            List<FanDetail> collect = fans.stream().peek(e -> {
-                String value = e.getValue();
-                if("null".equals(value)){
-                    e.setValue("");
-                }
-            }).collect(Collectors.toList());
-            fanDto.setFans(collect);
-            fanDto.setState(fanJson.getString("state"));
+            JSONObject fanJson = new JSONObject((HashMap)infoMap.get("fan"));
+            FanDto fanDto = fanJson.toJavaObject(FanDto.class);
+            dto.setFan(fanDto);
             //消防漏水
-            HashMap fireControlMap = (HashMap) infoMap.get("fireControl");
-            JSONObject fireJson = new JSONObject(fireControlMap);
-            fireControlDto = fireJson.toJavaObject(FireControlDto.class);
+            JSONObject fireJson = new JSONObject((HashMap) infoMap.get("fireControl"));
+            FireControlDto fireControlDto = fireJson.toJavaObject(FireControlDto.class);
+            dto.setFireControl(fireControlDto);
             //eps
-            HashMap epsMap = (HashMap) infoMap.get("eps");
-            eps = new JSONObject(epsMap).toJavaObject(EPS.class);
+            JSONObject epsJson = new JSONObject((HashMap) infoMap.get("eps"));
+            EPS eps = epsJson.toJavaObject(EPS.class);
             String forward = eps.getForward();
             String negative = eps.getNegative();
             String volume = eps.getVolume();
@@ -389,10 +311,10 @@ public class TunnelServiceImpl implements TunnelService {
             if("null".equals(backupTime)){
                 eps.setBackupTime("");
             }
-
+            dto.setEps(eps);
             //ups
-            HashMap upsMap = (HashMap) infoMap.get("ups");
-            ups = new JSONObject(upsMap).toJavaObject(UPS.class);
+            JSONObject upsJson = new JSONObject((HashMap) infoMap.get("ups"));
+            UPS ups = upsJson.toJavaObject(UPS.class);
             String supply = ups.getSupply();
             String forward2 = ups.getForward();
             String negative2 = ups.getNegative();
@@ -417,6 +339,7 @@ public class TunnelServiceImpl implements TunnelService {
             if("null".equals(temp)){
                 ups.setTemp("");
             }
+            dto.setUps(ups);
 
             //配电
             HashMap distributionMap = (HashMap) infoMap.get("distribution");
@@ -437,20 +360,72 @@ public class TunnelServiceImpl implements TunnelService {
             if("null".equals(lineFour)){
                 lineFour = "";
             }
+            DistributionDto distributionDto = new DistributionDto();
             distributionDto.setLineOne(lineOne);
             distributionDto.setLineTwo(lineTwo);
             distributionDto.setLineThree(lineThree);
             distributionDto.setLineFour(lineFour);
             distributionDto.setState(distrJson.getString("state"));
+            dto.setDistribution(distributionDto);
+
+            //roomList
+            List list = (List) infoMap.get("roomList");
+            List<RoomDetail> roomList = new JSONArray(list).toJavaList(RoomDetail.class);
+
+            for (RoomDetail room : roomList) {
+                //温湿度
+                HumitureDto tempHumidity = room.getTempHumidity();
+                String temp3 = tempHumidity.getTemp();
+                String humidity = tempHumidity.getHumidity();
+                if("null".equals(temp3)){
+                    tempHumidity.setTemp("");
+                }
+                if("null".equals(humidity)){
+                    tempHumidity.setHumidity("");
+                }
+                room.setTempHumidity(tempHumidity);
+                //除湿机
+                ArefactionDto arefaction = room.getArefaction();
+                String presume = arefaction.getPresume();
+                String present = arefaction.getPresent();
+                String compressor = arefaction.getCompressor();
+                String defrost = arefaction.getDefrost();
+                String highWind = arefaction.getHighWind();
+                String lowWind = arefaction.getLowWind();
+                String anion = arefaction.getAnion();
+                String waterFull = arefaction.getWaterFull();
+                if("null".equals(presume)){
+                    arefaction.setPresume("");
+                }
+                if("null".equals(present)){
+                    arefaction.setPresent("");
+                }
+                if("null".equals(compressor)){
+                    arefaction.setCompressor("");
+                }
+                if("null".equals(defrost)){
+                    arefaction.setDefrost("");
+                }
+                if("null".equals(highWind)){
+                    arefaction.setHighWind("");
+                }
+                if("null".equals(lowWind)){
+                    arefaction.setLowWind("");
+                }
+                if("null".equals(anion)){
+                    arefaction.setAnion("");
+                }
+                if("null".equals(waterFull)){
+                    arefaction.setWaterFull("");
+                }
+                room.setArefaction(arefaction);
+            }
+            dto.setRoomList(roomList);
+
+            rtnList.add(dto);
         }
-        result.setHumitureDtos(humitureDtos);
-        result.setArefactionDtos(arefactionDtos);
-        result.setFanDto(fanDto);
-        result.setFireControlDto(fireControlDto);
-        result.setEps(eps);
-        result.setUps(ups);
-        result.setDistributionDto(distributionDto);
-        return result;
+
+        return rtnList;
     }
 
     /**

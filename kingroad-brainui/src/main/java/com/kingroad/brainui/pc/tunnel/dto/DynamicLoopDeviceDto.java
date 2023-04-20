@@ -11,17 +11,17 @@ import java.util.List;
 @ApiModel("动环设备信息实体类")
 public class DynamicLoopDeviceDto {
 
-    @ApiModelProperty("温湿度设备")
-    private List<HumitureDto> humitureDtos;
+    @ApiModelProperty("配电房名称")
+    private String name;
 
-    @ApiModelProperty("除湿机设备")
-    private List<ArefactionDto> arefactionDtos;
+    @ApiModelProperty("左上房间实体")
+    private List<RoomDetail> roomList;
 
     @ApiModelProperty("风机设备")
-    private FanDto fanDto;
+    private FanDto fan;
 
     @ApiModelProperty("消防漏水设备")
-    private FireControlDto fireControlDto;
+    private FireControlDto fireControl;
 
     @ApiModelProperty("UPS设备")
     private UPS ups;
@@ -30,5 +30,5 @@ public class DynamicLoopDeviceDto {
     private EPS eps;
 
     @ApiModelProperty("配电设备")
-    private DistributionDto distributionDto;
+    private DistributionDto distribution;
 }

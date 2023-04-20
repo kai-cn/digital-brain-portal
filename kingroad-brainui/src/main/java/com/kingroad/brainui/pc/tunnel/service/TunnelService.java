@@ -47,8 +47,7 @@ public interface TunnelService {
     /**
      * 动环隧道弹窗 -- 设备信息
      * @param tunnelCode 隧道编码
-     * @param key 选项卡key
      * @return
      */
-    DynamicLoopDeviceDto getDynamicLoopDeviceInfo(String tunnelCode, String key);
+    List<DynamicLoopDeviceDto> getDynamicLoopDeviceInfo(String tunnelCode);
 }

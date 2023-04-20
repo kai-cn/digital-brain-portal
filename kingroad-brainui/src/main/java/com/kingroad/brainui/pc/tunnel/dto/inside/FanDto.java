@@ -10,8 +10,8 @@ import java.util.List;
 @ApiModel("风机设备")
 public class FanDto {
 
-    @ApiModelProperty("风机名称")
-    private List<FanDetail> fans;
+    @ApiModelProperty("风机列表")
+    private List<FanDetail> list;
 
     @ApiModelProperty("0：无告警,1：有告警,2：无数据")
     private String state;

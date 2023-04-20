@@ -1,10 +1,10 @@
 package com.kingroad.brainui.pc.tunnel.controller;
 
 import com.alibaba.fastjson.JSONObject;
-import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.pc.tunnel.dto.*;
 import com.kingroad.brainui.pc.tunnel.service.TunnelService;
 import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.tool.cache.util.RedisUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
@@ -24,7 +24,7 @@ import java.util.List;
 public class TunnelController {
 
     @Autowired
-    private CacheUtil cache;
+    private RedisUtil redisUtil;
 
     @Autowired
     private TunnelService tunnelService;
@@ -74,9 +74,8 @@ public class TunnelController {
 
     @GetMapping("/getDynamicLoopDeviceInfo")
     @ApiOperation("动环设备报警信息")
-    public JsonResult<DynamicLoopDeviceDto> getDynamicLoopDeviceInfo(@ApiParam("隧道编码") @RequestParam String tunnelCode,
-                                                                           @ApiParam("选项卡编码") @RequestParam String key){
-        DynamicLoopDeviceDto result = tunnelService.getDynamicLoopDeviceInfo(tunnelCode, key);
+    public JsonResult<List<DynamicLoopDeviceDto>> getDynamicLoopDeviceInfo(@ApiParam("隧道编码") @RequestParam String tunnelCode){
+        List<DynamicLoopDeviceDto> result = tunnelService.getDynamicLoopDeviceInfo(tunnelCode);
         return JsonResult.ok(result);
     }
 }
