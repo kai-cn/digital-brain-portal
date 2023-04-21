@@ -283,7 +283,9 @@ public class TunnelServiceImpl implements TunnelService {
             HashMap<String,Object> map = (HashMap) o;
             String name = (String) map.get("name");
             HashMap infoMap = (HashMap)map.get("info");
+            String state = (String) infoMap.get("state");
             dto.setName(name);
+            dto.setState(state);
             //风机
             JSONObject fanJson = new JSONObject((HashMap)infoMap.get("fan"));
             FanDto fanDto = fanJson.toJavaObject(FanDto.class);
