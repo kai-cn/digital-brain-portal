@@ -3,21 +3,29 @@ package com.kingroad.brainui.pc.servicearea.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.*;
 import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
+import com.kingroad.brainui.pc.servicearea.client.IServiceAreaApi;
 import com.kingroad.brainui.pc.servicearea.dto.*;
 import com.kingroad.brainui.pc.servicearea.service.*;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import com.kingroad.brainui.web.video.util.CameraSignUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.RandomStringUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
@@ -39,6 +47,8 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
     private ServiceAreaEnergyService serviceAreaEnergyService;
     @Autowired
     private PermissionService permissionService;
+    @Resource
+    private IServiceAreaApi serviceAreaApi;
 
     @Override
     public ServiceAreaRevenue getPopupRevenue(String serviceCode) {
@@ -177,5 +187,47 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
             }
         }
         return serviceAreaPopupRightDto;
+    }
+
+    @Override
+    public JSONObject getAbnormalParkingCar(ParkingCarQueryParam queryParam) {
+        Date date = new Date();
+        String today = DateUtil.format(date, "yyyy-MM-dd");
+        String startDate = queryParam.getStartDate();
+        startDate = StrUtil.isEmpty(startDate) ? today : startDate;
+        String endDate = queryParam.getEndDate();
+        endDate = StrUtil.isEmpty(endDate) ? today : endDate;
+
+        CacheParkingFlow cache = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCache(CacheParkingFlow.class), ":"+queryParam.getServiceCode());
+
+        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, Object> param = new TreeMap<>();
+        param.put("serviceCode", queryParam.getServiceCode());
+        param.put("plateNumber", StringUtils.isEmpty(queryParam.getPlateNumber()) ? "" : queryParam.getPlateNumber());
+        param.put("startDate", startDate);
+        param.put("endDate", endDate);
+        param.put("pageNum", queryParam.getPageNum());
+        param.put("pageSize", queryParam.getPageSize());
+        param.put("orderBy", "desc"); //最新倒序排列
+        // 加入签名
+        CameraSignUtils.sign(header, param);
+
+        JSONObject resource = serviceAreaApi.getParkingFlow(header, param);
+
+        //出入口车流
+        JSONObject rtnJson = resource.getJSONObject("obj");
+        rtnJson.put("inOutFlow", cache);
+        return rtnJson;
+    }
+
+    // 获取签名用头部
+    private TreeMap<String, String> getSignHeader() {
+        TreeMap<String, String> header = new TreeMap<>();
+        header.put("appID", "APL");
+        header.put("nonce", RandomStringUtils.randomAlphabetic(12));
+        header.put("timestamp", DateFormatUtils.format(new Date(), "yyyyMMddHHmmss"));
+        header.put("secretKey", "45d6a321-fcba-4d38-9595-c04ffe90a6c6");
+        return header;
     }
 }

@@ -1,11 +1,10 @@
 package com.kingroad.brainui.pc.servicearea.service;
 
 
+import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaEnergy;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaRevenue;
 import com.kingroad.brainui.pc.servicearea.dto.*;
-
-import java.util.Set;
 
 /**
  * @author yf
@@ -26,4 +25,6 @@ public interface ServiceAreaPopupService {
     ServiceAreaPopupVehicleDto getPopupVehicle(String serviceCode);
 
     ServiceAreaPopupRightDto getPopupRight(BaseRequestParam param);
+
+    JSONObject getAbnormalParkingCar(ParkingCarQueryParam param);
 }

@@ -1,8 +1,9 @@
 package com.kingroad.brainui.pc.servicearea.controller;
 
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.servicearea.dto.BaseRequestParam;
-import com.kingroad.brainui.pc.servicearea.dto.PopupCentreParam;
+import com.kingroad.brainui.pc.servicearea.dto.ParkingCarQueryParam;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaPopupLeftDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaPopupRightDto;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaPopupService;
@@ -16,8 +17,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Set;
 
 /**
  * @author yf
@@ -52,5 +51,14 @@ public class ServiceAreaPcPopupController {
             return JsonResult.error("请求参数不存在");
         }
         return JsonResult.ok(this.service.getPopupRight(param));
+    }
+
+    @GetMapping("getAbnormalParkingCar")
+    @ApiOperation("服务区非正常卡口监测车辆")
+    public JsonResult<JSONObject> getAbnormalParkingCar(@Validated ParkingCarQueryParam param){
+        if(StrUtil.isEmpty(param.getServiceCode())){
+            return JsonResult.error("请求参数不存在");
+        }
+        return JsonResult.ok(this.service.getAbnormalParkingCar(param));
     }
 }
