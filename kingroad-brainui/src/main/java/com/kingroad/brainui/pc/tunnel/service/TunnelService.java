@@ -3,7 +3,9 @@ package com.kingroad.brainui.pc.tunnel.service;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.tunnel.dto.*;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
+import java.util.Map;
 
 public interface TunnelService {
 
@@ -50,4 +52,14 @@ public interface TunnelService {
      * @return
      */
     List<DynamicLoopDeviceDto> getDynamicLoopDeviceInfo(String tunnelCode);
+
+    /**
+     * 动环隧道报警图表
+     */
+    Map<String, List<Map>> getAlarmChart();
+
+    /**
+     * 导出动环隧道报警 excel
+     */
+    void exportAlarmChart(HttpServletResponse response);
 }

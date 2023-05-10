@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
 @Slf4j
@@ -77,5 +78,17 @@ public class TunnelController {
     public JsonResult<List<DynamicLoopDeviceDto>> getDynamicLoopDeviceInfo(@ApiParam("隧道编码") @RequestParam String tunnelCode){
         List<DynamicLoopDeviceDto> result = tunnelService.getDynamicLoopDeviceInfo(tunnelCode);
         return JsonResult.ok(result);
+    }
+
+    @GetMapping("/getAlarmChart")
+    @ApiOperation("动环告警设备图表")
+    public JsonResult<Object> getAlarmChart(){
+        return JsonResult.ok(tunnelService.getAlarmChart());
+    }
+
+    @GetMapping("/exportAlarmExcel")
+    @ApiOperation("动环告警excel导出")
+    public void exportAlarmExcel(HttpServletResponse response){
+        tunnelService.exportAlarmChart(response);
     }
 }
