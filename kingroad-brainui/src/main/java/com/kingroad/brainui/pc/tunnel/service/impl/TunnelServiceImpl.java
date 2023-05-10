@@ -13,7 +13,7 @@ import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
-import com.kingroad.brainui.pc.tollAge.excel.Custemhandler;
+import com.kingroad.brainui.pc.tollAge.excel.CustomCellWriteWeightConfig;
 import com.kingroad.brainui.pc.tunnel.client.ITunnelApi;
 import com.kingroad.brainui.pc.tunnel.dto.*;
 import com.kingroad.brainui.pc.tunnel.dto.inside.*;
@@ -518,7 +518,7 @@ public class TunnelServiceImpl implements TunnelService {
                     .registerWriteHandler(new CustomMergeStrategy(mergeColDataList, mergeColIndexList))
                     .sheet("告警列表")
                     .head(AlarmData.class)
-                    .registerWriteHandler(new Custemhandler())
+                    .registerWriteHandler(new CustomCellWriteWeightConfig())
                     .doWrite(alarmData);
         } catch (Exception e) {
             response.resetBuffer();
