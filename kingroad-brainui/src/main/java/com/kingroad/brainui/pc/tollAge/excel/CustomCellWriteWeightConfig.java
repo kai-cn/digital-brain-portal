@@ -17,7 +17,7 @@ import java.util.Map;
 
 public class CustomCellWriteWeightConfig extends AbstractColumnWidthStyleStrategy {
     private static final int MAX_COLUMN_WIDTH = 255;
-    private static final int COLUMN_WIDTH_BASE = 255;
+    private static final int COLUMN_WIDTH_BASE = 256;
     private final Map<Integer, Map<Integer, Double>> cache = new HashMap<>(8);
 
     private Integer relativeRowIndex = -1;
@@ -85,17 +85,10 @@ public class CustomCellWriteWeightConfig extends AbstractColumnWidthStyleStrateg
         char[] chars = str.toCharArray();
         for(char c : chars){
             byte[] bytes = this.getUtf8Bytes(c);
-            if(bytes.length == 1){
-                length += 1.05;
-            }
-            if(bytes.length == 2){
-                length += 1.5;
-            }
-            if(bytes.length == 3){
-                length += 1.85;
-            }
-            if(bytes.length == 4){
-                length += 2.2;
+            if(bytes.length == 1){ //英文字
+                length += 1.2;
+            }else{ //中文字
+                length += 2.4;
             }
         }
         return length;
