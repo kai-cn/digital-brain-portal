@@ -1,7 +1,6 @@
 package com.kingroad.brainui.pc.servicearea.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
@@ -24,8 +23,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.io.UnsupportedEncodingException;
-import java.net.URLDecoder;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -202,9 +199,6 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
         String endDate = queryParam.getEndDate();
         endDate = StrUtil.isEmpty(endDate) ? today : endDate;
 
-        CacheParkingFlow cache = RedisCacheConvertUtils.getCacheWithSuffix(() ->
-                RedisCacheConvertUtils.getCache(CacheParkingFlow.class), ":"+queryParam.getServiceCode());
-
         TreeMap<String, String> header = getSignHeader();
         TreeMap<String, Object> param = new TreeMap<>();
         param.put("serviceCode", queryParam.getServiceCode());
@@ -214,6 +208,7 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
         param.put("pageNum", queryParam.getPageNum());
         param.put("pageSize", queryParam.getPageSize());
         param.put("orderBy", "desc"); //最新倒序排列
+        param.put("type", StringUtils.isEmpty(queryParam.getType()) ? "0" : queryParam.getType());
         // 加入签名
         CameraSignUtils.sign(header, param);
 
@@ -221,42 +216,7 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
 
         //出入口车流
         JSONObject rtnJson = resource.getJSONObject("obj");
-        rtnJson.put("inOutFlow", cache);
         JSONArray array = rtnJson.getJSONArray("list");
-        if(CollectionUtil.isNotEmpty(array)){
-            for (int i = 0; i < array.size(); i++) {
-                JSONObject jsonObject = array.getJSONObject(i);
-                String inImg = jsonObject.getString("inImg");
-                String inPlateImg = jsonObject.getString("inPlateImg");
-                String outImg = jsonObject.getString("outImg");
-                String outPlateImg = jsonObject.getString("outPlateImg");
-
-                try {
-                    if(StrUtil.isNotEmpty(inImg)){
-                        String decode = URLDecoder.decode(inImg, "UTF-8");
-                        decode = decode.replaceAll("\\\\","/");
-                        jsonObject.put("inImg", decode);
-                    }
-                    if(StrUtil.isNotEmpty(inPlateImg)){
-                        String decode = URLDecoder.decode(inPlateImg, "UTF-8");
-                        decode = decode.replaceAll("\\\\","/");
-                        jsonObject.put("inPlateImg", decode);
-                    }
-                    if(StrUtil.isNotEmpty(outImg)){
-                        String decode = URLDecoder.decode(outImg, "UTF-8");
-                        decode = decode.replaceAll("\\\\","/");
-                        jsonObject.put("outImg", decode);
-                    }
-                    if(StrUtil.isNotEmpty(outPlateImg)){
-                        String decode = URLDecoder.decode(outPlateImg, "UTF-8");
-                        decode = decode.replaceAll("\\\\","/");
-                        jsonObject.put("outPlateImg", decode);
-                    }
-                } catch (UnsupportedEncodingException e) {
-                    log.error("url解码失败");
-                }
-            }
-        }
         rtnJson.put("list", array);
         return rtnJson;
     }

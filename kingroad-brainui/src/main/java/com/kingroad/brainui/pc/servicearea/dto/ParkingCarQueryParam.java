@@ -33,4 +33,7 @@ public class ParkingCarQueryParam {
 
     @ApiModelProperty(value = "排序规则（asc，desc，不传默认asc）")
     private String orderBy;
+
+    @ApiModelProperty(value = "通道类型（0：内部通道，1：外部通道）")
+    private String type;
 }
