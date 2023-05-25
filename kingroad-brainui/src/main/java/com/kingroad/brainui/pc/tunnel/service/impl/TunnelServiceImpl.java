@@ -292,9 +292,11 @@ public class TunnelServiceImpl implements TunnelService {
             DynamicLoopDeviceDto dto = new DynamicLoopDeviceDto();
             HashMap<String,Object> map = (HashMap) o;
             String name = (String) map.get("name");
+            String alarmDate = (String) map.get("alarmDate");
             HashMap infoMap = (HashMap)map.get("info");
             String state = (String) infoMap.get("state");
             dto.setName(name);
+            dto.setAlarmDate(alarmDate);
             dto.setState(state);
             //风机
             JSONObject fanJson = new JSONObject((HashMap)infoMap.get("fan"));
@@ -554,6 +556,8 @@ public class TunnelServiceImpl implements TunnelService {
 
                 //大小桩号房间名称
                 String roomName = dynamicLoopDeviceDto.getName();
+                //告警时间
+                String alarmDate = dynamicLoopDeviceDto.getAlarmDate();
                 //除湿机、温湿度
                 List<RoomDetail> roomList = dynamicLoopDeviceDto.getRoomList();
                 for (RoomDetail roomDetail : roomList) {
@@ -569,6 +573,7 @@ public class TunnelServiceImpl implements TunnelService {
                         String temp = tempHumidity.getTemp();
                         String humidity = tempHumidity.getHumidity();
                         json.put("alarmInfo", "温度：" + temp + "℃，湿度：" + humidity + "%");
+                        json.put("alarmDate", alarmDate);
                         rtnArray.add(json);
                     }
                     ArefactionDto arefaction = roomDetail.getArefaction();
@@ -580,6 +585,7 @@ public class TunnelServiceImpl implements TunnelService {
                         json.put("alarmType", name+"除湿机");
                         //告警信息：水满
                         json.put("alarmInfo", "除湿机水满");
+                        json.put("alarmDate", alarmDate);
                         rtnArray.add(json);
                     }
                 }
@@ -599,6 +605,7 @@ public class TunnelServiceImpl implements TunnelService {
                     json.put("alarmPosition", roomName);
                     json.put("alarmType", "消防漏水");
                     json.put("alarmInfo", alarm);
+                    json.put("alarmDate", alarmDate);
                     rtnArray.add(json);
                 }
                 //ups
@@ -617,6 +624,7 @@ public class TunnelServiceImpl implements TunnelService {
                     json.put("alarmPosition", roomName);
                     json.put("alarmType", "ups");
                     json.put("alarmInfo", alarm);
+                    json.put("alarmDate", alarmDate);
                     rtnArray.add(json);
                 }
                 //eps
@@ -635,6 +643,7 @@ public class TunnelServiceImpl implements TunnelService {
                     json.put("alarmPosition", roomName);
                     json.put("alarmType", "eps");
                     json.put("alarmInfo", alarm);
+                    json.put("alarmDate", alarmDate);
                     rtnArray.add(json);
                 }
             }

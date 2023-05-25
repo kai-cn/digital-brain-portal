@@ -17,6 +17,9 @@ public class DynamicLoopDeviceDto {
     @ApiModelProperty("配电房状态  0:无报警  1:报警")
     private String state;
 
+    @ApiModelProperty("报警时间")
+    private String alarmDate;
+
     @ApiModelProperty("左上房间实体")
     private List<RoomDetail> roomList;
 

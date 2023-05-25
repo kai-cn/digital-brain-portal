@@ -19,6 +19,9 @@ public class AlarmData {
     @ExcelProperty("告警类型")
     private String alarmType;
 
+    @ExcelProperty("告警时间")
+    private String alarmDate;
+
     @ExcelProperty("告警信息")
     private String alarmInfo;
 }
