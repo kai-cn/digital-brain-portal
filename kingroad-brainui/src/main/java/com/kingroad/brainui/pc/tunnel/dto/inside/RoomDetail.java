@@ -6,8 +6,11 @@ import lombok.Data;
 @Data
 public class RoomDetail {
 
-    @ApiModelProperty("温湿度设备")
-    private HumitureDto tempHumidity;
+    @ApiModelProperty("温度")
+    private HumitureDto temp;
+
+    @ApiModelProperty("湿度")
+    private HumitureDto humidity;
 
     @ApiModelProperty("除湿机设备")
     private ArefactionDto arefaction;

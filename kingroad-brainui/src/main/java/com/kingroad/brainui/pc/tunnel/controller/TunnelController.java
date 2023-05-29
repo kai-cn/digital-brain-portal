@@ -4,7 +4,6 @@ import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.tunnel.dto.*;
 import com.kingroad.brainui.pc.tunnel.service.TunnelService;
 import com.kingroad.brainui.resultutils.JsonResult;
-import com.kingroad.brainui.tool.cache.util.RedisUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
@@ -23,9 +22,6 @@ import java.util.List;
 @RestController
 @RequestMapping("pc/tunnel")
 public class TunnelController {
-
-    @Autowired
-    private RedisUtil redisUtil;
 
     @Autowired
     private TunnelService tunnelService;

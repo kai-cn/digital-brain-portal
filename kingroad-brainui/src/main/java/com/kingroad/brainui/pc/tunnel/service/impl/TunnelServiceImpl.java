@@ -387,17 +387,20 @@ public class TunnelServiceImpl implements TunnelService {
             List<RoomDetail> roomList = new JSONArray(list).toJavaList(RoomDetail.class);
 
             for (RoomDetail room : roomList) {
-                //温湿度
-                HumitureDto tempHumidity = room.getTempHumidity();
-                String temp3 = tempHumidity.getTemp();
-                String humidity = tempHumidity.getHumidity();
+                //温度
+                HumitureDto tempDto = room.getTemp();
+                String temp3 = tempDto.getValue();
                 if("null".equals(temp3)){
-                    tempHumidity.setTemp("");
+                    tempDto.setValue("");
                 }
+                room.setTemp(tempDto);
+                //湿度
+                HumitureDto humidityDto = room.getHumidity();
+                String humidity = humidityDto.getValue();
                 if("null".equals(humidity)){
-                    tempHumidity.setHumidity("");
+                    humidityDto.setValue("");
                 }
-                room.setTempHumidity(tempHumidity);
+
                 //除湿机
                 ArefactionDto arefaction = room.getArefaction();
                 String presume = arefaction.getPresume();
@@ -562,16 +565,17 @@ public class TunnelServiceImpl implements TunnelService {
                 List<RoomDetail> roomList = dynamicLoopDeviceDto.getRoomList();
                 for (RoomDetail roomDetail : roomList) {
                     String name = roomDetail.getName();
-                    HumitureDto tempHumidity = roomDetail.getTempHumidity();
-                    if("1".equals(tempHumidity.getState())){
+                    HumitureDto tempDto = roomDetail.getTemp();
+                    HumitureDto humidityDto = roomDetail.getHumidity();
+                    if("1".equals(tempDto.getState()) || "1".equals(humidityDto.getState())){
                         JSONObject json = new JSONObject();
                         json.put("orgName", cacheTunnel.getOrgName());
                         json.put("tunnelName", cacheTunnel.getTunnelName());
                         json.put("alarmPosition", roomName);
                         json.put("alarmType", name+"温湿度");
                         //告警信息：温度：xx℃，湿度：xx%
-                        String temp = tempHumidity.getTemp();
-                        String humidity = tempHumidity.getHumidity();
+                        String temp = tempDto.getValue();
+                        String humidity = humidityDto.getValue();
                         json.put("alarmInfo", "温度：" + temp + "℃，湿度：" + humidity + "%");
                         json.put("alarmDate", alarmDate);
                         rtnArray.add(json);
