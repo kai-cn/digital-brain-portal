@@ -15,4 +15,7 @@ public class FanDto {
 
     @ApiModelProperty("0：无告警,1：有告警,2：无数据")
     private String state;
+
+    @ApiModelProperty("0：关闭,1：开启")
+    private String isOpen;
 }

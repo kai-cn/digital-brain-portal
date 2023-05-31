@@ -301,6 +301,14 @@ public class TunnelServiceImpl implements TunnelService {
             //风机
             JSONObject fanJson = new JSONObject((HashMap)infoMap.get("fan"));
             FanDto fanDto = fanJson.toJavaObject(FanDto.class);
+            if(CollectionUtil.isNotEmpty(fanDto.getList())){
+                long count = fanDto.getList().stream().filter(e -> "1".equals(e.getValue())).count();
+                if (count > 0) {
+                    fanDto.setIsOpen("1");
+                } else {
+                    fanDto.setIsOpen("0");
+                }
+            }
             dto.setFan(fanDto);
             //消防漏水
             JSONObject fireJson = new JSONObject((HashMap) infoMap.get("fireControl"));
