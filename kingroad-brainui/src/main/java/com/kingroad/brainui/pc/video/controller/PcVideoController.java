@@ -9,6 +9,7 @@ import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.exception.BusinessException;
 import com.kingroad.brainui.exception.ResultDataNotFoundException;
 import com.kingroad.brainui.pc.video.dto.VideoListByLngLat;
+import com.kingroad.brainui.pc.video.service.VideoService;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.utils.GPSUtil;
 import com.kingroad.brainui.utils.HikvisionUtils;
@@ -47,6 +48,8 @@ public class PcVideoController {
 
 	@Autowired
 	private IRescueService rescueService;
+	@Autowired
+	private VideoService videoService;
 
 	@Value("${tunnel.flag}")
 	private boolean tunnelFlag;
@@ -136,50 +139,8 @@ public class PcVideoController {
 	@GetMapping("videoInfo")
 	@ApiOperation("详情_摄像头视频地址详情")
 	public JsonResult<VideoInfoDto> getVideoInfo(VideoInfoQueryDto dto) {
-		Integer streamType = dto.getStreamType();
-		if (streamType == null || (streamType != 0 && streamType != 1)) {
-			streamType = 1;
-		}
-		String deviceId = dto.getDeviceId();
-		if(1 == streamType)
-		{
-			JSONObject json = cache.getJsonByHashCache(ElectromechanicalConstant.MONITOR_RESOURCE_CACHE, deviceId);
-			if(null != json)
-			{
-				Integer temp = json.getInteger("streamType");
-				if(null != temp)
-				{
-					streamType = temp;
-				}
-			}
-		}
-		VideoInfoDto videoInfoDto = new VideoInfoDto();
-		videoInfoDto.setDeviceId(deviceId);
-		videoInfoDto.setStreamType(streamType);
-		videoInfoDto.setUrl(getHkVideoSurveillance(deviceId, entity.getDefaultLeftId(), streamType));
-//        videoInfoDto.setPicUrl(getHkVideoPicUrl(deviceId));
+		VideoInfoDto videoInfoDto = videoService.getVideoInfo(dto);
 		return JsonResult.ok(videoInfoDto);
-	}
-
-	public String getHkVideoPicUrl(String deviceId) {
-		JSONObject jsonBody = new JSONObject();
-		jsonBody.put("pageNo", 1);
-		jsonBody.put("pageSize", 10);
-		JSONArray jsonArray = new JSONArray();
-		jsonArray.add(deviceId);
-		jsonBody.put("indexCodes", jsonArray);
-		HikvisionUtils.initArtemisConfig(entity);
-		try {
-			String result = HikvisionUtils.getHikvisionData("/artemis/api/v1/vqd/list", jsonBody.toString(),
-					entity.getScheme());
-			if (StringUtils.isNotBlank(result)) {
-				JSONObject resultData = JSONObject.parseObject(result);
-				return resultData.getJSONObject("data").getJSONArray("list").getJSONObject(0).getString("picUrl");
-			}
-			return null;
-		} catch (Exception e) {
-			return null;
-		}
 	}
 
 	@GetMapping("getAlarmCameras")

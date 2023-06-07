@@ -1,6 +1,8 @@
 package com.kingroad.brainui.pc.video.service;
 
 import com.kingroad.brainui.web.video.dto.VideoCloudDataDto;
+import com.kingroad.brainui.web.video.dto.VideoInfoDto;
+import com.kingroad.brainui.web.video.dto.VideoInfoQueryDto;
 
 public interface VideoService {
 
@@ -24,4 +26,11 @@ public interface VideoService {
      * @return
      */
     VideoCloudDataDto getVideoTunnelData(String tunnelCode);
+
+    /**
+     * 根据设备id获取摄像头视频地址详情
+     * @param dto
+     * @return
+     */
+    VideoInfoDto getVideoInfo(VideoInfoQueryDto dto);
 }

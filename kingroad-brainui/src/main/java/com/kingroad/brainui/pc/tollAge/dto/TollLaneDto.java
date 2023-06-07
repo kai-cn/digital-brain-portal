@@ -12,7 +12,7 @@ import lombok.Data;
 @RedisCacheData("CACHE_TOLL_LANE_STATUS")
 public class TollLaneDto {
 
-    @ApiModelProperty("车道状态")
+    @ApiModelProperty("车道状态 (0:正常 1:封闭)")
     @RedisCacheField(value = "LANE_STATUS",type = RedisCacheFieldTypeEnum.FIELD)
     private String laneStatus = "0";
 

@@ -3,16 +3,20 @@ package com.kingroad.brainui.pc.tollAge.service;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
-import com.kingroad.brainui.pc.tollAge.dto.FlowQueryDto;
-import com.kingroad.brainui.pc.tollAge.dto.MonthTollFlowDetailDto;
-import com.kingroad.brainui.pc.tollAge.dto.TrafficFlowOrg;
-import com.kingroad.brainui.pc.tollAge.dto.TrafficFlowOrgForm;
+import com.kingroad.brainui.pc.tollAge.dto.*;
 import com.kingroad.brainui.resultutils.JsonResult;
 
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
 public interface TollageService {
+
+    /**
+     * 获取频繁刷新的数据
+     * @param tollCode
+     * @return
+     */
+    JsonResult<TollOftenFlushDataDto> getTollOftenFlushData(String tollCode);
 
     /**
      * 表单数据查询

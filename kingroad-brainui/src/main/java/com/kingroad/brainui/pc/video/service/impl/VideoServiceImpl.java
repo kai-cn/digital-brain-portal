@@ -6,10 +6,13 @@ import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.enums.VideoTypeEnum;
 import com.kingroad.brainui.pc.video.service.VideoService;
+import com.kingroad.brainui.utils.HikvisionUtils;
 import com.kingroad.brainui.web.video.dto.*;
+import com.kingroad.brainui.web.video.entity.VideoPropertiesEntity;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.sql.Date;
@@ -24,6 +27,12 @@ public class VideoServiceImpl implements VideoService {
 
     @Autowired
     private CacheUtil cache;
+    @Autowired
+    private VideoPropertiesEntity entity;
+    @Value("${tunnel.flag}")
+    private boolean tunnelFlag;
+    @Value("${tunnel.url}")
+    private String tunnelUrl;
 
     @Override
     public VideoCloudDataDto getVideoTollData(String id){
@@ -132,6 +141,81 @@ public class VideoServiceImpl implements VideoService {
         }
         dataDto.setVideoData(videoDetailData);
         return dataDto;
+    }
+
+    @Override
+    public VideoInfoDto getVideoInfo(VideoInfoQueryDto dto) {
+        Integer streamType = dto.getStreamType();
+        if (streamType == null || (streamType != 0 && streamType != 1)) {
+            streamType = 1;
+        }
+        String deviceId = dto.getDeviceId();
+        if(1 == streamType)
+        {
+            JSONObject json = cache.getJsonByHashCache(ElectromechanicalConstant.MONITOR_RESOURCE_CACHE, deviceId);
+            if(null != json)
+            {
+                Integer temp = json.getInteger("streamType");
+                if(null != temp)
+                {
+                    streamType = temp;
+                }
+            }
+        }
+        VideoInfoDto videoInfoDto = new VideoInfoDto();
+        videoInfoDto.setDeviceId(deviceId);
+        videoInfoDto.setStreamType(streamType);
+        videoInfoDto.setUrl(getHkVideoSurveillance(deviceId, entity.getDefaultLeftId(), streamType));
+//        videoInfoDto.setPicUrl(getHkVideoPicUrl(deviceId));
+        return videoInfoDto;
+    }
+
+    public String getHkVideoPicUrl(String deviceId) {
+        JSONObject jsonBody = new JSONObject();
+        jsonBody.put("pageNo", 1);
+        jsonBody.put("pageSize", 10);
+        JSONArray jsonArray = new JSONArray();
+        jsonArray.add(deviceId);
+        jsonBody.put("indexCodes", jsonArray);
+        HikvisionUtils.initArtemisConfig(entity);
+        try {
+            String result = HikvisionUtils.getHikvisionData("/artemis/api/v1/vqd/list", jsonBody.toString(),
+                    entity.getScheme());
+            if (StringUtils.isNotBlank(result)) {
+                JSONObject resultData = JSONObject.parseObject(result);
+                return resultData.getJSONObject("data").getJSONArray("list").getJSONObject(0).getString("picUrl");
+            }
+            return null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private String getHkVideoSurveillance(String videoId, String defaultVideoId, int streamType) {
+        JSONObject jsonBody = new JSONObject();
+        jsonBody.put("cameraIndexCode", videoId);
+        jsonBody.put("streamType", streamType);
+        jsonBody.put("protocol", "hls");
+        jsonBody.put("transmode", 1);
+        jsonBody.put("expand", "transcode=0");
+        HikvisionUtils.initArtemisConfig(entity);
+        try {
+            String result = HikvisionUtils.getHikvisionData("/artemis/api/video/v1/cameras/previewURLs",
+                    jsonBody.toString(), entity.getScheme());
+            if (StringUtils.isNotBlank(result)) {
+                JSONObject resultData = JSONObject.parseObject(result);
+                String url = resultData.getJSONObject("data").getString("url");
+//				if(url.contains("http://36.200.0.94:83") && tunnelFlag){
+//					url = url.replace("http://36.200.0.94:83", "http://172.30.4.59:83");
+//				}else if(url.contains("http://36.200.0.95:83") && tunnelFlag){
+//					url = url.replace("http://36.200.0.95:83", "http://172.30.4.201:83");
+//				}
+                return tunnelFlag ? url.replace("http://36.200.10.3:22333", this.tunnelUrl) : url;
+            }
+            return null;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     @Override
