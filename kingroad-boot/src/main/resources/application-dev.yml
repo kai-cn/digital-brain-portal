@@ -151,3 +151,7 @@ rescue:
 
 maintain:
   tunnelPopUrl: http://172.30.4.201/intelligentPlatform/ip/organ/getUrlByTunnelCode.action
+
+export:
+  salt: brain
+  nonceStr: d7c2d2743f4547518a02e296a65f2007

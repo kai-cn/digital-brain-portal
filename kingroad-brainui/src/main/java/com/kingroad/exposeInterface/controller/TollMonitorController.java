@@ -33,14 +33,14 @@ public class TollMonitorController {
     @PostMapping("/getTollInfo")
     @ApiOperation("获取收费站信息")
     public JsonResult<TollInfoDto> getTollInfo(@RequestHeader Map<String, String> header, @Validated TollQueryDto param) {
-        if (verify(header)) return JsonResult.error("验签失败!");
+        verify(header);
         return monitorService.getTollInfo(param);
     }
 
     @PostMapping("/laneCloseTolls")
     @ApiOperation("获取所有车道封闭收费站集合")
     public JsonResult<List<LaneCloseTollDto>> getLaneCloseTolls(@RequestHeader Map<String, String> header){
-        if (verify(header)) return JsonResult.error("验签失败!");
+        verify(header);
         List<LaneCloseTollDto> rtnList = monitorService.getLaneCloseTolls();
         return JsonResult.ok(rtnList);
     }
@@ -48,7 +48,7 @@ public class TollMonitorController {
     @PostMapping("/getTollInOutVideo")
     @ApiOperation("获取收费站内外广场视频url")
     public JsonResult<TollInOutVideoDto> getTollInOutVideo(@RequestHeader Map<String, String> header, @Validated TollQueryDto param){
-        if (verify(header)) return JsonResult.error("验签失败!");
+        verify(header);
         TollInOutVideoDto tollInOutVideo= monitorService.getTollInOutVideo(param);
         return JsonResult.ok(tollInOutVideo);
     }
@@ -56,7 +56,7 @@ public class TollMonitorController {
     @PostMapping("/getTollMonitoring")
     @ApiOperation("获取收费站监控设备id")
     public JsonResult<VideoCloudDataDto> getVideoData(@RequestHeader Map<String, String> header, @Validated TollQueryDto param) {
-        if (verify(header)) return JsonResult.error("验签失败!");
+        verify(header);
         VideoCloudDataDto result = monitorService.getVideoTollData(param.getTollCode());
         return JsonResult.ok(result);
     }
@@ -64,7 +64,7 @@ public class TollMonitorController {
     @PostMapping("/getTollMonitoringForBigScreen")
     @ApiOperation("获取收费站监控设备id(大屏))")
     public JsonResult<VideoCloudDataDto> getTollMonitoringForBigScreen(@RequestHeader Map<String, String> header, @Validated TollQueryDto param) {
-        if (verify(header)) return JsonResult.error("验签失败!");
+        verify(header);
         VideoCloudDataDto result = monitorService.getVideoTollDataForBigScreen(param.getTollCode());
         return JsonResult.ok(result);
     }
@@ -72,7 +72,7 @@ public class TollMonitorController {
     @PostMapping("/videoInfo")
     @ApiOperation("详情_摄像头视频地址详情")
     public JsonResult<VideoInfoDto> getVideoInfo(@RequestHeader Map<String, String> header, @Validated VideoInfoQueryDto dto) {
-        if (verify(header)) return JsonResult.error("验签失败!");
+        verify(header);
         VideoInfoDto videoInfo = monitorService.getVideoInfo(dto);
         return JsonResult.ok(videoInfo);
     }
@@ -82,11 +82,11 @@ public class TollMonitorController {
      * @param header
      * @return
      */
-    private boolean verify(@RequestHeader Map<String, String> header) {
-        String appId = header.get("appId");
-        String key = header.get("key");
+    private void verify(@RequestHeader Map<String, String> header) {
+        String salt = header.get("salt");
+        String nonceStr = header.get("nonceStr");
         String sign = header.get("sign");
-        Boolean flag = SignUtil.checkSign(appId, key, sign);
-        return !flag;
+        SignUtil.aiotValidSign(sign, nonceStr, salt+nonceStr);
+
     }
 }
