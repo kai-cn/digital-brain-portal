@@ -1,7 +1,6 @@
 package com.kingroad.exposeInterface.util;
 
 import com.kuiren.exception.CustomFailureException;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.script.DigestUtils;
 
 import java.util.Objects;
@@ -11,11 +10,8 @@ import java.util.Objects;
  */
 public class SignUtil {
 
-    @Value("${export.salt}")
-    private static String SALT;
-
-    @Value("${export.nonceStr}")
-    private static String NONCESTR;
+    private static final String SALT = "brain";
+    private static final String NONCESTR = "d7c2d2743f4547518a02e296a65f2007";
 
     public static String createSign(){
         return DigestUtils.sha1DigestAsHex(SALT + NONCESTR);

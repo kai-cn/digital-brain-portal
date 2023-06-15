@@ -115,7 +115,3 @@ kingroad:
     img: 
       size: 20
       type: jpg,jpeg,gif,png,bmp
-
-export:
-  salt: brain
-  nonceStr: d7c2d2743f4547518a02e296a65f2007

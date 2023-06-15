@@ -143,7 +143,3 @@ data-sync:
   tokenUrl: http://172.30.4.120:8070
   clientId: 08d69d53-6003-b0f7-c79a-523744000004
   secretKey: asdfasdfaggggsdf
-
-export:
-  salt: brain
-  nonceStr: d7c2d2743f4547518a02e296a65f2007
