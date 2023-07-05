@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateField;
 import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.excel.EasyExcel;
@@ -404,9 +405,7 @@ public class TollageServiceImpl implements TollageService {
         String endStr = dto.getEndTime();
         startStr = StrUtil.isEmpty(dto.getStartTime()) ? LocalDate.now().minusDays(1).toString() : startStr;
         endStr = StrUtil.isEmpty(dto.getEndTime()) ? LocalDate.now().toString() : endStr;
-        int startInt = Integer.parseInt(startStr.substring(startStr.lastIndexOf("-")+1));
-        int endInt = Integer.parseInt(endStr.substring(endStr.lastIndexOf("-")+1));
-        int diff = endInt - startInt + 1;
+        int diff = (int) DateUtil.between(DateUtil.parseDate(startStr), DateUtil.parseDate(endStr), DateUnit.DAY) + 1;
         DateTime parse = DateUtil.parse(startStr, "yyyy-MM-dd");
         String offsetStart = DateUtil.format(DateUtil.offsetDay(parse, -(diff)), "yyyy-MM-dd");
         String offsetEnd = DateUtil.format(DateUtil.offsetDay(parse, -1), "yyyy-MM-dd");
