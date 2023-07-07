@@ -189,43 +189,42 @@ public class TollMonitorServiceImpl implements TollMonitorService {
     @Override
     public VideoCloudDataDto getVideoTollDataForBigScreen(String tollCode) {
         VideoCloudDataDto result = videoService.getVideoTollData(tollCode);
-
-        //收费站监测大屏固定展示 内广场、外广场、车道监控
-        List<VideoCloudRightDto> rightData = result.getRightData();
-        List<VideoCloudDetailDto> videoData = result.getVideoData();
-
-        List<Integer> rightIds = rightData.stream().map(VideoCloudRightDto::getId).limit(2).collect(Collectors.toList());
-        rightData.removeIf(e -> !rightIds.contains(e.getId()));
-        videoData.removeIf(e -> !rightIds.contains(e.getRightId()));
-
-        //手动设置内外广场视频
-        VideoCloudRightDto rightDto = new VideoCloudRightDto();
-        rightDto.setId(1);
-        rightDto.setName("外广场视频");
-        rightDto.setTopId(null);
-        rightData.add(1,rightDto);
-
-        for (VideoCloudRightDto dto : rightData) {
-            Integer id = dto.getId();
-            String name = dto.getName();
-            if(id == 0){
-                dto.setName("内广场视频");
-            }else if(id == 1 && "车道抓拍".equals(name)){
-                dto.setId(2);
-            }
-        }
-
-        for (VideoCloudDetailDto dto : videoData) {
-            Integer rightId = dto.getRightId();
-            String name = dto.getName();
-            if(rightId == 0){
-                if(name.contains("外广场")){
-                    dto.setRightId(1);
-                }
-            }else{
-                dto.setRightId(2);
-            }
-        }
+//        //收费站监测大屏固定展示 内广场、外广场、车道监控
+//        List<VideoCloudRightDto> rightData = result.getRightData();
+//        List<VideoCloudDetailDto> videoData = result.getVideoData();
+//
+//        List<Integer> rightIds = rightData.stream().map(VideoCloudRightDto::getId).limit(2).collect(Collectors.toList());
+//        rightData.removeIf(e -> !rightIds.contains(e.getId()));
+//        videoData.removeIf(e -> !rightIds.contains(e.getRightId()));
+//
+//        //手动设置内外广场视频
+//        VideoCloudRightDto rightDto = new VideoCloudRightDto();
+//        rightDto.setId(1);
+//        rightDto.setName("外广场视频");
+//        rightDto.setTopId(null);
+//        rightData.add(1,rightDto);
+//
+//        for (VideoCloudRightDto dto : rightData) {
+//            Integer id = dto.getId();
+//            String name = dto.getName();
+//            if(id == 0){
+//                dto.setName("内广场视频");
+//            }else if(id == 1 && "车道抓拍".equals(name)){
+//                dto.setId(2);
+//            }
+//        }
+//
+//        for (VideoCloudDetailDto dto : videoData) {
+//            Integer rightId = dto.getRightId();
+//            String name = dto.getName();
+//            if(rightId == 0){
+//                if(name.contains("外广场")){
+//                    dto.setRightId(1);
+//                }
+//            }else{
+//                dto.setRightId(2);
+//            }
+//        }
         return result;
     }
 
