@@ -93,6 +93,7 @@ forest:
     locationPlatformUrl: http://36.200.20.57:8030
     tunnelUrl: http://36.64.4.11
     communicateUrl: http://36.200.20.65:8081
+    tunnelAlarmUrl: http://36.200.20.41:8090
 
 tunnel:
   flag: false

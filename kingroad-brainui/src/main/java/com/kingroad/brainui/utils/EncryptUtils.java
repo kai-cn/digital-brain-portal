@@ -1,12 +1,10 @@
 package com.kingroad.brainui.utils;
 
 import java.io.UnsupportedEncodingException;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
+import org.apache.commons.lang3.RandomStringUtils;
+import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.util.DigestUtils;
 
 public class EncryptUtils {
@@ -57,5 +55,14 @@ public class EncryptUtils {
 	    headers.put("nonce", nonce);
 	    headers.put("timestamp", timestamp);
 	    return EncryptUtils.createSignature(headers, secretKey, nonce);
+	}
+
+	public static TreeMap<String, String> getSignHeader() {
+		TreeMap<String, String> header = new TreeMap<>();
+		header.put("appID", "APL");
+		header.put("nonce", RandomStringUtils.randomAlphabetic(12));
+		header.put("timestamp", DateFormatUtils.format(new Date(), "yyyyMMddHHmmss"));
+		header.put("secretKey", "45d6a321-fcba-4d38-9595-c04ffe90a6c6");
+		return header;
 	}
 }

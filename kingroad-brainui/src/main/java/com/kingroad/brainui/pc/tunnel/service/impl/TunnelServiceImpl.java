@@ -3,6 +3,7 @@ package com.kingroad.brainui.pc.tunnel.service.impl;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.support.ExcelTypeEnum;
 import com.alibaba.fastjson.JSON;
@@ -14,6 +15,7 @@ import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.tollAge.excel.CustomCellWriteWeightConfig;
+import com.kingroad.brainui.pc.tunnel.client.ITunnelAlarmApi;
 import com.kingroad.brainui.pc.tunnel.client.ITunnelApi;
 import com.kingroad.brainui.pc.tunnel.dto.*;
 import com.kingroad.brainui.pc.tunnel.dto.inside.*;
@@ -22,8 +24,10 @@ import com.kingroad.brainui.pc.tunnel.service.TunnelService;
 import com.kingroad.brainui.pc.video.service.VideoService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.tool.cache.util.RedisUtil;
+import com.kingroad.brainui.utils.EncryptUtils;
 import com.kingroad.brainui.web.video.dto.TunnelDetailDto;
 import com.kingroad.brainui.web.video.dto.VideoCloudDataDto;
+import com.kingroad.brainui.web.video.util.CameraSignUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,6 +48,9 @@ public class TunnelServiceImpl implements TunnelService {
 
     @Resource
     ITunnelApi tunnelApi;
+
+    @Resource
+    ITunnelAlarmApi tunnelAlarmApi;
 
     @Autowired
     private PermissionService permissionService;
@@ -454,8 +461,13 @@ public class TunnelServiceImpl implements TunnelService {
     }
 
     @Override
-    public Map<String, List<Map>> getAlarmChart() {
-        List<AlarmData> alarmDataList = getAlarmData();
+    public Map<String, List<Map>> getAlarmChart(String isError) {
+        TreeMap<String, Object> body = new TreeMap<>();
+        if(StrUtil.isNotBlank(isError))
+        {
+            body.put("isError", isError);
+        }
+        List<AlarmData> alarmDataList = getAlarmData(body);
         alarmDataList.sort((e1,e2) -> {
             if(e1.getOrgName().equals(e2.getOrgName())){
                 return e1.getTunnelName().compareTo(e2.getTunnelName());
@@ -500,16 +512,21 @@ public class TunnelServiceImpl implements TunnelService {
     }
 
     @Override
-    public void exportAlarmChart(HttpServletResponse response) {
-        Map<String, List<Map>> alarmChart = getAlarmChart();
+    public void exportAlarmChart(HttpServletResponse response, String isError) {
+        Map<String, List<Map>> alarmChart = getAlarmChart(isError);
         List<String> orgSortList = new ArrayList();
         for (Map.Entry<String, List<Map>> entry : alarmChart.entrySet()) {
             orgSortList.add(entry.getKey());
         }
         String[] order = orgSortList.toArray(new String[0]);
 
+        TreeMap<String, Object> body = new TreeMap<>();
+        if(StrUtil.isNotBlank(isError))
+        {
+            body.put("isError", isError);
+        }
         //获取告警集数据并排序
-        List<AlarmData> alarmData = getAlarmData();
+        List<AlarmData> alarmData = getAlarmData(body);
 
         alarmData.sort((o1, o2) -> {
             int index1 = Arrays.asList(order).indexOf(o1.getOrgName());
@@ -548,118 +565,133 @@ public class TunnelServiceImpl implements TunnelService {
         }
     }
 
+    @Override
+    public JSONObject updateIsError(String id) {
+        TreeMap<String, String> signHeader = EncryptUtils.getSignHeader();
+        TreeMap<String, Object> body = new TreeMap<>();
+        body.put("id", id);
+        CameraSignUtils.sign(signHeader, body);
+        JSONObject alarmLists = tunnelAlarmApi.setAlarmError(signHeader, body);
+        return alarmLists;
+    }
+
     /**
      * 获取动环告警设备图表实体集
      * @return
      */
-    private List<AlarmData> getAlarmData(){
+    private List<AlarmData> getAlarmData(TreeMap<String, Object> body){
         JSONArray rtnArray = new JSONArray();
-        //获取所有告警隧道
-        TunnelMapDto tunnelMapDto = this.getDynamicTunnelList();
-        List<CacheTunnel> alarmList = tunnelMapDto.getTunnelList().stream().filter(e -> "1".equals(e.getIsAlarm())).collect(Collectors.toList());
-        //获取隧道对应管理中心
-        for (CacheTunnel cacheTunnel : alarmList) {
-            //根据 tunnelCode获取告警信息
-            String tunnelCode = cacheTunnel.getTunnelCode();
-            List<DynamicLoopDeviceDto> dynamicLoopDeviceInfo = getDynamicLoopDeviceInfo(tunnelCode);
-            //大小桩号配电房报警信息
-            for (DynamicLoopDeviceDto dynamicLoopDeviceDto : dynamicLoopDeviceInfo) {
-
-                //大小桩号房间名称
-                String roomName = dynamicLoopDeviceDto.getName();
-                //告警时间
-                String alarmDate = dynamicLoopDeviceDto.getAlarmDate();
-                //除湿机、温湿度
-                List<RoomDetail> roomList = dynamicLoopDeviceDto.getRoomList();
-                for (RoomDetail roomDetail : roomList) {
-                    String name = roomDetail.getName();
-                    HumitureDto tempDto = roomDetail.getTemp();
-                    HumitureDto humidityDto = roomDetail.getHumidity();
-                    if("1".equals(tempDto.getState()) || "1".equals(humidityDto.getState())){
-                        JSONObject json = new JSONObject();
-                        json.put("orgName", cacheTunnel.getOrgName());
-                        json.put("tunnelName", cacheTunnel.getTunnelName());
-                        json.put("alarmPosition", roomName);
-                        json.put("alarmType", name+"温湿度");
-                        //告警信息：温度：xx℃，湿度：xx%
-                        String temp = tempDto.getValue();
-                        String humidity = humidityDto.getValue();
-                        json.put("alarmInfo", "温度：" + temp + "℃，湿度：" + humidity + "%");
-                        json.put("alarmDate", alarmDate);
-                        rtnArray.add(json);
-                    }
-                    ArefactionDto arefaction = roomDetail.getArefaction();
-                    if("1".equals(arefaction.getState())){
-                        JSONObject json = new JSONObject();
-                        json.put("orgName", cacheTunnel.getOrgName());
-                        json.put("tunnelName", cacheTunnel.getTunnelName());
-                        json.put("alarmPosition", roomName);
-                        json.put("alarmType", name+"除湿机");
-                        //告警信息：水满
-                        json.put("alarmInfo", "除湿机水满");
-                        json.put("alarmDate", alarmDate);
-                        rtnArray.add(json);
-                    }
-                }
-                //消防漏水
-                FireControlDto fireControl = dynamicLoopDeviceDto.getFireControl();
-                if("1".equals(fireControl.getState())){
-                    String[] alarmArray = fireControl.getAlarm();
-                    List<String> list = Arrays.asList(alarmArray);
-                    String alarm = "";
-                    for (String str : list) {
-                        alarm = alarm + str + ",";
-                    }
-                    alarm = alarm.substring(0,alarm.lastIndexOf(","));
-                    JSONObject json = new JSONObject();
-                    json.put("orgName", cacheTunnel.getOrgName());
-                    json.put("tunnelName", cacheTunnel.getTunnelName());
-                    json.put("alarmPosition", roomName);
-                    json.put("alarmType", "消防漏水");
-                    json.put("alarmInfo", alarm);
-                    json.put("alarmDate", alarmDate);
-                    rtnArray.add(json);
-                }
-                //ups
-                UPS ups = dynamicLoopDeviceDto.getUps();
-                if("1".equals(ups.getState())){
-                    String[] alarmArray = ups.getAlarm();
-                    List<String> list = Arrays.asList(alarmArray);
-                    String alarm = "";
-                    for (String str : list) {
-                        alarm = alarm + str + ",";
-                    }
-                    alarm = alarm.substring(0,alarm.lastIndexOf(","));
-                    JSONObject json = new JSONObject();
-                    json.put("orgName", cacheTunnel.getOrgName());
-                    json.put("tunnelName", cacheTunnel.getTunnelName());
-                    json.put("alarmPosition", roomName);
-                    json.put("alarmType", "ups");
-                    json.put("alarmInfo", alarm);
-                    json.put("alarmDate", alarmDate);
-                    rtnArray.add(json);
-                }
-                //eps
-                EPS eps = dynamicLoopDeviceDto.getEps();
-                if("1".equals(eps.getState())){
-                    String[] alarmArray = eps.getAlarm();
-                    List<String> list = Arrays.asList(alarmArray);
-                    String alarm = "";
-                    for (String str : list) {
-                        alarm = alarm + str + ",";
-                    }
-                    alarm = alarm.substring(0,alarm.lastIndexOf(","));
-                    JSONObject json = new JSONObject();
-                    json.put("orgName", cacheTunnel.getOrgName());
-                    json.put("tunnelName", cacheTunnel.getTunnelName());
-                    json.put("alarmPosition", roomName);
-                    json.put("alarmType", "eps");
-                    json.put("alarmInfo", alarm);
-                    json.put("alarmDate", alarmDate);
-                    rtnArray.add(json);
-                }
-            }
+        TreeMap<String, String> signHeader = EncryptUtils.getSignHeader();
+        CameraSignUtils.sign(signHeader, body);
+        JSONObject alarmLists = tunnelAlarmApi.getAlarmList(signHeader, body);
+        String code = alarmLists.getString("code");
+        if("200".equals(code))
+        {
+            rtnArray = alarmLists.getJSONArray("obj");
         }
+        //获取隧道对应管理中心
+//        for (CacheTunnel cacheTunnel : alarmList) {
+//            //根据 tunnelCode获取告警信息
+//            String tunnelCode = cacheTunnel.getTunnelCode();
+//            List<DynamicLoopDeviceDto> dynamicLoopDeviceInfo = getDynamicLoopDeviceInfo(tunnelCode);
+//            //大小桩号配电房报警信息
+//            for (DynamicLoopDeviceDto dynamicLoopDeviceDto : dynamicLoopDeviceInfo) {
+//
+//                //大小桩号房间名称
+//                String roomName = dynamicLoopDeviceDto.getName();
+//                //告警时间
+//                String alarmDate = dynamicLoopDeviceDto.getAlarmDate();
+//                //除湿机、温湿度
+//                List<RoomDetail> roomList = dynamicLoopDeviceDto.getRoomList();
+//                for (RoomDetail roomDetail : roomList) {
+//                    String name = roomDetail.getName();
+//                    HumitureDto tempDto = roomDetail.getTemp();
+//                    HumitureDto humidityDto = roomDetail.getHumidity();
+//                    if("1".equals(tempDto.getState()) || "1".equals(humidityDto.getState())){
+//                        JSONObject json = new JSONObject();
+//                        json.put("orgName", cacheTunnel.getOrgName());
+//                        json.put("tunnelName", cacheTunnel.getTunnelName());
+//                        json.put("alarmPosition", roomName);
+//                        json.put("alarmType", name+"温湿度");
+//                        //告警信息：温度：xx℃，湿度：xx%
+//                        String temp = tempDto.getValue();
+//                        String humidity = humidityDto.getValue();
+//                        json.put("alarmInfo", "温度：" + temp + "℃，湿度：" + humidity + "%");
+//                        json.put("alarmDate", alarmDate);
+//                        rtnArray.add(json);
+//                    }
+//                    ArefactionDto arefaction = roomDetail.getArefaction();
+//                    if("1".equals(arefaction.getState())){
+//                        JSONObject json = new JSONObject();
+//                        json.put("orgName", cacheTunnel.getOrgName());
+//                        json.put("tunnelName", cacheTunnel.getTunnelName());
+//                        json.put("alarmPosition", roomName);
+//                        json.put("alarmType", name+"除湿机");
+//                        //告警信息：水满
+//                        json.put("alarmInfo", "除湿机水满");
+//                        json.put("alarmDate", alarmDate);
+//                        rtnArray.add(json);
+//                    }
+//                }
+//                //消防漏水
+//                FireControlDto fireControl = dynamicLoopDeviceDto.getFireControl();
+//                if("1".equals(fireControl.getState())){
+//                    String[] alarmArray = fireControl.getAlarm();
+//                    List<String> list = Arrays.asList(alarmArray);
+//                    String alarm = "";
+//                    for (String str : list) {
+//                        alarm = alarm + str + ",";
+//                    }
+//                    alarm = alarm.substring(0,alarm.lastIndexOf(","));
+//                    JSONObject json = new JSONObject();
+//                    json.put("orgName", cacheTunnel.getOrgName());
+//                    json.put("tunnelName", cacheTunnel.getTunnelName());
+//                    json.put("alarmPosition", roomName);
+//                    json.put("alarmType", "消防漏水");
+//                    json.put("alarmInfo", alarm);
+//                    json.put("alarmDate", alarmDate);
+//                    rtnArray.add(json);
+//                }
+//                //ups
+//                UPS ups = dynamicLoopDeviceDto.getUps();
+//                if("1".equals(ups.getState())){
+//                    String[] alarmArray = ups.getAlarm();
+//                    List<String> list = Arrays.asList(alarmArray);
+//                    String alarm = "";
+//                    for (String str : list) {
+//                        alarm = alarm + str + ",";
+//                    }
+//                    alarm = alarm.substring(0,alarm.lastIndexOf(","));
+//                    JSONObject json = new JSONObject();
+//                    json.put("orgName", cacheTunnel.getOrgName());
+//                    json.put("tunnelName", cacheTunnel.getTunnelName());
+//                    json.put("alarmPosition", roomName);
+//                    json.put("alarmType", "ups");
+//                    json.put("alarmInfo", alarm);
+//                    json.put("alarmDate", alarmDate);
+//                    rtnArray.add(json);
+//                }
+//                //eps
+//                EPS eps = dynamicLoopDeviceDto.getEps();
+//                if("1".equals(eps.getState())){
+//                    String[] alarmArray = eps.getAlarm();
+//                    List<String> list = Arrays.asList(alarmArray);
+//                    String alarm = "";
+//                    for (String str : list) {
+//                        alarm = alarm + str + ",";
+//                    }
+//                    alarm = alarm.substring(0,alarm.lastIndexOf(","));
+//                    JSONObject json = new JSONObject();
+//                    json.put("orgName", cacheTunnel.getOrgName());
+//                    json.put("tunnelName", cacheTunnel.getTunnelName());
+//                    json.put("alarmPosition", roomName);
+//                    json.put("alarmType", "eps");
+//                    json.put("alarmInfo", alarm);
+//                    json.put("alarmDate", alarmDate);
+//                    rtnArray.add(json);
+//                }
+//            }
+//        }
         return rtnArray.toJavaList(AlarmData.class);
     }
 

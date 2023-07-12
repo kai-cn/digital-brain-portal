@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Api(tags = "隧道控制器")
@@ -78,13 +79,20 @@ public class TunnelController {
 
     @GetMapping("/getAlarmChart")
     @ApiOperation("动环告警设备图表")
-    public JsonResult<Object> getAlarmChart(){
-        return JsonResult.ok(tunnelService.getAlarmChart());
+    public JsonResult<Object> getAlarmChart(@RequestParam(required = false) String isError){
+        return JsonResult.ok(tunnelService.getAlarmChart(isError));
     }
 
     @GetMapping("/exportAlarmExcel")
     @ApiOperation("动环告警excel导出")
-    public void exportAlarmExcel(HttpServletResponse response){
-        tunnelService.exportAlarmChart(response);
+    public void exportAlarmExcel(HttpServletResponse response, @RequestParam(required = false) String isError){
+        tunnelService.exportAlarmChart(response, isError);
+    }
+
+    @GetMapping("/updateIsError")
+    @ApiOperation("更新告警误报信息接口")
+    public JsonResult<Object> updateIsError(@RequestParam(required = false) String id){
+        JSONObject rtn = tunnelService.updateIsError(id);
+        return JsonResult.flash(rtn.getInteger("code"), rtn.getString("msg"));
     }
 }

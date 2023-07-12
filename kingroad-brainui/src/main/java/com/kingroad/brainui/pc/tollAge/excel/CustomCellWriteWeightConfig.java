@@ -88,7 +88,7 @@ public class CustomCellWriteWeightConfig extends AbstractColumnWidthStyleStrateg
             if(bytes.length == 1){ //英文字
                 length += 1.2;
             }else{ //中文字
-                length += 2.4;
+                length += 2.0;
             }
         }
         return length;

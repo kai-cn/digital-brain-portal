@@ -56,10 +56,17 @@ public interface TunnelService {
     /**
      * 动环隧道报警图表
      */
-    Map<String, List<Map>> getAlarmChart();
+    Map<String, List<Map>> getAlarmChart(String isError);
 
     /**
      * 导出动环隧道报警 excel
      */
-    void exportAlarmChart(HttpServletResponse response);
+    void exportAlarmChart(HttpServletResponse response, String isError);
+
+    /**
+     * 更新误报状态
+     * @param id
+     * @return
+     */
+    JSONObject updateIsError(String id);
 }

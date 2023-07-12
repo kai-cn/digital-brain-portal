@@ -89,6 +89,7 @@ forest:
     brainFlowRankServiceUrl: http://36.200.20.12:8072/brainFlowRank
     locationPlatformUrl: http://172.30.4.201:8030
     tunnelUrl: http://172.30.4.201
+    tunnelAlarmUrl: http://36.200.20.41:8090
 
 tunnel:
   flag: true
