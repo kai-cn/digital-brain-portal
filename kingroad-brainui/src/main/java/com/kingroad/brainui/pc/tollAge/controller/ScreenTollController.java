@@ -186,23 +186,30 @@ public class ScreenTollController {
             }
 
             //设置收费站管控状态,拿到车道开启数量加上土建车道数量(土建车道默认为开启)除以总数量,土建车道默认管控状态为1（laneCount的数量为0）
-            double laneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getLaneCount());
-            double inOpenLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getInLaneOpenNumber());
-            double outOpenLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getOutLaneOpenNumber());
-            double TJLaneCount = Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getOutLaneTJNumber() == null ? "0" : tollInfoMap.get(cacheToMap.get(key).getTollCode()).getOutLaneTJNumber())
-                    + Double.parseDouble(tollInfoMap.get(cacheToMap.get(key).getTollCode()).getInLaneTJNumber() == null ? "0" : tollInfoMap.get(cacheToMap.get(key).getTollCode()).getInLaneTJNumber());
-            if ((inOpenLaneCount + outOpenLaneCount + TJLaneCount) / laneCount == 1 || (inOpenLaneCount + outOpenLaneCount) / laneCount == 0) {
-                tollScreenInfoDto.setGkType("1");
-            } else if ((inOpenLaneCount + outOpenLaneCount + TJLaneCount) / laneCount > 0.7) {
-                tollScreenInfoDto.setGkType("2");
-            } else if ((inOpenLaneCount + outOpenLaneCount + TJLaneCount) / laneCount > 0.4) {
-                tollScreenInfoDto.setGkType("3");
-            } else {
-                tollScreenInfoDto.setGkType("4");
+            CacheTollInfo cacheTollInfo = tollInfoMap.get(cacheToMap.get(key).getTollCode());
+            if(null != cacheTollInfo)
+            {
+                double laneCount = Double.parseDouble(cacheTollInfo.getLaneCount());
+                double inOpenLaneCount = Double.parseDouble(cacheTollInfo.getInLaneOpenNumber());
+                double outOpenLaneCount = Double.parseDouble(cacheTollInfo.getOutLaneOpenNumber());
+                double TJLaneCount = Double.parseDouble(cacheTollInfo.getOutLaneTJNumber() == null ? "0" : cacheTollInfo.getOutLaneTJNumber())
+                        + Double.parseDouble(cacheTollInfo.getInLaneTJNumber() == null ? "0" : cacheTollInfo.getInLaneTJNumber());
+                if ((inOpenLaneCount + outOpenLaneCount + TJLaneCount) / laneCount == 1 || (inOpenLaneCount + outOpenLaneCount) / laneCount == 0) {
+                    tollScreenInfoDto.setGkType("1");
+                } else if ((inOpenLaneCount + outOpenLaneCount + TJLaneCount) / laneCount > 0.7) {
+                    tollScreenInfoDto.setGkType("2");
+                } else if ((inOpenLaneCount + outOpenLaneCount + TJLaneCount) / laneCount > 0.4) {
+                    tollScreenInfoDto.setGkType("3");
+                } else {
+                    tollScreenInfoDto.setGkType("4");
+                }
+                // 获取车道总数
+                laneTotalCount = laneTotalCount + laneCount;
+            }else
+            {
+                log.info(String.valueOf(cacheToMap.get(key)));
             }
 
-            // 获取车道总数
-            laneTotalCount = laneTotalCount + laneCount;
             //从收费站车流量缓存中拿到收费站排名
             if(CollectionUtil.isNotEmpty(tollFlow)){
                 CacheTollDayFlow cacheTollDayFlow = tollFlow.get(cacheToMap.get(key).getTollCode());
@@ -518,9 +525,9 @@ public class ScreenTollController {
 
 
         cacheCurrentYearActualCharge.getLastYearMonthCharge()
-                .sort((o1, o2) -> Integer.parseInt(o1.getMonth().substring(0, o1.getMonth().length() - 1)) - Integer.parseInt(o2.getMonth().substring(0, o2.getMonth().length() - 1)));
+                .sort(Comparator.comparingInt(o -> Integer.parseInt(o.getMonth().substring(0, o.getMonth().length() - 1))));
         cacheCurrentYearActualCharge.getCurrentYearMonthCharge()
-                .sort((o1, o2) -> Integer.parseInt(o1.getMonth().substring(0, o1.getMonth().length() - 1)) - Integer.parseInt(o2.getMonth().substring(0, o2.getMonth().length() - 1)));
+                .sort(Comparator.comparingInt(o -> Integer.parseInt(o.getMonth().substring(0, o.getMonth().length() - 1))));
 
         //更改为判断list长度和本月序号
         Calendar instance = Calendar.getInstance();
@@ -552,20 +559,23 @@ public class ScreenTollController {
         //上月总天数
         DateTime lastMonth = DateUtil.endOfMonth(DateUtil.lastMonth());
         int length = Integer.parseInt(DateUtil.format(lastMonth, "dd"));
-
+        int size = currentYearLastMonthCharge.size();
         //判断参数集合是否缺失数据
         for (int i = 0; i < length; i++) {
-            LastYearMonthChargeDto dto = currentYearLastMonthCharge.get(i);
-            //实际日期
-            int actualDay = i+1;
-            if(dto != null && StringUtils.isNotEmpty(dto.getDay())){
-                String day = dto.getDay();
-                String substring = day.substring(0, day.length()-1);
-                if(!substring.equals(actualDay+"")){
+            if(i < size)
+            {
+                LastYearMonthChargeDto dto = currentYearLastMonthCharge.get(i);
+                //实际日期
+                int actualDay = i+1;
+                if(dto != null && StringUtils.isNotEmpty(dto.getDay())){
+                    String day = dto.getDay();
+                    String substring = day.substring(0, day.length()-1);
+                    if(!substring.equals(String.valueOf(actualDay))){
+                        currentYearLastMonthCharge.add(i, new LastYearMonthChargeDto(actualDay +"日",""));
+                    }
+                }else{
                     currentYearLastMonthCharge.add(i, new LastYearMonthChargeDto(actualDay +"日",""));
                 }
-            }else{
-                currentYearLastMonthCharge.add(i, new LastYearMonthChargeDto(actualDay +"日",""));
             }
         }
 
@@ -578,19 +588,22 @@ public class ScreenTollController {
             //画线起始点需要多一个点,多减去一天
             int splitDay = length - offNum - 1;
             for (int i = 0; i < length; i++) {
-                LastYearMonthChargeDto dto = currentYearLastMonthCharge.get(i);
-                //当前日期
-                int dayInt = i+1;
-                if (i>=splitDay){
-                    newList.add(dto);
-                    if(i>splitDay){
-                        oldList.add(new LastYearMonthChargeDto(dayInt +"日",""));
-                    }else if(i==splitDay){
+                if(i < size)
+                {
+                    LastYearMonthChargeDto dto = currentYearLastMonthCharge.get(i);
+                    //当前日期
+                    int dayInt = i+1;
+                    if (i>=splitDay){
+                        newList.add(dto);
+                        if(i>splitDay){
+                            oldList.add(new LastYearMonthChargeDto(dayInt +"日",""));
+                        }else if(i==splitDay){
+                            oldList.add(dto);
+                        }
+                    }else{
+                        newList.add(new LastYearMonthChargeDto(dayInt +"日",""));
                         oldList.add(dto);
                     }
-                }else{
-                    newList.add(new LastYearMonthChargeDto(dayInt +"日",""));
-                    oldList.add(dto);
                 }
             }
         }
