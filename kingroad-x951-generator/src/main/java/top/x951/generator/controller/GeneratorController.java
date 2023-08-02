@@ -35,8 +35,8 @@ public class GeneratorController {
 	private X951GeneratorMapper mapper;
 	@Autowired
 	private CodeGenerateService codeGenerateService;
-	@Autowired
-	private SwaggerResourcesProvider swaggerResources;
+//	@Autowired
+//	private SwaggerResourcesProvider swaggerResources;
 
 	/**
 	 * 获取数据库表信息
@@ -95,10 +95,10 @@ public class GeneratorController {
 
 	}
 
-	@GetMapping("getApiGroup")
-	public JsonResult<List<SwaggerResource>> getApiGroup() {
-		return JsonResult.ok(swaggerResources.get());
-	}
+//	@GetMapping("getApiGroup")
+//	public JsonResult<List<SwaggerResource>> getApiGroup() {
+//		return JsonResult.ok(swaggerResources.get());
+//	}
 
 	@GetMapping("getApiInfo")
 	public JsonResult<Swagger> getApiInfo(String groupName) {

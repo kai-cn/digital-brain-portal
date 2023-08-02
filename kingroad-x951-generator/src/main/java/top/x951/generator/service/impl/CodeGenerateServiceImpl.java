@@ -60,10 +60,10 @@ public class CodeGenerateServiceImpl implements CodeGenerateService {
 	private X951GeneratorMapper mapper;
 	@Autowired
 	public CustomTemplateMethod[] methods;
-	@Autowired
-	private DocumentationCache documentationCache;
-	@Autowired
-	private ServiceModelToSwagger2Mapper swaggerMaper;
+//	@Autowired
+//	private DocumentationCache documentationCache;
+//	@Autowired
+//	private ServiceModelToSwagger2Mapper swaggerMaper;
 
 	private static final List<String> IGNORE_FIELDS = Arrays.asList("createBy", "creatorName", "createTime", "updateBy",
 			"updaterName", "updateTime");
@@ -122,9 +122,10 @@ public class CodeGenerateServiceImpl implements CodeGenerateService {
 
 	@Override
 	public Swagger getApiInfo(String groupName) {
-		Documentation documentation = documentationCache.documentationByGroup(groupName);
-		Swagger swagger = swaggerMaper.mapDocumentation(documentation).basePath("/");
-		return swagger;
+//		Documentation documentation = documentationCache.documentationByGroup(groupName);
+//		Swagger swagger = swaggerMaper.mapDocumentation(documentation).basePath("/");
+//		return swagger;
+		return null;
 	}
 
 	@Override

@@ -23,13 +23,13 @@ import springfox.documentation.spi.service.contexts.SecurityContext;
 import springfox.documentation.spring.web.plugins.Docket;
 import springfox.documentation.swagger2.annotations.EnableSwagger2WebMvc;
 
+@ConditionalOnProperty(name = "swagger.show", havingValue = "true")
 @Configuration
 @EnableKnife4j
 @EnableSwagger2WebMvc
 public class SwaggerConfig {
 
 	@Bean
-	@ConditionalOnProperty(name = "swagger.show", havingValue = "true")
 	public Docket kingroadApi() {
 		return new Docket(DocumentationType.SWAGGER_2).apiInfo(apiInfo1()).groupName("锦路API").select()
 				.apis(RequestHandlerSelectors.basePackage("com")).paths(PathSelectors.any()).build();
@@ -42,7 +42,6 @@ public class SwaggerConfig {
 	}
 
 	@Bean
-	@ConditionalOnProperty(name = "swagger.show", havingValue = "true")
 	public Docket mechatronicsApi() {
 		List<SecurityContext> securityContexts = securityContexts();
 		List<? extends SecurityScheme> securitySchemes = securitySchemes();
@@ -52,7 +51,6 @@ public class SwaggerConfig {
 	}
 	
 	@Bean
-	@ConditionalOnProperty(name = "swagger.show", havingValue = "true")
 	public Docket mechatronicsNewApi() {
 		List<SecurityContext> securityContexts = securityContexts();
 		List<? extends SecurityScheme> securitySchemes = securitySchemes();
