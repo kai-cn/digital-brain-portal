@@ -290,6 +290,56 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
     }
 
     /**
+     * 日常巡查信息数据汇总
+     *
+     * @param sectionCodeList 路段列表
+     * @return 缓存实体
+     */
+    @Override
+    public MaintainPatrolCache getMaintainPatrolCache(List<String> sectionCodeList) {
+        MaintainPatrolCache result = new MaintainPatrolCache();
+
+        List<MaintainPatrolCache> list = new ArrayList<>();
+        Map<String, MaintainPatrolCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(MaintainPatrolCache.class);
+        sectionCodeList.forEach(sectionCode -> {
+            cacheToMap.forEach((k,v) -> {
+                if(k.equals(sectionCode)){
+                    MaintainPatrolCache dto = cacheToMap.get(k);
+                    list.add(dto);
+                }
+            });
+        });
+
+        if (CollectionUtil.isNotEmpty(list)){
+            Integer totalNums = list.stream().map(MaintainPatrolCache::getTotalNums).reduce(0, Integer::sum);
+
+            List<DiseaseTypeDto> typeList = new ArrayList<>();
+            list.forEach(e -> {
+                List<DiseaseTypeDto> diseaseType = e.getDiseaseType();
+                typeList.addAll(diseaseType);
+            });
+
+            Map<String, List<DiseaseTypeDto>> collectMap = typeList.stream().collect(Collectors.groupingBy(DiseaseTypeDto::getTypeName));
+
+            List<DiseaseTypeDto> dtdList = new ArrayList<>();
+            collectMap.forEach((k,v) -> {
+                DiseaseTypeDto dtd = new DiseaseTypeDto();
+                dtd.setTypeName(k);
+                Integer initNums = v.stream().map(DiseaseTypeDto::getInitNums).reduce(0, Integer::sum);
+                Integer finishNums = v.stream().map(DiseaseTypeDto::getFinishNums).reduce(0, Integer::sum);
+                dtd.setInitNums(initNums);
+                dtd.setFinishNums(finishNums);
+                dtdList.add(dtd);
+            });
+
+            result.setTotalNums(totalNums);
+            result.setDiseaseType(dtdList);
+        }
+
+        return result;
+    }
+
+    /**
      * 汇总路段数据
      *
      * @param caches 缓存实体集合

@@ -221,6 +221,15 @@ public class MaintainCloudController {
         return JsonResult.ok(map);
     }
 
+    @GetMapping("/getMaintainPatrolCache")
+    @ApiOperation("日常巡查信息数据缓存")
+    public JsonResult<MaintainPatrolCache> getMaintainPatrolCache() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
+        MaintainPatrolCache maintainPatrolCache = maintainCloudService.getMaintainPatrolCache(sectionCodeList);
+        return JsonResult.ok(maintainPatrolCache);
+    }
+
     /**
      * 设备工单统计
      *

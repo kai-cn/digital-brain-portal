@@ -120,4 +120,12 @@ public interface IMaintainCloudService {
      * @return 故障定位及运维组分布信息
      */
     HitchAndGroupDetailInfoCache getHitchAndGroupDetailInfoCache(String orgCode);
+
+    /**
+     * 日常巡查信息缓存汇总
+     *
+     * @param sectionCodeList 路段列表
+     * @return 故障定位及运维组分布信息
+     */
+    MaintainPatrolCache getMaintainPatrolCache(List<String> sectionCodeList);
 }
