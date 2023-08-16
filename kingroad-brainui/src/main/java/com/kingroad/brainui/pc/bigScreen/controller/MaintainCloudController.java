@@ -6,8 +6,7 @@ import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.pc.bigScreen.client.IMaintainCloudApi;
 import com.kingroad.brainui.pc.bigScreen.service.IMaintainCloudService;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.InvestmentInfoDto;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.SpecialDetailDto;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.*;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.resultutils.JsonResult;
@@ -168,6 +167,58 @@ public class MaintainCloudController {
             }
         }
         return JsonResult.ok(url);
+    }
+
+    @GetMapping("/getJdyhStatisDataCache")
+    @ApiOperation("机电养护")
+    public JsonResult<JdyhStatisDataCache> getJdyhStatisDataCache() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        JdyhStatisDataCache jdyhStatisDataCache = maintainCloudService.getJdyhStatisDataCache(permissionInfo.getOrgCode());
+        return JsonResult.ok(jdyhStatisDataCache);
+    }
+
+    @GetMapping("/getSpecialProjectInfoCache")
+    @ApiOperation("专项管理")
+    public JsonResult<List<SpecialProjectDto>> getSpecialProjectInfoCache() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        List<SpecialProjectDto> cacheList = maintainCloudService.getSpecialProjectInfoCache(permissionInfo.getOrgCode());
+        return JsonResult.ok(cacheList);
+    }
+
+    @GetMapping("/getMonthlyPatrolAndHitchCache")
+    @ApiOperation("日常管理")
+    public JsonResult<MonthlyPatrolAndHitchCache> getMonthlyPatrolAndHitchCache() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        MonthlyPatrolAndHitchCache monthlyPatrolAndHitchCache = maintainCloudService.getMonthlyPatrolAndHitchCache(permissionInfo.getOrgCode());
+        return JsonResult.ok(monthlyPatrolAndHitchCache);
+    }
+
+    @GetMapping("/getFundInvestCache")
+    @ApiOperation("资金管理")
+    public JsonResult<FundInvestCache> getFundInvestCache() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        FundInvestCache fundInvestCache = maintainCloudService.getFundInvestCache(permissionInfo.getOrgCode());
+        return JsonResult.ok(fundInvestCache);
+    }
+
+    @GetMapping("/getEnergyConsumptionCache")
+    @ApiOperation("能耗管理")
+    public JsonResult<List<EnergyDto>> getEnergyConsumptionCache() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        List<EnergyDto> cacheList = maintainCloudService.getEnergyConsumptionCache(permissionInfo.getOrgCode());
+        return JsonResult.ok(cacheList);
+    }
+
+    @GetMapping("/getGisMapInfoCache")
+    @ApiOperation("GIS地图数据缓存")
+    public JsonResult<Map<String, Object>> getGisMapInfoCache() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        List<ConsDataDto> cacheList = maintainCloudService.getConstructionLocationCache(permissionInfo.getOrgCode());
+        HitchAndGroupDetailInfoCache hitchAndGroupDetailInfoCache = maintainCloudService.getHitchAndGroupDetailInfoCache(permissionInfo.getOrgCode());
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("constructionLocationCache", cacheList);
+        map.put("hitchAndGroupDetailInfoCache", hitchAndGroupDetailInfoCache);
+        return JsonResult.ok(map);
     }
 
     /**

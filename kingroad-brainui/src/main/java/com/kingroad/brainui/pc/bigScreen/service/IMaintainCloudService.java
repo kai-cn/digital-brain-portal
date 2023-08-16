@@ -1,6 +1,9 @@
 package com.kingroad.brainui.pc.bigScreen.service;
 
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.ConsDataDto;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.EnergyDto;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.SpecialProjectDto;
 
 import java.util.List;
 
@@ -61,4 +64,60 @@ public interface IMaintainCloudService {
      * @return 实体
      */
     MaintainCache getMaintainCache(String orgCode);
+
+    /**
+     * 查询机电养护缓存
+     *
+     * @param orgCode 用户所属单位编码
+     * @return 机电养护信息
+     */
+    JdyhStatisDataCache getJdyhStatisDataCache(String orgCode);
+
+    /**
+     * 查询专项管理缓存
+     *
+     * @param orgCode 用户所属单位编码
+     * @return 专项管理信息
+     */
+    List<SpecialProjectDto> getSpecialProjectInfoCache(String orgCode);
+
+    /**
+     * 查询日常管理缓存
+     *
+     * @param orgCode 用户所属单位编码
+     * @return 日常管理信息
+     */
+    MonthlyPatrolAndHitchCache getMonthlyPatrolAndHitchCache(String orgCode);
+
+    /**
+     * 查询资金管理缓存
+     *
+     * @param orgCode 用户所属单位编码
+     * @return 资金管理信息
+     */
+    FundInvestCache getFundInvestCache(String orgCode);
+
+    /**
+     * 查询能耗管理缓存
+     *
+     * @param orgCode 用户所属单位编码
+     * @return 能耗管理信息
+     */
+    List<EnergyDto> getEnergyConsumptionCache(String orgCode);
+
+    /**
+     * 查询智慧施工作业信息缓存
+     *
+     * @param orgCode 用户所属单位编码
+     * @return 智慧施工作业信息
+     */
+    List<ConsDataDto> getConstructionLocationCache(String orgCode);
+
+    /**
+     * 查询故障定位及运维组分布信息缓存
+     *
+     * @param orgCode 用户所属单位编码
+     * @return 故障定位及运维组分布信息
+     */
+    HitchAndGroupDetailInfoCache getHitchAndGroupDetailInfoCache(String orgCode);
 }

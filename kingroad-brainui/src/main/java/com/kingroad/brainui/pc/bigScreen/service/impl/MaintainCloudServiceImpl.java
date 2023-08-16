@@ -6,10 +6,7 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import com.kingroad.brainui.pc.bigScreen.service.IMaintainCloudService;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.MaintainSiteDetailDto;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.MaintainSiteTypeDto;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.MaintenanceTypeDetail;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.TypeDto;
+import com.kingroad.brainui.pc.cacheEntity.basics.inside.*;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -198,6 +195,97 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
             cache.setTypeList(collect);
             cache.setFailureDetail(null);
         }
+        return cache;
+    }
+
+    /**
+     * 机电养护数据获取
+     *
+     * @param orgCode 用户所属单位编码
+     * @return 缓存实体
+     */
+    @Override
+    public JdyhStatisDataCache getJdyhStatisDataCache(String orgCode) {
+        JdyhStatisDataCache cache = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCache(JdyhStatisDataCache.class), "_" + orgCode);
+        return cache;
+    }
+
+    /**
+     * 专项管理数据获取
+     *
+     * @param orgCode 用户所属单位编码
+     * @return 缓存实体
+     */
+    @Override
+    public List<SpecialProjectDto> getSpecialProjectInfoCache(String orgCode) {
+        List<SpecialProjectDto> cacheList = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getJsonByListCache(SpecialProjectDto.class), "_" + orgCode);
+        return cacheList;
+    }
+
+    /**
+     * 日常管理数据获取
+     *
+     * @param orgCode 用户所属单位编码
+     * @return 缓存实体
+     */
+    @Override
+    public MonthlyPatrolAndHitchCache getMonthlyPatrolAndHitchCache(String orgCode) {
+        MonthlyPatrolAndHitchCache cache = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCache(MonthlyPatrolAndHitchCache.class), "_" + orgCode);
+        return cache;
+    }
+
+    /**
+     * 资金管理数据获取
+     *
+     * @param orgCode 用户所属单位编码
+     * @return 缓存实体
+     */
+    @Override
+    public FundInvestCache getFundInvestCache(String orgCode) {
+        FundInvestCache cache = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCache(FundInvestCache.class), "_" + orgCode);
+        return cache;
+    }
+
+    /**
+     * 能耗管理数据获取
+     *
+     * @param orgCode 用户所属单位编码
+     * @return 缓存实体
+     */
+    @Override
+    public List<EnergyDto> getEnergyConsumptionCache(String orgCode) {
+        List<EnergyDto> cacheList = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getJsonByListCache(EnergyDto.class), "_" + orgCode);
+        return cacheList;
+    }
+
+    /**
+     * 智慧施工作业信息数据获取
+     *
+     * @param orgCode 用户所属单位编码
+     * @return 缓存实体
+     */
+    @Override
+    public List<ConsDataDto> getConstructionLocationCache(String orgCode) {
+        List<ConsDataDto> cacheList = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getJsonByListCache(ConsDataDto.class), "_" + orgCode);
+        return cacheList;
+    }
+
+    /**
+     * 故障定位及运维组分布信息数据获取
+     *
+     * @param orgCode 用户所属单位编码
+     * @return 缓存实体
+     */
+    @Override
+    public HitchAndGroupDetailInfoCache getHitchAndGroupDetailInfoCache(String orgCode) {
+        HitchAndGroupDetailInfoCache cache = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCache(HitchAndGroupDetailInfoCache.class), "_" + orgCode);
         return cache;
     }
 
