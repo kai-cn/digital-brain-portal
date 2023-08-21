@@ -20,6 +20,10 @@ import java.math.BigDecimal;
 @Setter
 public class GroupDto {
 
+    @ApiModelProperty("id")
+    @RedisCacheField("id")
+    private String id;
+
     @ApiModelProperty("维护组名称")
     @RedisCacheField("groupName")
     private String groupName;

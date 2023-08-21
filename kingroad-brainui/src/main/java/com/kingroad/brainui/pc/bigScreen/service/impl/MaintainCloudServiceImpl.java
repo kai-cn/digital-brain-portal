@@ -4,12 +4,19 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.bigScreen.service.IMaintainCloudService;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.*;
+import com.kingroad.brainui.pc.maintain.dto.MaintainDto;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections.CollectionUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.GetMapping;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -30,6 +37,10 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
     public MileageDto getMileageCache(String orgCode) {
         MileageDto rtn = RedisCacheConvertUtils.getCacheWithSuffix(() ->
                 RedisCacheConvertUtils.getCache(MileageDto.class), "_" + orgCode);
+        if (rtn.getTotalMileage() != null && rtn.getCompLastYear() != null) {
+            long totalMileage = Long.parseLong(rtn.getTotalMileage());
+            rtn.setCompLastYear(totalMileage - rtn.getCompLastYear());
+        }
         return rtn;
     }
 
@@ -208,6 +219,27 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
     public JdyhStatisDataCache getJdyhStatisDataCache(String orgCode) {
         JdyhStatisDataCache cache = RedisCacheConvertUtils.getCacheWithSuffix(() ->
                 RedisCacheConvertUtils.getCache(JdyhStatisDataCache.class), "_" + orgCode);
+        if (CollectionUtils.isNotEmpty(cache.getYearlyDevice())) {
+            List<YearlyDeviceDto> yearlyDeviceList = cache.getYearlyDevice();
+            yearlyDeviceList.stream().forEach(yearlyDevice -> {
+                String year = yearlyDevice.getYear();
+                switch (year) {
+                    case "0~2":
+                        yearlyDevice.setYear("2年内");
+                        break;
+                    case "2~5":
+                        yearlyDevice.setYear("2-5年");
+                        break;
+                    case "5~10":
+                        yearlyDevice.setYear("5-10年");
+                        break;
+                    case "10":
+                        yearlyDevice.setYear("10年以上");
+                        break;
+                }
+            });
+            cache.setYearlyDevice(yearlyDeviceList);
+        }
         return cache;
     }
 
@@ -334,6 +366,11 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
 
             result.setTotalNums(totalNums);
             result.setDiseaseType(dtdList);
+
+        }
+
+        if (CollectionUtil.isEmpty(result.getDiseaseType())) {
+            result.setDiseaseType(Collections.emptyList());
         }
 
         return result;

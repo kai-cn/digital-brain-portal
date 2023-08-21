@@ -22,9 +22,17 @@ import java.util.Date;
 @Setter
 public class ConsDataDto {
 
+    @ApiModelProperty("id")
+    @RedisCacheField("id")
+    private String id;
+
     @ApiModelProperty("作业名称")
     @RedisCacheField("name")
     private String name;
+
+    @ApiModelProperty("路段名称")
+    @RedisCacheField("sectionName")
+    private String sectionName;
 
     @ApiModelProperty("作业类型")
     @RedisCacheField("type")

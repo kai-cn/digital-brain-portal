@@ -21,6 +21,10 @@ import java.util.Date;
 @Setter
 public class FaultDto {
 
+    @ApiModelProperty("id")
+    @RedisCacheField("id")
+    private String id;
+
     @ApiModelProperty("故障位置")
     @RedisCacheField("location")
     private String location;

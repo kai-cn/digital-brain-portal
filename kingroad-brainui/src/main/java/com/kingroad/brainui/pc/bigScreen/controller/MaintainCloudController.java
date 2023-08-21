@@ -2,11 +2,14 @@ package com.kingroad.brainui.pc.bigScreen.controller;
 
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.pc.bigScreen.client.IMaintainCloudApi;
 import com.kingroad.brainui.pc.bigScreen.service.IMaintainCloudService;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.*;
+import com.kingroad.brainui.pc.maintain.dto.MaintainDto;
+import com.kingroad.brainui.pc.maintain.service.MaintainService;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.resultutils.JsonResult;
@@ -15,12 +18,14 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
 
 @Slf4j
 @Api(tags = "大屏养护云")
@@ -33,6 +38,9 @@ public class MaintainCloudController {
 
     @Autowired
     private CacheUtil cacheUtil;
+
+    @Autowired
+    private MaintainService maintainService;
 
     @Resource
     private IMaintainCloudService maintainCloudService;
@@ -209,16 +217,84 @@ public class MaintainCloudController {
         return JsonResult.ok(cacheList);
     }
 
-    @GetMapping("/getGisMapInfoCache")
-    @ApiOperation("GIS地图数据缓存")
-    public JsonResult<Map<String, Object>> getGisMapInfoCache() {
+    @GetMapping("/getMapPoint")
+    @ApiOperation("获取地图坐标")
+    public JsonResult<List<JSONObject>> getMapPoint() {
+        List<JSONObject> result = new ArrayList<>();
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        List<ConsDataDto> cacheList = maintainCloudService.getConstructionLocationCache(permissionInfo.getOrgCode());
         HitchAndGroupDetailInfoCache hitchAndGroupDetailInfoCache = maintainCloudService.getHitchAndGroupDetailInfoCache(permissionInfo.getOrgCode());
-        Map<String, Object> map = new LinkedHashMap<>();
-        map.put("constructionLocationCache", cacheList);
-        map.put("hitchAndGroupDetailInfoCache", hitchAndGroupDetailInfoCache);
-        return JsonResult.ok(map);
+        List<ConsDataDto> cacheList = maintainCloudService.getConstructionLocationCache(permissionInfo.getOrgCode());
+        List<FaultDto> hitch = hitchAndGroupDetailInfoCache.getHitch();
+        List<GroupDto> group = hitchAndGroupDetailInfoCache.getGroup();
+        AtomicReference<JSONObject> json = new AtomicReference<>(new JSONObject());
+        cacheList.stream()
+                .filter(consDataDto -> ObjectUtils.isNotEmpty(consDataDto.getId()))
+                .forEach(consDataDto -> {
+                    json.set(new JSONObject());
+                    json.get().put("id", consDataDto.getId());
+                    json.get().put("longitude", consDataDto.getLongitude());
+                    json.get().put("latitude", consDataDto.getLatitude());
+                    json.get().put("name", consDataDto.getName());
+                    json.get().put("type", "1");
+                    result.add(json.get());
+                });
+        hitch.stream()
+                .filter(faultDto -> ObjectUtils.isNotEmpty(faultDto.getId()))
+                .forEach(faultDto -> {
+                    json.set(new JSONObject());
+                    json.get().put("id", faultDto.getId());
+                    json.get().put("longitude", faultDto.getLongitude());
+                    json.get().put("latitude", faultDto.getLatitude());
+                    json.get().put("name", faultDto.getDescription());
+                    json.get().put("type", "2");
+                    json.get().put("level", faultDto.getLevel());
+                    result.add(json.get());
+                });
+        group.stream()
+                .filter(groupDto -> ObjectUtils.isNotEmpty(groupDto.getId()))
+                .forEach(groupDto -> {
+                    json.set(new JSONObject());
+                    json.get().put("id", groupDto.getId());
+                    json.get().put("longitude", groupDto.getLongitude());
+                    json.get().put("latitude", groupDto.getLatitude());
+                    json.get().put("name", groupDto.getGroupName());
+                    json.get().put("type", "3");
+                    result.add(json.get());
+                });
+        return JsonResult.ok(result);
+    }
+
+    @GetMapping("/getMapPointInfo/{id}/{type}")
+    @ApiOperation("获取地图坐标详细信息")
+    public JsonResult<JSONObject> getMapPointInfo(@ApiParam("id: 坐标id, type: 坐标类型") @PathVariable String id, @PathVariable String type) {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        if ("1".equals(type)) {
+            List<ConsDataDto> cacheList = maintainCloudService.getConstructionLocationCache(permissionInfo.getOrgCode());
+            Optional<ConsDataDto> first = cacheList.stream().filter(consDataDto -> id.equals(consDataDto.getId())).findFirst();
+            if (first.isPresent()) {
+                return JsonResult.ok(JSONObject.parseObject(JSONObject.toJSONString(first.get())));
+            } else {
+                return JsonResult.error("坐标信息错误");
+            }
+
+        } else if ("2".equals(type)) {
+            List<FaultDto> hitchList = maintainCloudService.getHitchAndGroupDetailInfoCache(permissionInfo.getOrgCode()).getHitch();
+            Optional<FaultDto> first = hitchList.stream().filter(hitch -> id.equals(hitch.getId())).findFirst();
+            if (first.isPresent()) {
+                return JsonResult.ok(JSONObject.parseObject(JSONObject.toJSONString(first.get())));
+            } else {
+                return JsonResult.error("坐标信息错误");
+            }
+        } else if ("3".equals(type)) {
+            List<GroupDto> groupList = maintainCloudService.getHitchAndGroupDetailInfoCache(permissionInfo.getOrgCode()).getGroup();
+            Optional<GroupDto> first = groupList.stream().filter(group -> id.equals(group.getId())).findFirst();
+            if (first.isPresent()) {
+                return JsonResult.ok(JSONObject.parseObject(JSONObject.toJSONString(first.get())));
+            } else {
+                return JsonResult.error("坐标信息错误");
+            }
+        }
+        return JsonResult.error("坐标信息错误");
     }
 
     @GetMapping("/getMaintainPatrolCache")
@@ -257,5 +333,32 @@ public class MaintainCloudController {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         MaintainCache maintainCache = maintainCloudService.getMaintainCache(permissionInfo.getOrgCode());
         return JsonResult.ok(maintainCache);
+    }
+
+    @GetMapping("/getMapDataStatistics")
+    @ApiOperation("获取地图左上角统计数据")
+    public JsonResult<JSONObject> getMapDataStatistics() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        // 当日查询覆盖率
+        MaintainDto dto = maintainService.getBigScreenMaintainStatistics();
+        String patrolCoverage = dto.getStatistics().getPatrolCoverage();
+        // 近一周病害数
+        List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
+        MaintainPatrolCache maintainPatrolCache = maintainCloudService.getMaintainPatrolCache(sectionCodeList);
+        Integer totalNums = maintainPatrolCache.getTotalNums();
+        // 智慧施工作业处
+        List<ConsDataDto> cacheList = maintainCloudService.getConstructionLocationCache(permissionInfo.getOrgCode());
+        List<ConsDataDto> list = new ArrayList<>();
+        cacheList.stream().forEach(cache -> {
+            if (ObjectUtils.isNotEmpty(cache.getId())) {
+                list.add(cache);
+            }
+        });
+        int size = list.size();
+        JSONObject json = new JSONObject();
+        json.put("coverage", patrolCoverage);
+        json.put("diseaseNums", totalNums);
+        json.put("consNums", size);
+        return JsonResult.ok(json);
     }
 }
