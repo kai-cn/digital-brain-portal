@@ -245,7 +245,7 @@ public class MaintainCloudController {
                     json.get().put("id", faultDto.getId());
                     json.get().put("longitude", faultDto.getLongitude());
                     json.get().put("latitude", faultDto.getLatitude());
-                    json.get().put("name", faultDto.getDescription());
+                    json.get().put("name", faultDto.getLocation());
                     json.get().put("type", "2");
                     json.get().put("level", faultDto.getLevel());
                     result.add(json.get());
@@ -342,6 +342,7 @@ public class MaintainCloudController {
         // 当日查询覆盖率
         MaintainDto dto = maintainService.getBigScreenMaintainStatistics();
         String patrolCoverage = dto.getStatistics().getPatrolCoverage();
+        patrolCoverage = patrolCoverage.replace("%","");
         // 近一周病害数
         List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
         MaintainPatrolCache maintainPatrolCache = maintainCloudService.getMaintainPatrolCache(sectionCodeList);
