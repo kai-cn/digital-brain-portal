@@ -144,3 +144,11 @@ data-sync:
   tokenUrl: http://172.30.4.120:8070
   clientId: 08d69d53-6003-b0f7-c79a-523744000004
   secretKey: asdfasdfaggggsdf
+
+server:
+  compression:
+    enabled: true
+    min-response-size: 1KB
+
+https:
+  used: true

@@ -151,3 +151,5 @@ rescue:
 
 maintain:
   tunnelPopUrl: http://172.30.4.201/intelligentPlatform/ip/organ/getUrlByTunnelCode.action
+https:
+  used: false
