@@ -11,6 +11,7 @@ import com.kingroad.brainui.exception.ResultDataNotFoundException;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.utils.GPSUtil;
 import com.kingroad.brainui.utils.HikvisionUtils;
+import com.kingroad.brainui.utils.VideoUrlChangeUtil;
 import com.kingroad.brainui.web.crosscache.dto.LngLatDto;
 import com.kingroad.brainui.web.video.dto.*;
 import com.kingroad.brainui.web.video.entity.VideoPropertiesEntity;
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import shz.ToList;
 
+import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -51,6 +53,9 @@ public class VideoController {
 	@Value("${tunnel.url}")
 	private String tunnelUrl;
 
+	@Resource
+	private VideoUrlChangeUtil videoUrlChangeUtil;
+
 	@GetMapping("videoData")
 	@ApiOperation("详情_收费站视频信息")
 	public JsonResult<VideoResultDto> getVideoData(@Validated VideoQueryDto dto) {
@@ -74,6 +79,7 @@ public class VideoController {
 		}
 		String videoId = tollInfoJson.getString(video);
 		String videoUrlResult = getHkVideoSurveillance(videoId, entity.getDefaultLeftId(), streamType);
+		videoUrlResult = videoUrlChangeUtil.changeUrl(videoUrlResult);
 		VideoResultDto result = new VideoResultDto();
 		result.setStreamType(streamType);
 		result.setVideoUrl(videoUrlResult);
@@ -131,7 +137,9 @@ public class VideoController {
 		VideoInfoDto videoInfoDto = new VideoInfoDto();
 		videoInfoDto.setDeviceId(deviceId);
 		videoInfoDto.setStreamType(streamType);
-		videoInfoDto.setUrl(getHkVideoSurveillance(deviceId, entity.getDefaultLeftId(), streamType));
+		String url = getHkVideoSurveillance(deviceId, entity.getDefaultLeftId(), streamType);
+		url = videoUrlChangeUtil.changeUrl(url);
+		videoInfoDto.setUrl(url);
 //        videoInfoDto.setPicUrl(getHkVideoPicUrl(deviceId));
 		return JsonResult.ok(videoInfoDto);
 	}

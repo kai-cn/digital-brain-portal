@@ -7,6 +7,7 @@ import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.enums.VideoTypeEnum;
 import com.kingroad.brainui.pc.video.service.VideoService;
 import com.kingroad.brainui.utils.HikvisionUtils;
+import com.kingroad.brainui.utils.VideoUrlChangeUtil;
 import com.kingroad.brainui.web.video.dto.*;
 import com.kingroad.brainui.web.video.entity.VideoPropertiesEntity;
 import org.apache.commons.lang3.ObjectUtils;
@@ -15,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.sql.Date;
 import java.sql.Timestamp;
 import java.text.DecimalFormat;
@@ -33,6 +35,9 @@ public class VideoServiceImpl implements VideoService {
     private boolean tunnelFlag;
     @Value("${tunnel.url}")
     private String tunnelUrl;
+
+    @Resource
+    private VideoUrlChangeUtil videoUrlChangeUtil;
 
     @Override
     public VideoCloudDataDto getVideoTollData(String id){
@@ -165,7 +170,9 @@ public class VideoServiceImpl implements VideoService {
         VideoInfoDto videoInfoDto = new VideoInfoDto();
         videoInfoDto.setDeviceId(deviceId);
         videoInfoDto.setStreamType(streamType);
-        videoInfoDto.setUrl(getHkVideoSurveillance(deviceId, entity.getDefaultLeftId(), streamType));
+        String url = getHkVideoSurveillance(deviceId, entity.getDefaultLeftId(), streamType);
+        url = videoUrlChangeUtil.changeUrl(url);
+        videoInfoDto.setUrl(url);
 //        videoInfoDto.setPicUrl(getHkVideoPicUrl(deviceId));
         return videoInfoDto;
     }

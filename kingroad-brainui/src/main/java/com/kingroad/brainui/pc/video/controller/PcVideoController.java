@@ -13,6 +13,7 @@ import com.kingroad.brainui.pc.video.service.VideoService;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.utils.GPSUtil;
 import com.kingroad.brainui.utils.HikvisionUtils;
+import com.kingroad.brainui.utils.VideoUrlChangeUtil;
 import com.kingroad.brainui.web.crosscache.dto.LngLatDto;
 import com.kingroad.brainui.web.video.dto.*;
 import com.kingroad.brainui.web.video.entity.VideoPropertiesEntity;
@@ -29,6 +30,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import shz.ToList;
 
+import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -56,6 +58,9 @@ public class PcVideoController {
 
 	@Value("${tunnel.url}")
 	private String tunnelUrl;
+
+	@Resource
+	private VideoUrlChangeUtil videoUrlChangeUtil;
 
 	@GetMapping("getVideoListByLngLat")
 	@ApiOperation("根据经纬度集合获取摄像头列表")
@@ -101,7 +106,7 @@ public class PcVideoController {
 		}
 		String videoId = tollInfoJson.getString(video);
 		String videoUrlResult = getHkVideoSurveillance(videoId, entity.getDefaultLeftId(), streamType);
-
+		videoUrlResult = videoUrlChangeUtil.changeUrl(videoUrlResult);
 		result.setStreamType(streamType);
 		result.setVideoUrl(videoUrlResult);
 		result.setTollCode(dto.getCode());
