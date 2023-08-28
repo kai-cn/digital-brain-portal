@@ -90,6 +90,9 @@ forest:
     locationPlatformUrl: http://172.30.4.201:8030
     tunnelUrl: http://172.30.4.201
     tunnelAlarmUrl: http://36.200.20.41:8090
+  timeout: 30000 # 请求超时时间，单位为毫秒（默认为 3000）
+  connect-timeout: 30000 # 连接超时时间，单位为毫秒（默认为 timeout）
+  read-timeout: 30000 # 数据读取超时时间，单位为毫秒（默认为 timeout）
 
 tunnel:
   flag: true
@@ -152,3 +155,10 @@ server:
 
 https:
   used: true
+
+positionLocationDevice:
+  url: http://172.30.4.55:8093/Server
+
+sign:
+  salt: aiotgateway
+  nonceStr: d7c2d2743f4547518a02e296a65f2007

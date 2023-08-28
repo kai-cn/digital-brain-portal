@@ -94,6 +94,9 @@ forest:
     tunnelUrl: http://36.64.4.11
     communicateUrl: http://36.200.20.65:8081
     tunnelAlarmUrl: http://36.200.20.41:8090
+  timeout: 30000 # 请求超时时间，单位为毫秒（默认为 3000）
+  connect-timeout: 30000 # 连接超时时间，单位为毫秒（默认为 timeout）
+  read-timeout: 30000 # 数据读取超时时间，单位为毫秒（默认为 timeout）
 
 tunnel:
   flag: false
@@ -153,3 +156,10 @@ data-sync:
 
 https:
   used: false
+
+positionLocationDevice:
+  url: http://60.204.202.100:8093/Server
+
+sign:
+  salt: aiotgateway
+  nonceStr: d7c2d2743f4547518a02e296a65f2007
