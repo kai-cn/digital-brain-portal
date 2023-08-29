@@ -18,6 +18,7 @@ import org.apache.commons.collections.CollectionUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
@@ -266,6 +267,21 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
     public MonthlyPatrolAndHitchCache getMonthlyPatrolAndHitchCache(String orgCode) {
         MonthlyPatrolAndHitchCache cache = RedisCacheConvertUtils.getCacheWithSuffix(() ->
                 RedisCacheConvertUtils.getCache(MonthlyPatrolAndHitchCache.class), "_" + orgCode);
+        int nowMonth = LocalDateTime.now().getMonth().getValue();
+        cache.getHitch().stream().forEach(hitchDto -> {
+            if (Integer.parseInt(hitchDto.getMonth()) > nowMonth) {
+                hitchDto.setComplete(null);
+                hitchDto.setReport(null);
+                hitchDto.setRate(null);
+            }
+        });
+        cache.getPatrol().stream().forEach(patrolDto -> {
+            if (Integer.parseInt(patrolDto.getMonth()) > nowMonth) {
+                patrolDto.setComplete(null);
+                patrolDto.setTotal(null);
+                patrolDto.setRate(null);
+            }
+        });
         return cache;
     }
 
@@ -279,6 +295,19 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
     public FundInvestCache getFundInvestCache(String orgCode) {
         FundInvestCache cache = RedisCacheConvertUtils.getCacheWithSuffix(() ->
                 RedisCacheConvertUtils.getCache(FundInvestCache.class), "_" + orgCode);
+        int nowMonth = LocalDateTime.now().getMonth().getValue();
+        cache.getDailyFund().stream().forEach(dailyFundDto -> {
+            if (Integer.parseInt(dailyFundDto.getMonth()) > nowMonth) {
+                dailyFundDto.setActual(null);
+                dailyFundDto.setPlan(null);
+            }
+        });
+        cache.getSpecialFund().stream().forEach(specialFundDto -> {
+            if (Integer.parseInt(specialFundDto.getMonth()) > nowMonth) {
+                specialFundDto.setPlan(null);
+                specialFundDto.setActual(null);
+            }
+        });
         return cache;
     }
 
@@ -292,6 +321,14 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
     public List<EnergyDto> getEnergyConsumptionCache(String orgCode) {
         List<EnergyDto> cacheList = RedisCacheConvertUtils.getCacheWithSuffix(() ->
                 RedisCacheConvertUtils.getJsonByListCache(EnergyDto.class), "_" + orgCode);
+        int nowMonth = LocalDateTime.now().getMonth().getValue();
+        cacheList.stream().forEach(energyDto -> {
+            if (energyDto.getMonth() > nowMonth) {
+                energyDto.setTotal(null);
+                energyDto.setGreenEnergy(null);
+                energyDto.setRate(null);
+            }
+        });
         return cacheList;
     }
 
