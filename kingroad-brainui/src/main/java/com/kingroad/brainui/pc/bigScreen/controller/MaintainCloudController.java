@@ -226,6 +226,11 @@ public class MaintainCloudController {
         List<ConsDataDto> cacheList = maintainCloudService.getConstructionLocationCache(permissionInfo.getOrgCode());
         List<FaultDto> hitch = hitchAndGroupDetailInfoCache.getHitch();
         List<GroupDto> group = hitchAndGroupDetailInfoCache.getGroup();
+
+        List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
+        List<DiseaseCache> diseaseCacheList = maintainCloudService.getDiseaseCache(sectionCodeList);
+
+
         AtomicReference<JSONObject> json = new AtomicReference<>(new JSONObject());
         cacheList.stream()
                 .filter(consDataDto -> ObjectUtils.isNotEmpty(consDataDto.getId()))
@@ -261,6 +266,17 @@ public class MaintainCloudController {
                     json.get().put("type", "3");
                     result.add(json.get());
                 });
+        diseaseCacheList.stream()
+                .filter(diseaseCache -> ObjectUtils.isNotEmpty(diseaseCache.getId()))
+                .forEach(diseaseCache -> {
+                    json.set(new JSONObject());
+                    json.get().put("id", diseaseCache.getId());
+                    json.get().put("longitude", diseaseCache.getLongitude());
+                    json.get().put("latitude", diseaseCache.getLatitude());
+                    json.get().put("name", diseaseCache.getType());
+                    json.get().put("type", "4");
+                    result.add(json.get());
+                });
         return JsonResult.ok(result);
     }
 
@@ -271,28 +287,19 @@ public class MaintainCloudController {
         if ("1".equals(type)) {
             List<ConsDataDto> cacheList = maintainCloudService.getConstructionLocationCache(permissionInfo.getOrgCode());
             Optional<ConsDataDto> first = cacheList.stream().filter(consDataDto -> id.equals(consDataDto.getId())).findFirst();
-            if (first.isPresent()) {
-                return JsonResult.ok(JSONObject.parseObject(JSONObject.toJSONString(first.get())));
-            } else {
-                return JsonResult.error("坐标信息错误");
-            }
-
+            return first.map(consDataDto -> JsonResult.ok(JSONObject.parseObject(JSONObject.toJSONString(consDataDto)))).orElseGet(() -> JsonResult.error("坐标信息错误"));
         } else if ("2".equals(type)) {
             List<FaultDto> hitchList = maintainCloudService.getHitchAndGroupDetailInfoCache(permissionInfo.getOrgCode()).getHitch();
             Optional<FaultDto> first = hitchList.stream().filter(hitch -> id.equals(hitch.getId())).findFirst();
-            if (first.isPresent()) {
-                return JsonResult.ok(JSONObject.parseObject(JSONObject.toJSONString(first.get())));
-            } else {
-                return JsonResult.error("坐标信息错误");
-            }
+            return first.map(faultDto -> JsonResult.ok(JSONObject.parseObject(JSONObject.toJSONString(faultDto)))).orElseGet(() -> JsonResult.error("坐标信息错误"));
         } else if ("3".equals(type)) {
             List<GroupDto> groupList = maintainCloudService.getHitchAndGroupDetailInfoCache(permissionInfo.getOrgCode()).getGroup();
             Optional<GroupDto> first = groupList.stream().filter(group -> id.equals(group.getId())).findFirst();
-            if (first.isPresent()) {
-                return JsonResult.ok(JSONObject.parseObject(JSONObject.toJSONString(first.get())));
-            } else {
-                return JsonResult.error("坐标信息错误");
-            }
+            return first.map(groupDto -> JsonResult.ok(JSONObject.parseObject(JSONObject.toJSONString(groupDto)))).orElseGet(() -> JsonResult.error("坐标信息错误"));
+        } else if ("4".equals(type)) {
+            List<DiseaseCache> diseaseCacheList = maintainCloudService.getDiseaseCache(Arrays.asList(permissionInfo.getSectionCode().split(",")));
+            Optional<DiseaseCache> first = diseaseCacheList.stream().filter(diseaseCache -> id.equals(diseaseCache.getId() + "")).findFirst();
+            return first.map(diseaseCache -> JsonResult.ok(JSONObject.parseObject(JSONObject.toJSONString(diseaseCache)))).orElseGet(() -> JsonResult.error("坐标信息错误"));
         }
         return JsonResult.error("坐标信息错误");
     }

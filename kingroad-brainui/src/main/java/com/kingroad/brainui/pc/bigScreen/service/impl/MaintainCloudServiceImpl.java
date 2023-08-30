@@ -4,19 +4,13 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
-import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.bigScreen.service.IMaintainCloudService;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.*;
-import com.kingroad.brainui.pc.maintain.dto.MaintainDto;
-import com.kingroad.brainui.pc.permission.dto.PermissionDto;
-import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
-import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections.CollectionUtils;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.GetMapping;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -413,6 +407,27 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
         return result;
     }
 
+    /**
+     * 病害数据获取
+     *
+     * @param sectionCodeList 路段列表
+     * @return 缓存实体
+     */
+    @Override
+    public List<DiseaseCache> getDiseaseCache(List<String> sectionCodeList) {
+        Map<String, DiseaseCache> cacheMap = RedisCacheConvertUtils.getCacheToMap(DiseaseCache.class);
+        List<DiseaseCache> result = new ArrayList<>();
+        sectionCodeList.stream().forEach(sectionCode -> {
+            cacheMap.forEach((k,v) -> {
+                if(k.equals(sectionCode)){
+                    DiseaseCache diseaseCache = cacheMap.get(k);
+                    result.add(diseaseCache);
+                }
+            });
+        });
+        return result;
+    }
+    
     /**
      * 汇总路段数据
      *

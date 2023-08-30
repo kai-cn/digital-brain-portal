@@ -125,7 +125,16 @@ public interface IMaintainCloudService {
      * 日常巡查信息缓存汇总
      *
      * @param sectionCodeList 路段列表
-     * @return 故障定位及运维组分布信息
+     * @return 日常巡查信息
      */
     MaintainPatrolCache getMaintainPatrolCache(List<String> sectionCodeList);
+
+    /**
+     * 病害信息缓存
+     *
+     * @param sectionCodeList 路段列表
+     * @return 病害信息数据
+     */
+    List<DiseaseCache> getDiseaseCache(List<String> sectionCodeList);
+
 }

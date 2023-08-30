@@ -509,4 +509,48 @@ public class DispatchController {
         return JsonResult.ok(list);
     }
 
+    /**
+     * 隐患排查、隐患整改、隐患排名
+     * @return JsonResult
+     */
+    @ApiOperation("隐患排查、隐患整改、隐患排名数据")
+    @GetMapping("/getSafetyHazardInfo")
+    public JsonResult<SafetyHazardInfoCache> getSafetyHazardInfo() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
+        SafetyHazardInfoCache cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCache(SafetyHazardInfoCache.class), "_" + orgCode);
+        return JsonResult.ok(cacheWithSuffix);
+    }
+
+    /**
+     * 路损理赔情况
+     * @return JsonResult
+     */
+    @ApiOperation("路损理赔情况")
+    @GetMapping("/getRoadDamageClaim")
+    public JsonResult<RoadDamageClaimCache> getRoadDamageClaim() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
+        RoadDamageClaimCache cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCache(RoadDamageClaimCache.class), "_" + orgCode);
+        return JsonResult.ok(cacheWithSuffix);
+    }
+
+    /**
+     * 路损理赔情况
+     * @return JsonResult
+     */
+    @ApiOperation("网络安全信息")
+    @GetMapping("/getNetSafeInfo")
+    public JsonResult<List<NetSafeInfoCache>> getNetSafeInfo() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
+        List<NetSafeInfoCache> jsonByListCache = RedisCacheConvertUtils.getJsonByListCache(NetSafeInfoCache.class);
+        return JsonResult.ok(jsonByListCache);
+    }
+
 }
