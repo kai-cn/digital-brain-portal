@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections.CollectionUtils;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -291,12 +292,24 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
                 RedisCacheConvertUtils.getCache(FundInvestCache.class), "_" + orgCode);
         int nowMonth = LocalDateTime.now().getMonth().getValue();
         cache.getDailyFund().stream().forEach(dailyFundDto -> {
+            if (dailyFundDto.getActual().compareTo(BigDecimal.ZERO) == 0) {
+                dailyFundDto.setActual(null);
+            }
+            if (dailyFundDto.getPlan().compareTo(BigDecimal.ZERO) == 0) {
+                dailyFundDto.setPlan(null);
+            }
             if (Integer.parseInt(dailyFundDto.getMonth()) > nowMonth) {
                 dailyFundDto.setActual(null);
                 dailyFundDto.setPlan(null);
             }
         });
         cache.getSpecialFund().stream().forEach(specialFundDto -> {
+            if (specialFundDto.getActual().compareTo(BigDecimal.ZERO) == 0) {
+                specialFundDto.setActual(null);
+            }
+            if (specialFundDto.getPlan().compareTo(BigDecimal.ZERO) == 0) {
+                specialFundDto.setPlan(null);
+            }
             if (Integer.parseInt(specialFundDto.getMonth()) > nowMonth) {
                 specialFundDto.setPlan(null);
                 specialFundDto.setActual(null);
