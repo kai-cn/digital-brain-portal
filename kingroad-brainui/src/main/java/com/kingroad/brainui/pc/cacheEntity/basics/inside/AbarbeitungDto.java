@@ -3,8 +3,7 @@ package com.kingroad.brainui.pc.cacheEntity.basics.inside;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
 
 /**
  * @author zzj
@@ -13,20 +12,19 @@ import lombok.Setter;
  * @date 2023/8/30 16:01
  **/
 @ApiModel("整改情况")
-@Getter
-@Setter
+@Data
 public class AbarbeitungDto {
 
     @ApiModelProperty("总隐患已整改个数")
-    @RedisCacheField("havaReformNum")
-    private Integer havaReformNum;
+    @RedisCacheField("haveReformNum")
+    private String havaReformNum;
 
     @ApiModelProperty("总隐患整改中个数")
     @RedisCacheField("underReformNum")
-    private Integer underReformNum;
+    private String underReformNum;
 
     @ApiModelProperty("总隐患未整改个数")
-    @RedisCacheField("noReform")
-    private Integer noReform;
+    @RedisCacheField("noReformNum")
+    private String noReform;
 
 }

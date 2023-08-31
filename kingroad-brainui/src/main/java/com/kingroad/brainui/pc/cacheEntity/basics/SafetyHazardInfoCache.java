@@ -8,8 +8,7 @@ import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
 import com.kingroad.brainui.tool.cache.enums.RedisCacheFieldTypeEnum;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
 
 import java.util.List;
 
@@ -21,16 +20,15 @@ import java.util.List;
  **/
 @ApiModel("隐患排查数据")
 @RedisCacheData("CACHE_ROAD_DAMAGE_HAZARD")
-@Getter
-@Setter
+@Data
 public class SafetyHazardInfoCache {
 
     @ApiModelProperty("安全隐患")
-    @RedisCacheField("check")
+    @RedisCacheField(value = "check", type = RedisCacheFieldTypeEnum.OBJECT)
     private CheckDto check;
 
     @ApiModelProperty("整改情况")
-    @RedisCacheField("abarbeitung")
+    @RedisCacheField(value = "abarbeitung", type = RedisCacheFieldTypeEnum.OBJECT)
     private AbarbeitungDto abarbeitung;
 
     @ApiModelProperty("正序排名")

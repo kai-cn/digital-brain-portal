@@ -3,8 +3,7 @@ package com.kingroad.brainui.pc.cacheEntity.basics.inside;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
 
 /**
  * @author zzj
@@ -13,8 +12,7 @@ import lombok.Setter;
  * @date 2023/8/30 16:08
  **/
 @ApiModel("排序情况")
-@Getter
-@Setter
+@Data
 public class SafetyNumDto {
 
     @ApiModelProperty("单位名称")
@@ -23,6 +21,6 @@ public class SafetyNumDto {
 
     @ApiModelProperty("安全隐患个数")
     @RedisCacheField("safetyNum")
-    private Integer safetyNum;
+    private String safetyNum;
 
 }

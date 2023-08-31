@@ -534,9 +534,9 @@ public class DispatchController {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
 
-        RoadDamageClaimCache cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() ->
-                RedisCacheConvertUtils.getCache(RoadDamageClaimCache.class), "_" + orgCode);
-        return JsonResult.ok(cacheWithSuffix);
+        RoadDamageData cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCache(RoadDamageData.class), "_" + orgCode);
+        return JsonResult.ok(cacheWithSuffix.getData());
     }
 
     /**

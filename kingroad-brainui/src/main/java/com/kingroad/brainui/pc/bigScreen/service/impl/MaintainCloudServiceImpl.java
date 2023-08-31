@@ -415,13 +415,13 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
      */
     @Override
     public List<DiseaseCache> getDiseaseCache(List<String> sectionCodeList) {
-        Map<String, DiseaseCache> cacheMap = RedisCacheConvertUtils.getCacheToMap(DiseaseCache.class);
+        Map<String, List<DiseaseCache>> cacheMap = RedisCacheConvertUtils.getCacheListToMap(DiseaseCache.class);
         List<DiseaseCache> result = new ArrayList<>();
-        sectionCodeList.stream().forEach(sectionCode -> {
+        sectionCodeList.forEach(sectionCode -> {
             cacheMap.forEach((k,v) -> {
                 if(k.equals(sectionCode)){
-                    DiseaseCache diseaseCache = cacheMap.get(k);
-                    result.add(diseaseCache);
+                    List<DiseaseCache> list = cacheMap.get(k);
+                    result.addAll(list);
                 }
             });
         });
