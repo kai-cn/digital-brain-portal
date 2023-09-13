@@ -1,6 +1,8 @@
 package com.kingroad.brainui.pc.servicearea.service;
 
+import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaFlowRankDetail;
 import com.kingroad.brainui.pc.servicearea.dto.*;
+import com.kingroad.brainui.web.brief.dto.FlowListService;
 
 import java.util.List;
 
@@ -69,4 +71,10 @@ public interface ServiceAreaService {
      * @return 预警以及两客一危的数量
      */
     ServiceAreaStatisticsDto getServiceAreaStatistics();
+
+    /**
+     * 服务区排行
+     * @return 服务区排行
+     */
+    List<ServiceAreaRandDto> getServiceAreaRandList(String type);
 }

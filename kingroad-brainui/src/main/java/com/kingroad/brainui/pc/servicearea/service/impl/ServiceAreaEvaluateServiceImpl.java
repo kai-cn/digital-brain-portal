@@ -3,6 +3,7 @@ package com.kingroad.brainui.pc.servicearea.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.fxkj.entity.ServiceEvaluateDo;
 import com.google.common.collect.Lists;
@@ -56,7 +57,7 @@ public class ServiceAreaEvaluateServiceImpl implements ServiceAreaEvaluateServic
         }).map(serviceAreaInfo -> {
             ServiceAreaEvaluateDto serviceAreaEvaluateDto = new ServiceAreaEvaluateDto();
             // 满意度对象
-            ServiceAreaEvaluate serviceAreaEvaluate = evaluateJsonObject.getObject(serviceAreaInfo.getServiceCode(), ServiceAreaEvaluate.class);
+            ServiceAreaEvaluate serviceAreaEvaluate = JSONObject.parseObject(JSON.toJSONString(evaluateJsonObject.get(serviceAreaInfo.getServiceCode())), ServiceAreaEvaluate.class);
             if (BeanUtil.isEmpty(serviceAreaEvaluate)) {
                 return serviceAreaEvaluateDto;
             }

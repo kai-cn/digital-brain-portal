@@ -3,28 +3,35 @@ package com.kingroad.brainui.pc.servicearea.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.enums.ServiceAreaEvaluateTypeEnum;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaEvaluate;
+import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaFlowRankDetail;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
 import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaRevenue;
 import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.servicearea.dto.*;
 import com.kingroad.brainui.pc.servicearea.service.*;
+import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import com.kingroad.brainui.utils.ReflectBeanUtil;
+import com.kingroad.brainui.web.brief.dto.FlowListService;
 import com.kuiren.common.util.copy.BeanCopyUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Collectors;
 
 /**
  * @author yf
@@ -97,7 +104,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         JSONObject rankingObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_DAY_CAR_FLOW_RANK_SECTION);
         // 查询服务区基础信息
         Map<String, ServiceAreaInfo> serviceAreaInfoMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
-        if (MapUtil.isEmpty(serviceAreaInfoMap)){
+        if (MapUtil.isEmpty(serviceAreaInfoMap)) {
             return serviceAreaMainBoardVo;
         }
         Map<String, List<ServiceAreaMainBoardDto>> map = new HashMap<>(16);
@@ -109,17 +116,17 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             // 预警状态
             Object statusObject = cacheJsonObject.get(value.getServiceCode());
             // 转成营收实体类
-            ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.size()==0 ? null:serviceAreaRevenueMap.get(value.getServiceCode());
+            ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.size() == 0 ? null : serviceAreaRevenueMap.get(value.getServiceCode());
             // 当日车流量排名
             JSONObject rankObject = rankingObject.getJSONObject(value.getServiceCode());
             Integer rankOfCarFlow = 0;
-            if(orgLevel.equals("LW")){
+            if (orgLevel.equals("LW")) {
                 rankOfCarFlow = rankObject.getInteger("flowRank_JT");
-            }else if(orgLevel.equals("JT")){
+            } else if (orgLevel.equals("JT")) {
                 rankOfCarFlow = rankObject.getInteger("flowRank_JT");
-            }else if(orgLevel.equals("GY")){
+            } else if (orgLevel.equals("GY")) {
                 rankOfCarFlow = rankObject.getInteger("flowRank_GY");
-            }else if(orgLevel.equals("GLZX")){
+            } else if (orgLevel.equals("GLZX")) {
                 rankOfCarFlow = rankObject.getInteger("flowRank_ZX");
             }
             rankOfCarFlow = rankOfCarFlow == null ? -1 : rankOfCarFlow.intValue();
@@ -127,12 +134,12 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             // 满意度对象
             ServiceAreaEvaluate serviceAreaEvaluate = null;
             JSONObject jsonObjectEvaluate = evaluateJsonObject.getJSONObject(value.getServiceCode());
-            if(jsonObjectEvaluate != null && jsonObjectEvaluate.size() > 0){
+            if (jsonObjectEvaluate != null && jsonObjectEvaluate.size() > 0) {
                 serviceAreaEvaluate = jsonObjectEvaluate.toJavaObject(ServiceAreaEvaluate.class);
             }
             serviceAreaMainBoardDto.setWarnStatus(statusObject == null ? 0 : Integer.parseInt(String.valueOf(statusObject)));
             serviceAreaMainBoardDto.setVehicleStatus(jsonObject.size() > 0 ? 1 : 0);
-            serviceAreaMainBoardDto.setCashYesterdayRank(serviceAreaRevenue == null ? -1: serviceAreaRevenue.getCashYesterdayRank());
+            serviceAreaMainBoardDto.setCashYesterdayRank(serviceAreaRevenue == null ? -1 : serviceAreaRevenue.getCashYesterdayRank());
             serviceAreaMainBoardDto.setSatisfaction(serviceAreaEvaluate == null ? "100%" : serviceAreaEvaluate.getSatisfaction());
             serviceAreaMainBoardDto.setServiceCode(value.getServiceCode());
             serviceAreaMainBoardDto.setOrgName(value.getOrgName());
@@ -143,25 +150,25 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             serviceAreaMainBoardDto.setServiceName(value.getServiceName());
             serviceAreaMainBoardDto.setLatitude(value.getLatitude());
             serviceAreaMainBoardDto.setLongitude(value.getLongitude());
-            serviceAreaMainBoardDto.setRankGy(serviceAreaRevenue==null ? 0:serviceAreaRevenue.getRankGY());
-            serviceAreaMainBoardDto.setRankJt(serviceAreaRevenue==null ? 0:serviceAreaRevenue.getRankJT());
-            serviceAreaMainBoardDto.setRankZx(serviceAreaRevenue==null ? 0:serviceAreaRevenue.getRankZX());
+            serviceAreaMainBoardDto.setRankGy(serviceAreaRevenue == null ? 0 : serviceAreaRevenue.getRankGY());
+            serviceAreaMainBoardDto.setRankJt(serviceAreaRevenue == null ? 0 : serviceAreaRevenue.getRankJT());
+            serviceAreaMainBoardDto.setRankZx(serviceAreaRevenue == null ? 0 : serviceAreaRevenue.getRankZX());
 
             Double satisfaction = null;
-            if(serviceAreaEvaluate != null && !StrUtil.isEmpty(serviceAreaEvaluate.getSatisfaction()) ){
+            if (serviceAreaEvaluate != null && !StrUtil.isEmpty(serviceAreaEvaluate.getSatisfaction())) {
                 satisfaction = Double.parseDouble(serviceAreaEvaluate.getSatisfaction().substring(0, serviceAreaEvaluate.getSatisfaction().indexOf("%")));
             }
             serviceAreaMainBoardDto.setSatisfactionType(ServiceAreaEvaluateTypeEnum.getSatisfactionType(satisfaction));
             list.add(serviceAreaMainBoardDto);
 
             // 存放服务区对应的上下行数据
-            if(!map.containsKey(value.getServiceCode())){
+            if (!map.containsKey(value.getServiceCode())) {
                 map.put(value.getServiceCode(), list);
             } else {
                 // 将同一个服务区编码的 数据放入map中
                 List<ServiceAreaMainBoardDto> serviceAreaMainBoardDtos = map.get(value.getServiceCode());
                 serviceAreaMainBoardDtos.add(serviceAreaMainBoardDto);
-                map.put(value.getServiceCode(),  serviceAreaMainBoardDtos);
+                map.put(value.getServiceCode(), serviceAreaMainBoardDtos);
             }
         });
 
@@ -181,7 +188,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         ServiceAreaRightBoardDto serviceAreaRightBoard = new ServiceAreaRightBoardDto();
         // 营收
         ServiceAreaTotalRevenueDto serviceAreaTotalRevenue = this.getServiceAreaTotalRevenue();
-        if(!BeanUtil.isEmpty(serviceAreaTotalRevenue)){
+        if (!BeanUtil.isEmpty(serviceAreaTotalRevenue)) {
             serviceAreaRightBoard.setServiceAreaTotalRevenue(serviceAreaTotalRevenue);
         } else {
             serviceAreaTotalRevenue = new ServiceAreaTotalRevenueDto();
@@ -190,12 +197,12 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         }
         // 能源
         ServiceAreaTotalEnergyDto serviceAreaEnergy = this.getServiceAreaTotalEnergy();
-        if(!BeanUtil.isEmpty(serviceAreaEnergy)){
+        if (!BeanUtil.isEmpty(serviceAreaEnergy)) {
             serviceAreaRightBoard.setServiceAreaTotalEnergy(serviceAreaEnergy);
         }
         // 满意度及投诉
         ServiceAreaTotalEvaluateDto serviceAreaEvaluate = this.getServiceAreaTotalEvaluate();
-        if(!BeanUtil.isEmpty(serviceAreaEvaluate)){
+        if (!BeanUtil.isEmpty(serviceAreaEvaluate)) {
             serviceAreaRightBoard.setServiceAreaTotalEvaluate(serviceAreaEvaluate);
         }
         return serviceAreaRightBoard;
@@ -205,50 +212,117 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
     public ServiceAreaStatisticsDto getServiceAreaStatistics() {
         ServiceAreaStatisticsDto serviceAreaStatisticsDto = new ServiceAreaStatisticsDto();
         ServiceAreaTotalWarnDto serviceAreaWarnList = this.getServiceAreaWarnList();
-        if(!BeanUtil.isEmpty(serviceAreaWarnList)){
+        if (!BeanUtil.isEmpty(serviceAreaWarnList)) {
             serviceAreaStatisticsDto.setServiceAreaTotalWarnDto(serviceAreaWarnList);
         }
         ServiceAreaTotalVehicleDto serviceAreaVehicleList = this.getServiceAreaVehicleList();
-        if(!BeanUtil.isEmpty(serviceAreaVehicleList)){
+        if (!BeanUtil.isEmpty(serviceAreaVehicleList)) {
             serviceAreaStatisticsDto.setServiceAreaTotalVehicleDto(serviceAreaVehicleList);
         }
         return serviceAreaStatisticsDto;
     }
 
+    @Autowired
+    private CacheUtil cache;
+
+    @Override
+    public List<ServiceAreaRandDto> getServiceAreaRandList(String type) {
+
+        List<ServiceAreaRandDto> serviceAreaRandDtoList = new LinkedList<>();
+
+        switch (type) {
+
+            case "Revenue" :
+
+                List<ServiceAreaRevenueDto> serviceAreaRevenueDtoList = this.serviceAreaRevenueService.getServiceAreaRevenueList();
+
+                for (ServiceAreaRevenueDto serviceAreaRevenueDto : serviceAreaRevenueDtoList) {
+
+                    ServiceAreaRandDto serviceAreaRandDto = new ServiceAreaRandDto();
+
+                    serviceAreaRandDto.setName(serviceAreaRevenueDto.getServiceName());
+                    serviceAreaRandDto.setValue(serviceAreaRevenueDto.getCashYesterday() != null ? new BigDecimal(serviceAreaRevenueDto.getCashYesterday().toString()) : BigDecimal.ZERO);
+
+                    serviceAreaRandDtoList.add(serviceAreaRandDto);
+                }
+
+                break;
+
+            case "Evaluate" :
+
+                List<ServiceAreaEvaluateDto> serviceAreaEvaluateDtoList = this.serviceAreaEvaluateService.getServiceAreaEvaluateList();
+
+                for (ServiceAreaEvaluateDto serviceAreaEvaluateDto : serviceAreaEvaluateDtoList) {
+
+                    ServiceAreaRandDto serviceAreaRandDto = new ServiceAreaRandDto();
+
+                    serviceAreaRandDto.setName(serviceAreaEvaluateDto.getServiceName());
+                    serviceAreaRandDto.setValue(serviceAreaEvaluateDto.getSatisfaction() != null ? new BigDecimal(serviceAreaEvaluateDto.getSatisfaction().replace("%", "")) : BigDecimal.ZERO);
+
+                    serviceAreaRandDtoList.add(serviceAreaRandDto);
+                }
+
+                break;
+
+            case "Flow" :
+
+                JSONArray serviceFlowList = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_FLOW_BULLETIN, "serviceFlowList");
+                if (serviceFlowList != null && !serviceFlowList.isEmpty()) {
+
+                    List<FlowListService> flowListServiceList = serviceFlowList.toJavaList(FlowListService.class);
+
+                    for (FlowListService flowListService : flowListServiceList) {
+
+                        ServiceAreaRandDto serviceAreaRandDto = new ServiceAreaRandDto();
+
+                        serviceAreaRandDto.setName(flowListService.getServiceName());
+                        serviceAreaRandDto.setValue(new BigDecimal(flowListService.getFlow()));
+
+                        serviceAreaRandDtoList.add(serviceAreaRandDto);
+                    }
+                }
+
+                break;
+        }
+
+        return serviceAreaRandDtoList.stream().filter(selector -> StringUtils.isNotBlank(selector.getName())).sorted(Comparator.comparing(ServiceAreaRandDto::getValue).reversed()).collect(Collectors.toList());
+    }
+
 
     /**
      * 获取主页面板数据
+     *
      * @return 主页数据集合
      */
-    private List<ServiceAreaMainBoardDto> getServiceAreaMainBoard(Map<String, List<ServiceAreaMainBoardDto>> map,AtomicReference<Integer> warnAtomic, AtomicReference<Integer> vehicleAtomic){
+    private List<ServiceAreaMainBoardDto> getServiceAreaMainBoard(Map<String, List<ServiceAreaMainBoardDto>> map, AtomicReference<Integer> warnAtomic, AtomicReference<Integer> vehicleAtomic) {
         List<ServiceAreaMainBoardDto> serviceAreaMainBoardDtos = new ArrayList<>();
         map.keySet().stream().map(map::get).forEach(serviceAreaMainBoardList -> {
             ServiceAreaMainBoardDto serviceAreaMainBoardDto = new ServiceAreaMainBoardDto();
             serviceAreaMainBoardList.forEach(v -> {
                 if (ServiceAreaConstant.PARAM_1.equals(v.getDirection())) {
-                    if(serviceAreaMainBoardDto.getWarnStatus() != null){
+                    if (serviceAreaMainBoardDto.getWarnStatus() != null) {
                         v.setWarnStatus(serviceAreaMainBoardDto.getWarnStatus());
                     }
-                    if(serviceAreaMainBoardDto.getVehicleStatus() != null){
+                    if (serviceAreaMainBoardDto.getVehicleStatus() != null) {
                         v.setVehicleStatus(serviceAreaMainBoardDto.getVehicleStatus());
                     }
                     BeanCopyUtil.copyProperties(v, serviceAreaMainBoardDto);
                 } else {
-                    if(v.getWarnStatus() > 0){
+                    if (v.getWarnStatus() > 0) {
                         serviceAreaMainBoardDto.setWarnStatus(v.getWarnStatus());
                     }
-                    if(v.getVehicleStatus() > 0){
+                    if (v.getVehicleStatus() > 0) {
                         serviceAreaMainBoardDto.setVehicleStatus(v.getVehicleStatus());
                     }
                 }
             });
 
-            if(!BeanUtil.isEmpty(serviceAreaMainBoardDto) && ServiceAreaConstant.PARAM_1.equals(serviceAreaMainBoardDto.getDirection())){
+            if (!BeanUtil.isEmpty(serviceAreaMainBoardDto) && ServiceAreaConstant.PARAM_1.equals(serviceAreaMainBoardDto.getDirection())) {
                 serviceAreaMainBoardDtos.add(serviceAreaMainBoardDto);
-                if(serviceAreaMainBoardDto.getWarnStatus() > 0){
+                if (serviceAreaMainBoardDto.getWarnStatus() > 0) {
                     warnAtomic.updateAndGet(v -> v + 1);
                 }
-                if(serviceAreaMainBoardDto.getVehicleStatus() != 0){
+                if (serviceAreaMainBoardDto.getVehicleStatus() != 0) {
                     vehicleAtomic.updateAndGet(v -> v + 1);
                 }
             }

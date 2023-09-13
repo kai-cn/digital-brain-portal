@@ -119,6 +119,12 @@ public class ServiceCloudServiceImpl implements ServiceCloudService {
             vehicleInfoDto.setLicencePlate(licencePlate);
             vehicleInfoDto.setIncomeTime(incomeTime);
             vehicleInfoDto.setResidenceTime(betweenDay);
+
+            String  serviceName =  serviceAreaInfoMap.get(serviceAreaVehicle.getCrossCode()) != null ? serviceAreaInfoMap.get(serviceAreaVehicle.getCrossCode()).getServiceName() : "";
+            String  sectionName = serviceAreaInfoMap.get(serviceAreaVehicle.getCrossCode()) != null ? serviceAreaInfoMap.get(serviceAreaVehicle.getCrossCode()).getSectionName() : "";
+
+            vehicleInfoDto.setServiceName(String.format("%s (%s)", serviceName, sectionName));
+
             vehicleInfoList.add(vehicleInfoDto);
         });
 

@@ -17,6 +17,9 @@ public class VehicleInfoDto {
     @ApiModelProperty("车牌")
     private String licencePlate;
 
+    @ApiModelProperty("服务区名称")
+    private String serviceName;
+
     @ApiModelProperty("驶入时间")
     private String incomeTime;
 
