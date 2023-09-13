@@ -39,9 +39,9 @@ public class DiseaseCache {
     private BigDecimal latitude;
 
     @RedisCacheField(value = "startTime",type = RedisCacheFieldTypeEnum.FIELD)
-    private Date startTime;
+    private String startTime;
 
     @RedisCacheField(value = "endTime",type = RedisCacheFieldTypeEnum.FIELD)
-    private Date endTime;
+    private String endTime;
 
 }
