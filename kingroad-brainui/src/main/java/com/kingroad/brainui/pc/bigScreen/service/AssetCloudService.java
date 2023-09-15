@@ -1,8 +1,9 @@
 package com.kingroad.brainui.pc.bigScreen.service;
 
-import com.kingroad.brainui.pc.cacheEntity.basics.AssetOverviewCache;
-import com.kingroad.brainui.pc.cacheEntity.basics.AssetOverviewFKCache;
-import com.kingroad.brainui.pc.cacheEntity.basics.AssetOverviewTypeCache;
+import com.kingroad.brainui.pc.cacheEntity.basics.*;
+import com.kingroad.brainui.pc.cacheEntity.basics.InnerCache;
+
+import java.util.List;
 
 /**
  * @author zzj
@@ -28,4 +29,14 @@ public interface AssetCloudService {
      * @return
      */
     AssetOverviewTypeCache getAssetOverviewType();
+
+    /**
+     * 数字资产概况
+     * @return
+     */
+    DigitalAssetInfoCache getDigitalAssetInfo();
+
+    DigitalAssetCompareCache getDigitalAssetCompare();
+
+    List<InnerCache> getDigitalAssetCloudData();
 }

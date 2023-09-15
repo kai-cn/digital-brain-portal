@@ -1,18 +1,16 @@
 package com.kingroad.brainui.pc.bigScreen.service.impl;
 
-import com.kingroad.brainui.commons.CacheUtil;
-import com.kingroad.brainui.pc.cacheEntity.basics.AssetOverviewCache;
-import com.kingroad.brainui.pc.cacheEntity.basics.AssetOverviewFKCache;
-import com.kingroad.brainui.pc.cacheEntity.basics.AssetOverviewTypeCache;
+import com.kingroad.brainui.pc.cacheEntity.basics.*;
 import com.kingroad.brainui.pc.bigScreen.service.AssetCloudService;
+import com.kingroad.brainui.pc.cacheEntity.basics.InnerCache;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -52,5 +50,23 @@ public class AssetCloudServiceImpl implements AssetCloudService {
         Map<String, AssetOverviewTypeCache> cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() ->
                 RedisCacheConvertUtils.getCacheToMap(AssetOverviewTypeCache.class), "_" + orgCode);
         return cacheWithSuffix.get("data");
+    }
+
+    @Override
+    public DigitalAssetInfoCache getDigitalAssetInfo() {
+        Map<String, DigitalAssetInfoCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(DigitalAssetInfoCache.class);
+        return cacheToMap.get("data");
+    }
+
+    @Override
+    public DigitalAssetCompareCache getDigitalAssetCompare() {
+        DigitalAssetCompareCache cache = RedisCacheConvertUtils.getCache(DigitalAssetCompareCache.class);
+        return cache;
+    }
+
+    @Override
+    public List<InnerCache> getDigitalAssetCloudData() {
+        Map<String, List<InnerCache>> cacheListToMap = RedisCacheConvertUtils.getCacheListToMap(InnerCache.class);
+        return cacheListToMap.get("data");
     }
 }

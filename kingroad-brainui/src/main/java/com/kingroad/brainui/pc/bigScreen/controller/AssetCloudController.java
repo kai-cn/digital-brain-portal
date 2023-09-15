@@ -1,8 +1,6 @@
 package com.kingroad.brainui.pc.bigScreen.controller;
 
-import com.kingroad.brainui.pc.cacheEntity.basics.AssetOverviewCache;
-import com.kingroad.brainui.pc.cacheEntity.basics.AssetOverviewFKCache;
-import com.kingroad.brainui.pc.cacheEntity.basics.AssetOverviewTypeCache;
+import com.kingroad.brainui.pc.cacheEntity.basics.*;
 import com.kingroad.brainui.pc.bigScreen.service.AssetCloudService;
 import com.kingroad.brainui.resultutils.JsonResult;
 import io.swagger.annotations.Api;
@@ -14,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * @author zzj
@@ -47,4 +46,21 @@ public class AssetCloudController {
         return JsonResult.ok(assetCloudService.getAssetOverviewType());
     }
 
+    @ApiOperation("数字资产概况信息")
+    @GetMapping("/getDigitalAssetInfo")
+    public JsonResult<DigitalAssetInfoCache> getDigitalAssetInfo(){
+        return JsonResult.ok(assetCloudService.getDigitalAssetInfo());
+    }
+
+    @ApiOperation("数字资产本年/去年对比情况")
+    @GetMapping("/getDigitalAssetCompare")
+    public JsonResult<DigitalAssetCompareCache> getDigitalAssetCompare(){
+        return JsonResult.ok(assetCloudService.getDigitalAssetCompare());
+    }
+
+    @ApiOperation("数字资产本年/去年对比情况")
+    @GetMapping("/getDigitalAssetCloudData")
+    public JsonResult<List<InnerCache>> getDigitalAssetCloudData(){
+        return JsonResult.ok(assetCloudService.getDigitalAssetCloudData());
+    }
 }
