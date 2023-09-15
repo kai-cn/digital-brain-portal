@@ -250,7 +250,7 @@ public class MaintainCloudController {
                     json.get().put("id", faultDto.getId());
                     json.get().put("longitude", faultDto.getLongitude());
                     json.get().put("latitude", faultDto.getLatitude());
-                    json.get().put("name", faultDto.getLocation());
+                    json.get().put("name", faultDto.getDeviceName());
                     json.get().put("type", "2");
                     json.get().put("level", faultDto.getLevel());
                     result.add(json.get());
