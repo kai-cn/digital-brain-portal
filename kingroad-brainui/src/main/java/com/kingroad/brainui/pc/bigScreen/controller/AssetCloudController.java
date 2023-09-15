@@ -58,7 +58,7 @@ public class AssetCloudController {
         return JsonResult.ok(assetCloudService.getDigitalAssetCompare());
     }
 
-    @ApiOperation("数字资产本年/去年对比情况")
+    @ApiOperation("内部数据")
     @GetMapping("/getDigitalAssetCloudData")
     public JsonResult<List<InnerCache>> getDigitalAssetCloudData(){
         return JsonResult.ok(assetCloudService.getDigitalAssetCloudData());

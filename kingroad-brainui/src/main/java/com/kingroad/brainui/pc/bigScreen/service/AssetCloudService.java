@@ -36,7 +36,15 @@ public interface AssetCloudService {
      */
     DigitalAssetInfoCache getDigitalAssetInfo();
 
+    /**
+     * 数字资产本年/去年对比情况
+     * @return
+     */
     DigitalAssetCompareCache getDigitalAssetCompare();
 
+    /**
+     * 内部数据
+     * @return
+     */
     List<InnerCache> getDigitalAssetCloudData();
 }

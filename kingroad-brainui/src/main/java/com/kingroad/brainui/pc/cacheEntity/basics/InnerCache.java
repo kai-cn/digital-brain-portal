@@ -25,4 +25,8 @@ public class InnerCache {
     @RedisCacheField(value = "dataTatol")
     private Long dataTatol;
 
+    @ApiModelProperty("入库系统个数")
+    @RedisCacheField(value = "num")
+    private Integer num = 0;
+
 }
