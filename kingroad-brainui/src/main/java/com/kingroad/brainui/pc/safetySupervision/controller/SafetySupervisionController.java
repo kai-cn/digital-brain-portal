@@ -87,7 +87,7 @@ public class SafetySupervisionController {
 			log.error("getSafetySupervisionDto():", e.getMessage());
 		}
 		if(BeanUtil.isEmpty(cache)){
-			result = new SafetySupervisionDto("","","","");
+			result = new SafetySupervisionDto("","","","","");
 			return result;
 		}
 		ReflectBeanUtil.copy(cache, result);

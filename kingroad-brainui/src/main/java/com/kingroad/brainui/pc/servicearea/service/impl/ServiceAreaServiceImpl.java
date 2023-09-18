@@ -54,6 +54,9 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
     @Autowired
     private PermissionService permissionService;
 
+    @Autowired
+    private CacheUtil cache;
+
 
     @Override
     public ServiceAreaTotalWarnDto getServiceAreaWarnList() {
@@ -221,9 +224,6 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         }
         return serviceAreaStatisticsDto;
     }
-
-    @Autowired
-    private CacheUtil cache;
 
     @Override
     public List<ServiceAreaRandDto> getServiceAreaRandList(String type) {

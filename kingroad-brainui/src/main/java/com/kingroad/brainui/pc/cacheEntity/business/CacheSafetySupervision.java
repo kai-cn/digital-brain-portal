@@ -27,4 +27,8 @@ public class CacheSafetySupervision {
     @ApiModelProperty("1小时畅通率")
     @RedisCacheField(value = "unobstructedProbability", type = RedisCacheFieldTypeEnum.FIELD)
     private String unobstructedProbability;
+
+    @ApiModelProperty("当日救援满意率")
+    @RedisCacheField(value = "goodRate", type = RedisCacheFieldTypeEnum.FIELD)
+    private String goodRate;
 }

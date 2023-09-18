@@ -1,5 +1,7 @@
 package com.kingroad.brainui.pc.safetySupervision.dto;
 
+import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
+import com.kingroad.brainui.tool.cache.enums.RedisCacheFieldTypeEnum;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -23,5 +25,8 @@ public class SafetySupervisionDto {
 
     @ApiModelProperty("1小时畅通率")
     private String unobstructedProbability;
+
+    @ApiModelProperty("当日救援满意率")
+    private String goodRate;
 
 }
