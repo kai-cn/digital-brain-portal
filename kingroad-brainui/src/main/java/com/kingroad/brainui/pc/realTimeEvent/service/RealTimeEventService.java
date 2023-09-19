@@ -11,4 +11,6 @@ import com.alibaba.fastjson.JSONObject;
 public interface RealTimeEventService {
 
     public JSONObject getRealTimeEvent();
+
+    public JSONObject getRealTimeEventDetail();
 }

@@ -17,7 +17,11 @@ import java.util.Map;
 public class RealTimeEventServiceImpl implements RealTimeEventService {
     @Override
     public JSONObject getRealTimeEvent() {
-        JSONObject json = RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT");
-        return json;
+        return RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT");
+    }
+
+    @Override
+    public JSONObject getRealTimeEventDetail() {
+        return RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT_DETAIL");
     }
 }
