@@ -1,0 +1,126 @@
+package com.kingroad.brainui.pc.bigScreen.service.impl;
+
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.pc.bigScreen.domain.HikResource;
+import com.kingroad.brainui.pc.bigScreen.domain.HikUnit;
+import com.kingroad.brainui.pc.bigScreen.domain.VBasicData;
+import com.kingroad.brainui.pc.bigScreen.mapper.HikResourceMapper;
+import com.kingroad.brainui.pc.bigScreen.mapper.HikUnitMapper;
+import com.kingroad.brainui.pc.bigScreen.mapper.VBasicDataMapper;
+import com.kingroad.brainui.pc.bigScreen.service.IDisPatchNewService;
+import com.kingroad.brainui.tool.cache.util.RedisUtil;
+import com.kuiren.common.ChildrenBuilder;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/**
+ * DisPatchNewServiceImpl Description
+ *
+ * @author Alec
+ * @date 2023-09-19 11:20
+ */
+@Service
+public class DisPatchNewServiceImpl implements IDisPatchNewService {
+
+    @Resource
+    private HikUnitMapper hikUnitMapper;
+
+    @Resource
+    private HikResourceMapper hikResourceMapper;
+
+    @Resource
+    private VBasicDataMapper mapper;
+
+    @Resource
+    private RedisUtil redisUtil;
+
+    @Override
+    public List<HikUnit> getHikUnitTree() {
+        List<HikUnit> allHikUnit = hikUnitMapper.getAllHikUnit();
+        List<HikResource> allHikResources = hikResourceMapper.getAllHikResources();
+        Map<String, Object> monitorResources = redisUtil.hmget("MONITOR_RESOURCE");
+
+        List<HikUnit> build = new ArrayList<>();
+        if(CollectionUtil.isNotEmpty(allHikUnit) && CollectionUtil.isNotEmpty(allHikResources))
+        {
+
+            Map<String, List<HikResource>> collect =
+                    allHikResources.stream().map(e -> {
+                        String cameraIndexCode = e.getCameraIndexCode();
+                        Object o = monitorResources.get(cameraIndexCode);
+                        if(null != o)
+                        {
+                            JSONObject mr = JSONUtil.parseObj(o);
+                            if(StrUtil.isNotEmpty(mr.getStr("status")))
+                            {
+                                e.setStatus(mr.getStr("status"));
+                            }
+                        }
+                        return e;
+                    }).collect(Collectors.groupingBy(HikResource::getIndexCode));
+            build = new ChildrenBuilder().build(allHikUnit, "indexCode",
+                    "parentIndexCode", "children", "-1");
+
+            handleChild(build, collect);
+        }
+        return build;
+    }
+
+    @Override
+    public List<VBasicData> getNearByLocation(Double longitude, Double latitude, Double distance, String type) {
+        return mapper.getNearByLocation(longitude, latitude, distance, type);
+    }
+
+    @Override
+    public List<com.alibaba.fastjson.JSONObject> getRedisList(String redisKey) {
+        Map<String, Object> map = redisUtil.hmget(redisKey);
+        List<com.alibaba.fastjson.JSONObject> list = new ArrayList<>();
+        if(CollectionUtil.isNotEmpty(map))
+        {
+            list = map.values().stream().map(t -> (com.alibaba.fastjson.JSONObject) t).collect(Collectors.toList());
+        }
+        return list;
+    }
+
+    @Override
+    public com.alibaba.fastjson.JSONObject getRedisDetail(String redisKey, String id) {
+        com.alibaba.fastjson.JSONObject rtn = (com.alibaba.fastjson.JSONObject) redisUtil.hget(redisKey, id);
+        return rtn;
+    }
+
+    /**
+     * 融合海康视频及视频目录
+     * @param children resourceList
+     * @param collect videoList
+     */
+    private void handleChild(List<HikUnit> children, Map<String, List<HikResource>> collect)
+    {
+        for (HikUnit hikUnit : children) {
+            String indexCode = hikUnit.getIndexCode();
+            List<HikUnit> subs = hikUnit.getChildren();
+
+            if(CollectionUtil.isNotEmpty(subs))
+            {
+                handleChild(subs, collect);
+            }else {
+                subs = new ArrayList<>();
+            }
+
+            List<HikResource> hikResources = collect.get(indexCode);
+            if(CollectionUtil.isNotEmpty(hikResources))
+            {
+                subs.addAll(hikResources);
+            }
+            hikUnit.setChildren(subs);
+        }
+    }
+}

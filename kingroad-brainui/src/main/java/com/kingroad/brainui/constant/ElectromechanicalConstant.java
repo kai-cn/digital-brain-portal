@@ -462,4 +462,27 @@ public interface ElectromechanicalConstant {
 	 */
 	String POSITIVE_SEQUENCE = "desc";
 	String NEGATIVE_SEQUENCE = "asc";
+
+	/*
+	 * 应急缓存
+	 */
+	/**
+	 * 视频终端
+ 	 */
+	String CACHE_SPDH = "CACHE_SPDH";
+
+	/**
+	 * 救援车辆
+	 */
+	String CACHE_CP = "CACHE_CP";
+
+	/**
+	 * 养护站
+	 */
+	String CACHE_YHZ = "CACHE_YHZ";
+
+	/**
+	 * 维护组
+	 */
+	String CACHE_WHZ = "CACHE_WHZ";
 }
