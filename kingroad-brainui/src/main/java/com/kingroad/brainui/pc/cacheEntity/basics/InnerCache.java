@@ -27,6 +27,6 @@ public class InnerCache {
 
     @ApiModelProperty("入库系统个数")
     @RedisCacheField(value = "num")
-    private Integer num = 0;
+    private Integer num;
 
 }
