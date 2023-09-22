@@ -3,8 +3,10 @@ package com.kingroad.brainui.pc.bigScreen.service;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.bigScreen.domain.HikUnit;
 import com.kingroad.brainui.pc.bigScreen.domain.VBasicData;
+import com.kingroad.brainui.pc.bigScreen.dto.CountDto;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * IDisPatchNewService Description
@@ -40,4 +42,22 @@ public interface IDisPatchNewService {
      * @return json
      */
     JSONObject getRedisDetail(String redisKey, String id);
+
+    /**
+     * 统计应急资源数量
+     * @return dto
+     */
+    List<CountDto> getCountNums();
+
+    /**
+     * 返回绿能地图
+     * @return list
+     */
+    List<Map<String, Object>> getGreenEneMap();
+
+    /**
+     * 获取本月及上月应急事件
+     * @return map
+     */
+    Map<String, Object> getRescues();
 }

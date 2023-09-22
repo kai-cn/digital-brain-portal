@@ -1,6 +1,7 @@
 package com.kingroad.brainui.pc.bigScreen.mapper;
 
 import com.kingroad.brainui.pc.bigScreen.domain.VBasicData;
+import com.kingroad.brainui.pc.bigScreen.dto.CountDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -30,4 +31,10 @@ public interface VBasicDataMapper {
     List<VBasicData> getNearByLocation(@Param("lon") Double longitude, @Param("lat") Double latitude,
                                        @Param("distance") Double distance, @Param("type") String type);
 
+    /**
+     * 统计应急资源数量
+     * @return dto
+     */
+    @Select({"<script>", "select count(t.id) nums, t.TYPE from emergency.v_basic_data t GROUP BY t.type", "</script>"})
+    List<CountDto> getCountNums();
 }

@@ -13,6 +13,7 @@ import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.enums.HolidayEnum;
 import com.kingroad.brainui.pc.bigScreen.dto.*;
+import com.kingroad.brainui.pc.bigScreen.service.IDisPatchNewService;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.inside.DayFlowsDto;
@@ -97,6 +98,9 @@ public class BigScreenController {
 
     @Resource
     private TrafficFlowService trafficFlowService;
+
+    @Resource
+    private IDisPatchNewService disPatchNewService;
 
     @GetMapping("/getHighwayAssets")
     @ApiOperation("公路资产-数据统计")
@@ -357,7 +361,9 @@ public class BigScreenController {
         return resultList;
     }
 
-    //查询2022、2023春运期间数据
+    /**
+     * 查询2022、2023春运期间数据
+     */
     private TrafficFlowDto querySpringFestivalTravelData(PermissionDto permissionInfo, String startTime, String endTime){
         TreeMap<String, String> header = getSignHeader();
         TreeMap<String, Object> param = new TreeMap<>();
@@ -718,7 +724,6 @@ public class BigScreenController {
         return JsonResult.ok(result);
     }
 
-
     @GetMapping("/investment")
     @ApiOperation("大屏投资进度")
     public JsonResult<BigScreenInvestmentDto> getInvestment() {
@@ -832,13 +837,11 @@ public class BigScreenController {
         return "0".equals(hour)?minute+"分钟":hour+"小时"+minute+"分钟";
     }
 
-
     @GetMapping("/getMaintainStatistics")
     @ApiOperation("获取土建养护统计")
     public JsonResult<MaintainDto> getMaintainStatistics(){
         return JsonResult.ok(this.maintainService.getBigScreenMaintainStatistics());
     }
-
 
     @GetMapping("/getMaintainInfoList")
     @ApiOperation("获取养护信息")
@@ -871,7 +874,6 @@ public class BigScreenController {
         return JsonResult.ok(this.maintainService.getMaintainCarDetail(patrolCar));
     }
 
-
     @GetMapping("/getMaintainRepairDetails")
     @ApiOperation("获取维修作业点详情")
     public JsonResult<MaintainRepairDetailDto> getMaintainRepairDetails(String maintainId){
@@ -888,13 +890,11 @@ public class BigScreenController {
         return JsonResult.ok(this.maintainService.getEquipmentOnline());
     }
 
-
     @GetMapping("/getMonitorOnlineStatistic")
     @ApiOperation("获取监控在线率")
     public JsonResult<MonitorOnlineDto> getMonitorOnlineStatistic(){
         return JsonResult.ok(this.monitorService.getMonitorOnlineStatistic());
     }
-
 
     @GetMapping("/getPartyConstruct")
     @ApiOperation("获取党建信息")
@@ -908,6 +908,16 @@ public class BigScreenController {
     public JsonResult<NewConstructManageDto> getNewConstruct() {
         CacheNewConstructManage cache = RedisCacheConvertUtils.getCache(CacheNewConstructManage.class);
         return JsonResult.ok(ReflectBeanUtil.copy(cache, NewConstructManageDto.class));
+    }
+
+    /**
+     * 首页——绿能地图
+     * @return json
+     */
+    @GetMapping("/getGreenEneMap")
+    @ApiOperation("首页——绿能地图")
+    public JsonResult<?> getGreenEneMap() {
+        return JsonResult.ok(disPatchNewService.getGreenEneMap());
     }
 
     // 获取签名用头部

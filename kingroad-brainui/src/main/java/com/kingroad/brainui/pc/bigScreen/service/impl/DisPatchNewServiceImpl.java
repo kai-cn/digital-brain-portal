@@ -8,10 +8,13 @@ import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.pc.bigScreen.domain.HikResource;
 import com.kingroad.brainui.pc.bigScreen.domain.HikUnit;
 import com.kingroad.brainui.pc.bigScreen.domain.VBasicData;
+import com.kingroad.brainui.pc.bigScreen.dto.CountDto;
 import com.kingroad.brainui.pc.bigScreen.mapper.HikResourceMapper;
 import com.kingroad.brainui.pc.bigScreen.mapper.HikUnitMapper;
 import com.kingroad.brainui.pc.bigScreen.mapper.VBasicDataMapper;
 import com.kingroad.brainui.pc.bigScreen.service.IDisPatchNewService;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.tool.cache.util.RedisUtil;
 import com.kuiren.common.ChildrenBuilder;
 import org.springframework.stereotype.Service;
@@ -43,6 +46,9 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
     @Resource
     private RedisUtil redisUtil;
 
+    @Resource
+    private PermissionService permissionService;
+
     @Override
     public List<HikUnit> getHikUnitTree() {
         List<HikUnit> allHikUnit = hikUnitMapper.getAllHikUnit();
@@ -54,7 +60,7 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
         {
 
             Map<String, List<HikResource>> collect =
-                    allHikResources.stream().map(e -> {
+                    allHikResources.stream().peek(e -> {
                         String cameraIndexCode = e.getCameraIndexCode();
                         Object o = monitorResources.get(cameraIndexCode);
                         if(null != o)
@@ -65,7 +71,6 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
                                 e.setStatus(mr.getStr("status"));
                             }
                         }
-                        return e;
                     }).collect(Collectors.groupingBy(HikResource::getIndexCode));
             build = new ChildrenBuilder().build(allHikUnit, "indexCode",
                     "parentIndexCode", "children", "-1");
@@ -95,6 +100,26 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
     public com.alibaba.fastjson.JSONObject getRedisDetail(String redisKey, String id) {
         com.alibaba.fastjson.JSONObject rtn = (com.alibaba.fastjson.JSONObject) redisUtil.hget(redisKey, id);
         return rtn;
+    }
+
+    @Override
+    public List<CountDto> getCountNums() {
+        return mapper.getCountNums();
+    }
+
+    @Override
+    public List<Map<String, Object>> getGreenEneMap() {
+        Map<String, Object> map = redisUtil.hmget("CACHE_SERVICE_CHARGING_PILE");
+        List<Map<String, Object>> rtn = map.values().stream().map(t -> (Map<String, Object>) t).collect(Collectors.toList());
+        return rtn;
+    }
+
+    @Override
+    public Map<String, Object> getRescues() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+        Map<String, Object> hmget = redisUtil.hmget("CACHE_RESCUE_WORK_ORDER_STATISTICS_" + orgCode);
+        return hmget;
     }
 
     /**

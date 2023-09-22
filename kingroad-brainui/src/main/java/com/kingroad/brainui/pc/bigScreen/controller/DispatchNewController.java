@@ -29,19 +29,26 @@ public class DispatchNewController {
     @Resource
     private IDisPatchNewService disPatchNewService;
 
-    @GetMapping("/test")
-    @ApiOperation("cse")
-    public JsonResult<?> test() {
-        List<HikUnit> hikUnitTree = disPatchNewService.getHikUnitTree();
-        return JsonResult.ok(hikUnitTree);
-    }
-
     @GetMapping("/getNearBy")
     @ApiOperation(value = "查询附近应急资源",notes = "查询附近应急资源")
     public RetData<?> getNearByLocation(Double longitude, Double latitude, @RequestParam(required = false) Double distance,
                                         @RequestParam(required = false) String type)
     {
         return RetData.succuess(disPatchNewService.getNearByLocation(longitude, latitude, distance, type));
+    }
+
+    @ApiOperation(value = "应急资源数量统计",notes = "应急资源数量统计")
+    @GetMapping("/getCountNums")
+    public RetData<?> getCountNums()
+    {
+        return RetData.succuess(disPatchNewService.getCountNums());
+    }
+
+    @ApiOperation(value = "本月应急事件",notes = "本月应急事件")
+    @GetMapping("/getCountRescues")
+    public RetData<?> getCountRescues()
+    {
+        return RetData.succuess(disPatchNewService.getRescues());
     }
 
     @ApiOperation("查询监控目录")
