@@ -1,6 +1,7 @@
 package com.kingroad.brainui.pc.bigScreen.service.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
@@ -20,9 +21,7 @@ import com.kuiren.common.ChildrenBuilder;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -119,6 +118,12 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
         Map<String, Object> hmget = redisUtil.hmget("CACHE_RESCUE_WORK_ORDER_STATISTICS_" + orgCode);
+        if(CollectionUtil.isNotEmpty(hmget))
+        {
+            LinkedHashMap<String, Object> thisMonth = (LinkedHashMap<String, Object>) hmget.get("thisMonth");
+            String nowStr = DateUtil.formatDate(DateUtil.date());
+            thisMonth.remove(nowStr);
+        }
         return hmget;
     }
 
