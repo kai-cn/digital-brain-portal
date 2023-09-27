@@ -63,4 +63,10 @@ public class AssetCloudController {
     public JsonResult<List<InnerCache>> getDigitalAssetCloudData(){
         return JsonResult.ok(assetCloudService.getDigitalAssetCloudData());
     }
+
+    @ApiOperation("内部数据")
+    @GetMapping("/getDigitalAssetDf")
+    public JsonResult<?> getDigitalAssetDf(){
+        return JsonResult.ok(assetCloudService.getDigitalAssetDf());
+    }
 }

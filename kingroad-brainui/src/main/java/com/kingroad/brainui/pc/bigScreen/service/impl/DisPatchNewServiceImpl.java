@@ -5,7 +5,6 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
-import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.pc.bigScreen.domain.HikResource;
 import com.kingroad.brainui.pc.bigScreen.domain.HikUnit;
 import com.kingroad.brainui.pc.bigScreen.domain.VBasicData;
@@ -21,7 +20,10 @@ import com.kuiren.common.ChildrenBuilder;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -132,15 +134,23 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
      * @param children resourceList
      * @param collect videoList
      */
-    private void handleChild(List<HikUnit> children, Map<String, List<HikResource>> collect)
+    private Boolean handleChild(List<HikUnit> children, Map<String, List<HikResource>> collect)
     {
+        boolean hasMonitor = false;
+        List<HikUnit> needRemove = new ArrayList<>();
         for (HikUnit hikUnit : children) {
+            boolean thisHasMonitor = false;
             String indexCode = hikUnit.getIndexCode();
             List<HikUnit> subs = hikUnit.getChildren();
 
             if(CollectionUtil.isNotEmpty(subs))
             {
-                handleChild(subs, collect);
+                Boolean b = handleChild(subs, collect);
+                if(b)
+                {
+                    thisHasMonitor = true;
+                    hasMonitor = true;
+                }
             }else {
                 subs = new ArrayList<>();
             }
@@ -149,8 +159,21 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
             if(CollectionUtil.isNotEmpty(hikResources))
             {
                 subs.addAll(hikResources);
+                thisHasMonitor = true;
             }
+            hikUnit.setHasMonitor(thisHasMonitor);
             hikUnit.setChildren(subs);
+            if(thisHasMonitor)
+            {
+                hasMonitor = true;
+            }else {
+                needRemove.add(hikUnit);
+            }
         }
+        if(CollectionUtil.isNotEmpty(needRemove))
+        {
+            children.removeAll(needRemove);
+        }
+        return hasMonitor;
     }
 }

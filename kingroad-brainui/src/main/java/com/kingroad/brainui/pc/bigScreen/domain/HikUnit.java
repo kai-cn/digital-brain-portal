@@ -35,6 +35,9 @@ public class HikUnit {
     @ApiModelProperty("type: 0-目录，1-监控")
     private String type;
 
+    @ApiModelProperty("是否有监控子集")
+    private boolean hasMonitor = false;
+
     @Transient
     private List<HikUnit> children = new ArrayList<>();
 }

@@ -26,6 +26,8 @@ public class HikResource extends HikUnit {
     @ApiModelProperty("监控id")
     private String cameraIndexCode;
 
+    private boolean hasMonitor = true;
+
     @Transient
     @ApiModelProperty("监控资源状态[0:离线,1:在线]")
     private String status;

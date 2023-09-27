@@ -1,5 +1,6 @@
 package com.kingroad.brainui.pc.bigScreen.service.impl;
 
+import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
 import com.kingroad.brainui.pc.bigScreen.service.AssetCloudService;
 import com.kingroad.brainui.pc.cacheEntity.basics.InnerCache;
@@ -68,5 +69,12 @@ public class AssetCloudServiceImpl implements AssetCloudService {
     public List<InnerCache> getDigitalAssetCloudData() {
         Map<String, List<InnerCache>> cacheListToMap = RedisCacheConvertUtils.getCacheListToMap(InnerCache.class);
         return cacheListToMap.get("data");
+    }
+
+    @Override
+    public JSONObject getDigitalAssetDf() {
+        JSONObject cacheDigitalAssetDataflow = RedisCacheConvertUtils.getCacheJsonObject("CACHE_DIGITAL_ASSET_DATAFLOW");
+        JSONObject json = cacheDigitalAssetDataflow.getJSONObject("data");
+        return json;
     }
 }

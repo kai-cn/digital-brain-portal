@@ -1,7 +1,7 @@
 package com.kingroad.brainui.pc.bigScreen.service;
 
+import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
-import com.kingroad.brainui.pc.cacheEntity.basics.InnerCache;
 
 import java.util.List;
 
@@ -47,4 +47,10 @@ public interface AssetCloudService {
      * @return
      */
     List<InnerCache> getDigitalAssetCloudData();
+
+    /**
+     * 数据治理流程
+     * @return map
+     */
+    JSONObject getDigitalAssetDf();
 }
