@@ -50,4 +50,10 @@ public class ServiceCloudController {
                                                   @ApiParam(name = "positionLocation", value = "位置场景信息", required = false)@RequestBody(required = false) PositionLocationDto positionLocation) {
         return JsonResult.ok(positionLocationDeviceService.getDeviceDetail(pageSize, pageNum, positionLocation));
     }
+
+    @ApiOperation("设备详情统计图数据")
+    @PostMapping("/getPieDiagramData")
+    public JsonResult<JSONArray> getPieDiagramData(@ApiParam(name = "positionLocation", value = "位置场景信息", required = false)@RequestBody(required = false) PositionLocationDto positionLocation) {
+        return JsonResult.ok(positionLocationDeviceService.getPieDiagramData(positionLocation));
+    }
 }

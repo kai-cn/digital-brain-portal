@@ -35,4 +35,16 @@ public class PositionLocationDto {
     @ApiModelProperty("场景细分id(多选)")
     private List<String> positionLocationIdList;
 
+    @ApiModelProperty("设备类型（模糊搜索）")
+    private String category;
+
+    @ApiModelProperty("设备品牌（模糊搜索）")
+    private String vendorName;
+
+    @ApiModelProperty("设备状态（模糊搜索）")
+    private String deviceState;
+
+    @ApiModelProperty("系统类型（模糊搜索）")
+    private String sysCategory;
+
 }

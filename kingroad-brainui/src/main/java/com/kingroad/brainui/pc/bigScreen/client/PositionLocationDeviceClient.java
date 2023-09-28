@@ -43,4 +43,13 @@ public interface PositionLocationDeviceClient {
         @Post("/getDeviceDetail")
         JSONObject getDeviceDetail(@Query("pageSize") int pageSize, @Query("pageNum") int pageNum, @JSONBody JSONObject json);
 
+        /**
+         * 设备详情统计图数据接口调用
+         *
+         * @param json
+         * @return
+         */
+        @Post("/getPieDiagramData")
+        JSONObject getPieDiagramData(@JSONBody JSONObject json);
+
 }

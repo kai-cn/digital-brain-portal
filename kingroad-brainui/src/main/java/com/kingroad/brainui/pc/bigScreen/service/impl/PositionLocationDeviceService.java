@@ -85,17 +85,21 @@ public class PositionLocationDeviceService {
      * 分页获取所有设备详情数据
      */
     public JSONObject getDeviceDetail(int pageSize, int pageNum, PositionLocationDto positionLocation) {
-        JSONObject json = new JSONObject();
-        json.put("orgId", positionLocation.getOrgId());
-        json.put("sectionIdList", positionLocation.getSectionIdList());
-        json.put("typeList", positionLocation.getTypeList());
-        json.put("locationIdList", positionLocation.getLocationIdList());
-        json.put("positionIdList", positionLocation.getPositionIdList());
-        json.put("positionLocationIdList", positionLocation.getPositionLocationIdList());
+        JSONObject json = JSONObject.parseObject(JSONObject.toJSONString(positionLocation));
         JSONObject detail = positionLocationDeviceClient.getDeviceDetail(pageSize, pageNum, json);
         JSONObject data = new JSONObject();
         if ("200".equals(detail.getString("status"))) {
             data = detail.getJSONObject("data");
+        }
+        return data;
+    }
+
+    public JSONArray getPieDiagramData(PositionLocationDto positionLocation) {
+        JSONObject json = JSONObject.parseObject(JSONObject.toJSONString(positionLocation));
+        JSONObject detail = positionLocationDeviceClient.getPieDiagramData(json);
+        JSONArray data = new JSONArray();
+        if ("200".equals(detail.getString("status"))) {
+            data = detail.getJSONArray("data");
         }
         return data;
     }
