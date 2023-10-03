@@ -502,6 +502,7 @@ public class TollageServiceImpl implements TollageService {
 
             if(CollectionUtil.isNotEmpty(list)){
                 Map<String, OrgTollGantryCountCache> countCacheMap = RedisCacheConvertUtils.getCacheToMap(OrgTollGantryCountCache.class);
+                countCacheMap.remove("null");
 
                 if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(permissionInfo.getOrgLevel())){
                     //管理中心车道/门架数
