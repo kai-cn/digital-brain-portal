@@ -920,6 +920,16 @@ public class BigScreenController {
         return JsonResult.ok(disPatchNewService.getGreenEneMap());
     }
 
+    /**
+     * 新大屏首页左侧
+     * @return json
+     */
+    @GetMapping("/getNewScreenLeft")
+    @ApiOperation("新大屏首页左侧")
+    public JsonResult<?> getNewScreenLeft() {
+        return JsonResult.ok(disPatchNewService.getNewScreenLeft());
+    }
+
     // 获取签名用头部
     private TreeMap<String, String> getSignHeader() {
         TreeMap<String, String> header = new TreeMap<>();

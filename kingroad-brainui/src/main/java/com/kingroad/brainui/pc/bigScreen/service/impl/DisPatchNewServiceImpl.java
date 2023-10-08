@@ -129,6 +129,13 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
         return hmget;
     }
 
+    @Override
+    public Map<String, Object> getNewScreenLeft() {
+        String redisName = "CACHE_BRIEF_INTRODUCTION_JT";
+        Map<String, Object> rtn = redisUtil.hmget(redisName);
+        return rtn;
+    }
+
     /**
      * 融合海康视频及视频目录
      * @param children resourceList

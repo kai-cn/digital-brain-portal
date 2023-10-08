@@ -60,4 +60,10 @@ public interface IDisPatchNewService {
      * @return map
      */
     Map<String, Object> getRescues();
+
+    /**
+     * 新大屏左侧数据
+     * @return map
+     */
+    Map<String, Object> getNewScreenLeft();
 }
