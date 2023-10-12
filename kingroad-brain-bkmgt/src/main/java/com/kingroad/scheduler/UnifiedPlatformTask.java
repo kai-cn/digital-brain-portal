@@ -101,7 +101,7 @@ public class UnifiedPlatformTask {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    void handleIncrementalOrgData(String syncTable, String syncNum){
+    public void handleIncrementalOrgData(String syncTable, String syncNum){
         boolean isInnerOrg;
         isInnerOrg = SyncConstants.INTER_ORG.equals(syncTable);
 
@@ -145,7 +145,7 @@ public class UnifiedPlatformTask {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    void handleIncrementalUserData(String syncTable, String syncNum){
+    public void handleIncrementalUserData(String syncTable, String syncNum){
         boolean isInnerUser;
         isInnerUser = SyncConstants.INTER_USER.equals(syncTable);
 

@@ -805,12 +805,33 @@ public class BigScreenController {
             if(tempMap.containsKey(sectionCode))
             {
                 SectionCongestionCache tempCo = tempMap.get(sectionCode);
+
+                /*
+                 * 合并同路线拥堵长度
+                 */
+                String congestLength = tempCo.getCongestLength();
+                int newLength = 0;
+                if(StrUtil.isNotBlank(congestLength))
+                {
+                    newLength = Integer.parseInt(congestLength);
+                }
+                String oriCongestLength = co.getCongestLength();
+                int oriLength = 0;
+                if(StrUtil.isNotBlank(oriCongestLength))
+                {
+                    oriLength = Integer.parseInt(oriCongestLength);
+                }
+                co.setCongestLength(String.valueOf(newLength + oriLength));
+                /*
+                 * 取最大的拥堵时间
+                 */
                 BigDecimal tempDura = tempCo.getDuration();
                 if(tempDura.compareTo(duration) > 0)
                 {
                     duration = tempDura;
                 }
                 co.setDuration(duration);
+
             }
             co.setDurationString(getHM(duration));
             tempMap.put(sectionCode, co);

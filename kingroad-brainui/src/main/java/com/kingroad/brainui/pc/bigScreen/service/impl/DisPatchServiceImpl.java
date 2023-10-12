@@ -254,7 +254,7 @@ public class DisPatchServiceImpl implements IDisPatchService {
                     JSONObject dev = infos.getJSONObject(0);
                     String did = dev.getString("did");
                     if (StrUtil.isNotEmpty(did)) {
-                        String hisLocation = cmsApi.getHisLocation(jsession, did, beginTime, endTime);
+                        String hisLocation = cmsApi.getHisLocation(jsession, did, beginTime, endTime, 2);
                         rtnJson = handlerCmsResult(hisLocation);
                         if (null != rtnJson) {
                             JSONArray tracks = rtnJson.getJSONArray("tracks");
@@ -266,8 +266,9 @@ public class DisPatchServiceImpl implements IDisPatchService {
                                     if ((StrUtil.isNotEmpty(mlat) && StrUtil.isNotEmpty(mlng)) &&
                                             (!("0").equals(mlat) || !("0").equals(mlng))) {
                                         Map<String, String> posMap = new HashMap<>();
-                                        posMap.put("latitude", mlat);
-                                        posMap.put("longitude", mlng);
+                                        double[] doubles = GPSUtil.bd09_To_gps84(Double.parseDouble(mlat), Double.parseDouble(mlng));
+                                        posMap.put("latitude", String.valueOf(doubles[0]));
+                                        posMap.put("longitude", String.valueOf(doubles[1]));
 
                                         rtn.add(posMap);
                                     }
