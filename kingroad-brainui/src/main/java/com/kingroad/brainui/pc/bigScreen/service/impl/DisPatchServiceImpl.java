@@ -138,18 +138,22 @@ public class DisPatchServiceImpl implements IDisPatchService {
                 }
 
                 try {
-                    /*
-                     * 获取车载监控的地址
-                     */
-                    String jsession = getSession();
-                    String deviceId = deviceId(cp);
-                    if (StrUtil.isNotEmpty(deviceId) && StrUtil.isNotEmpty(jsession)) {
-                        String videoMu = cmsVideoUrl + "/hls/1_" + deviceId + "_#ch_1.m3u8?JSESSIONID=" + jsession;
-                        ArrayList<String> list1 = new ArrayList<>();
-                        for (int i = 0; i < 4; i++) {
-                            list1.add(videoMu.replace("#ch", String.valueOf(i)));
+                    if(null != startTime)
+                    {
+                        /*
+                         * 获取车载监控的地址
+                         */
+                        String jsession = getSession();
+                        String deviceId = deviceId(cp);
+                        if (StrUtil.isNotEmpty(deviceId) && StrUtil.isNotEmpty(jsession)) {
+//                        String videoMu = cmsVideoUrl + "/hls/1_" + deviceId + "_#ch_1.m3u8?JSESSIONID=" + jsession;
+                            String videoMu = cmsVideoUrl + "/3/3?AVType=1&DevIDNO=" + deviceId + "&jsession=" + jsession + "&Channel=#ch&Stream=1";
+                            ArrayList<String> list1 = new ArrayList<>();
+                            for (int i = 0; i < 4; i++) {
+                                list1.add(videoMu.replace("#ch", String.valueOf(i)));
+                            }
+                            rtn.setVideoUrl(list1);
                         }
-                        rtn.setVideoUrl(list1);
                     }
                 } catch (Exception e)
                 {
