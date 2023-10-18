@@ -1320,19 +1320,23 @@ public class CrossCacheController {
 		for (int i = 0; i < length; i++) {
 			CameraResultDto dto = new CameraResultDto();
 			dto.setDeviceId(split[i]);
+			JSONObject jsonObject = monitorJson.getJSONObject(split[i]);
+			// 内场摄像头有名字给名字
 			if (sort == ServerMonitorSourceEnum.inFieldResource.getSort()){
-				// 内场摄像头有名字给名字
-				JSONObject jsonObject = monitorJson.getJSONObject(split[i]);
 				if (jsonObject == null){
 					dto.setName("监控" + ((i + 1)<10?"0"+(i + 1):(i + 1)));
 				}else {
 					String name = jsonObject.getString("name");
 					int index1 = name.indexOf("内场");
 					int index2 = name.indexOf("外场");
+					dto.setStatus(jsonObject.getString("status"));
 					dto.setName(name.substring(index1!=-1?index1+2:index2!=-1?index2+2:0));
 				}
 			}else {
 				dto.setName("监控" + ((i + 1)<10?"0"+(i + 1):(i + 1)));
+				if (jsonObject != null){
+					dto.setStatus(jsonObject.getString("status"));
+				}
 			}
 			result.add(dto);
 		}
