@@ -39,7 +39,7 @@ public class TrafficIncidentInfoDto extends AccidentEventDto{
     private String alarmLane;
 
     @ApiModelProperty("上下行 1:上行 2:下行 3:双向")
-    private String direction;
+    private String directionno;
 
     @ApiModelProperty("经度")
     private String longitude;

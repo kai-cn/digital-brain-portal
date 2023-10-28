@@ -4,6 +4,9 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 @Data
 @ApiModel(description = "实时路况信息")
 public class TrafficRoadTollDto {
@@ -30,4 +33,15 @@ public class TrafficRoadTollDto {
 	private Integer lenght;
 	@ApiModelProperty("所属管理中心")
 	private String orgName;
+	@ApiModelProperty("拥堵时间")
+	private String congestDuration;
+	@ApiModelProperty("拥堵方向")
+	private String directionDesc;
+	@ApiModelProperty("高速名称")
+	private String roadName;
+	@ApiModelProperty("平均速度")
+	private BigDecimal speed;
+	@ApiModelProperty("广场监控")
+	private String squareMonitorResource;
+	private List trendList;
 }

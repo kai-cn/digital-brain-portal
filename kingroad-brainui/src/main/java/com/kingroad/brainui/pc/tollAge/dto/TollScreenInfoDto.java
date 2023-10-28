@@ -54,4 +54,6 @@ public class TollScreenInfoDto {
 
     @ApiModelProperty("管理中心名称")
     private String orgName;
+
+    private String squareMonitorResource;
 }

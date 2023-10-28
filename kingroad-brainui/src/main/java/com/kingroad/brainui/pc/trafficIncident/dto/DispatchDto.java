@@ -30,7 +30,7 @@ public class DispatchDto {
     @ApiModelProperty("派单时间")
     private String created;
 
-    @ApiModelProperty("调度资源")
+    @ApiModelProperty("驻点名称")
     private String pointname;
 
     @ApiModelProperty("求援车辆类型")

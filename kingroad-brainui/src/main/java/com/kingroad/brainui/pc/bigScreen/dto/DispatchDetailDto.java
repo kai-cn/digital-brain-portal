@@ -1,8 +1,11 @@
 package com.kingroad.brainui.pc.bigScreen.dto;
 
+import com.kingroad.brainui.pc.trafficIncident.dto.RackDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+
+import java.util.List;
 
 /**
  * @author yf
@@ -21,6 +24,12 @@ public class DispatchDetailDto extends com.kingroad.brainui.pc.trafficIncident.d
     @ApiModelProperty("角度")
     private String angle;
 
+    @ApiModelProperty("接单时间")
+    private String accepttime;
+
+    @ApiModelProperty("驻点名称")
+    private String pointname;
+
     @ApiModelProperty("救援人员电话")
     private String rescueManPhoneNo;
 
@@ -33,6 +42,30 @@ public class DispatchDetailDto extends com.kingroad.brainui.pc.trafficIncident.d
     @ApiModelProperty("救援工单号")
     private String rescueNo;
 
+    @ApiModelProperty("派遣单状态")
+    private String dispatchStatusname;
+
+    @ApiModelProperty("救援队伍")
+    private String teamname;
+
+    @ApiModelProperty("队员名字")
+    private String dispatchmembernames;
+
+    @ApiModelProperty("救援车辆")
+    private String dispatchvehiclename;
+
+    @ApiModelProperty("派单时间")
+    private String created;
+
     private String arrmile;
+
+    @ApiModelProperty("求援车辆类型")
+    private String vehicleType;
+
+    @ApiModelProperty("救援状态")
+    private String status;
+
+    @ApiModelProperty("救援节点")
+    private List<RackDto> track;
 
 }

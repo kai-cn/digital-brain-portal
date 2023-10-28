@@ -485,4 +485,9 @@ public interface ElectromechanicalConstant {
 	 * 维护组
 	 */
 	String CACHE_WHZ = "CACHE_WHZ";
+
+	/**
+	 * 新大屏左侧缓存
+	 */
+	String CACHE_BRIEF_INTRODUCTION = "CACHE_BRIEF_INTRODUCTION";
 }

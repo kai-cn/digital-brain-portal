@@ -6,6 +6,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.math.BigDecimal;
+
 @Data
 @ApiModel("隧道基础信息缓存实体")
 @RedisCacheData("CACHE_TUNNEL")
@@ -37,6 +39,14 @@ public class CacheTunnel {
 
     @ApiModelProperty("监控平台展示url")
     private String url;
+
+    @ApiModelProperty("长度分类 （1：特长隧道>3000米，2：长隧道>=1000米，3：中隧道>250米，4：短隧道<=250米）")
+    @RedisCacheField("lenType")
+    private String lenType;
+
+    @ApiModelProperty("长度")
+    @RedisCacheField("len")
+    private BigDecimal len;
 
     @ApiModelProperty("是否报警（0：否，1：是，2：无动环设备）")
     private String isAlarm;

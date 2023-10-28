@@ -1,0 +1,103 @@
+package com.kingroad.brainui.pc.bigScreen.controller;
+
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.pc.bigScreen.service.INewBigScreenService;
+import com.kingroad.brainui.phone.nearby.dto.BaseDataDto;
+import com.kingroad.brainui.phone.nearby.dto.QueryDistanceDto;
+import com.kingroad.brainui.resultutils.JsonResult;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import java.util.List;
+
+/**
+ * NewBigScreenController Description
+ *
+ * @author Alec
+ * @date 2023-10-24 14:20
+ */
+@Slf4j
+@Api(tags = "新大屏首页")
+@RestController
+@RequestMapping("new/bigScreen")
+public class NewBigScreenController {
+
+    @Resource
+    private INewBigScreenService newBigScreenService;
+
+    @GetMapping("/getScreenHead")
+    @ApiOperation("大屏头部")
+    public JsonResult<?> getScreenHead() {
+        JSONObject json = new JSONObject();
+        json.put("weather", newBigScreenService.getWeathers());
+        json.put("composition", newBigScreenService.getComposition());
+        return JsonResult.ok(json);
+    }
+
+    @GetMapping("/getScreenLeft")
+    @ApiOperation("大屏左侧")
+    public JsonResult<?> getScreenLeft() {
+        return JsonResult.ok(newBigScreenService.getScreenLeft());
+    }
+
+    @GetMapping("/getYg")
+    @ApiOperation("大屏左侧预估刷新")
+    public JsonResult<?> getYg() {
+        return JsonResult.ok(newBigScreenService.getYg());
+    }
+
+    @GetMapping("/getCongestionList")
+    @ApiOperation("拥堵路段和收费站统计")
+    public JsonResult<?> getCongestionList() {
+        return JsonResult.ok(newBigScreenService.getCongestionList());
+    }
+
+    @GetMapping("/getFilterMap")
+    @ApiOperation("地图搜寻")
+    public JsonResult<?> getFilterMap(String name) {
+        List<BaseDataDto> filterMap = newBigScreenService.getFilterMap(name);
+        return JsonResult.ok(filterMap);
+    }
+
+    @GetMapping("selectListByDistance")
+    @ApiOperation("按坐标、距离查询附近点列表")
+    public JsonResult<?> selectListByDistance(QueryDistanceDto queryDistanceDto){
+        if(StrUtil.isEmpty(queryDistanceDto.getLongitude()) || StrUtil.isEmpty(queryDistanceDto.getLatitude()) ||
+                StrUtil.isEmpty(queryDistanceDto.getDistance()))
+        {
+            return JsonResult.error("经纬度和距离不能为空!");
+        }
+        List<BaseDataDto> result = newBigScreenService.getFilterMap(queryDistanceDto);
+        return JsonResult.ok(result);
+    }
+
+    @GetMapping("/getCongestion")
+    @ApiOperation("路段拥堵详情")
+    public JsonResult<?> getCongestion(String id) {
+        return JsonResult.ok(newBigScreenService.getCongestion(id));
+    }
+
+    @GetMapping("/getTollCongestion")
+    @ApiOperation("收费站拥堵详情")
+    public JsonResult<?> getTollCongestion(String id) {
+        return JsonResult.ok(newBigScreenService.getTollCongestion(id));
+    }
+
+    @GetMapping("/getRescueList")
+    @ApiOperation("救援列表")
+    public JsonResult<?> getRescueList() {
+        return JsonResult.ok(newBigScreenService.getRescueList());
+    }
+
+    @GetMapping("/getGantryInfo")
+    @ApiOperation("门架详情")
+    public JsonResult<?> getGantryInfo(String name) {
+        return JsonResult.ok(newBigScreenService.getGantryInfo(name));
+    }
+}

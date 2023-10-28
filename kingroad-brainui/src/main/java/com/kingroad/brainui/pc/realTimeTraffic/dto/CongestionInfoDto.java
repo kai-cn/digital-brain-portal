@@ -11,7 +11,7 @@ import java.util.List;
 @ApiModel(description = "拥堵路线详细信息")
 public class CongestionInfoDto {
 
-	@ApiModelProperty("路段ID")
+	@ApiModelProperty("拥堵ID")
 	private String code;
 
 	@ApiModelProperty("拥堵状态[2:缓行, 3:拥堵, 4:严重拥堵]")
@@ -20,8 +20,14 @@ public class CongestionInfoDto {
 	@ApiModelProperty("事件名称描述")
 	private String name;
 
-	@ApiModelProperty("路段名称")
+	@ApiModelProperty("路线名称")
 	private String roadName;
+
+	@ApiModelProperty("路段编码")
+	private String sectionCode;
+
+	@ApiModelProperty("路段名称")
+	private String sectionName;
 
 	@ApiModelProperty("拥堵状态[2:缓行, 3:拥堵, 4:严重拥堵]")
 	private Integer state;
@@ -37,6 +43,8 @@ public class CongestionInfoDto {
 
 	@ApiModelProperty("路线坐标")
 	private List<LngLatDto> points;
+
+	private List<List<LngLatDto>> pointsList;
 
 	@ApiModelProperty("摄像头集合")
 	private List<CameraResultDto> cameraList;
@@ -76,4 +84,9 @@ public class CongestionInfoDto {
 
 	@ApiModelProperty("起始纬度")
 	private String latitude;
+
+	private BigDecimal impRate;
+
+	@ApiModelProperty("拥堵趋势分析")
+	private List trendList;
 }

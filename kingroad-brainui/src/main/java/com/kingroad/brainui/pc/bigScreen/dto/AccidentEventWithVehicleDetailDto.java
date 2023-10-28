@@ -73,6 +73,30 @@ public class AccidentEventWithVehicleDetailDto {
     @ApiModelProperty("到达现场里程")
     private String arriveMile;
 
+    @ApiModelProperty("数据来源")
+    private String source;
+
+    @ApiModelProperty("管理中心")
+    private String compName;
+
+    @ApiModelProperty("路段名称")
+    private String sectionNameLw;
+
+    @ApiModelProperty("上下行 1:上行 2:下行 3:双向")
+    private String directionno;
+
+    @ApiModelProperty("行驶方向")
+    private String directionname;
+
+    @ApiModelProperty("上报时间")
+    private String created;
+
+    @ApiModelProperty("是否接单")
+    private String isAccept;
+
+    @ApiModelProperty("工单状态")
+    private String statusname;
+
     @ApiModelProperty("原始车道")
     private RoadlaneDto roadlane;
 

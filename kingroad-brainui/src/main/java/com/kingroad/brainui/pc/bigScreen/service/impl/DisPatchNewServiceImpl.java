@@ -20,10 +20,7 @@ import com.kuiren.common.ChildrenBuilder;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -133,6 +130,22 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
     public Map<String, Object> getNewScreenLeft() {
         String redisName = "CACHE_BRIEF_INTRODUCTION_JT";
         Map<String, Object> rtn = redisUtil.hmget(redisName);
+        /*
+         * 处理图片字节流
+         */
+        List o = (List)rtn.get("news");
+        if(CollectionUtil.isNotEmpty(o))
+        {
+            List<String> list = new ArrayList<>();
+            for (Object object : o) {
+                Map<String, Object> map = (Map<String, Object>)object;
+                byte[] bytes = (byte[])map.get("picByte");
+                Base64.Encoder encoder = Base64.getEncoder();
+                String base64String = "data:image/jpeg;base64," + encoder.encodeToString(bytes);
+                list.add(base64String);
+            }
+            rtn.put("news", list);
+        }
         return rtn;
     }
 

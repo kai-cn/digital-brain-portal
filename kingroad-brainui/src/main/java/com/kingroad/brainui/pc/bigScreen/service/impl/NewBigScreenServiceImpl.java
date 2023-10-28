@@ -1,0 +1,1104 @@
+package com.kingroad.brainui.pc.bigScreen.service.impl;
+
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.NumberUtil;
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.pc.bigScreen.service.INewBigScreenService;
+import com.kingroad.brainui.pc.cacheEntity.basics.TollCongestionCache;
+import com.kingroad.brainui.pc.cacheEntity.basics.TollStateCache;
+import com.kingroad.brainui.pc.cacheEntity.screen.NewScreenLeftCache;
+import com.kingroad.brainui.pc.cacheEntity.screen.inside.IntroductionDto;
+import com.kingroad.brainui.pc.cacheEntity.toll.*;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
+import com.kingroad.brainui.pc.realTimeTraffic.dto.AlarmDataDto;
+import com.kingroad.brainui.pc.realTimeTraffic.dto.CongestionInfoDto;
+import com.kingroad.brainui.pc.realTimeTraffic.dto.LngLatDto;
+import com.kingroad.brainui.pc.realTimeTraffic.dto.TrafficRoadTollDto;
+import com.kingroad.brainui.pc.tollAge.dto.TollLaneDto;
+import com.kingroad.brainui.pc.tollAge.dto.TollScreenDataDto;
+import com.kingroad.brainui.pc.tollAge.dto.TollScreenInfoDto;
+import com.kingroad.brainui.phone.nearby.dto.BaseDataDto;
+import com.kingroad.brainui.phone.nearby.dto.QueryDistanceDto;
+import com.kingroad.brainui.phone.nearby.mapper.BaseInfoMapper;
+import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import com.kingroad.brainui.tool.cache.util.RedisUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.stereotype.Service;
+import shz.ToList;
+
+import javax.annotation.Resource;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
+
+/**
+ * NewBigScreenService Description
+ *
+ * @author Alec
+ * @date 2023-10-24 14:27
+ */
+@Slf4j
+@Service
+public class NewBigScreenServiceImpl implements INewBigScreenService {
+
+    @Resource
+    private CacheUtil cacheUtil;
+
+    @Resource
+    private RedisUtil redisUtil;
+
+    @Resource
+    private BaseInfoMapper baseInfoMapper;
+
+    @Resource
+    private PermissionService permissionService;
+
+    @Override
+    public JSONObject getWeathers() {
+        JSONObject rtn = new JSONObject();
+        List<JSONObject> o = (List<JSONObject>) redisUtil.get(ElectromechanicalConstant.CACHE_DISTRICTS_WEATHER);
+        if (CollectionUtil.isNotEmpty(o)) {
+            JSONObject json = o.get(0);
+
+            rtn.put("weather", json.getString("weather"));
+            rtn.put("temperature", json.getString("temperature"));
+        }
+        return rtn;
+    }
+
+    @Override
+    public Map<String, Object> getComposition() {
+        return redisUtil.hmget("CACHE_WORK_DUTY");
+    }
+
+    @Override
+    public JSONObject getScreenLeft() {
+
+        JSONObject rtn = new JSONObject();
+        // 集团概览
+        IntroductionDto introduction = getIntro();
+        rtn.put("introduction", introduction);
+
+        String dateStr = DateUtil.formatDate(DateUtil.date()).replaceAll("-", "");
+        /*
+         * 路网流量
+         */
+        JSONObject totalFlow = new JSONObject();
+        Map<String, Object> cuFlowMap = redisUtil.hmget("CACHE_CURRENT_CAR_FLOW");
+        Map<String, Object> feeMap = redisUtil.hmget("CACHE_FEE_A01");
+        Map<String, Object> serFlowMap = redisUtil.hmget("CACHE_SERVICE_IN_OUT_FLOW");
+        Map<String, Object> scFlowMap = redisUtil.hmget("CACHE_PC_SCREEN_CAR_FLOW_" + dateStr);
+        // 在网流量
+        Object total = cuFlowMap.get("cur_pass_flow");
+        // 入口流量
+        Object inFlow = scFlowMap.get("in_flow");
+        // 出口流量
+        Object outFlow = scFlowMap.get("out_flow");
+        // 日均流量
+        Object avgFlow = cuFlowMap.get("year_avg_flow");
+
+        // 路网流量
+        totalFlow.put("total", total);
+        totalFlow.put("inFlow", inFlow);
+        totalFlow.put("outFlow", outFlow);
+        totalFlow.put("avgFlow", avgFlow);
+        rtn.put("totalFlow", totalFlow);
+
+        JSONObject carFlowJson = new JSONObject();
+        // 货车
+        Object truckFlow = cuFlowMap.get("day_pass_truck_flow");
+        // 客车
+        Object carFlow = cuFlowMap.get("day_pass_car_flow");
+        String cPer = "0";
+        String tPer = "0";
+        Double cTotalFlow = 0D;
+        if(NumberUtil.isNumber(carFlow.toString()) && NumberUtil.isNumber(truckFlow.toString()))
+        {
+            double cl = Double.parseDouble(carFlow.toString());
+            double tl = Double.parseDouble(truckFlow.toString());
+            cTotalFlow = cl + tl;
+
+            cPer = NumberUtil.formatPercent(cl / cTotalFlow, 0);
+            tPer = NumberUtil.formatPercent(tl / cTotalFlow, 0);
+        }
+        // 路网流量——客货分类
+        carFlowJson.put("carFlow", carFlow);
+        carFlowJson.put("cPer", cPer);
+        carFlowJson.put("truckFlow", truckFlow);
+        carFlowJson.put("tPer", tPer);
+        rtn.put("carFlow", carFlowJson);
+
+        // 收费站
+        JSONObject tollFlowJson = new JSONObject();
+        Object tollIn = scFlowMap.get("toll_in_flow");
+        Object tollOut = scFlowMap.get("toll_out_flow");
+        Object tollAvg = scFlowMap.get("toll_avg_flow");
+        String tiPer = "0";
+        String toPer = "0";
+        Double tTotalFlow = 0D;
+        if(NumberUtil.isNumber(tollIn.toString()) && NumberUtil.isNumber(tollOut.toString()))
+        {
+            double cl = Double.parseDouble(tollIn.toString());
+            double tl = Double.parseDouble(tollOut.toString());
+            tTotalFlow = cl + tl;
+
+            tiPer = NumberUtil.formatPercent(cl / tTotalFlow, 0);
+            toPer = NumberUtil.formatPercent(tl / tTotalFlow, 0);
+        }
+        // 路网流量——收费站流量
+        tollFlowJson.put("tollIn", tollIn);
+        tollFlowJson.put("tiPer", tiPer);
+        tollFlowJson.put("tollOut", tollOut);
+        tollFlowJson.put("toPer", toPer);
+        tollFlowJson.put("tollAvg", tollAvg);
+        tollFlowJson.put("tTotalFlow", tTotalFlow);
+
+        // etc
+        Object etcFlow = redisUtil.hget("CACHE_PC_SCREEN_CAR_FLOW_" + dateStr, "etc_flow");
+        Object mtcFlow = redisUtil.hget("CACHE_PC_SCREEN_CAR_FLOW_" + dateStr, "mtc_flow");
+        String etcPer = "0";
+        String mtcPer = "0";
+        Double emtcTotalFlow = 0D;
+        if(NumberUtil.isNumber(etcFlow.toString()) && NumberUtil.isNumber(mtcFlow.toString()))
+        {
+            double cl = Double.parseDouble(etcFlow.toString());
+            double tl = Double.parseDouble(mtcFlow.toString());
+            emtcTotalFlow = cl + tl;
+
+            etcPer = NumberUtil.formatPercent(cl / emtcTotalFlow, 0);
+            mtcPer = NumberUtil.formatPercent(tl / emtcTotalFlow, 0);
+        }
+        // 路网流量——收费站ETC流量
+        tollFlowJson.put("etcFlow", etcFlow);
+        tollFlowJson.put("etcPer", etcPer);
+        tollFlowJson.put("mtcFlow", mtcFlow);
+        tollFlowJson.put("mtcPer", mtcPer);
+        rtn.put("tollFlow", tollFlowJson);
+
+        // 省界
+        JSONObject jxFlowJson = new JSONObject();
+        Object jxIn = scFlowMap.get("in_jx_flow");
+        Object jxOut = scFlowMap.get("out_jx_flow");
+        Object jxAvg = scFlowMap.get("boundary_avg_flow");
+        String jiPer = "0";
+        String joPer = "0";
+        Double jxTotalFlow = 0D;
+        if(NumberUtil.isNumber(jxIn.toString()) && NumberUtil.isNumber(jxOut.toString()))
+        {
+            double cl = Double.parseDouble(jxIn.toString());
+            double tl = Double.parseDouble(jxOut.toString());
+            jxTotalFlow = cl + tl;
+
+            jiPer = NumberUtil.formatPercent(cl / jxTotalFlow, 0);
+            joPer = NumberUtil.formatPercent(tl / jxTotalFlow, 0);
+        }
+
+        // 路网流量——省级流量
+        jxFlowJson.put("jxIn", jxIn);
+        jxFlowJson.put("jiPer", jiPer);
+        jxFlowJson.put("jxOut", jxOut);
+        jxFlowJson.put("joPer", joPer);
+        jxFlowJson.put("jxAvg", jxAvg);
+        jxFlowJson.put("jxTotalFlow", jxTotalFlow);
+        rtn.put("jxFlow", jxFlowJson);
+
+        // 服务区
+        JSONObject serFlowJson = new JSONObject();
+        // 流量
+        Object serFlow = serFlowMap.get("service_flow");
+        // 断面
+        Object secFlow = serFlowMap.get("section_flow");
+        String serPer = "0";
+        Object serAvgFlow = serFlowMap.get("service_avg_flow");
+        if(NumberUtil.isNumber(serFlow.toString()) && NumberUtil.isNumber(secFlow.toString()))
+        {
+            double cl = Double.parseDouble(serFlow.toString());
+            double tl = Double.parseDouble(secFlow.toString());
+
+            serPer = NumberUtil.formatPercent(cl / tl, 0);
+        }
+
+        // 路网流量——服务区
+        serFlowJson.put("serFlow", serFlow);
+        serFlowJson.put("serPer", serPer);
+        serFlowJson.put("serAvgFlow", serAvgFlow);
+        serFlowJson.put("secFlow", secFlow);
+        rtn.put("serFlow", serFlowJson);
+
+        /*
+         * 收费情况
+         */
+        JSONObject feeJson = new JSONObject();
+        // 预估收费
+        Object totalFee = cuFlowMap.get("total_fee");
+        if(StrUtil.isNotBlank(totalFee.toString()))
+        {
+            BigDecimal bigDecimal = new BigDecimal(totalFee.toString());
+            totalFee = bigDecimal.multiply(new BigDecimal("0.01")).setScale(0, RoundingMode.HALF_UP);
+        }
+        // 累计收费
+        Object obtainFee = feeMap.get("asYesterdayObtain");
+        // 客车收费
+        Object carObtainFee = feeMap.get("asYesterdayCarObtain");
+        // 货车收费
+        Object truckObtainFee = feeMap.get("asYesterdayTruckObtain");
+        // 现金收费
+        Object cashObtainFee = feeMap.get("asYesterdayCashObtain");
+        // 其他
+        Object otObtainFee = feeMap.get("asYesterdayOtherObtain");
+        // etc收费
+        Object etcObtainFee = feeMap.get("asYesterdayEtcObtain");
+        // 非现金
+        Double unCashObtainFee = 0D;
+
+        String carObtainPer = "0";
+        String truckObtainPer = "0";
+        if(NumberUtil.isNumber(carObtainFee.toString()) && NumberUtil.isNumber(truckObtainFee.toString()))
+        {
+            double cl = Double.parseDouble(carObtainFee.toString());
+            double tl = Double.parseDouble(truckObtainFee.toString());
+            double ttl = cl + tl;
+
+            carObtainPer = NumberUtil.formatPercent(cl / ttl, 0);
+            truckObtainPer = NumberUtil.formatPercent(tl / ttl, 0);
+        }
+
+        String cashPer = "0";
+        String unCashPer = "0";
+        String etcObtainPer = "0";
+        if(NumberUtil.isNumber(otObtainFee.toString()) && NumberUtil.isNumber(etcObtainFee.toString()) && NumberUtil.isNumber(cashObtainFee.toString()))
+        {
+            double cl = Double.parseDouble(otObtainFee.toString());
+            double tl = Double.parseDouble(etcObtainFee.toString());
+            double ol = Double.parseDouble(cashObtainFee.toString());
+
+            unCashObtainFee = cl + tl;
+            double all = ol + unCashObtainFee;
+            cashPer = NumberUtil.formatPercent(ol / all, 0);
+            unCashPer = NumberUtil.formatPercent(unCashObtainFee / all, 0);
+            etcObtainPer = NumberUtil.formatPercent(tl / all, 0);
+        }
+
+        // 收费情况
+        feeJson.put("totalFee", totalFee);
+        feeJson.put("obtainFee", obtainFee);
+        // 收费情况——客货分类
+        feeJson.put("carObtainFee", carObtainFee);
+        feeJson.put("carObtainPer", carObtainPer);
+        feeJson.put("truckObtainFee", truckObtainFee);
+        feeJson.put("truckObtainPer", truckObtainPer);
+        // 收费情况——支付方式
+        feeJson.put("cashObtainFee", cashObtainFee);
+        feeJson.put("cashPer", cashPer);
+        feeJson.put("unCashObtainFee", unCashObtainFee);
+        feeJson.put("unCashPer", unCashPer);
+        // 收费情况——通行方式
+        feeJson.put("etcObtainFee", etcObtainFee);
+        feeJson.put("etcObtainPer", etcObtainPer);
+
+        rtn.put("fee", feeJson);
+
+        return rtn;
+    }
+
+    @Override
+    public JSONObject getYg() {
+        Map<String, Object> cuFlowMap = redisUtil.hmget("CACHE_CURRENT_CAR_FLOW");
+        JSONObject feeJson = new JSONObject();
+        // 预估收费
+        Object totalFee = cuFlowMap.get("total_fee");
+        if(StrUtil.isNotBlank(totalFee.toString()))
+        {
+            BigDecimal bigDecimal = new BigDecimal(totalFee.toString());
+            totalFee = bigDecimal.multiply(new BigDecimal("0.01")).setScale(0, RoundingMode.HALF_UP);
+        }
+        feeJson.put("totalFee", totalFee);
+        return feeJson;
+    }
+
+    @Override
+    public void getMap() {
+
+    }
+
+    @Override
+    public List<BaseDataDto> getFilterMap(String name) {
+        List<BaseDataDto> list = baseInfoMapper.selectDataByName(name, "");
+        /*
+         * 情报板搜索
+         */
+        Map<String, Object> jsonObjectMap = redisUtil.hmget("CACHE_EQUIPMENT_INTELLIGENCE");
+        Iterator<Object> it = jsonObjectMap.values().iterator();
+        while(it.hasNext())
+        {
+            List<JSONObject> t = (List<JSONObject>)it.next();
+            if(CollectionUtil.isNotEmpty(t))
+            {
+                List<BaseDataDto> temp = t.stream().filter(o -> o.getString("name").contains(name))
+                        .map(o -> {
+                            BaseDataDto dto = new BaseDataDto();
+                            dto.setId(o.getString("id"));
+                            dto.setCode(o.getString("deviceId"));
+                            dto.setName(o.getString("name"));
+                            dto.setLongitude(o.getString("longitude"));
+                            dto.setLatitude(o.getString("latitude"));
+                            dto.setType("qbb");
+                            return dto;
+                        })
+                        .collect(Collectors.toList());
+                if(CollectionUtil.isNotEmpty(temp))
+                {
+                    list.addAll(temp);
+                }
+            }
+        }
+        return list;
+    }
+
+    @Override
+    public List<BaseDataDto> getFilterMap(QueryDistanceDto queryDistanceDto) {
+        String lat = queryDistanceDto.getLatitude();
+        String lon = queryDistanceDto.getLongitude();
+        String distance = queryDistanceDto.getDistance();
+        String type = queryDistanceDto.getType();
+        List<BaseDataDto> list = baseInfoMapper.selectDataByLonLatAndDistance(lon, lat, distance, type);
+        return list;
+    }
+
+    @Override
+    public JSONObject getRescueList() {
+        Map<String, Object> result = redisUtil.hmget(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL);
+        JSONObject rtn = new JSONObject();
+        if(CollectionUtil.isNotEmpty(result))
+        {
+            JSONArray list = new JSONArray();
+            Iterator<Object> it = result.values().iterator();
+            while (it.hasNext()) {
+                JSONObject next = (JSONObject)it.next();
+                JSONObject info = new JSONObject();
+
+                // 路线code 路线 路段
+                String title = "{}{}{}段";
+                String type = next.getString("typename");
+                // 事件 title 公里数 区间 方向 类型 进度
+                String detail = "{}，{}{}公里处（{}间发往{}方向）发生{}，救援进展：{}。";
+
+                String timeStr = "";
+                String mileStr = "";
+
+                JSONObject dispath = next.getJSONArray("dispath").getJSONObject(0);
+                if(null != dispath)
+                {
+                    DateTime created = DateUtil.parseDateTime(dispath.getString("created"));
+                    timeStr = DateUtil.format(created, "yyyy年MM月dd日HH时mm分");
+                }
+
+                Double miles = next.getDouble("miles");
+                if(null != miles)
+                {
+                    mileStr = NumberUtil.toStr(miles);
+                }
+
+                title = StrUtil.format(title, next.getString("roadcode"), next.getString("roadname"), next.getString("sectionNameLw"));
+                detail = StrUtil.format(detail, timeStr, title, mileStr, StrUtil.nullToEmpty(next.getString("station")),
+                        next.getString("directionname"), next.getString("typename"), next.getString("statusname"));
+                // 救援单号
+                info.put("rescueNo", next.getString("rescueno"));
+                // 标题
+                info.put("title", title);
+                // 详情
+                info.put("type", type);
+                // 明细
+                info.put("detail", detail);
+                info.put("latitude", next.getString("latitude"));
+                info.put("longitude", next.getString("longitude"));
+                list.add(info);
+
+                rtn.put("list", list);
+                rtn.put("num", list.size());
+            }
+        }
+        return rtn;
+    }
+
+    @Override
+    public JSONObject getCongestionList() {
+        // 拥堵路段路线列表(经纬度画线点)
+        List<CongestionInfoDto> roadCongestionList = null;
+        // 拥堵路段信息列表
+        List<AlarmDataDto> roadCongestingAlarmList = null;
+
+        JSONObject tollCash = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_CONGESTION + "_TEST");
+        // 拥堵收费站列表
+        List<TrafficRoadTollDto> tollStationsCongestionList = getBdTollStationsCongestionNum(tollCash);
+
+        // 拥堵路段缓存
+        JSONObject bdYdJson = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_SECTION_CONGESTION);
+        roadCongestionList = getBdRoadCongestionNumNew(bdYdJson);
+        roadCongestingAlarmList = getBdRoadCongestionAlarmListNew(bdYdJson);
+
+        JSONObject json = new JSONObject();
+
+        /*
+         * 收费站畅通率
+         */
+        Object tollRate = redisUtil.hget("CACHE_TOLL_UNIMPEDED_RATE", "unimpededRate");
+        if(null != tollRate)
+        {
+            BigDecimal bigDecimal = new BigDecimal(tollRate.toString());
+            tollRate = bigDecimal.multiply(new BigDecimal(100)).setScale(1, RoundingMode.HALF_UP);
+        }
+
+        // 收费站拥堵列表
+        json.put("tollStationsCongestionList", tollStationsCongestionList);
+        // 收费站畅通率
+        json.put("tollRate", tollRate);
+        // 路段拥堵列表
+        json.put("roadCongestionList", roadCongestionList);
+        // 路段拥堵告警
+        json.put("roadCongestingAlarmList", roadCongestingAlarmList);
+        // 路段畅通率及里程
+        json.put("congLengthSta", getSumCongestionLength(roadCongestionList));
+
+        return json;
+    }
+
+    @Override
+    public Object getGantryInfo(String code) {
+        return redisUtil.hget(ElectromechanicalConstant.GANTRY_FLOW, code);
+    }
+
+    @Override
+    public JSONObject getCongestion(String id) {
+        JSONObject tollCash = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_SECTION_CONGESTION);
+        List<CongestionInfoDto> res = getBdRoadCongestionNumNew(tollCash);
+
+        JSONObject rtn = new JSONObject();
+        if(CollectionUtil.isNotEmpty(res))
+        {
+            CongestionInfoDto dto = res.get(0);
+            rtn = JSON.parseObject(JSON.toJSONString(dto));
+        }
+        return rtn;
+    }
+
+    @Override
+    public JSONObject getTollCongestion(String id) {
+        JSONObject tollCash = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_CONGESTION + "_TEST");
+        JSONObject rtn = new JSONObject();
+
+        for (Map.Entry<String, Object> entry : tollCash.entrySet()) {
+            String key = entry.getKey();
+            Map m = (Map)entry.getValue();
+            Object o = m.get("tollCode");
+            if(null != o && o.toString().equals(id))
+            {
+                JSONObject json = new JSONObject();
+                json.put(key, m);
+                List<TrafficRoadTollDto> res = getBdTollStationsCongestionNum(json);
+                if(CollectionUtil.isNotEmpty(res))
+                {
+                    TrafficRoadTollDto dto = res.get(0);
+                    rtn = JSON.parseObject(JSON.toJSONString(dto));
+                }
+                break;
+            }
+        }
+        return rtn;
+    }
+
+    private IntroductionDto getIntro()
+    {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
+        NewScreenLeftCache cache =
+                RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(NewScreenLeftCache.class), "_" + "JT");
+        return cache.getIntroduction();
+    }
+
+    /**
+     * 1畅通,2缓行,3拥堵,4严重拥堵,5比例
+     */
+    private Map<String, Object> getSumCongestionLength(List<CongestionInfoDto> list) {
+        Map<Integer, List<CongestionInfoDto>> collect = list.stream().filter(t -> null != t.getState()).filter(t -> StrUtil.isNotBlank(t.getDistance()))
+                .collect(Collectors.groupingBy(CongestionInfoDto::getState));
+        Map<String, Object> rtn = new HashMap<>();
+        IntroductionDto intro = getIntro();
+        double mileage = Double.parseDouble(intro.getMileage());
+        double all = Double.parseDouble(intro.getMileage());
+        for (Map.Entry<Integer, List<CongestionInfoDto>> entry : collect.entrySet()) {
+            Integer key = entry.getKey();
+            List<CongestionInfoDto> value = entry.getValue();
+            if (CollectionUtil.isNotEmpty(value)) {
+                double sumLength = value.stream().map(CongestionInfoDto::getDistance).mapToDouble(Double::parseDouble).sum();
+                rtn.put(key + "", new BigDecimal(sumLength).multiply(new BigDecimal(0.001D)).setScale(2, RoundingMode.HALF_UP));
+            }
+        }
+        for (int i = 2; i <= 4; i++) {
+            BigDecimal v = (BigDecimal) rtn.get(i + "");
+            if (null == v) {
+                rtn.put("" + i, 0d);
+            } else {
+                mileage -= v.doubleValue();
+            }
+        }
+        String s = NumberUtil.formatPercent(mileage / all, 2);
+        rtn.put("1", new BigDecimal(mileage).setScale(2, RoundingMode.HALF_UP));
+        rtn.put("5", s);
+        return rtn;
+    }
+
+    /**
+     * 获取百度路段拥堵线路列表
+     *
+     * @return
+     */
+    private List<CongestionInfoDto> getBdRoadCongestionNumNew(JSONObject bdYdJson) {
+        //获取用户权限
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+
+        List<String> sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
+
+        if (bdYdJson == null || bdYdJson.isEmpty()) {
+            log.debug("CACHE_SECTION_CONGESTION 缓存为空!");
+            return Collections.emptyList();
+        }
+        List<CongestionInfoDto> result = new LinkedList<>();
+        for (String key : bdYdJson.keySet()) {
+            JSONObject jsonObject = bdYdJson.getJSONObject(key);
+            if (null != jsonObject) {
+                //根据sectionCode过滤
+                if (!sectionCodes.contains(jsonObject.getString("sectionCode"))) {
+                    continue;
+                }
+                String state = jsonObject.getString("state");
+                if ("1".equals(state)) {
+                    continue;
+                }
+
+                CongestionInfoDto info = jsonObject.toJavaObject(CongestionInfoDto.class);
+                Object impRate = redisUtil.hget("CACHE_SECTION_UNIMPEDED_RATE", jsonObject.getString("sectionCode"));
+
+                if(StrUtil.isNotBlank(impRate.toString()))
+                {
+                    info.setImpRate(new BigDecimal(impRate.toString()).multiply(new BigDecimal(100)).setScale(1, RoundingMode.HALF_UP));
+                }else {
+                    info.setImpRate(new BigDecimal(100));
+                }
+                info.setType(state);
+                info.setStateName("2".equals(state) ? "缓行" : "3".equals(state) ? "拥堵" : "严重拥堵");
+                info.setDistance(jsonObject.getString("congestLength"));
+                info.setDurationMin(jsonObject.getString("congestDuration"));
+                String trend = jsonObject.getString("trend");
+                String trendStr = "1".equals(trend) ? "拥堵" : "2".equals(trend) ? "趋向严重" : "趋向疏通";
+                info.setTrend(trendStr);
+
+                info.setCode(key);
+                info.setStartTime(jsonObject.getString("startTime"));
+                // 获取摄像头集合
+                info.setCameraList(Collections.emptyList());
+                info.setCategory(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
+
+                String t = jsonObject.getString("roadCode") + jsonObject.getString("roadName");
+                String content = t + "-" + jsonObject.getString("sectionName") + "段" +
+                        jsonObject.getString("startAddress").replace(t, "") + "~" +
+                        jsonObject.getString("endAddress").replace(t, "");
+                info.setContent(content);
+                // 拥堵趋势分析
+                List hget = (List)redisUtil.hget("CACHE_SECTION_CONGESTION_TREND", key);
+                info.setTrendList(hget);
+
+                /*
+                 * 获取拥堵坐标集合
+                 */
+                String[] lonlats = (String[]) jsonObject.get("lonlats");
+                List<List<LngLatDto>> points = new ArrayList<>();
+                if (null != lonlats) {
+                    for (String lonlat : lonlats) {
+                        String[] split = lonlat.split(";");
+                        List<String> lonlatList = Arrays.asList(split);
+                        if (!lonlatList.isEmpty()) {
+                            List<LngLatDto> lngLatDtos = new ArrayList<>();
+                            for (String lngLatStr : lonlatList) {
+                                if (StrUtil.isNotEmpty(lngLatStr) && lngLatStr.contains(",")) {
+                                    String[] lngLatArray = lngLatStr.split(",");
+                                    if (lngLatArray.length == 2) {
+                                        LngLatDto dto = new LngLatDto();
+                                        dto.setLongitude(lngLatArray[0]);
+                                        dto.setLatitude(lngLatArray[1]);
+                                        lngLatDtos.add(dto);
+                                    }
+                                }
+                            }
+                            if (CollectionUtil.isNotEmpty(lngLatDtos)) {
+                                points.add(lngLatDtos);
+                            }
+                        }
+                    }
+                }
+                info.setPointsList(points);
+
+                result.add(info);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 获取百度路段拥堵线路列表
+     *
+     * @return
+     */
+    private List<AlarmDataDto> getBdRoadCongestionAlarmListNew(JSONObject bdYdJson) {
+        //获取用户权限
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String[] split = permissionInfo.getSectionCode().split(",");
+        List<String> sectionCodes = Arrays.asList(split);
+
+        if (bdYdJson == null || bdYdJson.size() == 0) {
+            log.debug("CACHE_SECTION_CONGESTION 缓存为空!");
+            return Collections.emptyList();
+        }
+        List<AlarmDataDto> collect =
+                ToList.collect(bdYdJson.keySet().stream().filter(key -> null != bdYdJson.getJSONObject(key))
+                        .filter(key -> {
+                            JSONObject jsonObject = bdYdJson.getJSONObject(key);
+                            String sectionCode = jsonObject.getString("sectionCode");
+                            return sectionCodes.contains(sectionCode);
+                        })
+                        .filter(key -> {
+                            JSONObject jsonObject = bdYdJson.getJSONObject(key);
+                            String state = jsonObject.getString("state");
+                            return !"1".equals(state);
+                        })
+                        .map(key -> {
+                            JSONObject jsonObject = bdYdJson.getJSONObject(key);
+                            // 拥堵长度单位m
+                            BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).setScale(2, BigDecimal.ROUND_HALF_UP);
+                            // 拥堵趋势,百度文档：额外状态信息
+                            //			String trendStr = jsonObject.getString("extraEventStatus");
+                            String trend = jsonObject.getString("trend");
+                            String trendStr = "1".equals(trend) ? "拥堵" : "2".equals(trend) ? "趋向严重" : "趋向疏通";
+                            // 格式化数据
+                            AlarmDataDto alarmDataDto = new AlarmDataDto();
+                            alarmDataDto.setCode(key);
+                            alarmDataDto.setAlarmType(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
+                            //			String state = jsonObject.getJSONObject("linkStates").keySet().stream().max(String::compareTo).get();
+                            String state = jsonObject.getString("state");
+                            String stateName = "2".equals(state) ? "缓行" : "3".equals(state) ? "拥堵" : "严重拥堵";
+                            alarmDataDto.setType("20" + state);
+                            alarmDataDto.setAlarmName(stateName);
+                            String content = jsonObject.getString("roadName") + "  拥堵长度:" + distance.toString() + "米  拥堵趋势:" + trendStr;
+                            alarmDataDto.setAlarmContent(content);
+                            alarmDataDto.setCategory(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
+                            alarmDataDto.setName(stateName);
+                            // 时间戳 单位秒
+                            String startTime = jsonObject.getString("startTime");
+                            alarmDataDto.setStartTime(startTime);
+                            //			Long aLong = Long.valueOf(startTime) * 1000;
+                            //			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");// 这个是你要转成后的时间的格式
+                            //			String sd = sdf.format(new Date(aLong)); // 时间戳转换成时间
+                            //			alarmDataDto.setStartTime(sd);
+                            alarmDataDto.setRoadName(jsonObject.getString("roadName"));
+                            // 起点，百度文档：拥堵事件位置语义化描述
+                            //			alarmDataDto.setStartAddress(getAddress(jsonObject.getString("semantic")));
+                            alarmDataDto.setStartAddress(jsonObject.getString("startAddress"));
+                            // 终点，百度文档：拥堵末端描述
+                            //			alarmDataDto.setEndAddress(getAddress(jsonObject.getString("congestTailDesc")));
+                            // app端描述
+                            DateTime parse = DateUtil.parse(startTime, "yyyy-MM-dd HH:mm:ss");
+                            String format = DateUtil.format(parse, "yyyy年MM月dd日 HH:mm");
+                            String roadCode = jsonObject.getString("roadCode");
+                            roadCode = roadCode == null ? "" : roadCode;
+                            String appContent = roadCode + jsonObject.getString("roadName") + "，" + format + "开始拥堵，拥堵长度" + distance.setScale(0, BigDecimal.ROUND_DOWN).toString() + "米";
+                            // app端弹窗标题
+                            String brief = roadCode + jsonObject.getString("roadName") + "拥堵";
+                            String sectionName = StrUtil.trimToEmpty(jsonObject.getString("sectionName"));
+                            sectionName = StringUtils.isEmpty(sectionName) ? "" : "-" + sectionName;
+
+                            alarmDataDto.setEndAddress(jsonObject.getString("endAddress"));
+                            alarmDataDto.setDistance(distance.toString());
+                            alarmDataDto.setTrend(trendStr);
+                            alarmDataDto.setDurationMin(jsonObject.getString("congestDuration"));
+                            alarmDataDto.setStateName(stateName);
+                            alarmDataDto.setSpeed(new BigDecimal(jsonObject.getString("speed")));
+                            alarmDataDto.setEventDesc(content);
+                            alarmDataDto.setEventDescApp(appContent);
+                            alarmDataDto.setBrief(brief);
+                            alarmDataDto.setDirection(jsonObject.getString("direction"));
+                            alarmDataDto.setBelongSection(roadCode + jsonObject.getString("roadName") + sectionName);
+                            return alarmDataDto;
+                        }));
+        return collect;
+    }
+
+
+    /**
+     * 获取百度拥堵收费站列表
+     */
+    private List<TrafficRoadTollDto> getBdTollStationsCongestionNum(JSONObject bdCacheJson) {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        List<String> sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
+
+        List<TollScreenInfoDto> collect = getTollInfo().getTollList();
+        // 临时屏蔽
+//        List<TollScreenInfoDto> collect = new ArrayList<>();
+//        if (CollectionUtil.isNotEmpty(tollList)) {
+//            collect = tollList.stream().filter(e -> !"1".equals(e.getYdType())).collect(Collectors.toList());
+//        } else {
+//            log.debug("TollScreenDataDto List为空!");
+//        }
+
+        JSONObject tollCacheJson = cacheUtil.getJsonByHash(ElectromechanicalConstant.TOLL_CACHE);
+        if (bdCacheJson == null || bdCacheJson.isEmpty()) {
+            log.debug("CACHE_TOLL_CONGESTION 缓存为空!");
+            return Collections.emptyList();
+        }
+        List<TrafficRoadTollDto> result = new ArrayList<>();
+        for (String key : bdCacheJson.keySet()) {
+            boolean isAuthorize = true;
+            JSONObject bdJsonObject = bdCacheJson.getJSONObject(key);
+            TrafficRoadTollDto dto = new TrafficRoadTollDto();
+            if (tollCacheJson != null) {
+                for (String toll : tollCacheJson.keySet()) {
+                    JSONObject tollJsonObject = tollCacheJson.getJSONObject(toll);
+                    if (tollJsonObject != null) {
+                        String name = tollJsonObject.getString("tollName");
+                        if (name != null && name.equals(bdJsonObject.getString("tollName"))) {
+                            //按 sectionCode过滤
+                            String sectionCode = tollJsonObject.getString("sectionCode");
+                            if (!sectionCodes.contains(sectionCode)) {
+                                isAuthorize = false;
+                                break;
+                            }
+                        }
+                    }
+                }
+            } else {
+                log.debug("TOLL_CACHE 缓存为空!");
+            }
+            if (!isAuthorize) {
+                continue;
+            }
+            if (bdJsonObject != null) {
+                dto = bdJsonObject.toJavaObject(TrafficRoadTollDto.class);
+                dto.setCode(bdJsonObject.getString("tollCode"));
+                String trend = bdJsonObject.getString("trend");
+                String trendStr = "1".equals(trend) ? "拥堵" : "2".equals(trend) ? "趋向严重" : "趋向疏通";
+                dto.setLenght(bdJsonObject.getBigDecimal("congestLength").setScale(0, BigDecimal.ROUND_DOWN).intValue());
+                dto.setName(bdJsonObject.getString("tollName"));
+
+                dto.setEventDesc(bdJsonObject.getString("directionDesc") + "  拥堵长度:"
+                        + bdJsonObject.getDouble("congestLength") + "米  拥堵趋势:" + trendStr);
+                List hget = (List)redisUtil.hget("CACHE_TOLL_CONGESTION_TREND" + "_TEST", key);
+                dto.setTrendList(hget);
+
+            }
+            //拥堵收费站类型:6
+            dto.setCategory("6");
+            result.add(dto);
+        }
+        // 设置经纬度、拥堵类型
+        for (TrafficRoadTollDto dto : result) {
+            for (TollScreenInfoDto baseDto : collect) {
+                if (dto.getCode().equals(baseDto.getTollCode())) {
+                    dto.setLatitude(baseDto.getLatitude());
+                    dto.setLongitude(baseDto.getLongitude());
+                    dto.setTollName(baseDto.getTollName());
+                    CacheTollInfo cacheTollInfo = RedisCacheConvertUtils.getCacheByKey(dto.getCode(), CacheTollInfo.class);
+                    dto.setOrgName(cacheTollInfo.getOrgName());
+                    dto.setSquareMonitorResource(baseDto.getSquareMonitorResource());
+                    //ydType:1畅通 2缓行 3拥堵
+                    String type = "2".equals(baseDto.getYdType()) ? "101" : "102";
+                    dto.setType(type);
+                }
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * 拥堵收费站预处理
+     */
+    private TollScreenDataDto getTollInfo() {
+        TollScreenDataDto tollScreenDataDto = new TollScreenDataDto();
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        // 所管辖路段编号
+        String sectionCode = permissionInfo.getSectionCode();
+        String orgCode = permissionInfo.getOrgCode();
+
+        //收费站封闭信息，用作统计收费站属于正常；出入口封闭；出口封闭入口封闭(有了)
+        Map<String, CacheTollageCloseTotal> tollageCloseMap = RedisCacheConvertUtils.getCacheToMap(CacheTollageCloseTotal.class);
+        //收费站车道关闭统计信息,用作计算车道管控率（有了）
+        Map<String, CacheTollLane> tollLaneMap = RedisCacheConvertUtils.getCacheToMap(CacheTollLane.class);
+        //收费站具体信息（有了）
+        Map<String, CacheTollInfo> tollInfoMap = RedisCacheConvertUtils.getCacheToMap(CacheTollInfo.class);
+        //收费站基础信息（有了）
+        Map<String, TollStateCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(TollStateCache.class);
+
+        Map<String, TollCache> cacheToMap2 = RedisCacheConvertUtils.getCacheToMap(TollCache.class);
+        // 将收费站数据根据路段编号权限过滤
+        cacheToMap = cacheToMap.entrySet().stream().filter(v -> {
+            TollStateCache tollStateCache = v.getValue();
+            String[] split = sectionCode.split(",");
+            boolean flag = false;
+            for (String code : split) {
+                //赣粤角色特殊处理
+                if (ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel()) && "马回岭收费站".equals(tollStateCache.getTollName())) {
+                    flag = true;
+                    break;
+                }
+                //抚州管理中心特殊处理(加上南昌东收费站)
+                if ("030000006".equals(orgCode) && "南昌东收费站".equals(tollStateCache.getTollName())) {
+                    flag = true;
+                    break;
+                }
+                //南昌东管理中心特殊处理(去除南昌东收费站)
+                if ("020110017".equals(orgCode) && "南昌东收费站".equals(tollStateCache.getTollName())) {
+                    break;
+                }
+                //路段过滤
+                if (code.equals(tollStateCache.getSectionCode())) {
+                    flag = true;
+                    break;
+                }
+            }
+            return flag;
+        }).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+
+        //收费站拥堵信息(有了)
+        Map<String, TollCongestionCache> YdMap = RedisCacheConvertUtils.getCacheToMap(TollCongestionCache.class);
+
+        //收费站流量（有了），用作计算每个收费站车流量排名
+        Map<String, CacheTollDayFlow> tollFlow = RedisCacheConvertUtils.getCacheToMap(CacheTollDayFlow.class);
+
+        Map<String, List<TollLaneDto>> tollLaneListMap = RedisCacheConvertUtils.getCacheListToMap(TollLaneDto.class);
+        //收费站昨日收费金额，拿到收费站收费排名
+        Map<String, CacheTollYesterdayFee> yesterdayFee = RedisCacheConvertUtils.getCacheToMap(CacheTollYesterdayFee.class);
+        cacheToMap.values().forEach(v -> {
+            if (ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel()) && "马回岭收费站".equals(v.getTollName())) {
+                yesterdayFee.put(v.getTollCode(), yesterdayFee.get(v.getTollCode()));
+            }
+        });
+
+        //春运保障收费站缓存
+        JSONObject jsonByHash = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.TOLL_FOCUS_CACHE);
+        Map focusToll = jsonByHash.toJavaObject(Map.class);
+
+        List<TollScreenInfoDto> list = new ArrayList<>();
+        //设置收费站关闭类型，以及计算收费站关闭收费站个数，除了正常都记录
+        int closeCount = 0;
+        double laneTotalCount = 0;
+        for (String key : cacheToMap.keySet()) {
+            TollScreenInfoDto tollScreenInfoDto = new TollScreenInfoDto();
+            TollStateCache tollCache = cacheToMap.get(key);
+            //“11”为正常，正常关闭个数加0，其余加1
+            if (tollageCloseMap.get(cacheToMap.get(key).getTollCode()) != null) {
+                String tollCloseType = tollCloseType(tollInfoMap, cacheToMap.get(key).getTollCode(), tollLaneListMap);
+                tollScreenInfoDto.setCloseType(tollCloseType);
+                if (!tollCloseType.equals("11")) {
+                    closeCount++;
+                }
+            } else {
+                tollScreenInfoDto.setCloseType("11");
+            }
+
+
+            //设置收费站的拥堵类型
+            String tollCode = tollCache.getTollCode();
+            if (YdMap.size() == 0) {
+                tollScreenInfoDto.setYdType("1");
+            } else {
+                for (String S : YdMap.keySet()) {
+                    if (com.google.common.base.Objects.equal(YdMap.get(S).getTollCode(), tollCode)) {
+                        //根据新缓存state字段设置
+                        if ("1".equals(YdMap.get(S).getState())) {
+                            tollScreenInfoDto.setYdType("1");
+                        } else if ("2".equals(YdMap.get(S).getState())) {
+                            tollScreenInfoDto.setYdType("2");
+                        } else if ("3".equals(YdMap.get(S).getState())) {
+                            tollScreenInfoDto.setYdType("3");
+                        } else if ("4".equals(YdMap.get(S).getState()) || "5".equals(YdMap.get(S).getState())) {
+                            tollScreenInfoDto.setYdType("4");
+                        }
+                        break;
+                    } else {
+                        tollScreenInfoDto.setYdType("1");
+                    }
+                }
+            }
+
+            //设置收费站管控状态,拿到车道开启数量加上土建车道数量(土建车道默认为开启)除以总数量,土建车道默认管控状态为1（laneCount的数量为0）
+            CacheTollInfo cacheTollInfo = tollInfoMap.get(cacheToMap.get(key).getTollCode());
+            if (null != cacheTollInfo) {
+                double laneCount = Double.parseDouble(cacheTollInfo.getLaneCount());
+                double inOpenLaneCount = Double.parseDouble(cacheTollInfo.getInLaneOpenNumber());
+                double outOpenLaneCount = Double.parseDouble(cacheTollInfo.getOutLaneOpenNumber());
+                double TJLaneCount = Double.parseDouble(cacheTollInfo.getOutLaneTJNumber() == null ? "0" : cacheTollInfo.getOutLaneTJNumber())
+                        + Double.parseDouble(cacheTollInfo.getInLaneTJNumber() == null ? "0" : cacheTollInfo.getInLaneTJNumber());
+                if ((inOpenLaneCount + outOpenLaneCount + TJLaneCount) / laneCount == 1 || (inOpenLaneCount + outOpenLaneCount) / laneCount == 0) {
+                    tollScreenInfoDto.setGkType("1");
+                } else if ((inOpenLaneCount + outOpenLaneCount + TJLaneCount) / laneCount > 0.7) {
+                    tollScreenInfoDto.setGkType("2");
+                } else if ((inOpenLaneCount + outOpenLaneCount + TJLaneCount) / laneCount > 0.4) {
+                    tollScreenInfoDto.setGkType("3");
+                } else {
+                    tollScreenInfoDto.setGkType("4");
+                }
+                // 获取车道总数
+                laneTotalCount = laneTotalCount + laneCount;
+            } else {
+                log.info(String.valueOf(cacheToMap.get(key)));
+            }
+
+            //从收费站车流量缓存中拿到收费站排名
+            if (CollectionUtil.isNotEmpty(tollFlow)) {
+                CacheTollDayFlow cacheTollDayFlow = tollFlow.get(cacheToMap.get(key).getTollCode());
+                CacheTollDayFlow tollDayFlow = tollFlow.get(cacheToMap.get(key).getTollCode());
+                if (cacheTollDayFlow != null) {
+                    tollScreenInfoDto.setTollFlowRank(cacheTollDayFlow.getFlowRank());
+                }
+                if (tollDayFlow != null) {
+                    tollScreenInfoDto.setFlow(tollDayFlow.getFlow());
+                }
+            }
+            tollScreenInfoDto.setLongitude(tollCache.getLongitude());
+            tollScreenInfoDto.setLatitude(tollCache.getLatitude());
+            tollScreenInfoDto.setTollCode(tollCache.getTollCode());
+            tollScreenInfoDto.setTollName(tollCache.getTollName());
+            tollScreenInfoDto.setTollCodeMerge(tollCache.getTollCodeMerge());
+            tollScreenInfoDto.setSquareMonitorResource(tollCache.getSquareMonitorResource());
+
+            //从收费站昨日收费缓存中拿到收费金额排名并设置
+            if (ElectromechanicalConstantPC.PERMISSION_LW.equals(permissionInfo.getOrgLevel())
+                    || ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())) {
+                tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankJT());
+            } else if (ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())) {
+                String rankGY = yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankGY();
+                tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankGY());
+                //马回岭
+                Map<String, TollStateCache> finalCacheToMap = cacheToMap;
+                yesterdayFee.values().forEach(v -> {
+                    finalCacheToMap.values().forEach(o -> {
+                        if ("马回岭收费站".equals(o.getTollName())) {
+                            tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(finalCacheToMap.get(key).getTollCode()).getRankJT());
+                        }
+                    });
+                });
+            } else {
+                tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankZX());
+            }
+
+            //判断收费站是否为春运保障收费站，从春运保障中拿到则为是，反之为否
+            if (focusToll.containsKey(cacheToMap.get(key).getTollCode())) {
+                tollScreenInfoDto.setFocusToll("1");
+            }
+
+            list.add(tollScreenInfoDto);
+        }
+
+        // 将收费站数量
+        long totalToll = list.stream().map(TollScreenInfoDto::getTollCodeMerge).distinct().count();
+        long tollLaneCount = tollLaneMap.size();
+        // 赣粤与管理中心收费站流量进行动态排序
+        if (ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())
+                || ElectromechanicalConstantPC.PERMISSION_GLZX.equals(permissionInfo.getOrgLevel())) {
+            list.sort((o1, o2) -> Integer.parseInt(o2.getFlow()) - Integer.parseInt(o1.getFlow()));
+            AtomicLong atomicInteger = new AtomicLong(1);
+            list.forEach(v -> {
+                if (atomicInteger.get() >= totalToll) {
+                    v.setTollFlowRank(totalToll + "");
+                } else {
+                    v.setTollFlowRank(atomicInteger.get() + "");
+                }
+                if (totalToll < Long.parseLong(v.getTollFeeRank())) {
+                    v.setTollFeeRank(totalToll + "");
+                }
+                atomicInteger.incrementAndGet();
+            });
+            // 过滤重复的收费站，用于计算车道管控数量
+            List<String> tollCodeList = list.stream().map(TollScreenInfoDto::getTollCode).distinct().collect(Collectors.toList());
+            // 获取key
+            tollLaneCount = tollLaneMap.keySet().stream().filter(key -> {
+                String substring = key.substring(0, key.indexOf("_"));
+                return tollCodeList.contains(substring);
+            }).count();
+        }
+        // 当前用户按路段编码过滤拥堵缓存
+        List<TollCongestionCache> currentYDList = YdMap.values().stream()
+                .filter(e -> {
+                    boolean flag = false;
+                    String tollCode = e.getTollCode();
+                    TollCache tollCache = cacheToMap2.get(tollCode);
+                    if (tollCache != null) {
+                        flag = sectionCode.contains(tollCache.getSectionCode());
+                    }
+                    return flag;
+                })
+                .collect(Collectors.toList());
+
+        tollScreenDataDto.setTollList(list);
+        tollScreenDataDto.setCloseNumber(String.valueOf(closeCount));
+        tollScreenDataDto.setYdNumber(String.valueOf(currentYDList.size()));
+        //计算车道管控数量，直接用车道管控缓存的size
+        tollScreenDataDto.setControlRate(String.valueOf(Optional.ofNullable(tollLaneCount).orElse(0L)));
+        tollScreenDataDto.setTotalToll(totalToll);
+        tollScreenDataDto.setLaneTotalCount(laneTotalCount);
+        return tollScreenDataDto;
+    }
+
+    /**
+     * 处理关闭类型
+     */
+    private String tollCloseType(Map<String, CacheTollInfo> tollInfoMap, String key, Map<String, List<TollLaneDto>> cacheListMap) {
+        List<TollLaneDto> tollLaneList = cacheListMap.get(key);
+        int count = 0;
+        if (tollLaneList != null) {
+            for (TollLaneDto t : tollLaneList) {
+                if (t.getLaneStatus().equals("土建车道"))
+                    count++;
+            }
+        }
+        if (tollLaneList.size() == count || tollLaneList.size() == 0) {
+            return "11";
+        }
+
+        CacheTollInfo cacheTollInfo = tollInfoMap.get(key);
+        //入口开放车道数量
+        BigDecimal inLaneOpenNumber = new BigDecimal(cacheTollInfo.getInLaneOpenNumber() == null ? "0" : cacheTollInfo.getInLaneOpenNumber());
+        //出口开放车道数量
+        BigDecimal outLaneOpenNumber = new BigDecimal(cacheTollInfo.getOutLaneOpenNumber() == null ? "0" : cacheTollInfo.getOutLaneOpenNumber());
+        BigDecimal inTJ = new BigDecimal(cacheTollInfo.getInLaneTJNumber() == null ? "0" : cacheTollInfo.getInLaneTJNumber());
+        BigDecimal outTJ = new BigDecimal(cacheTollInfo.getOutLaneTJNumber() == null ? "0" : cacheTollInfo.getOutLaneTJNumber());
+        BigDecimal laneCount = new BigDecimal(cacheTollInfo.getLaneCount() == null ? "0" : cacheTollInfo.getLaneCount());
+
+        BigDecimal bigDecimal = new BigDecimal("0");
+
+        if (inTJ.add(outTJ).compareTo(laneCount) == 0) {
+            return "11";
+        } else if (inLaneOpenNumber.add(outLaneOpenNumber).compareTo(bigDecimal) == 0) {
+            return "00";
+        } else if (outLaneOpenNumber.compareTo(bigDecimal) == 0) {
+            return "10";
+        } else if (inLaneOpenNumber.compareTo(bigDecimal) == 0) {
+            return "01";
+        } else {
+            return "11";
+        }
+    }
+
+}
