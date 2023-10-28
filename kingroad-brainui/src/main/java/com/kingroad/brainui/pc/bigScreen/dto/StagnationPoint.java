@@ -31,6 +31,14 @@ public class StagnationPoint {
     @RedisCacheField("residTypeName")
     private String pointTypeName;
 
+    @ApiModelProperty("驻点分类")
+    @RedisCacheField("pointTypeCode")
+    private String typeCode;
+
+    @ApiModelProperty("驻点分类名称")
+    @RedisCacheField("pointTypeName")
+    private String typeName;
+
     @ApiModelProperty("经度")
     @RedisCacheField("longtu")
     private String lng;

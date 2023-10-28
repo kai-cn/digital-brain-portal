@@ -68,4 +68,12 @@ public class StagnationPointDetail {
     @RedisCacheField(value = "serviceScope", type = RedisCacheFieldTypeEnum.OBJECT)
     private SectionScopeDto serviceScope;
 
+    @ApiModelProperty("驻点分类")
+    @RedisCacheField("pointTypeCode")
+    private String typeCode;
+
+    @ApiModelProperty("驻点分类名称")
+    @RedisCacheField("pointTypeName")
+    private String typeName;
+
 }
