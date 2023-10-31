@@ -440,7 +440,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         // 拥堵路段信息列表
         List<AlarmDataDto> roadCongestingAlarmList = null;
 
-        JSONObject tollCash = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_CONGESTION + "_TEST");
+        JSONObject tollCash = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_CONGESTION);
         // 拥堵收费站列表
         List<TrafficRoadTollDto> tollStationsCongestionList = getBdTollStationsCongestionNum(tollCash);
 
@@ -496,7 +496,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     @Override
     public JSONObject getTollCongestion(String id) {
-        JSONObject tollCash = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_CONGESTION + "_TEST");
+        JSONObject tollCash = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_CONGESTION);
         JSONObject rtn = new JSONObject();
 
         for (Map.Entry<String, Object> entry : tollCash.entrySet()) {
@@ -519,6 +519,40 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         return rtn;
     }
 
+    @Override
+    public JSONArray getManagerCenter() {
+        Map<String, Object> map = redisUtil.hmget("MANAGE_CENTER_ASSETS_CACHE");
+        JSONArray rtn = new JSONArray();
+        for (Object value : map.values()) {
+            Map<String, Object> m = (Map<String, Object>)value;
+            rtn.add(m);
+        }
+        return rtn;
+    }
+
+    @Override
+    public Map<String, Object> getManagerCenter(String id) {
+        Object value = redisUtil.hget("MANAGE_CENTER_ASSETS_CACHE", id);
+        Map<String, Object> m = (Map<String, Object>)value;
+        String stationDetails = m.get("stationDetails").toString();
+        String tunnelDetails = StrUtil.toString(m.get("tunnelDetails"));
+        String tollDetails = m.get("tollDetails").toString();
+        String serviceDetails = m.get("serviceDetails").toString();
+        String bridgeDetails = m.get("bridgeDetails").toString();
+        String sectionDetails = m.get("sectionDetails").toString();
+        m.put("stationDetails", handlerDetail(stationDetails));
+        m.put("tunnelDetails", handlerDetail(tunnelDetails));
+        m.put("tollDetails", handlerDetail(tollDetails));
+        m.put("serviceDetails", handlerDetail(serviceDetails));
+        m.put("bridgeDetails", handlerDetail(bridgeDetails));
+        m.put("sectionDetails", handlerSection(sectionDetails));
+        return m;
+    }
+
+    /**
+     * 集团概述
+     * @return dto
+     */
     private IntroductionDto getIntro()
     {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
@@ -563,8 +597,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     /**
      * 获取百度路段拥堵线路列表
-     *
-     * @return
+     * @return list
      */
     private List<CongestionInfoDto> getBdRoadCongestionNumNew(JSONObject bdYdJson) {
         //获取用户权限
@@ -659,8 +692,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     /**
      * 获取百度路段拥堵线路列表
-     *
-     * @return
+     * @return list
      */
     private List<AlarmDataDto> getBdRoadCongestionAlarmListNew(JSONObject bdYdJson) {
         //获取用户权限
@@ -753,14 +785,14 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         List<String> sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
 
-        List<TollScreenInfoDto> collect = getTollInfo().getTollList();
+        List<TollScreenInfoDto> tollList = getTollInfo().getTollList();
         // 临时屏蔽
-//        List<TollScreenInfoDto> collect = new ArrayList<>();
-//        if (CollectionUtil.isNotEmpty(tollList)) {
-//            collect = tollList.stream().filter(e -> !"1".equals(e.getYdType())).collect(Collectors.toList());
-//        } else {
-//            log.debug("TollScreenDataDto List为空!");
-//        }
+        List<TollScreenInfoDto> collect = new ArrayList<>();
+        if (CollectionUtil.isNotEmpty(tollList)) {
+            collect = tollList.stream().filter(e -> !"1".equals(e.getYdType())).collect(Collectors.toList());
+        } else {
+            log.debug("TollScreenDataDto List为空!");
+        }
 
         JSONObject tollCacheJson = cacheUtil.getJsonByHash(ElectromechanicalConstant.TOLL_CACHE);
         if (bdCacheJson == null || bdCacheJson.isEmpty()) {
@@ -803,7 +835,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
                 dto.setEventDesc(bdJsonObject.getString("directionDesc") + "  拥堵长度:"
                         + bdJsonObject.getDouble("congestLength") + "米  拥堵趋势:" + trendStr);
-                List hget = (List)redisUtil.hget("CACHE_TOLL_CONGESTION_TREND" + "_TEST", key);
+                List hget = (List)redisUtil.hget("CACHE_TOLL_CONGESTION_TREND", key);
                 dto.setTrendList(hget);
 
             }
@@ -1099,6 +1131,62 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         } else {
             return "11";
         }
+    }
+
+    /**
+     * 处理管理中心明细（不含路段）
+     * @param s str
+     * @return list
+     */
+    private List<Map<String, Object>> handlerDetail(String s)
+    {
+        List<Map<String, Object>> rtn = new ArrayList<>();
+
+        if(StrUtil.isNotBlank(s))
+        {
+            String[] firStrs = s.split(",");
+            for (String firStr : firStrs) {
+                String[] secStrs = firStr.split("\\|");
+                if (secStrs.length == 4) {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("code", secStrs[0]);
+                    map.put("name", secStrs[1]);
+                    map.put("log", secStrs[2]);
+                    map.put("lat", secStrs[3]);
+                    rtn.add(map);
+                }
+            }
+        }
+        return rtn;
+    }
+
+    /**
+     * 处理管理中心路段明细
+     * @param s str
+     * @return list
+     */
+    private List<Map<String, Object>> handlerSection(String s)
+    {
+        List<Map<String, Object>> rtn = new ArrayList<>();
+
+        if(StrUtil.isNotBlank(s))
+        {
+            String[] firStrs = s.split(",");
+            Map<String, Object> section = redisUtil.hmget("CACHE_SECTION_PATH");
+            for (String firStr : firStrs) {
+                String[] secStrs = firStr.split("\\|");
+                if(secStrs.length == 2)
+                {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("code", secStrs[0]);
+                    map.put("name", secStrs[1]);
+                    Object o = section.get(secStrs[0]);
+                    map.put("points", o);
+                    rtn.add(map);
+                }
+            }
+        }
+        return rtn;
     }
 
 }

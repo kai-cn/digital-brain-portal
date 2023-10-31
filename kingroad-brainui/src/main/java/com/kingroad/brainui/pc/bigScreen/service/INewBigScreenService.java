@@ -1,5 +1,6 @@
 package com.kingroad.brainui.pc.bigScreen.service;
 
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.phone.nearby.dto.BaseDataDto;
 import com.kingroad.brainui.phone.nearby.dto.QueryDistanceDto;
@@ -38,11 +39,17 @@ public interface INewBigScreenService {
     void getMap();
 
     /**
-     * 过滤地图
+     * 通过名称查询地图设备
      * @param name name
+     * @return list
      */
     List<BaseDataDto> getFilterMap(String name);
 
+    /**
+     * 附近设备查询
+     * @param queryDistanceDto dto
+     * @return list
+     */
     List<BaseDataDto> getFilterMap(QueryDistanceDto queryDistanceDto);
 
     /**
@@ -60,9 +67,31 @@ public interface INewBigScreenService {
      * 拥堵路段和收费站统计
      */
     JSONObject getCongestionList();
+
+    /**
+     * 路段拥堵详情
+     * @param id code
+     * @return json
+     */
     JSONObject getCongestion(String id);
 
+    /**
+     * 收费站拥堵详情
+     * @param id code
+     * @return json
+     */
     JSONObject getTollCongestion(String id);
 
+    /**
+     * 管理中心
+     * @return json
+     */
+    JSONArray getManagerCenter();
 
+    /**
+     * 管理中心详情
+     * @param id code
+     * @return json
+     */
+    Map<String, Object> getManagerCenter(String id);
 }

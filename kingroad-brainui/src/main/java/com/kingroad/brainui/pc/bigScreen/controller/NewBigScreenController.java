@@ -100,4 +100,16 @@ public class NewBigScreenController {
     public JsonResult<?> getGantryInfo(String name) {
         return JsonResult.ok(newBigScreenService.getGantryInfo(name));
     }
+
+    @GetMapping("/getManagerCenter")
+    @ApiOperation("管理中心")
+    public JsonResult<?> getManagerCenter() {
+        return JsonResult.ok(newBigScreenService.getManagerCenter());
+    }
+
+    @GetMapping("/getManagerCenterDetail")
+    @ApiOperation("管理中心详情")
+    public JsonResult<?> getManagerCenterDetail(String orgCode) {
+        return JsonResult.ok(newBigScreenService.getManagerCenter(orgCode));
+    }
 }
