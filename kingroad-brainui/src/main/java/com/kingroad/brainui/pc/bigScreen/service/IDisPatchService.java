@@ -41,4 +41,5 @@ public interface IDisPatchService {
      */
     List<Map<String, String>> getHistoryLoca(String dispatchvehiclename, String beginTime, String endTime);
 
+    List<String> getUrlList(String cp);
 }

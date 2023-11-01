@@ -113,6 +113,8 @@ public class DisPatchServiceImpl implements IDisPatchService {
 
     @Override
     public void handleDetails(AccidentEventWithVehicleDetailDto rtn) {
+//        TimeInterval interval = new TimeInterval();
+//        interval.start();
         RoadlaneDto roadlane = rtn.getRoadlane();
         rtn.setLane(getLane(roadlane));
         String desc = rtn.getRoadCode() + rtn.getRoadName() + rtn.getStation() + "K" + rtn.getMiles().replace(".", "+");
@@ -137,28 +139,27 @@ public class DisPatchServiceImpl implements IDisPatchService {
                     }
                 }
 
-                try {
-                    if(null != startTime)
-                    {
-                        /*
-                         * 获取车载监控的地址
-                         */
-                        String jsession = getSession();
-                        String deviceId = deviceId(cp);
-                        if (StrUtil.isNotEmpty(deviceId) && StrUtil.isNotEmpty(jsession)) {
-//                        String videoMu = cmsVideoUrl + "/hls/1_" + deviceId + "_#ch_1.m3u8?JSESSIONID=" + jsession;
-                            String videoMu = cmsVideoUrl + "/3/3?AVType=1&DevIDNO=" + deviceId + "&jsession=" + jsession + "&Channel=#ch&Stream=1";
-                            ArrayList<String> list1 = new ArrayList<>();
-                            for (int i = 0; i < 4; i++) {
-                                list1.add(videoMu.replace("#ch", String.valueOf(i)));
-                            }
-                            rtn.setVideoUrl(list1);
-                        }
-                    }
-                } catch (Exception e)
-                {
-                    log.error("获取车机系统车载监控的地址异常！", e);
-                }
+//                try {
+//                    if(null != startTime)
+//                    {
+//                        /*
+//                         * 获取车载监控的地址
+//                         */
+//                        String jsession = getSession();
+//                        String deviceId = deviceId(cp);
+//                        if (StrUtil.isNotEmpty(deviceId) && StrUtil.isNotEmpty(jsession)) {
+////                        String videoMu = cmsVideoUrl + "/hls/1_" + deviceId + "_#ch_1.m3u8?JSESSIONID=" + jsession;
+//                            String videoMu = cmsVideoUrl + "/3/3?AVType=1&DevIDNO=" + deviceId + "&jsession=" + jsession + "&Channel=#ch&Stream=1";
+//                            ArrayList<String> list1 = new ArrayList<>();
+//                            for (int i = 0; i < 4; i++) {
+//                                list1.add(videoMu.replace("#ch", String.valueOf(i)));
+//                            }
+//                            rtn.setVideoUrl(list1);
+//                        }
+//                    }
+//                } catch (Exception e) {
+//                    log.error("获取车机系统车载监控的地址异常！", e);
+//                }
                 /*
                  * 判断车辆是否到达，未到达这需要规划出后续路径
                  */
@@ -170,26 +171,27 @@ public class DisPatchServiceImpl implements IDisPatchService {
                         long between = DateUtil.between(start, end, DateUnit.MINUTE, false);
                         rtn.setArriveTime(String.valueOf(between));
                         rtn.setArriveMile(dispatchDetailDto.getArrmile());
-                    }else
-                    {
-                        // 查询高德规划
-                        if(StrUtil.isNotEmpty(rtn.getLongitude()) && StrUtil.isNotEmpty(dispatchDetailDto.getLongitude()))
-                        {
-                            String end = changeZb(rtn.getLatitude(), rtn.getLongitude());
-                            String start = changeZb(dispatchDetailDto.getLatitude(), dispatchDetailDto.getLongitude());
-                            getTracksFromAMap(start, end, rtn);
-                        }
                     }
+//                    else {
+                        // 查询高德规划
+//                        if(StrUtil.isNotEmpty(rtn.getLongitude()) && StrUtil.isNotEmpty(dispatchDetailDto.getLongitude()))
+//                        {
+//                            String end = changeZb(rtn.getLatitude(), rtn.getLongitude());
+//                            String start = changeZb(dispatchDetailDto.getLatitude(), dispatchDetailDto.getLongitude());
+//                            getTracksFromAMap(start, end, rtn);
+//                        }
+//                    }
                 }
                 /*
                  * 获取历史轨迹
                  */
-                List<Map<String, String>> historyLoca = getHistoryLoca(cp, startTime, endTime);
-                if (CollectionUtil.isNotEmpty(historyLoca)) {
-                    rtn.setHistoryTrack(historyLoca);
-                }
+//                List<Map<String, String>> historyLoca = getHistoryLoca(cp, startTime, endTime);
+//                if (CollectionUtil.isNotEmpty(historyLoca)) {
+//                    rtn.setHistoryTrack(historyLoca);
+//                }
             }
         }
+//        log.info("故障2：" + interval.intervalSecond() + "");
     }
 
     /**
@@ -237,8 +239,7 @@ public class DisPatchServiceImpl implements IDisPatchService {
              * 重新缓存jsession
              */
             refreshJs();
-        } catch (Exception e)
-        {
+        } catch (Exception e) {
             log.error("获取车机系统当前位置异常！", e);
         }
         return rtn;
@@ -286,8 +287,7 @@ public class DisPatchServiceImpl implements IDisPatchService {
              * 重新缓存jsession
              */
             refreshJs();
-        } catch (Exception e)
-        {
+        } catch (Exception e) {
             log.error("查询车机系统车辆历史轨迹异常！", e);
         }
         return rtn;
@@ -299,6 +299,29 @@ public class DisPatchServiceImpl implements IDisPatchService {
         if (expire < 0L) {
             loginCms();
         }
+    }
+
+    @Override
+    public List<String> getUrlList(String cp) {
+        ArrayList<String> list = new ArrayList<>();
+        try {
+            /*
+             * 获取车载监控的地址
+             */
+            String jsession = getSession();
+            String deviceId = deviceId(cp);
+            if (StrUtil.isNotEmpty(deviceId) && StrUtil.isNotEmpty(jsession)) {
+                //                        String videoMu = cmsVideoUrl + "/hls/1_" + deviceId + "_#ch_1.m3u8?JSESSIONID=" + jsession;
+                String videoMu = cmsVideoUrl + "/3/3?AVType=1&DevIDNO=" + deviceId + "&jsession=" + jsession + "&Channel=#ch&Stream=1";
+
+                for (int i = 0; i < 4; i++) {
+                    list.add(videoMu.replace("#ch", String.valueOf(i)));
+                }
+            }
+        } catch (Exception e) {
+            log.error("获取车机系统车载监控的地址异常！", e);
+        }
+        return list;
     }
 
     /**
@@ -361,8 +384,7 @@ public class DisPatchServiceImpl implements IDisPatchService {
                     session = jsession;
                 }
             }
-        } catch (Exception e)
-        {
+        } catch (Exception e) {
             log.error("车机系统登录异常！", e);
         }
         return session;
@@ -371,8 +393,7 @@ public class DisPatchServiceImpl implements IDisPatchService {
     /**
      * 刷新session缓存
      */
-    private void refreshJs()
-    {
+    private void refreshJs() {
         Object value = redisUtil.get(ElectromechanicalConstantPC.CMS_JSESSION);
         String jsession = null;
         if (null != value) {
@@ -387,10 +408,10 @@ public class DisPatchServiceImpl implements IDisPatchService {
 
     /**
      * 获取session缓存
+     *
      * @return session
      */
-    private String getSession()
-    {
+    private String getSession() {
         Object value = redisUtil.get(ElectromechanicalConstantPC.CMS_JSESSION);
         String jsession = null;
         if (null != value) {
@@ -416,8 +437,7 @@ public class DisPatchServiceImpl implements IDisPatchService {
                 rtn = loginJson;
             }
             // session 失效
-            else if(5 == result)
-            {
+            else if (5 == result) {
                 loginCms();
             }
         }
@@ -426,6 +446,7 @@ public class DisPatchServiceImpl implements IDisPatchService {
 
     /**
      * 获取救援车道信息
+     *
      * @param roadlane 参数
      * @return 车道信息集合
      */
@@ -471,17 +492,14 @@ public class DisPatchServiceImpl implements IDisPatchService {
         /*
          * 设置默认车道类型
          */
-        if(CollectionUtil.isEmpty(list))
-        {
+        if (CollectionUtil.isEmpty(list)) {
             for (int i = 1; i < 5; i++) {
                 LaneDto laneDto = new LaneDto();
                 laneDto.setType(1);
                 laneDto.setName(i + "");
-                if(i == 3)
-                {
+                if (i == 3) {
                     laneDto.setName("应急");
-                }else if(i == 4)
-                {
+                } else if (i == 4) {
                     laneDto.setName("匝道");
                 }
                 list.add(laneDto);
@@ -492,12 +510,12 @@ public class DisPatchServiceImpl implements IDisPatchService {
 
     /**
      * 查询规划路径
+     *
      * @param start 起点经纬度
-     * @param end 终点经纬度
-     * @param rtn 返回实体
+     * @param end   终点经纬度
+     * @param rtn   返回实体
      */
-    private void getTracksFromAMap(String start, String end, AccidentEventWithVehicleDetailDto rtn)
-    {
+    private void getTracksFromAMap(String start, String end, AccidentEventWithVehicleDetailDto rtn) {
         try {
             if (!start.equals(end)) {
                 String base = amapApi.getAMapDriving(key, start, end, "0", "base");
@@ -555,19 +573,18 @@ public class DisPatchServiceImpl implements IDisPatchService {
                     log.error("高德接口调用异常");
                 }
             }
-        } catch (Exception e)
-        {
+        } catch (Exception e) {
             log.error("查询高德规划路径异常！", e);
         }
     }
 
     /**
      * 获取车辆设备id
+     *
      * @param dispatchvehiclename 车牌
      * @return 设备id
      */
-    private String deviceId(String dispatchvehiclename)
-    {
+    private String deviceId(String dispatchvehiclename) {
         String deviceId = null;
 
         String device = cmsApi.getDevice(getSession(), dispatchvehiclename);
@@ -585,12 +602,12 @@ public class DisPatchServiceImpl implements IDisPatchService {
 
     /**
      * 84装高德
-     * @param lati 纬度
+     *
+     * @param lati   纬度
      * @param longti 经度
      * @return 坐标str
      */
-    private String changeZb(String lati, String longti)
-    {
+    private String changeZb(String lati, String longti) {
         double[] doubles = GPSUtil.gps84_To_Gcj02(Double.parseDouble(lati), Double.parseDouble(longti));
         lati = BigDecimal.valueOf(doubles[0]).setScale(6, RoundingMode.UP).toString();
         longti = BigDecimal.valueOf(doubles[1]).setScale(6, RoundingMode.UP).toString();

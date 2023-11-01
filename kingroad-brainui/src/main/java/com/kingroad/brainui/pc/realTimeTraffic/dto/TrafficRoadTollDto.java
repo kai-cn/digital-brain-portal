@@ -21,6 +21,8 @@ public class TrafficRoadTollDto {
 	private String eventDesc;
 	@ApiModelProperty("交通类型: 交通缓存id / 拥堵类型: 拥堵缓存id / 拥堵收费站类型: 收费站国编")
 	private String code;
+	private String id;
+	private String inOut;
 	@ApiModelProperty("拥堵收费站类型[101:缓行, 102:拥堵]")
 	private String type;
 	@ApiModelProperty("纬度")

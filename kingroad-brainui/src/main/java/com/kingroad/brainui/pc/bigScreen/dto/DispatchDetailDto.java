@@ -65,6 +65,9 @@ public class DispatchDetailDto extends com.kingroad.brainui.pc.trafficIncident.d
     @ApiModelProperty("救援状态")
     private String status;
 
+    @ApiModelProperty("车辆是否装载设备：1是、0否")
+    private String isFacility;
+
     @ApiModelProperty("救援节点")
     private List<RackDto> track;
 

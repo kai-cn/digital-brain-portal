@@ -11,6 +11,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.enums.CameraFaultEnum;
 import com.kingroad.brainui.pc.bigScreen.service.INewBigScreenService;
 import com.kingroad.brainui.pc.cacheEntity.basics.TollCongestionCache;
 import com.kingroad.brainui.pc.cacheEntity.basics.TollStateCache;
@@ -26,6 +27,9 @@ import com.kingroad.brainui.pc.realTimeTraffic.dto.TrafficRoadTollDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollLaneDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollScreenDataDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollScreenInfoDto;
+import com.kingroad.brainui.phone.gantry.dto.CameraDeviceDto;
+import com.kingroad.brainui.phone.gantry.dto.FlowDto;
+import com.kingroad.brainui.phone.gantry.dto.GantryDto;
 import com.kingroad.brainui.phone.nearby.dto.BaseDataDto;
 import com.kingroad.brainui.phone.nearby.dto.QueryDistanceDto;
 import com.kingroad.brainui.phone.nearby.mapper.BaseInfoMapper;
@@ -34,6 +38,7 @@ import com.kingroad.brainui.tool.cache.util.RedisUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ObjectUtils;
 import shz.ToList;
 
 import javax.annotation.Resource;
@@ -42,6 +47,7 @@ import java.math.RoundingMode;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * NewBigScreenService Description
@@ -64,6 +70,9 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     @Resource
     private PermissionService permissionService;
+
+    @Resource
+    private CacheUtil cache;
 
     @Override
     public JSONObject getWeathers() {
@@ -337,32 +346,12 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     public List<BaseDataDto> getFilterMap(String name) {
         List<BaseDataDto> list = baseInfoMapper.selectDataByName(name, "");
         /*
-         * 情报板搜索
+         * 门架
          */
-        Map<String, Object> jsonObjectMap = redisUtil.hmget("CACHE_EQUIPMENT_INTELLIGENCE");
-        Iterator<Object> it = jsonObjectMap.values().iterator();
-        while(it.hasNext())
+        List<BaseDataDto> gantry = getGantry(name);
+        if(CollectionUtil.isNotEmpty(gantry))
         {
-            List<JSONObject> t = (List<JSONObject>)it.next();
-            if(CollectionUtil.isNotEmpty(t))
-            {
-                List<BaseDataDto> temp = t.stream().filter(o -> o.getString("name").contains(name))
-                        .map(o -> {
-                            BaseDataDto dto = new BaseDataDto();
-                            dto.setId(o.getString("id"));
-                            dto.setCode(o.getString("deviceId"));
-                            dto.setName(o.getString("name"));
-                            dto.setLongitude(o.getString("longitude"));
-                            dto.setLatitude(o.getString("latitude"));
-                            dto.setType("qbb");
-                            return dto;
-                        })
-                        .collect(Collectors.toList());
-                if(CollectionUtil.isNotEmpty(temp))
-                {
-                    list.addAll(temp);
-                }
-            }
+            list.addAll(gantry);
         }
         return list;
     }
@@ -502,7 +491,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         for (Map.Entry<String, Object> entry : tollCash.entrySet()) {
             String key = entry.getKey();
             Map m = (Map)entry.getValue();
-            Object o = m.get("tollCode");
+            Object o = m.get("eventId");
             if(null != o && o.toString().equals(id))
             {
                 JSONObject json = new JSONObject();
@@ -534,18 +523,12 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     public Map<String, Object> getManagerCenter(String id) {
         Object value = redisUtil.hget("MANAGE_CENTER_ASSETS_CACHE", id);
         Map<String, Object> m = (Map<String, Object>)value;
-        String stationDetails = m.get("stationDetails").toString();
-        String tunnelDetails = StrUtil.toString(m.get("tunnelDetails"));
-        String tollDetails = m.get("tollDetails").toString();
-        String serviceDetails = m.get("serviceDetails").toString();
-        String bridgeDetails = m.get("bridgeDetails").toString();
-        String sectionDetails = m.get("sectionDetails").toString();
-        m.put("stationDetails", handlerDetail(stationDetails));
-        m.put("tunnelDetails", handlerDetail(tunnelDetails));
-        m.put("tollDetails", handlerDetail(tollDetails));
-        m.put("serviceDetails", handlerDetail(serviceDetails));
-        m.put("bridgeDetails", handlerDetail(bridgeDetails));
-        m.put("sectionDetails", handlerSection(sectionDetails));
+        m.put("stationDetails", handlerDetail(m.get("stationDetails").toString()));
+        m.put("tunnelDetails", handlerDetail(StrUtil.toString(m.get("tunnelDetails"))));
+        m.put("tollDetails", handlerDetail(m.get("tollDetails").toString()));
+        m.put("serviceDetails", handlerDetail(m.get("serviceDetails").toString()));
+        m.put("bridgeDetails", handlerDetail(m.get("bridgeDetails").toString()));
+        m.put("sectionDetails", handlerSection(m.get("sectionDetails").toString()));
         return m;
     }
 
@@ -828,6 +811,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             if (bdJsonObject != null) {
                 dto = bdJsonObject.toJavaObject(TrafficRoadTollDto.class);
                 dto.setCode(bdJsonObject.getString("tollCode"));
+                dto.setId(bdJsonObject.getString("eventId"));
                 String trend = bdJsonObject.getString("trend");
                 String trendStr = "1".equals(trend) ? "拥堵" : "2".equals(trend) ? "趋向严重" : "趋向疏通";
                 dto.setLenght(bdJsonObject.getBigDecimal("congestLength").setScale(0, BigDecimal.ROUND_DOWN).intValue());
@@ -1187,6 +1171,77 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             }
         }
         return rtn;
+    }
+
+    private List<BaseDataDto> getGantry(String name) {
+        JSONObject gantryJson = cache.getJsonByHash(ElectromechanicalConstant.GANTRY_HASH_CACHE_KEY);
+        JSONObject gantryFlowJson = cache.getJsonByHash(ElectromechanicalConstant.GANTRY_FLOW);
+
+        List<BaseDataDto> collect = gantryFlowJson.keySet().stream()
+                .filter(key -> gantryJson.getJSONObject(key) != null)
+                .map(key -> {
+                    JSONObject json = gantryFlowJson.getJSONObject(key);
+                    JSONObject jsonObject = gantryJson.getJSONObject(key);
+                    GantryDto dto = new GantryDto();
+                    dto.setCode(key);
+                    dto.setName(jsonObject.getString("gantryName"));
+                    dto.setLatitude(jsonObject.getString("lat"));
+                    dto.setLongitude(jsonObject.getString("lon"));
+                    JSONArray cameraArray = json.getJSONArray("deviceState");
+                    JSONArray flowArray = json.getJSONArray("latestFlow");
+                    List<CameraDeviceDto> cameras = initCameras(cameraArray);
+                    List<FlowDto> flows = initFlows(flowArray);
+                    flows.add(0, new FlowDto(json.getString("statisticsDate"), json.getIntValue("flow"), json.getIntValue("level"), null, null, false));
+                    //不统计省界门架
+                    dto.setFlowStatus(flows.stream().anyMatch(e -> e.isAbnormal() && (ObjectUtils.isEmpty(json.get("boundary")) || !json.getBoolean("boundary"))) ? 1 : 0);
+                    dto.setDeviceStatus(cameras.stream().anyMatch(e -> e.getStatus() != 0 && (ObjectUtils.isEmpty(json.get("boundary")) || !json.getBoolean("boundary"))) ? 1 : 0);
+                    return dto;
+                })
+                .filter(o -> o.getName().contains(name)).filter(o -> 1 == (o.getFlowStatus()))
+                .filter(o -> 1 == (o.getDeviceStatus()))
+                .map(o -> {
+                    BaseDataDto dto = new BaseDataDto();
+                    dto.setId(o.getCode());
+                    dto.setCode(o.getCode());
+                    dto.setName(o.getName());
+                    dto.setLongitude(o.getLongitude());
+                    dto.setLatitude(o.getLatitude());
+                    dto.setType("gt");
+                    return dto;
+                })
+                .collect(Collectors.toList());
+        return collect;
+    }
+    private List<FlowDto> initFlows(JSONArray flowArray) {
+        if(flowArray == null || flowArray.isEmpty()) return new ArrayList<>();
+        return IntStream.range(0, flowArray.size()).mapToObj(index -> {
+            JSONObject jsonObject = flowArray.getJSONObject(index);
+            FlowDto dto = new FlowDto();
+            dto.setErrorRate(jsonObject.getDoubleValue("errorRate"));
+            dto.setAbnormal(jsonObject.getBoolean("abnormal"));
+            dto.setFlow(jsonObject.getIntValue("flow"));
+            dto.setLevel(jsonObject.getIntValue("level"));
+            dto.setReportFlow(jsonObject.getIntValue("reportFlow"));
+            dto.setStatisticsDate(jsonObject.getString("statisticsDate"));
+            return dto;
+        }).collect(Collectors.toList());
+    }
+
+    private List<CameraDeviceDto> initCameras(JSONArray jsonArray) {
+        if(jsonArray == null || jsonArray.isEmpty()) return Collections.emptyList();
+        return IntStream.range(0, jsonArray.size()).mapToObj(index -> {
+            JSONObject cameraJson = jsonArray.getJSONObject(index);
+            CameraDeviceDto camera = new CameraDeviceDto();
+            camera.setName("抓拍" + cameraJson.getString("equipmentIp"));
+            int state = cameraJson.getIntValue("state");
+            camera.setStatus(state);
+            camera.setFaultName(CameraFaultEnum.getByStatus(state).getFaultName());
+            if(state != 0) {
+                camera.setFaultTimeStart(cameraJson.getString("lastTime"));
+                camera.setDuration(cameraJson.getString("duration"));
+            }
+            return camera;
+        }).collect(Collectors.toList());
     }
 
 }

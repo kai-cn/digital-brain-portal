@@ -2,6 +2,7 @@ package com.kingroad.brainui.pc.bigScreen.controller;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.TimeInterval;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
@@ -449,9 +450,12 @@ public class DispatchController {
         AccidentEventWithVehicleDetailDto rtn = new AccidentEventWithVehicleDetailDto();
         if(StrUtil.isNotEmpty(rescueNo))
         {
+//            TimeInterval interval = new TimeInterval();
+//            interval.start();
             JSONObject rescue = cacheUtil.getJsonByHashCache(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL, rescueNo);
             if (null != rescue) {
                 rtn = rescue.toJavaObject(AccidentEventWithVehicleDetailDto.class);
+//                log.info("故障1：" + interval.intervalMs() + "");
                 if(null != rtn)
                 {
                     String typename = rtn.getTypename();
@@ -464,6 +468,37 @@ public class DispatchController {
                 }
             }
             return JsonResult.ok(rtn);
+        }else
+        {
+            return JsonResult.error("救援工单缓存已失效！");
+        }
+    }
+
+    @ApiOperation("救援工单车载视频详情")
+    @GetMapping("/getAccAndRescueCarUrl/{rescueNo}")
+    public JsonResult<List<String>> getRescueCarUrl(@ApiParam(name = "rescueNo", value = "救援工单号")@PathVariable String rescueNo)
+    {
+        List<String> urlList = new ArrayList<>();
+        if(StrUtil.isNotEmpty(rescueNo))
+        {
+            JSONObject rescue = cacheUtil.getJsonByHashCache(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL, rescueNo);
+            if (null != rescue) {
+                AccidentEventWithVehicleDetailDto rtn = rescue.toJavaObject(AccidentEventWithVehicleDetailDto.class);
+                if(null != rtn)
+                {
+                    List<DispatchDetailDto> dispath = rtn.getDispath();
+                    if (CollectionUtil.isNotEmpty(dispath)) {
+                        DispatchDetailDto dto = dispath.get(0);
+                        String cp = dto.getDispatchvehiclename();
+                        String isFacility = dto.getIsFacility();
+                        if("1".equals(isFacility))
+                        {
+                            urlList = disPatchService.getUrlList(cp);
+                        }
+                    }
+                }
+            }
+            return JsonResult.ok(urlList);
         }else
         {
             return JsonResult.error("救援工单缓存已失效！");
