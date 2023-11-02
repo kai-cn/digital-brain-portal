@@ -480,12 +480,18 @@ public class DisPatchServiceImpl implements IDisPatchService {
                     list.add(laneDto);
                 }
 
-                // 将堵车道设置值
-                block.forEach(v -> {
-                    int code = Integer.parseInt(v.getCdcode());
-                    LaneDto laneDto = list.get(code - 1);
-                    laneDto.setType(0);
-                });
+                if(CollectionUtil.isNotEmpty(block))
+                {
+                    // 将堵车道设置值
+                    block.forEach(v -> {
+                        int code = Integer.parseInt(v.getCdcode());
+                        if(list.size() > (code - 1))
+                        {
+                            LaneDto laneDto = list.get(code - 1);
+                            laneDto.setType(0);
+                        }
+                    });
+                }
             }
         }
 

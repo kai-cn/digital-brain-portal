@@ -29,4 +29,7 @@ public class BaseDataDto {
 
     @ApiModelProperty(value = "距离")
     private String distance;
+
+    @ApiModelProperty("在线状态：1在线")
+    private String onlineStatus;
 }

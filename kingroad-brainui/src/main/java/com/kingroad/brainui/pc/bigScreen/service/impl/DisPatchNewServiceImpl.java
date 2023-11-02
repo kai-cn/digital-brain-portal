@@ -5,6 +5,8 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.pc.bigScreen.domain.HikResource;
 import com.kingroad.brainui.pc.bigScreen.domain.HikUnit;
 import com.kingroad.brainui.pc.bigScreen.domain.VBasicData;
@@ -47,6 +49,9 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
     @Resource
     private PermissionService permissionService;
 
+    @Resource
+    private CacheUtil cache;
+
     @Override
     public List<HikUnit> getHikUnitTree() {
         List<HikUnit> allHikUnit = hikUnitMapper.getAllHikUnit();
@@ -80,7 +85,19 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
 
     @Override
     public List<VBasicData> getNearByLocation(Double longitude, Double latitude, Double distance, String type) {
-        return mapper.getNearByLocation(longitude, latitude, distance, type);
+        List<VBasicData> vbdList = mapper.getNearByLocation(longitude, latitude, distance, type);
+        for (VBasicData data : vbdList) {
+            String types = data.getType();
+            if("5".equals(types))
+            {
+                com.alibaba.fastjson.JSONObject json = cache.getJsonByHashCache(ElectromechanicalConstant.MONITOR_RESOURCE_CACHE, data.getCode());
+                if(null != json)
+                {
+                    data.setOnlineStatus(json.getString("status"));
+                }
+            }
+        }
+        return vbdList;
     }
 
     @Override

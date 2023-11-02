@@ -363,6 +363,16 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         String distance = queryDistanceDto.getDistance();
         String type = queryDistanceDto.getType();
         List<BaseDataDto> list = baseInfoMapper.selectDataByLonLatAndDistance(lon, lat, distance, type);
+        for (BaseDataDto data : list) {
+            if("jk".equals(data.getType()))
+            {
+                JSONObject json = cache.getJsonByHashCache(ElectromechanicalConstant.MONITOR_RESOURCE_CACHE, data.getCode());
+                if(null != json)
+                {
+                    data.setOnlineStatus(json.getString("status"));
+                }
+            }
+        }
         return list;
     }
 
@@ -471,8 +481,10 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     @Override
     public JSONObject getCongestion(String id) {
-        JSONObject tollCash = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_SECTION_CONGESTION);
-        List<CongestionInfoDto> res = getBdRoadCongestionNumNew(tollCash);
+        JSONObject tollCash = cacheUtil.getJsonByHashCache(ElectromechanicalConstant.CACHE_SECTION_CONGESTION, id);
+        JSONObject json = new JSONObject();
+        json.put(id, tollCash);
+        List<CongestionInfoDto> res = getBdRoadCongestionNumNew(json);
 
         JSONObject rtn = new JSONObject();
         if(CollectionUtil.isNotEmpty(res))
