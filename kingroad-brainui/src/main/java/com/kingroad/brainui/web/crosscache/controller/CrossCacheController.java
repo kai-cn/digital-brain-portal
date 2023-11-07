@@ -1,5 +1,6 @@
 package com.kingroad.brainui.web.crosscache.controller;
 
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.google.common.base.Joiner;
@@ -1296,7 +1297,15 @@ public class CrossCacheController {
 					}else {
 						camarStrs = inMonitorResource==null?outMonitorResource:inMonitorResource+","+outMonitorResource;
 					}
-				}else {
+				}else if(source.name().equals("internalResource"))
+				{
+					camarStrs = jsonObject.getString("innerPassageResource");
+					if(StrUtil.isBlank(camarStrs))
+					{
+						camarStrs = "";
+					}
+				}
+				else {
 					camarStrs = jsonObject.getString(source.name());
 				}
 				switch (serviceAreaInfoDto.getType()) {
