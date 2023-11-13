@@ -23,6 +23,12 @@ public class TunnelDetailDto {
 	@ApiModelProperty("中心桩号")
 	private String pileNo;
 
+	@ApiModelProperty("起始桩号")
+	private String startPileNo;
+
+	@ApiModelProperty("终止桩号")
+	private String endPileNo;
+
 	@ApiModelProperty("评定等级[1:一类,2:二类,3:三类,4:四类,5:五类,为空未检测]")
 	private String level;
 
