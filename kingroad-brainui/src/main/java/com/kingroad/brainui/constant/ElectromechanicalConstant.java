@@ -110,6 +110,7 @@ public interface ElectromechanicalConstant {
 	/** 隧道监控数据缓存key名 */
 	static final String CACHE_TUNNEL_CACHE = "CACHE_TUNNEL";
 	static final String CACHE_TUNNEL_VIDEO_CACHE = "CACHE_TUNNEL_HIK_RESOURCE";
+	static final String CACHE_TUNNEL_EVIDEO_CACHE = "CACHE_TUNNEL_EVENT_MONITOR";
 	/** 监控设备名称缓存key名 */
 	static final String MONITOR_RESOURCE_CACHE = "MONITOR_RESOURCE";
 

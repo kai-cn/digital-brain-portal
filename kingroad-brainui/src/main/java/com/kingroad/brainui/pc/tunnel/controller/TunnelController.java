@@ -95,4 +95,17 @@ public class TunnelController {
         JSONObject rtn = tunnelService.updateIsError(id);
         return JsonResult.flash(rtn.getInteger("code"), rtn.getString("msg"));
     }
+
+    @GetMapping("/getEvents")
+    @ApiOperation("隧道事件信息")
+    public JsonResult<List<Map>> getEvents(@ApiParam("隧道编码") @RequestParam String tunnelCode){
+        List<Map> result = tunnelService.getEvents(tunnelCode);
+        return JsonResult.ok(result);
+    }
+
+    @GetMapping("/getEventsMap")
+    @ApiOperation("隧道事件地图展示")
+    public JsonResult<List<?>> getEventsMap(){
+        return JsonResult.ok(tunnelService.getEventsMap());
+    }
 }

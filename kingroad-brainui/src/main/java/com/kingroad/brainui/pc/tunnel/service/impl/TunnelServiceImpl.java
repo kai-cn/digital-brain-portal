@@ -575,6 +575,50 @@ public class TunnelServiceImpl implements TunnelService {
         return alarmLists;
     }
 
+    @Override
+    public List<Map> getEvents(String tunnelCode) {
+        Object get = redisUtil.hget("CACHE_TUNNEL_MONITOR", tunnelCode);
+        List<Map> rtn = new ArrayList<>();
+        if(null != get)
+        {
+            rtn = (List<Map>)get;
+        }
+        return rtn;
+    }
+
+    @Override
+    public List<?> getEventsMap() {
+        // 权限过滤
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String sectionCode = permissionInfo.getSectionCode();
+        List<JSONObject> rtn  = new ArrayList<>();
+        Map<String, CacheTunnel> baseTunnelMap = RedisCacheConvertUtils.getCacheToMap(CacheTunnel.class);
+        JSONObject json = cache.getJsonByHash("CACHE_TUNNEL_MONITOR");
+        for (String s : json.keySet()) {
+            CacheTunnel cacheTunnel = baseTunnelMap.get(s);
+            List o = (List)json.get(s);
+            String sc = cacheTunnel.getSectionCode();
+            if(sectionCode.contains(sc))
+            {
+                JSONObject j = new JSONObject();
+                int eventCount = 0;
+                if(CollectionUtil.isNotEmpty(o))
+                {
+                    eventCount = o.size();
+                }
+                j.put("tunnelName", cacheTunnel.getTunnelName());
+                j.put("tunnelCode", cacheTunnel.getTunnelCode());
+                j.put("latitude", cacheTunnel.getLatitude());
+                j.put("longitude", cacheTunnel.getLongitude());
+                j.put("lenType", cacheTunnel.getLenType());
+                j.put("len", cacheTunnel.getLen());
+                j.put("eventCount", eventCount);
+                rtn.add(j);
+            }
+        }
+        return rtn;
+    }
+
     /**
      * 获取动环告警设备图表实体集
      * @return

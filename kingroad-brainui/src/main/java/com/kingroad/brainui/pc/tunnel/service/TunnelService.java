@@ -69,4 +69,13 @@ public interface TunnelService {
      * @return
      */
     JSONObject updateIsError(String id);
+
+    /**
+     * 获取隧道事件监测
+     * @param tunnelCode 隧道编码
+     * @return 事件列表
+     */
+    List<Map> getEvents(String tunnelCode);
+
+    List<?> getEventsMap();
 }
