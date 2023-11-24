@@ -26,4 +26,7 @@ public class VideoCloudDetailDto {
 	@ApiModelProperty("新增字段：监控资源状态[0:离线,1:在线]")
 	private String status;
 
+	@ApiModelProperty("隧道监控桩号")
+	private String pileNo;
+
 }

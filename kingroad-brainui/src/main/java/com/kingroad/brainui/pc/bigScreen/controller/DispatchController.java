@@ -401,25 +401,25 @@ public class DispatchController {
                 rtn = result.getCountByYearWithAccident();
                 if(CollectionUtil.isNotEmpty(rtn))
                 {
-                    rtn.sort((o1, o2) -> (Integer.parseInt(o1.getTheNum()) > Integer.parseInt(o2.getTheNum()) ? -1 : 1));
+                    rtn.sort((o1, o2) -> (Integer.parseInt(o1.getTheNum()) >= Integer.parseInt(o2.getTheNum()) ? -1 : 1));
                 }
             } else if (PeriodEnum.YEAR.getCode().equals(period) && AccidentEnum.FAULT.getCode().equals(accident)) {
                 rtn = result.getCountByYearWithFault();
                 if(CollectionUtil.isNotEmpty(rtn))
                 {
-                    rtn.sort((o1, o2) -> (Integer.parseInt(o1.getTheNum()) > Integer.parseInt(o2.getTheNum()) ? -1 : 1));
+                    rtn.sort((o1, o2) -> (Integer.parseInt(o1.getTheNum()) >= Integer.parseInt(o2.getTheNum()) ? -1 : 1));
                 }
             } else if (PeriodEnum.MONTH.getCode().equals(period) && AccidentEnum.ACCIDENT.getCode().equals(accident)) {
                 rtn = result.getCountByMonthWithAccident();
                 if(CollectionUtil.isNotEmpty(rtn))
                 {
-                    rtn.sort((o1, o2) -> (Integer.parseInt(o1.getTheNum()) > Integer.parseInt(o2.getTheNum()) ? -1 : 1));
+                    rtn.sort((o1, o2) -> (Integer.parseInt(o1.getTheNum()) >= Integer.parseInt(o2.getTheNum()) ? -1 : 1));
                 }
             } else if (PeriodEnum.MONTH.getCode().equals(period) && AccidentEnum.FAULT.getCode().equals(accident)) {
                 rtn = result.getCountByMonthWithFault();
                 if(CollectionUtil.isNotEmpty(rtn))
                 {
-                    rtn.sort((o1, o2) -> (Integer.parseInt(o1.getTheNum()) > Integer.parseInt(o2.getTheNum()) ? -1 : 1));
+                    rtn.sort((o1, o2) -> (Integer.parseInt(o1.getTheNum()) >= Integer.parseInt(o2.getTheNum()) ? -1 : 1));
                 }
             }
         }

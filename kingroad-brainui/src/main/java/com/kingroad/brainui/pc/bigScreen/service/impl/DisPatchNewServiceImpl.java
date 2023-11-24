@@ -153,13 +153,17 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
         List o = (List)rtn.get("news");
         if(CollectionUtil.isNotEmpty(o))
         {
-            List<String> list = new ArrayList<>();
+            List<Map> list = new ArrayList<>();
             for (Object object : o) {
                 Map<String, Object> map = (Map<String, Object>)object;
                 byte[] bytes = (byte[])map.get("picByte");
-                Base64.Encoder encoder = Base64.getEncoder();
-                String base64String = "data:image/jpeg;base64," + encoder.encodeToString(bytes);
-                list.add(base64String);
+                if(null != bytes && bytes.length > 0)
+                {
+                    Base64.Encoder encoder = Base64.getEncoder();
+                    String base64String = "data:image/jpeg;base64," + encoder.encodeToString(bytes);
+                    map.put("picByte", base64String);
+                }
+                list.add(map);
             }
             rtn.put("news", list);
         }
