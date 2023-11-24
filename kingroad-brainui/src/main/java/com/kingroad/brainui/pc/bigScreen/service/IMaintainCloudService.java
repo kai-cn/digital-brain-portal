@@ -4,6 +4,7 @@ import com.kingroad.brainui.pc.cacheEntity.basics.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.ConsDataDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.EnergyDto;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.SpecialProjectDto;
+import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalPointDto;
 
 import java.util.List;
 
@@ -120,6 +121,14 @@ public interface IMaintainCloudService {
      * @return 故障定位及运维组分布信息
      */
     HitchAndGroupDetailInfoCache getHitchAndGroupDetailInfoCache(String orgCode);
+
+    /**
+     * 机电故障点缓存查询
+     * @param orgLevel orgLevel
+     * @param sectionCodeList 路段
+     * @return list
+     */
+    List<ElectromechanicalPointDto> getFaultDto(String orgLevel, List<String> sectionCodeList);
 
     /**
      * 日常巡查信息缓存汇总

@@ -8,6 +8,7 @@ import com.kingroad.brainui.pc.bigScreen.client.IMaintainCloudApi;
 import com.kingroad.brainui.pc.bigScreen.service.IMaintainCloudService;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.*;
+import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalPointDto;
 import com.kingroad.brainui.pc.maintain.dto.MaintainDto;
 import com.kingroad.brainui.pc.maintain.service.MaintainService;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
@@ -224,10 +225,11 @@ public class MaintainCloudController {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         HitchAndGroupDetailInfoCache hitchAndGroupDetailInfoCache = maintainCloudService.getHitchAndGroupDetailInfoCache(permissionInfo.getOrgCode());
         List<ConsDataDto> cacheList = maintainCloudService.getConstructionLocationCache(permissionInfo.getOrgCode());
-        List<FaultDto> hitch = hitchAndGroupDetailInfoCache.getHitch();
         List<GroupDto> group = hitchAndGroupDetailInfoCache.getGroup();
 
         List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
+        // 故障点采用《机电详细信息-/electromechanical/detail》中的故障点
+        List<ElectromechanicalPointDto> hitch = maintainCloudService.getFaultDto(permissionInfo.getOrgLevel(), sectionCodeList);
         List<DiseaseCache> diseaseCacheList = maintainCloudService.getDiseaseCache(sectionCodeList);
 
 
@@ -244,10 +246,10 @@ public class MaintainCloudController {
                     result.add(json.get());
                 });
         hitch.stream()
-                .filter(faultDto -> ObjectUtils.isNotEmpty(faultDto.getId()))
+                .filter(faultDto -> ObjectUtils.isNotEmpty(faultDto.getBreakdownId()))
                 .forEach(faultDto -> {
                     json.set(new JSONObject());
-                    json.get().put("id", faultDto.getId());
+                    json.get().put("id", faultDto.getBreakdownId());
                     json.get().put("longitude", faultDto.getLongitude());
                     json.get().put("latitude", faultDto.getLatitude());
                     json.get().put("name", faultDto.getDeviceName());

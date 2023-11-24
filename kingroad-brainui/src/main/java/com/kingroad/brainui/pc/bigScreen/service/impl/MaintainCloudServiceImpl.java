@@ -4,10 +4,14 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.bigScreen.service.IMaintainCloudService;
 import com.kingroad.brainui.pc.cacheEntity.basics.*;
 import com.kingroad.brainui.pc.cacheEntity.basics.inside.*;
+import com.kingroad.brainui.pc.cacheEntity.business.CacheElectromechanicalDetail;
+import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalPointDto;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import com.kingroad.brainui.utils.ReflectBeanUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections.CollectionUtils;
 import org.springframework.stereotype.Service;
@@ -363,6 +367,31 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
         HitchAndGroupDetailInfoCache cache = RedisCacheConvertUtils.getCacheWithSuffix(() ->
                 RedisCacheConvertUtils.getCache(HitchAndGroupDetailInfoCache.class), "_" + orgCode);
         return cache;
+    }
+
+    @Override
+    public List<ElectromechanicalPointDto> getFaultDto(String orgLevel, List<String> sectionCodeList) {
+        Map<String, List<CacheElectromechanicalDetail>> cacheListToMap = RedisCacheConvertUtils.getCacheListToMap(CacheElectromechanicalDetail.class);
+        List<ElectromechanicalPointDto> pointList = new ArrayList<>();
+        for (String key : cacheListToMap.keySet()) {
+            List<ElectromechanicalPointDto> list = ReflectBeanUtil.copyList(cacheListToMap.get(key), ElectromechanicalPointDto.class);
+            pointList.addAll(list);
+        }
+        // 权限过滤
+        if(ElectromechanicalConstantPC.PERMISSION_GY.equals(orgLevel) || ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)){
+            pointList.removeIf(x -> {
+                boolean flag = true;
+                for (String s : sectionCodeList) {
+                    if (s.equals(x.getSectionCodeLw())) {
+                        flag = false;
+                        break;
+                    }
+                }
+                return flag;
+            });
+        }
+
+        return pointList;
     }
 
     /**
