@@ -52,7 +52,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -78,22 +78,22 @@ import java.util.stream.Collectors;
 @RequestMapping("bigScreen")
 public class BigScreenController {
 
-    @Autowired
+    @Resource
     private ServiceAreaService service;
 
-    @Autowired
+    @Resource
     private CacheUtil cacheUtil;
 
-    @Autowired
+    @Resource
     private ServiceAreaVehicleService serviceAreaVehicleService;
 
-    @Autowired
+    @Resource
     private MaintainService maintainService;
 
-    @Autowired
+    @Resource
     private MonitorService monitorService;
 
-    @Autowired
+    @Resource
     private PermissionService permissionService;
 
     @Resource
@@ -191,42 +191,41 @@ public class BigScreenController {
         List<FlowCacheDaliy> daliyList = ReflectBeanUtil.copyList(hourFlows, FlowCacheDaliy.class);
         List<FlowCacheMonthly> monthlyList = ReflectBeanUtil.copyList(dayFlows, FlowCacheMonthly.class);
         List<FlowCacheYearly> yearlyList = ReflectBeanUtil.copyList(yearlyCache, FlowCacheYearly.class);
+        String defaultValue = "0";
         daliyList.forEach(o -> {
             o.setTodayFlow(Optional.ofNullable(o.getTodayFlow()).orElse(""));
-            if("0".equals(o.getTodayFlow())) o.setTodayFlow("");
+            if(defaultValue.equals(o.getTodayFlow())) {o.setTodayFlow("");}
             o.setLastDayFlow(Optional.ofNullable(o.getLastDayFlow()).orElse(""));
-            if("0".equals(o.getLastDayFlow())) o.setLastDayFlow("");
+            if(defaultValue.equals(o.getLastDayFlow())) {o.setLastDayFlow("");}
             o.setLastYearFlow(Optional.ofNullable(o.getLastYearFlow()).orElse(""));
-            if("0".equals(o.getLastYearFlow())) o.setLastYearFlow("");
+            if(defaultValue.equals(o.getLastYearFlow())) {o.setLastYearFlow("");}
             o.setLastDayPercent(Optional.ofNullable(o.getLastDayPercent()).orElse(""));
             o.setLastYearPercent(Optional.ofNullable(o.getLastYearPercent()).orElse(""));
         });
         monthlyList.forEach(o -> {
             if(dayInt > Integer.parseInt(o.getDay())){
                 o.setCurrentFlow(Optional.ofNullable(o.getCurrentFlow()).orElse(""));
-                if("0".equals(o.getCurrentFlow())) o.setCurrentFlow("");
+                if(defaultValue.equals(o.getCurrentFlow())) {o.setCurrentFlow("");}
             }else{
                 o.setCurrentFlow("");
             }
             o.setLastFlow(Optional.ofNullable(o.getLastFlow()).orElse(""));
-            if("0".equals(o.getLastFlow())) o.setLastFlow("");
+            if(defaultValue.equals(o.getLastFlow())) {o.setLastFlow("");}
             o.setLastYearFlow(Optional.ofNullable(o.getLastYearFlow()).orElse(""));
-            if("0".equals(o.getLastYearFlow())) o.setLastYearFlow("");
+            if(defaultValue.equals(o.getLastYearFlow())) {o.setLastYearFlow("");}
             o.setLastPencent(Optional.ofNullable(o.getLastPencent()).orElse(""));
             o.setNetChargeFlows(Optional.ofNullable(o.getNetChargeFlows()).orElse(""));
-            if("0".equals(o.getNetChargeFlows())) o.setNetChargeFlows("");
+            if(defaultValue.equals(o.getNetChargeFlows())) {o.setNetChargeFlows("");}
         });
         yearlyList.forEach(o -> {
             if(monthInt > Integer.parseInt(o.getMonth())){
                 o.setCurrent(Optional.ofNullable(o.getCurrent()).orElse(""));
-                if("0".equals(o.getCurrent())) o.setCurrent("");
-                o.setLast(Optional.ofNullable(o.getLast()).orElse(""));
-                if("0".equals(o.getLast())) o.setLast("");
+                if(defaultValue.equals(o.getCurrent())) {o.setCurrent("");}
             }else{//设置为空
                 o.setCurrent("");
-                o.setLast(Optional.ofNullable(o.getLast()).orElse(""));
-                if("0".equals(o.getLast())) o.setLast("");
             }
+            o.setLast(Optional.ofNullable(o.getLast()).orElse(""));
+            if(defaultValue.equals(o.getLast())) {o.setLast("");}
         });
 
         //日流量
@@ -251,7 +250,8 @@ public class BigScreenController {
         String orgCode = permissionInfo.getOrgCode();
 
         List<CacheHolDayFlow> resultList = new ArrayList<>();
-        Map<String, List<CacheHolDayFlow>> cacheToMap = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCacheListToMap(CacheHolDayFlow.class), "_" + orgCode);
+        Map<String, List<CacheHolDayFlow>> cacheToMap =
+                RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCacheListToMap(CacheHolDayFlow.class), "_" + orgCode);
 
         if(CollectionUtil.isNotEmpty(cacheToMap)){
             String holDayKey = null;
@@ -284,16 +284,20 @@ public class BigScreenController {
                 case 7:
                     holDayKey = "元旦_0";
                     dayCount = cacheToMap.get(holDayKey).size()-2; break;
+                default:
+                    holDayKey = "";
             }
-
-            String finalHolDayKey = holDayKey;//节日名称
-            int finalDayCount = dayCount;//实际假期天数
+            //节日名称
+            String finalHolDayKey = holDayKey;
+            //实际假期天数
+            int finalDayCount = dayCount;
             List<CacheHolDayFlow> finalResultList = resultList;
             cacheToMap.keySet().forEach(k -> {
                 if(finalHolDayKey.equals(k)){
                     List<CacheHolDayFlow> list = cacheToMap.get(k);
                     for (int i = 0; i < list.size(); i++) {
-                        String day = null;//替换字段(前一天,第一天...,后一天)
+                        // 替换字段(前一天,第一天...,后一天)
+                        String day;
                         switch (i){
                             case 0:
                                 day = "前一天";
@@ -328,9 +332,9 @@ public class BigScreenController {
 
     /**
      * 处理去年和今年春运数据
-     * @param lastYearDto
-     * @param currentYearDto
-     * @return
+     * @param lastYearDto lastYear
+     * @param currentYearDto currentYear
+     * @return list
      */
     private List<CacheHolDayFlow> handleSpringFestivalTravelData(TrafficFlowDto lastYearDto, TrafficFlowDto currentYearDto){
         List<CacheHolDayFlow> resultList = new ArrayList<>();
@@ -344,12 +348,12 @@ public class BigScreenController {
                 String total = zpsCurrent.get(i);
                 BigDecimal last = new BigDecimal(lastTotal);
                 BigDecimal sub = new BigDecimal(total).subtract(last);
-                boolean isZero = false;
-                if(BigDecimal.ZERO.compareTo(last)==0 || BigDecimal.ZERO.compareTo(sub)==0){
-                    isZero = true;
-                }
+                boolean isZero = BigDecimal.ZERO.compareTo(last) == 0 || BigDecimal.ZERO.compareTo(sub) == 0;
                 //（本年-去年）/去年 * 100%
-                String growthRate = isZero ? "0" : sub.divide(new BigDecimal(lastTotal), 5, BigDecimal.ROUND_HALF_UP).multiply(new BigDecimal("100")).setScale(3, BigDecimal.ROUND_HALF_UP).toPlainString();
+                String growthRate = isZero ? "0" :
+                        sub.divide(new BigDecimal(lastTotal), 5, RoundingMode.HALF_UP)
+                                .multiply(new BigDecimal("100"))
+                                .setScale(3, RoundingMode.HALF_UP).toPlainString();
                 flow.setLastTotal(lastTotal);
                 flow.setTotal(total);
                 flow.setDate(currentYearDto.getStatisticsDate().get(i));
@@ -367,7 +371,8 @@ public class BigScreenController {
     private TrafficFlowDto querySpringFestivalTravelData(PermissionDto permissionInfo, String startTime, String endTime){
         TreeMap<String, String> header = getSignHeader();
         TreeMap<String, Object> param = new TreeMap<>();
-        param.put("isGantry", "2"); //总流量
+        //总流量
+        param.put("isGantry", "2");
         param.put("orgCode", permissionInfo.getOrgCode());
         param.put("inOut", "");
         param.put("orderBy", "all");
@@ -383,7 +388,7 @@ public class BigScreenController {
             JSONObject obj = resource.getJSONObject("obj");
             JSONArray list = obj.getJSONArray("list");
 
-            List<String> statisticsDate = new ArrayList<>();
+            List<String> statisticsDate;
             List<String> crossName = new ArrayList<>();
             List<String> zps = new ArrayList<>();
             List<String> lss = new ArrayList<>();
@@ -460,7 +465,7 @@ public class BigScreenController {
         {
             String year = String.valueOf(dateTime.year());
             Set<Map.Entry<String, Object>> entries = holidayJson.entrySet();
-            Optional<Map> min = null;
+            Optional<Map> min = Optional.empty();
             try {
                 min = entries.stream().filter(s -> s.getKey().contains(year))
                         .filter(s -> null != s.getValue() && s.getValue() instanceof Map)
@@ -468,13 +473,9 @@ public class BigScreenController {
                         .filter(m -> null != m.get("holiday") && null != m.get("holidayName"))
                         .filter(m -> DateUtil.parseDate(m.get("holiday").toString()).compareTo(dateTime) < 0)
                         .min(Comparator.comparingLong(m -> {
-                            Long between = 365L;
                             Object holiday = m.get("holiday");
-
                             DateTime dateTime1 = DateUtil.parseDate(holiday.toString());
-                            between = DateUtil.between(dateTime, dateTime1, DateUnit.DAY);
-
-                            return between;
+                            return DateUtil.between(dateTime, dateTime1, DateUnit.DAY);
                         }));
             } catch (DateException ex) {
                 log.error("假期缓存获取异常");
@@ -514,7 +515,7 @@ public class BigScreenController {
             sd += cnArr[arabicNum - 1];
             return sd;
         }else if (si.length() == 2) {
-            if (si.substring(0, 1).equals("1")) {
+            if (si.charAt(0) == '1') {
                 sd += "十";
                 if (arabicNum % 10 == 0) {
                     return sd;
@@ -593,27 +594,33 @@ public class BigScreenController {
             CacheGantryRangeSpeed cacheGantryRangeSpeed = cacheToMap.get(k);
             String paths = cacheGantryRangeSpeed.getPaths();
             String newPaths = paths.replace("[", "").replace("]", "");
-            String[] split = newPaths.split(",");
-            List<String> list = Arrays.asList(split);
-            List<PathCoordinateDto> pathList = new ArrayList<>();
-            for (int i = 0; i < list.size(); i++) {
-                PathCoordinateDto pathCoordinateDto = new PathCoordinateDto();
-                if((i+2)%2==0){
-                    pathCoordinateDto.setLatitude(list.get(i));
-                    pathCoordinateDto.setLongitude(list.get(i+1));
-                }else{
-                    pathCoordinateDto.setLongitude(list.get(i));
-                    pathCoordinateDto.setLatitude(list.get(i-1));
-                }
-                pathList.add(pathCoordinateDto);
-                i++;
-            }
+            List<PathCoordinateDto> pathList = getPathCoordinateDtos(newPaths);
             GantryRangeSpeedDto gantryRangeSpeedDto = new GantryRangeSpeedDto();
             ReflectBeanUtil.copy(cacheGantryRangeSpeed,gantryRangeSpeedDto);
             gantryRangeSpeedDto.setPoints(pathList);
             resultList.add(gantryRangeSpeedDto);
         });
         return JsonResult.ok(resultList);
+    }
+
+    @NotNull
+    private static List<PathCoordinateDto> getPathCoordinateDtos(String newPaths) {
+        String[] split = newPaths.split(",");
+        List<String> list = Arrays.asList(split);
+        List<PathCoordinateDto> pathList = new ArrayList<>();
+        for (int i = 0; i < list.size(); i++) {
+            PathCoordinateDto pathCoordinateDto = new PathCoordinateDto();
+            if((i+2)%2==0){
+                pathCoordinateDto.setLatitude(list.get(i));
+                pathCoordinateDto.setLongitude(list.get(i+1));
+            }else{
+                pathCoordinateDto.setLongitude(list.get(i));
+                pathCoordinateDto.setLatitude(list.get(i-1));
+            }
+            pathList.add(pathCoordinateDto);
+            i++;
+        }
+        return pathList;
     }
 
     @GetMapping("/getCurrentCarFlowSectionData/{startCode}/{endCode}")
@@ -630,26 +637,10 @@ public class BigScreenController {
             if(gantryCode.equals(k)){
                 CacheGantryRangeSpeed cacheGantryRangeSpeed = cacheToMap.get(k);
                 List<HousrSpeedDto> nearTowHousrSpeedList = cacheGantryRangeSpeed.getNearTowHousrSpeed();
-                nearTowHousrSpeedList.forEach(o -> {
-                    o.setTime(o.getTime().substring(10,16));
-                });
+                nearTowHousrSpeedList.forEach(o -> o.setTime(o.getTime().substring(10,16)));
                 String paths = cacheGantryRangeSpeed.getPaths();
                 String newPaths = paths.replace("[", "").replace("]", "");
-                String[] split = newPaths.split(",");
-                List<String> list = Arrays.asList(split);
-                List<PathCoordinateDto> pathList = new ArrayList<>();
-                for (int i = 0; i < list.size(); i++) {
-                    PathCoordinateDto pathCoordinateDto = new PathCoordinateDto();
-                    if((i+2)%2==0){
-                        pathCoordinateDto.setLatitude(list.get(i));
-                        pathCoordinateDto.setLongitude(list.get(i+1));
-                    }else{
-                        pathCoordinateDto.setLongitude(list.get(i));
-                        pathCoordinateDto.setLatitude(list.get(i-1));
-                    }
-                    pathList.add(pathCoordinateDto);
-                    i++;
-                }
+                List<PathCoordinateDto> pathList = getPathCoordinateDtos(newPaths);
                 ReflectBeanUtil.copy(cacheGantryRangeSpeed,result);
                 flag.set(true);
                 result.setPoints(pathList);
@@ -694,7 +685,6 @@ public class BigScreenController {
         CacheEquipmentOnline cache = RedisCacheConvertUtils.getCache(CacheEquipmentOnline.class);
         BigScreenOnlineDto result = new BigScreenOnlineDto();
         result.setGantryOnlinRate(cache.getGantryOnlinRate());
-        //result.setLaneOnlinRate(cache.getLaneOnlinRate());
         result.setBoardOnlinRate(cache.getBoardOnlinRate());
         result.setVedioOnlinRate(cache.getVedioOnlinRate());
         return JsonResult.ok(result);
@@ -777,11 +767,11 @@ public class BigScreenController {
             sum += cacheTollYDStatistics.stream().mapToDouble(dto -> dto.getCloseDuration().doubleValue()).sum();
         }
         result.setTollYdNum(cacheListToMap.size() + "");
-        result.setTollYdTime(new BigDecimal(sum.toString()).divide(new BigDecimal(60),2,BigDecimal.ROUND_HALF_UP).toString());
-        result.setTollPercentage(new BigDecimal(cacheListToMap.size() * 100).divide(new BigDecimal(288),2,BigDecimal.ROUND_HALF_UP).toString());
-        result.setSectionYdLong(new BigDecimal(sectionYdStatistic.getCongestLength()).setScale(2,BigDecimal.ROUND_HALF_UP).toString());
-        result.setSectionYdTime(new BigDecimal(sectionYdStatistic.getCongestDuration()).setScale(2,BigDecimal.ROUND_HALF_UP).toString());
-        result.setSectionPercentage(new BigDecimal(sectionYdStatistic.getPoint()).setScale(2,BigDecimal.ROUND_HALF_UP).toString());
+        result.setTollYdTime(new BigDecimal(sum.toString()).divide(new BigDecimal(60),2, RoundingMode.HALF_UP).toString());
+        result.setTollPercentage(new BigDecimal(cacheListToMap.size() * 100).divide(new BigDecimal(288),2, RoundingMode.HALF_UP).toString());
+        result.setSectionYdLong(new BigDecimal(sectionYdStatistic.getCongestLength()).setScale(2, RoundingMode.HALF_UP).toString());
+        result.setSectionYdTime(new BigDecimal(sectionYdStatistic.getCongestDuration()).setScale(2, RoundingMode.HALF_UP).toString());
+        result.setSectionPercentage(new BigDecimal(sectionYdStatistic.getPoint()).setScale(2, RoundingMode.HALF_UP).toString());
         return JsonResult.ok(result);
     }
 
@@ -797,7 +787,7 @@ public class BigScreenController {
                 .filter(x -> sectionCodes.contains(x.getSectionCode()))
                 .filter(x -> x.getDuration().compareTo(new BigDecimal("0")) != 0)
                 .collect(Collectors.toList());
-        Map<String, SectionCongestionCache> tempMap = new HashMap<>();
+        Map<String, SectionCongestionCache> tempMap = new HashMap<>(10);
 
         for (SectionCongestionCache co : tempList) {
             String sectionCode = co.getSectionCode();
@@ -853,7 +843,7 @@ public class BigScreenController {
     }
 
     public String getHM(BigDecimal num){
-        String hour = num.divide(new BigDecimal("60"), 0, BigDecimal.ROUND_DOWN).toString();
+        String hour = num.divide(new BigDecimal("60"), 0, RoundingMode.DOWN).toString();
         String minute = num.remainder(new BigDecimal("60")).toString();
         return "0".equals(hour)?minute+"分钟":hour+"小时"+minute+"分钟";
     }
@@ -951,7 +941,10 @@ public class BigScreenController {
         return JsonResult.ok(disPatchNewService.getNewScreenLeft());
     }
 
-    // 获取签名用头部
+    /**
+     * 获取签名用头部
+     * @return map
+     */
     private TreeMap<String, String> getSignHeader() {
         TreeMap<String, String> header = new TreeMap<>();
         header.put("appID", "APL");
