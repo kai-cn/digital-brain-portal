@@ -254,7 +254,7 @@ public class BigScreenController {
                 RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCacheListToMap(CacheHolDayFlow.class), "_" + orgCode);
 
         if(CollectionUtil.isNotEmpty(cacheToMap)){
-            String holDayKey = null;
+            String holDayKey;
             int dayCount = 0;
             switch(key){
                 case 0:
@@ -759,7 +759,7 @@ public class BigScreenController {
     @ApiOperation("当日拥堵（已废弃）")
     public JsonResult<YdDto> getYd() {
         YdDto result = new YdDto();
-        Double sum = 0.0;
+        double sum = 0D;
         Map<String, List<CacheTollYDStatistic>> cacheListToMap = RedisCacheConvertUtils.getCacheListToMap(CacheTollYDStatistic.class);
         SectionYdStatistic sectionYdStatistic = RedisCacheConvertUtils.getCache(SectionYdStatistic.class);
         for (String key : cacheListToMap.keySet()) {
@@ -767,7 +767,7 @@ public class BigScreenController {
             sum += cacheTollYDStatistics.stream().mapToDouble(dto -> dto.getCloseDuration().doubleValue()).sum();
         }
         result.setTollYdNum(cacheListToMap.size() + "");
-        result.setTollYdTime(new BigDecimal(sum.toString()).divide(new BigDecimal(60),2, RoundingMode.HALF_UP).toString());
+        result.setTollYdTime(new BigDecimal(Double.toString(sum)).divide(new BigDecimal(60),2, RoundingMode.HALF_UP).toString());
         result.setTollPercentage(new BigDecimal(cacheListToMap.size() * 100).divide(new BigDecimal(288),2, RoundingMode.HALF_UP).toString());
         result.setSectionYdLong(new BigDecimal(sectionYdStatistic.getCongestLength()).setScale(2, RoundingMode.HALF_UP).toString());
         result.setSectionYdTime(new BigDecimal(sectionYdStatistic.getCongestDuration()).setScale(2, RoundingMode.HALF_UP).toString());
