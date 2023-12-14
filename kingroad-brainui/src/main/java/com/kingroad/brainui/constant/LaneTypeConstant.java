@@ -8,12 +8,12 @@ package com.kingroad.brainui.constant;
 public interface LaneTypeConstant {
 
     /**MTC车道*/
-    static final String MTC_LANE = "MTC车道";
+    String MTC_LANE = "MTC车道";
 
     /**混合车道*/
-    static final String FIX_LANE = "混合车道";
+    String FIX_LANE = "混合车道";
 
     /**ETC车道*/
-    static final String ETC_LANE = "ETC车道";
+    String ETC_LANE = "ETC车道";
 
 }
