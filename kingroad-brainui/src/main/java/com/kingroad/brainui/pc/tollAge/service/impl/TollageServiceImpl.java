@@ -179,30 +179,31 @@ public class TollageServiceImpl implements TollageService {
                     } else {
                         tollOftenFlushDataDto.setYdType("4");
                     }*/
-                    if("1".equals(ydBdCacheMap.get(key).getState())){
-                        tollOftenFlushDataDto.setYdType("1");
-                    }else if("2".equals(ydBdCacheMap.get(key).getState())){
-                        tollOftenFlushDataDto.setYdType("2");
-                    }else if("3".equals(ydBdCacheMap.get(key).getState())) {
-                        tollOftenFlushDataDto.setYdType("3");
-                    }else if("4".equals(ydBdCacheMap.get(key).getState()) || "5".equals(ydBdCacheMap.get(key).getState())) {
-                        tollOftenFlushDataDto.setYdType("4");
-                    }
+//                    if("1".equals(ydBdCacheMap.get(key).getState())){
+//                        tollOftenFlushDataDto.setYdType("1");
+//                    }else if("2".equals(ydBdCacheMap.get(key).getState())){
+//                        tollOftenFlushDataDto.setYdType("2");
+//                    }else if("3".equals(ydBdCacheMap.get(key).getState())) {
+//                        tollOftenFlushDataDto.setYdType("3");
+//                    }else if("4".equals(ydBdCacheMap.get(key).getState()) || "5".equals(ydBdCacheMap.get(key).getState())) {
+//                        tollOftenFlushDataDto.setYdType("4");
+//                    }
+                    tollOftenFlushDataDto.setYdType(ydBdCacheMap.get(key).getState());
 //                    tollOftenFlushDataDto.setDirection(ydBdCacheMap.get(key).getDirectionName());
-                    tollOftenFlushDataDto.setDirection(ydBdCacheMap.get(key).getDirectionDesc());
+                    tollOftenFlushDataDto.setDirection(ydBdCacheMap.get(key).getInOut());
 //                    tollOftenFlushDataDto.setDuration(ydBdCacheMap.get(key).getDuration());
                     tollOftenFlushDataDto.setDuration(ydBdCacheMap.get(key).getCongestDuration());
                     tollOftenFlushDataDto.setLength(ydBdCacheMap.get(key).getCongestLength());
                     break;
                 } else {
-                    tollOftenFlushDataDto.setYdType("1");
+                    tollOftenFlushDataDto.setYdType("0");
                     tollOftenFlushDataDto.setDirection("");
                     tollOftenFlushDataDto.setDuration("");
                     tollOftenFlushDataDto.setLength("");
                 }
             }
         } else {
-            tollOftenFlushDataDto.setYdType("1");
+            tollOftenFlushDataDto.setYdType("0");
             tollOftenFlushDataDto.setDirection("");
             tollOftenFlushDataDto.setDuration("");
             tollOftenFlushDataDto.setLength("");

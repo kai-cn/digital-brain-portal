@@ -47,7 +47,8 @@ public class TollOftenFlushDataDto {
     @ApiModelProperty("出口车流量排名")
     private String outFlowRank;
 
-    @ApiModelProperty("拥堵状态：1：通畅；2：缓行；3：拥堵;4:严重拥堵")
+//    @ApiModelProperty("拥堵状态：1：通畅；2：缓行；3：拥堵;4:严重拥堵")
+    @ApiModelProperty("拥堵状态：1-轻微, 2-一般, 3-严重, 4-特别严重, 5-重大;0:通畅")
     private String ydType;
 
     @ApiModelProperty("方向")

@@ -153,10 +153,11 @@ public class ScreenTollController {
             //设置收费站的拥堵类型
             String tollCode = tollCache.getTollCode();
             if (YDMap.size() == 0) {
-                tollScreenInfoDto.setYdType("1");
+                tollScreenInfoDto.setYdType("0");
             } else {
-                for (String S : YDMap.keySet()) {
-                    if (Objects.equal(YDMap.get(S).getTollCode(), tollCode)) {
+                for (String s : YDMap.keySet()) {
+                    TollCongestionCache tollCongestionCache = YDMap.get(s);
+                    if (Objects.equal(tollCongestionCache.getTollCode(), tollCode)) {
                         /*double congestIndex = Double.parseDouble(YDMap.get(S).getCongestIndex());
                         if (congestIndex < 1.5) {
                             tollScreenInfoDto.setYdType("1");
@@ -169,18 +170,19 @@ public class ScreenTollController {
                         }
                         break;*/
                         //根据新缓存state字段设置
-                        if("1".equals(YDMap.get(S).getState())){
-                            tollScreenInfoDto.setYdType("1");
-                        }else if("2".equals(YDMap.get(S).getState())){
-                            tollScreenInfoDto.setYdType("2");
-                        }else if("3".equals(YDMap.get(S).getState())) {
-                            tollScreenInfoDto.setYdType("3");
-                        }else if("4".equals(YDMap.get(S).getState()) || "5".equals(YDMap.get(S).getState())) {
-                            tollScreenInfoDto.setYdType("4");
-                        }
+//                        if("1".equals(YDMap.get(S).getState())){
+//                            tollScreenInfoDto.setYdType("1");
+//                        }else if("2".equals(YDMap.get(S).getState())){
+//                            tollScreenInfoDto.setYdType("2");
+//                        }else if("3".equals(YDMap.get(S).getState())) {
+//                            tollScreenInfoDto.setYdType("3");
+//                        }else if("4".equals(YDMap.get(S).getState()) || "5".equals(YDMap.get(S).getState())) {
+//                            tollScreenInfoDto.setYdType("4");
+//                        }
+                        tollScreenInfoDto.setYdType(tollCongestionCache.getState());
                         break;
                     } else {
-                        tollScreenInfoDto.setYdType("1");
+                        tollScreenInfoDto.setYdType("0");
                     }
                 }
             }
