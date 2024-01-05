@@ -1,6 +1,6 @@
 package com.kingroad.brainui.phone.servicearea.service;
 
-import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
+import com.kingroad.brainui.pc.cacheentity.servicearea.ServiceAreaInfo;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaPopupVehicleDto;
 
 import java.util.Map;

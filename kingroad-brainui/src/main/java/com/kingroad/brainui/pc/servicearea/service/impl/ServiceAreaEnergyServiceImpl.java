@@ -3,9 +3,7 @@ package com.kingroad.brainui.pc.servicearea.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.map.MapUtil;
-import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaEnergy;
-import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
-import com.kingroad.brainui.pc.servicearea.dto.BaseRequestParam;
+import com.kingroad.brainui.pc.cacheentity.servicearea.ServiceAreaEnergy;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaTotalEnergyDto;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaEnergyService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
@@ -13,9 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * @author yf

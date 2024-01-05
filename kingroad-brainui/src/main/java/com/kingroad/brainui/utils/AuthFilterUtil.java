@@ -1,8 +1,8 @@
 package com.kingroad.brainui.utils;
 
 import com.google.common.collect.Lists;
-import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
-import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaRevenue;
+import com.kingroad.brainui.pc.cacheentity.servicearea.ServiceAreaInfo;
+import com.kingroad.brainui.pc.cacheentity.servicearea.ServiceAreaRevenue;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaMainBoardDto;

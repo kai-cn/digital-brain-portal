@@ -3,9 +3,9 @@ package com.kingroad.exposeInterface.service.impl;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.LaneTypeConstant;
-import com.kingroad.brainui.pc.cacheEntity.basics.TollCongestionCache;
-import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollCarFlowWeek;
-import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollInfo;
+import com.kingroad.brainui.pc.cacheentity.basics.TollCongestionCache;
+import com.kingroad.brainui.pc.cacheentity.toll.CacheTollCarFlowWeek;
+import com.kingroad.brainui.pc.cacheentity.toll.CacheTollInfo;
 import com.kingroad.brainui.pc.tollAge.dto.DayFlowDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollDayFlowDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollLaneDto;
@@ -23,7 +23,6 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.text.SimpleDateFormat;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 public class TollMonitorServiceImpl implements TollMonitorService {

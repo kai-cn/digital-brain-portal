@@ -1,6 +1,6 @@
 package com.kingroad.brainui.pc.safetySupervision.dto;
 
-import com.kingroad.brainui.pc.cacheEntity.business.inside.ConstructManageDto;
+import com.kingroad.brainui.pc.cacheentity.business.inside.ConstructManageDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;

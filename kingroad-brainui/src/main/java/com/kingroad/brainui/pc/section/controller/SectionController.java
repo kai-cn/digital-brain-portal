@@ -1,10 +1,10 @@
 package com.kingroad.brainui.pc.section.controller;
 
 import com.kingroad.brainui.commons.CacheUtil;
-import com.kingroad.brainui.pc.cacheEntity.basics.SectionCache;
-import com.kingroad.brainui.pc.cacheEntity.section.*;
-import com.kingroad.brainui.pc.cacheEntity.section.inside.BoundaryCityInsideDto;
-import com.kingroad.brainui.pc.cacheEntity.section.inside.FirstInsideDto;
+import com.kingroad.brainui.pc.cacheentity.basics.SectionCache;
+import com.kingroad.brainui.pc.cacheentity.section.*;
+import com.kingroad.brainui.pc.cacheentity.section.inside.BoundaryCityInsideDto;
+import com.kingroad.brainui.pc.cacheentity.section.inside.FirstInsideDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.section.dto.SectionInfoDto;
 import com.kingroad.brainui.pc.section.dto.SectionResultDto;

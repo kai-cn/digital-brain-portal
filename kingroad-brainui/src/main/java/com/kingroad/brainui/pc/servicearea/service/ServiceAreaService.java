@@ -1,8 +1,6 @@
 package com.kingroad.brainui.pc.servicearea.service;
 
-import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaFlowRankDetail;
 import com.kingroad.brainui.pc.servicearea.dto.*;
-import com.kingroad.brainui.web.brief.dto.FlowListService;
 
 import java.util.List;
 

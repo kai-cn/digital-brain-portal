@@ -1,8 +1,6 @@
 package com.kingroad.brainui.pc.monitor.dto;
 
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.MonitorStatisticDto;
-import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
-import com.kingroad.brainui.tool.cache.enums.RedisCacheFieldTypeEnum;
+import com.kingroad.brainui.pc.cacheentity.basics.inside.MonitorStatisticDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;

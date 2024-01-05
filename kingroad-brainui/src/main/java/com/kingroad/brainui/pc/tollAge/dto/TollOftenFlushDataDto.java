@@ -1,6 +1,5 @@
 package com.kingroad.brainui.pc.tollAge.dto;
 
-import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollInAndOutFlowRank;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;

@@ -1,8 +1,8 @@
 package com.kingroad.brainui.pc.servicearea.dto;
 
-import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaFlowInfo;
-import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaFlowRankDetail;
-import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaRevenue;
+import com.kingroad.brainui.pc.cacheentity.servicearea.ServiceAreaFlowInfo;
+import com.kingroad.brainui.pc.cacheentity.servicearea.ServiceAreaFlowRankDetail;
+import com.kingroad.brainui.pc.cacheentity.servicearea.ServiceAreaRevenue;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;

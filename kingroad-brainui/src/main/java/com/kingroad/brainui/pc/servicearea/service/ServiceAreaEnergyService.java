@@ -1,7 +1,6 @@
 package com.kingroad.brainui.pc.servicearea.service;
 
-import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaEnergy;
-import com.kingroad.brainui.pc.servicearea.dto.BaseRequestParam;
+import com.kingroad.brainui.pc.cacheentity.servicearea.ServiceAreaEnergy;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaTotalEnergyDto;
 
 /**

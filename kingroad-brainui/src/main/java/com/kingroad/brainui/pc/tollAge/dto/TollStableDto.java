@@ -1,8 +1,7 @@
 package com.kingroad.brainui.pc.tollAge.dto;
 
 
-import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollCarFlowWeek;
-import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollYesterdayFee;
+import com.kingroad.brainui.pc.cacheentity.toll.CacheTollYesterdayFee;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;

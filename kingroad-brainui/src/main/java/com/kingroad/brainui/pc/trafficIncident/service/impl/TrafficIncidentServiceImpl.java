@@ -9,7 +9,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.enums.TrafficIncidentEnum;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheRescueCar;
+import com.kingroad.brainui.pc.cacheentity.business.CacheRescueCar;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.rescue.service.RescueStaticsService;

@@ -2,8 +2,8 @@ package com.kingroad.brainui.pc.servicearea.service;
 
 
 import com.alibaba.fastjson.JSONObject;
-import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaEnergy;
-import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaRevenue;
+import com.kingroad.brainui.pc.cacheentity.servicearea.ServiceAreaEnergy;
+import com.kingroad.brainui.pc.cacheentity.servicearea.ServiceAreaRevenue;
 import com.kingroad.brainui.pc.servicearea.dto.*;
 
 /**

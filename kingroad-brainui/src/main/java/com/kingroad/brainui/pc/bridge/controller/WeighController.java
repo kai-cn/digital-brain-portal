@@ -2,7 +2,7 @@ package com.kingroad.brainui.pc.bridge.controller;
 
 import com.kingroad.brainui.pc.bridge.dto.*;
 import com.kingroad.brainui.pc.bridge.service.IBridgeService;
-import com.kingroad.brainui.pc.cacheEntity.basics.CacheWeighPoint;
+import com.kingroad.brainui.pc.cacheentity.basics.CacheWeighPoint;
 import com.kingroad.brainui.resultutils.JsonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;

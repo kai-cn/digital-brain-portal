@@ -2,8 +2,7 @@ package com.kingroad.brainui.web.realTimeTraffic.dto;
 
 import java.util.List;
 
-import com.kingroad.brainui.pc.cacheEntity.section.LocationPlatformCache;
-import com.kingroad.brainui.web.locationPlatform.dto.EquipmentDto;
+import com.kingroad.brainui.pc.cacheentity.section.LocationPlatformCache;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;

@@ -1,7 +1,7 @@
 package com.kingroad.brainui.pc.electromechanical.dto;
 
-import com.kingroad.brainui.pc.cacheEntity.business.inside.EleBreakdownDetailDto;
-import com.kingroad.brainui.pc.cacheEntity.business.inside.EleStatisticsDto;
+import com.kingroad.brainui.pc.cacheentity.business.inside.EleBreakdownDetailDto;
+import com.kingroad.brainui.pc.cacheentity.business.inside.EleStatisticsDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;

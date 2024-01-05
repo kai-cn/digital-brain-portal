@@ -1,9 +1,8 @@
 package com.kingroad.brainui.pc.tollAge.controller;
 
-import com.kingroad.brainui.pc.cacheEntity.toll.CacheTollInfo;
-import com.kingroad.brainui.pc.cacheEntity.toll.TollCache;
+import com.kingroad.brainui.pc.cacheentity.toll.CacheTollInfo;
+import com.kingroad.brainui.pc.cacheentity.toll.TollCache;
 import com.kingroad.brainui.pc.tollAge.dto.TollLaneDto;
-import com.kingroad.brainui.pc.tollAge.dto.TollOftenFlushDataDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import io.swagger.annotations.Api;

@@ -1,6 +1,6 @@
 package com.kingroad.brainui.pc.electromechanical.dto;
 
-import com.kingroad.brainui.pc.cacheEntity.business.inside.EleTroublePointDto;
+import com.kingroad.brainui.pc.cacheentity.business.inside.EleTroublePointDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;

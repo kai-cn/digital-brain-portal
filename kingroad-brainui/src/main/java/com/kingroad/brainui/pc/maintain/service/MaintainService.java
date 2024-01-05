@@ -1,9 +1,7 @@
 package com.kingroad.brainui.pc.maintain.service;
 
 
-import com.kingroad.brainui.pc.bigScreen.dto.MaintainInfoDto;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheEquipmentOnline;
-import com.kingroad.brainui.pc.cacheEntity.business.CacheMaintainRepairDetail;
+import com.kingroad.brainui.pc.bigscreen.dto.MaintainInfoDto;
 import com.kingroad.brainui.pc.maintain.dto.EquipmentOnlineDto;
 import com.kingroad.brainui.pc.maintain.dto.MaintainDto;
 import com.kingroad.brainui.pc.maintain.dto.MaintainRepairDetailDto;

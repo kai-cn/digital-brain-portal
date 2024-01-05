@@ -1,7 +1,7 @@
 package com.kingroad.brainui.pc.bridge.service;
 
 import com.kingroad.brainui.pc.bridge.dto.*;
-import com.kingroad.brainui.pc.cacheEntity.basics.CacheWeighPoint;
+import com.kingroad.brainui.pc.cacheentity.basics.CacheWeighPoint;
 
 import java.util.List;
 

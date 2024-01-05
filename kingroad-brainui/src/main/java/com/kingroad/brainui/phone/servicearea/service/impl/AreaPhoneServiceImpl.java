@@ -1,8 +1,8 @@
 package com.kingroad.brainui.phone.servicearea.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
-import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaVehicle;
+import com.kingroad.brainui.pc.cacheentity.servicearea.ServiceAreaInfo;
+import com.kingroad.brainui.pc.cacheentity.servicearea.ServiceAreaVehicle;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaPopupVehicleDto;
 import com.kingroad.brainui.pc.servicearea.dto.VehicleInfoDto;
 import com.kingroad.brainui.phone.servicearea.service.AreaPhoneService;

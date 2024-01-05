@@ -10,8 +10,8 @@ import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
-import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaFlowRankDetail;
-import com.kingroad.brainui.pc.cacheEntity.servicearea.ServiceAreaInfo;
+import com.kingroad.brainui.pc.cacheentity.servicearea.ServiceAreaFlowRankDetail;
+import com.kingroad.brainui.pc.cacheentity.servicearea.ServiceAreaInfo;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.resultutils.JsonResult;
@@ -29,7 +29,6 @@ import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -53,16 +52,16 @@ public class BrainFlowRankController {
 	@Resource
 	private TrafficFlowService trafficFlowService;
 
-	@Autowired
+	@Resource
 	private BrainFlowRankClient brainFlowRankClient;
 
-	@Autowired
+	@Resource
 	private PermissionService permissionService;
 
-	@Autowired
+	@Resource
 	AuthFilterUtil authFilterUtil;
 
-	@Autowired
+	@Resource
 	private CacheUtil cache;
 
 	static final String BULLETIN = "bulletin";
@@ -462,27 +461,27 @@ public class BrainFlowRankController {
 		}else if (TimeType2.equals(dto.getTimeType())){
 			param.put("time",DateUtils.parseDateToStr(Time2, dto.getTime()));
 		}
+		boolean orderBool = dto.getOrder().equals(ASC) || (!dto.getOrder().equals(DESC));
 		switch (dto.getFlowName()) {
 			case SECTION:
 				param.put("sectionCode", dto.getSectionCode());
-				result = sendPostGetList(param, "getSectionList", "路段流量_列表",dto.getOrder().equals(ASC)?true:dto.getOrder().equals(DESC)?false:true,false);
+				result = sendPostGetList(param, "getSectionList", "路段流量_列表", orderBool,false);
 				break;
 			case BOUNDARY:
 				param.put("sectionCode", dto.getSectionCode());
 				param.put("gantryCode", dto.getGantryCode());
 				param.put("boundaryName", dto.getBoundaryName());
-				result = sendPostGetList(param, "getBoundaryList", "省界流量_列表",dto.getOrder().equals(ASC)?true:dto.getOrder().equals(DESC)?false:true,false);
+				result = sendPostGetList(param, "getBoundaryList", "省界流量_列表", orderBool,false);
 				break;
 			case TOLL:
 				param.put("sectionCode", dto.getSectionCode());
 				param.put("tollCode", dto.getTollCode());
-				result = sendPostGetList(param, "getTollList", "收费站流量_列表",dto.getOrder().equals(ASC)?true:dto.getOrder().equals(DESC)?false:true,false);
+				result = sendPostGetList(param, "getTollList", "收费站流量_列表", orderBool,false);
 				break;
 			case SERVICE:
 				param.put("idCard", dto.getIdCard());
 				param.put("serviceCode", dto.getServiceCode());
-				result = sendPostGetList(param, "getServiceList", "服务区流量_列表",dto.getOrder().equals(ASC)?true:dto.getOrder().equals(DESC)?false:true,false);
-				/*result = JsonResult.ok(new ArrayList<>());*/
+				result = sendPostGetList(param, "getServiceList", "服务区流量_列表", orderBool,false);
 				break;
 			case FEE:
 				QueryFeeDto queryFeeDto = new QueryFeeDto();
@@ -518,12 +517,15 @@ public class BrainFlowRankController {
 		paramMap.put("orgLevel", orgLevel);
 		String format = "";
 		String timeType = dto.getTimeType();
-		if("0".equals(timeType)){ //日月年
+		if("0".equals(timeType)){
+			//年月日
 			format = "yyyy-MM-dd";
-		}else if("1".equals(timeType)){ //年月
+		}else if("1".equals(timeType)){
+			//年月
 			format = "yyyy-MM";
 		}else{
-			format = "yyyy"; //年
+			//年
+			format = "yyyy";
 		}
 		DateTime parse = DateUtil.parse(dto.getTime(), format);
 		paramMap.put("date", DateUtil.format(parse, format));
@@ -532,14 +534,13 @@ public class BrainFlowRankController {
 		JSONObject feeObject = trafficFlowService.getFeeList(header, paramMap);
 
 		if(JsonResult.STATUS_CODE_OK == feeObject.getInteger("code")){
-
 			JSONArray array = feeObject.getJSONArray("list");
 			for (int i = 0; i < array.size(); i++) {
 				JSONObject jsonObject = array.getJSONObject(i);
 				jsonObject.put("flow", jsonObject.getString("feelReal"));
 				jsonObject.put("orgName", jsonObject.getString("manageName"));
 				String sectionName = jsonObject.getString("sectionName");
-				if(!sectionName.contains("段")){
+				if (!sectionName.contains("段")) {
 					sectionName += "段";
 				}
 				jsonObject.put("sectionName", jsonObject.getString("roadCode") + jsonObject.getString("roadName") + sectionName);

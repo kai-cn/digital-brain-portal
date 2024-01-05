@@ -1,7 +1,7 @@
 package com.kingroad.brainui.pc.section.dto;
 
-import com.kingroad.brainui.pc.cacheEntity.section.inside.BoundaryCityInsideDto;
-import com.kingroad.brainui.pc.cacheEntity.section.inside.FirstInsideDto;
+import com.kingroad.brainui.pc.cacheentity.section.inside.BoundaryCityInsideDto;
+import com.kingroad.brainui.pc.cacheentity.section.inside.FirstInsideDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;

@@ -1,6 +1,6 @@
 package com.kingroad.brainui.phone.nearby.dto;
 
-import com.kingroad.brainui.pc.cacheEntity.basics.BridgeInfoDto;
+import com.kingroad.brainui.pc.cacheentity.basics.BridgeInfoDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaMainBoardDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollScreenInfoDto;
 import com.kingroad.brainui.phone.gantry.dto.GantryDto;

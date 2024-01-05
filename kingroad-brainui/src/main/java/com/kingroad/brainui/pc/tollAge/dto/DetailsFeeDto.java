@@ -1,7 +1,7 @@
 package com.kingroad.brainui.pc.tollAge.dto;
 
-import com.kingroad.brainui.pc.cacheEntity.toll.CacheCurrentMonthActualCharge;
-import com.kingroad.brainui.pc.cacheEntity.toll.CacheCurrentYearActualCharge;
+import com.kingroad.brainui.pc.cacheentity.toll.CacheCurrentMonthActualCharge;
+import com.kingroad.brainui.pc.cacheentity.toll.CacheCurrentYearActualCharge;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;

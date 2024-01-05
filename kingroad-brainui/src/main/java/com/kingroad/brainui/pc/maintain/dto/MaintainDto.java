@@ -1,9 +1,9 @@
 package com.kingroad.brainui.pc.maintain.dto;
 
-import com.kingroad.brainui.pc.cacheEntity.business.inside.MainClassDto;
-import com.kingroad.brainui.pc.cacheEntity.business.inside.MainOrgCoverages;
-import com.kingroad.brainui.pc.cacheEntity.business.inside.MainRoadDto;
-import com.kingroad.brainui.pc.cacheEntity.business.inside.MainStatisticsDto;
+import com.kingroad.brainui.pc.cacheentity.business.inside.MainClassDto;
+import com.kingroad.brainui.pc.cacheentity.business.inside.MainOrgCoverages;
+import com.kingroad.brainui.pc.cacheentity.business.inside.MainRoadDto;
+import com.kingroad.brainui.pc.cacheentity.business.inside.MainStatisticsDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
