@@ -1,9 +1,10 @@
-package com.kingroad.brainui.pc.bigScreen.service;
+package com.kingroad.brainui.pc.bigscreen.service;
 
-import com.kingroad.brainui.pc.cacheEntity.basics.*;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.ConsDataDto;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.EnergyDto;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.SpecialProjectDto;
+import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.pc.cacheentity.basics.*;
+import com.kingroad.brainui.pc.cacheentity.basics.inside.ConsDataDto;
+import com.kingroad.brainui.pc.cacheentity.basics.inside.EnergyDto;
+import com.kingroad.brainui.pc.cacheentity.basics.inside.SpecialProjectDto;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalPointDto;
 
 import java.util.List;
@@ -145,5 +146,57 @@ public interface IMaintainCloudService {
      * @return 病害信息数据
      */
     List<DiseaseCache> getDiseaseCache(List<String> sectionCodeList);
+
+    /**
+     * 根据权限获取作业点
+     * @param sections 路段权限字符串
+     * @return list
+     */
+    List<JSONObject> getSmoJobs(String sections);
+
+    /**
+     * 作业点详情
+     * @param id id
+     * @return json
+     */
+    JSONObject getSmoJobInfo(String id);
+
+    /**
+     * 日常养护管理——集团、管理中心（巡查覆盖率、病害维修率）
+     * @return json
+     */
+    JSONObject getMaintains();
+
+    /**
+     * 公路技术状况
+     * @return json
+     */
+    JSONObject getHighwayInfos();
+
+    /**
+     * 计划执行情况
+     * @return json
+     */
+    JSONObject getPlanExecuteInfos();
+
+    /**
+     * 作业安全管理
+     * @param sections 路段权限字符串
+     * @return json
+     */
+    List<JSONObject> getSmoJob(String sections);
+
+    /**
+     * 获取巡检车辆
+     * @return list
+     */
+    List<JSONObject> getXjCars();
+
+    /**
+     * 获取巡检车辆详情
+     * @param id id
+     * @return json
+     */
+    JSONObject getXjCar(String id);
 
 }
