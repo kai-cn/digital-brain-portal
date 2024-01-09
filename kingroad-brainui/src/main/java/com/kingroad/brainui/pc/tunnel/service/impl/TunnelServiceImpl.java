@@ -222,6 +222,7 @@ public class TunnelServiceImpl implements TunnelService {
 
         //取告警状态
         JSONObject cacheJsonByHash = cache.getJsonByHash(ElectromechanicalConstantPC.CACHE_TUNNEL_DYNAMIC_ALARM);
+        JSONObject json = cache.getJsonByHash("CACHE_TUNNEL_MONITOR");
         //隧道基础信息
         Map<String, CacheTunnel> baseTunnelMap = RedisCacheConvertUtils.getCacheToMap(CacheTunnel.class);
 
@@ -233,6 +234,12 @@ public class TunnelServiceImpl implements TunnelService {
             String sectionCode = v.getSectionCode();
             if(list.contains(sectionCode)){
                 v.setIsAlarm(cacheJsonByHash.getString(k));
+                String isEvAl = "0";
+                if(null != json.get(k))
+                {
+                    isEvAl = "1";
+                }
+                v.setIsEventAlarm(isEvAl);
                 rtnList.add(v);
             }
         });

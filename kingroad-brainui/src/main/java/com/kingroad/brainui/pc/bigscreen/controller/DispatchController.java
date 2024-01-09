@@ -1,20 +1,20 @@
-package com.kingroad.brainui.pc.bigScreen.controller;
+package com.kingroad.brainui.pc.bigscreen.controller;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.date.TimeInterval;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.enums.AccidentEnum;
 import com.kingroad.brainui.enums.PeriodEnum;
-import com.kingroad.brainui.pc.bigScreen.dto.*;
-import com.kingroad.brainui.pc.bigScreen.service.IDisPatchService;
-import com.kingroad.brainui.pc.cacheEntity.basics.*;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.*;
+import com.kingroad.brainui.pc.bigscreen.dto.*;
+import com.kingroad.brainui.pc.bigscreen.service.IDisPatchService;
+import com.kingroad.brainui.pc.cacheentity.basics.*;
+import com.kingroad.brainui.pc.cacheentity.basics.inside.*;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.resultutils.JsonResult;
@@ -27,15 +27,18 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * 大屏调度云
+ *
+ * @author xlb
+ * @date 2022-05-19
+ */
 @Slf4j
 @Api(tags = "大屏调度云")
 @RestController
@@ -59,7 +62,7 @@ public class DispatchController {
 
     /**
      * 管理里程
-     * @return
+     * @return json
      */
     @GetMapping("/getManagementMileage")
     @ApiOperation("管理里程")
@@ -76,7 +79,7 @@ public class DispatchController {
 
     /**
      * 救援大队
-     * @return
+     * @return json
      */
     @GetMapping("/getRescueTeam")
     @ApiOperation("救援大队")
@@ -93,7 +96,7 @@ public class DispatchController {
 
     /**
      * 待命人车
-     * @return
+     * @return json
      */
     @GetMapping("/getStandbyCarAndPerson")
     @ApiOperation("待命人车")
@@ -110,7 +113,7 @@ public class DispatchController {
 
     /**
      * 救援人员构成
-     * @return
+     * @return json
      */
     @GetMapping("/getRescuePersonComposition")
     @ApiOperation("救援人员构成")
@@ -127,7 +130,7 @@ public class DispatchController {
 
     /**
      * 救援车辆构成占比
-     * @return
+     * @return json
      */
     @GetMapping("/getRescueCarComposition")
     @ApiOperation("救援车辆构成占比")
@@ -144,8 +147,8 @@ public class DispatchController {
 
     /**
      * 救援工单概况
-     * @param params
-     * @return
+     * @param params dto
+     * @return json
      */
     @GetMapping("/getRescueWorkOrderCondition")
     @ApiOperation("救援工单概况")
@@ -185,7 +188,7 @@ public class DispatchController {
 
     /**
      * 驻点基础数据-列表
-     * @return
+     * @return json
      */
     @GetMapping("/getStagnationPointData")
     @ApiOperation("驻点基础数据-列表")
@@ -205,8 +208,8 @@ public class DispatchController {
 
     /**
      * 驻点基础数据-详情
-     * @param pointId
-     * @return
+     * @param pointId pointId
+     * @return json
      */
     @GetMapping("/getStagnationPointData/{pointId}")
     @ApiOperation("驻点基础数据-详情")
@@ -266,13 +269,12 @@ public class DispatchController {
     @ApiOperation("频发时段统计")
     public JsonResult<Map<String, List<TimeCountDto>>> getFrequentTimeCountCache(@ApiParam(name = "period", value = "year:年,month:月,day:日")@PathVariable String period) {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        String orgLevel = permissionInfo.getOrgLevel();
         String orgCode = permissionInfo.getOrgCode();
 
         FrequentTimeCountCache result =
                 RedisCacheConvertUtils.getCacheWithSuffix(() ->
                         RedisCacheConvertUtils.getCache(FrequentTimeCountCache.class), "_" + orgCode);
-        Map<String, List<TimeCountDto>> rtn = new HashMap<>();
+        Map<String, List<TimeCountDto>> rtn = new HashMap<>(3);
         if (null != result) {
             if (PeriodEnum.YEAR.getCode().equals(period)) {
                 List<TimeCountDto> countAccidentByYear = result.getCountAccidentByYear();
@@ -398,32 +400,28 @@ public class DispatchController {
         if(null != result)
         {
             if (PeriodEnum.YEAR.getCode().equals(period) && AccidentEnum.ACCIDENT.getCode().equals(accident)) {
-                rtn = result.getCountByYearWithAccident();
-                if(CollectionUtil.isNotEmpty(rtn))
-                {
-                    rtn.sort((o1, o2) -> (Integer.parseInt(o1.getTheNum()) >= Integer.parseInt(o2.getTheNum()) ? -1 : 1));
-                }
+                rtn = sortSec(result.getCountByYearWithAccident());
             } else if (PeriodEnum.YEAR.getCode().equals(period) && AccidentEnum.FAULT.getCode().equals(accident)) {
-                rtn = result.getCountByYearWithFault();
-                if(CollectionUtil.isNotEmpty(rtn))
-                {
-                    rtn.sort((o1, o2) -> (Integer.parseInt(o1.getTheNum()) >= Integer.parseInt(o2.getTheNum()) ? -1 : 1));
-                }
+                rtn = sortSec(result.getCountByYearWithFault());
             } else if (PeriodEnum.MONTH.getCode().equals(period) && AccidentEnum.ACCIDENT.getCode().equals(accident)) {
-                rtn = result.getCountByMonthWithAccident();
-                if(CollectionUtil.isNotEmpty(rtn))
-                {
-                    rtn.sort((o1, o2) -> (Integer.parseInt(o1.getTheNum()) >= Integer.parseInt(o2.getTheNum()) ? -1 : 1));
-                }
+                rtn = sortSec(result.getCountByMonthWithAccident());
             } else if (PeriodEnum.MONTH.getCode().equals(period) && AccidentEnum.FAULT.getCode().equals(accident)) {
-                rtn = result.getCountByMonthWithFault();
-                if(CollectionUtil.isNotEmpty(rtn))
-                {
-                    rtn.sort((o1, o2) -> (Integer.parseInt(o1.getTheNum()) >= Integer.parseInt(o2.getTheNum()) ? -1 : 1));
-                }
+                rtn = sortSec(result.getCountByMonthWithFault());
             }
         }
         return JsonResult.ok(rtn);
+    }
+
+    private List<SectionCountDto> sortSec(List<SectionCountDto> list) {
+        if(CollectionUtil.isNotEmpty(list))
+        {
+            list = list.stream().peek(o -> {
+                if (StrUtil.isEmpty(o.getTheNum())) {
+                    o.setTheNum("0");
+                }
+            }).sorted(Comparator.comparingInt(o -> Integer.parseInt(o.getTheNum()))).collect(Collectors.toList());
+        }
+        return list;
     }
 
     /**
@@ -440,8 +438,8 @@ public class DispatchController {
 
     /**
      * 救援工单详情
-     * @param rescueNo
-     * @return
+     * @param rescueNo rescueNo
+     * @return json
      */
     @ApiOperation("救援工单详情")
     @GetMapping("/getAccAndRescueCarDetail/{rescueNo}")
@@ -450,12 +448,9 @@ public class DispatchController {
         AccidentEventWithVehicleDetailDto rtn = new AccidentEventWithVehicleDetailDto();
         if(StrUtil.isNotEmpty(rescueNo))
         {
-//            TimeInterval interval = new TimeInterval();
-//            interval.start();
             JSONObject rescue = cacheUtil.getJsonByHashCache(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL, rescueNo);
             if (null != rescue) {
                 rtn = rescue.toJavaObject(AccidentEventWithVehicleDetailDto.class);
-//                log.info("故障1：" + interval.intervalMs() + "");
                 if(null != rtn)
                 {
                     String typename = rtn.getTypename();
@@ -506,8 +501,26 @@ public class DispatchController {
     }
 
     /**
+     * jxgs 轨迹查询
+     * @param carNo 车牌
+     * @param beginTime 开始时间
+     * @return json
+     */
+    @ApiOperation("获取救援车辆历史轨迹")
+    @GetMapping("/getRescueCarHisLoc")
+    public JsonResult<?> getRescueCarHisLoc(@RequestParam String carNo, @RequestParam String beginTime)
+    {
+        JSONArray rtn = disPatchService.getHisJxgsLoc(carNo, beginTime);
+//        if(null == rtn)
+//        {
+//            return JsonResult.error("获取车辆轨迹失败！");
+//        }
+        return  JsonResult.ok(rtn);
+    }
+
+    /**
      * 天气实况
-     * @return
+     * @return json
      */
     @ApiOperation("天气实况")
     @GetMapping("/getWeatherInfo")
@@ -529,7 +542,7 @@ public class DispatchController {
 
     /**
      * 频发路段
-     * @return
+     * @return json
      */
     @ApiOperation("频发路段")
     @GetMapping("/getFrequentIncident")
@@ -581,9 +594,6 @@ public class DispatchController {
     @ApiOperation("网络安全信息")
     @GetMapping("/getNetSafeInfo")
     public JsonResult<List<NetSafeInfoCache>> getNetSafeInfo() {
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        String orgCode = permissionInfo.getOrgCode();
-
         List<NetSafeInfoCache> jsonByListCache = RedisCacheConvertUtils.getJsonByListCache(NetSafeInfoCache.class);
         return JsonResult.ok(jsonByListCache);
     }

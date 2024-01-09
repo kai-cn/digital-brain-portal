@@ -50,4 +50,7 @@ public class CacheTunnel {
 
     @ApiModelProperty("是否报警（0：否，1：是，2：无动环设备）")
     private String isAlarm;
+
+    @ApiModelProperty("是否事件报警（0：否，1：是）")
+    private String isEventAlarm;
 }

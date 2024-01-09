@@ -200,4 +200,44 @@ public interface ElectromechanicalConstantPC {
 
 	/** 动环隧道详情 */
 	String CACHE_TUNNEL_DYNAMIC_DETAIL = "CACHE_TUNNEL_DYNAMIC_DETAIL:";
+
+	/**
+	 * 日常养护管理
+	 */
+	String CACHE_MAINTAIN_RCYHGL = "CACHE_MAINTAIN_RCYHGL";
+
+	/**
+	 * 公路技术状况
+	 */
+	String CACHE_MAINTAIN_GLJSZK = "CACHE_MAINTAIN_GLJSZK";
+
+	/**
+	 * 计划执行情况
+	 */
+	String CACHE_MAINTAIN_JHZXQK = "CACHE_MAINTAIN_JHZXQK";
+
+	/**
+	 * （四）智能巡检车?
+	 */
+	String CACHE_MAINTAIN_ZNXJC = "CACHE_MAINTAIN_ZNXJC";
+
+	/**
+	 * 作业点信息
+	 */
+	String CACHE_SMO_JOB_INFO = "CACHE_SMO_JOB_INFO";
+
+	/**
+	 * 作业点规则
+	 */
+	String CACHE_SMO_JOB_RULE = "CACHE_SMO_JOB_RULE";
+
+	/**
+	 * 作业点告警
+	 */
+	String CACHE_SMO_JOB_WARN = "CACHE_SMO_JOB_WARN";
+
+	/**
+	 * jxgs.dasikj——Authorization
+	 */
+	String JXGS_DASIKJ_AUTORKEY = "JXGS_DASIKJ_AUTORKEY";
 }

@@ -1,4 +1,4 @@
-package com.kingroad.brainui.pc.bigScreen.service.impl;
+package com.kingroad.brainui.pc.bigscreen.service.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
@@ -7,14 +7,14 @@ import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
-import com.kingroad.brainui.pc.bigScreen.domain.HikResource;
-import com.kingroad.brainui.pc.bigScreen.domain.HikUnit;
-import com.kingroad.brainui.pc.bigScreen.domain.VBasicData;
-import com.kingroad.brainui.pc.bigScreen.dto.CountDto;
-import com.kingroad.brainui.pc.bigScreen.mapper.HikResourceMapper;
-import com.kingroad.brainui.pc.bigScreen.mapper.HikUnitMapper;
-import com.kingroad.brainui.pc.bigScreen.mapper.VBasicDataMapper;
-import com.kingroad.brainui.pc.bigScreen.service.IDisPatchNewService;
+import com.kingroad.brainui.pc.bigscreen.domain.HikResource;
+import com.kingroad.brainui.pc.bigscreen.domain.HikUnit;
+import com.kingroad.brainui.pc.bigscreen.domain.VBasicData;
+import com.kingroad.brainui.pc.bigscreen.dto.CountDto;
+import com.kingroad.brainui.pc.bigscreen.mapper.HikResourceMapper;
+import com.kingroad.brainui.pc.bigscreen.mapper.HikUnitMapper;
+import com.kingroad.brainui.pc.bigscreen.mapper.VBasicDataMapper;
+import com.kingroad.brainui.pc.bigscreen.service.IDisPatchNewService;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.tool.cache.util.RedisUtil;

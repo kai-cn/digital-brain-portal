@@ -1,5 +1,7 @@
 package com.kingroad.brainui.pc.video.service.impl;
 
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
@@ -18,21 +20,26 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.sql.Date;
-import java.sql.Timestamp;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @Service
 public class VideoServiceImpl implements VideoService {
 
     @Autowired
     private CacheUtil cache;
+
     @Autowired
     private VideoPropertiesEntity entity;
+
     @Value("${tunnel.flag}")
     private boolean tunnelFlag;
+
     @Value("${tunnel.url}")
     private String tunnelUrl;
 
@@ -56,8 +63,9 @@ public class VideoServiceImpl implements VideoService {
                 if(dto.getName().equals(videoTypeEnum.getTypeName())){
                     String[] split = videoTypeEnum.getTypeKey().split(",");
                     List<VideoCloudDetailDto> videoDetailData = new ArrayList<>();
-                    for (int i=0; i<split.length; i++){
-                        videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),dto.getTopId(), dto.getId()));
+                    for (String s : split) {
+                        String jsonStr = jsonData == null ? null : jsonData.getString(s);
+                        videoDetailData.addAll(createVideoDetailData(jsonStr, dto.getTopId(), dto.getId()));
                     }
                     dataDto.getVideoData().addAll(videoDetailData);
                 }
@@ -74,34 +82,33 @@ public class VideoServiceImpl implements VideoService {
 
         //隧道详情
         TunnelDetailDto tunnelDetailDto = tunnelJson.toJavaObject(TunnelDetailDto.class);
-        if(tunnelDetailDto.getLenType()==null){tunnelDetailDto.setLenType("");}
+        tunnelDetailDto.setLenType(StrUtil.nullToEmpty(tunnelDetailDto.getLenType()));
+        tunnelDetailDto.setSectionName(StrUtil.nullToEmpty(tunnelDetailDto.getSectionName()));
+        tunnelDetailDto.setLevel(StrUtil.nullToEmpty(tunnelDetailDto.getLevel()));
+
         if(tunnelDetailDto.getLen()==null){
             tunnelDetailDto.setLen("");
-        }else{
+        }
+        else{
             DecimalFormat decimalFormat = new DecimalFormat("#.0");
             tunnelDetailDto.setLen(decimalFormat.format(Double.valueOf(tunnelDetailDto.getLen())));
         }
-        if(tunnelDetailDto.getSectionName()==null){tunnelDetailDto.setSectionName("");}
         if(tunnelDetailDto.getPileNo()==null){
             tunnelDetailDto.setPileNo("");
-        }else{
+        }
+        else{
             if (tunnelDetailDto.getPileNo().contains(".")){
                 String[] split = tunnelDetailDto.getPileNo().split("\\.");
-                String pileNo = "k"+split[0]+"+"+split[1];
+                String pileNo = "k" + split[0] + "+" + split[1];
                 tunnelDetailDto.setPileNo(pileNo);
-
             }
         }
-        if(tunnelDetailDto.getLevel()==null){tunnelDetailDto.setLevel("");}
         if(tunnelDetailDto.getLevelDate()==null){
             tunnelDetailDto.setLevelDate("");
-        }else {
-            tunnelDetailDto.setLevelDate(new Date(new Timestamp(Long.parseLong(tunnelDetailDto.getLevelDate())).getTime()).toString());
         }
-        /*else{
-            tunnelDetailDto.setLevelDate(DateUtils.parseDateToStr("yyyy年MM月dd日", new Date(Long.valueOf(tunnelDetailDto.getLevelDate()))));
-        }*/
-
+        else {
+            tunnelDetailDto.setLevelDate(new Date(Long.parseLong(tunnelDetailDto.getLevelDate())).toString());
+        }
 
         dataDto.setTunnelData(tunnelDetailDto);
 
@@ -109,7 +116,6 @@ public class VideoServiceImpl implements VideoService {
         dataDto.setTopData(createVideoTopData("上行监控", "下行监控"));
 
         //右侧数据
-        //无
         List<VideoTypeEnum> enumList = VideoTypeEnum.getByType(ElectromechanicalConstant.VIDEO_TUNNEL);
         List<VideoCloudRightDto> videoRightData = createVideoRightData(1, enumList);
         videoRightData.addAll(createVideoRightData(2, enumList));
@@ -119,28 +125,44 @@ public class VideoServiceImpl implements VideoService {
         List<VideoCloudDetailDto> videoDetailData = new ArrayList<>();
         for (VideoTypeEnum videoTypeEnum:enumList) {
             String[] split = videoTypeEnum.getTypeKey().split(",");
-            for (int i=0; i<split.length; i++){
-                if (split[i].contains("up")){
-                    if (split[i].contains("Out")){
-                        videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),
-                                1, 101));
-                    }else {
-                        videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),
-                                1, 100));
+            for (String s : split) {
+                String jsonStr = jsonData == null ? null : jsonData.getString(s);
+                if (s.contains("up")) {
+                    if (s.contains("Out")) {
+                        videoDetailData.addAll(createVideoDetailData(jsonStr, 1, 101));
                     }
-                }else if (split[i].contains("down")){
-                    if (split[i].contains("Out")){
-                        videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),
-                                2, 201));
-                    }else {
-                        videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),
-                                2, 200));
+                    else {
+                        videoDetailData.addAll(createVideoDetailData(jsonStr, 1, 100));
                     }
-                }else {
-                    videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),
-                            1, 102));
-                    videoDetailData.addAll(createVideoDetailData(jsonData == null?null: jsonData.getString(split[i]),
-                            2, 202));
+                }
+                else if (s.contains("down")) {
+                    if (s.contains("Out")) {
+                        videoDetailData.addAll(createVideoDetailData(jsonStr, 2, 201));
+                    }
+                    else {
+                        videoDetailData.addAll(createVideoDetailData(jsonStr, 2, 200));
+                    }
+                }
+                else {
+                    videoDetailData.addAll(createVideoDetailData(jsonStr, 1, 102));
+                    videoDetailData.addAll(createVideoDetailData(jsonStr, 2, 202));
+                }
+            }
+        }
+
+        if(CollectionUtil.isNotEmpty(videoDetailData))
+        {
+            JSONArray videoJson = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_TUNNEL_EVIDEO_CACHE, id);
+            if(CollectionUtil.isNotEmpty(videoJson))
+            {
+                Map<String, JSONObject> map = IntStream.range(0, videoJson.size()).mapToObj(videoJson::getJSONObject)
+                        .collect(Collectors.toMap(j -> j.getString("cameraIndexCode"), j -> j, (j1, j2) -> j2));
+                for (VideoCloudDetailDto dto : videoDetailData) {
+                    String deviceId = dto.getDeviceId();
+                    JSONObject jsonObject = map.get(deviceId);
+                    if(null != jsonObject) {
+                        dto.setPileNo(jsonObject.getString("pileNo"));
+                    }
                 }
             }
         }
@@ -173,7 +195,6 @@ public class VideoServiceImpl implements VideoService {
         String url = getHkVideoSurveillance(deviceId, entity.getDefaultLeftId(), streamType);
         url = videoUrlChangeUtil.changeUrl(url);
         videoInfoDto.setUrl(url);
-//        videoInfoDto.setPicUrl(getHkVideoPicUrl(deviceId));
         return videoInfoDto;
     }
 
@@ -212,11 +233,6 @@ public class VideoServiceImpl implements VideoService {
             if (StringUtils.isNotBlank(result)) {
                 JSONObject resultData = JSONObject.parseObject(result);
                 String url = resultData.getJSONObject("data").getString("url");
-//				if(url.contains("http://36.200.0.94:83") && tunnelFlag){
-//					url = url.replace("http://36.200.0.94:83", "http://172.30.4.59:83");
-//				}else if(url.contains("http://36.200.0.95:83") && tunnelFlag){
-//					url = url.replace("http://36.200.0.95:83", "http://172.30.4.201:83");
-//				}
                 return tunnelFlag ? url.replace("http://36.200.10.3:22333", this.tunnelUrl) : url;
             }
             return null;
@@ -234,7 +250,7 @@ public class VideoServiceImpl implements VideoService {
         array.add(jsonData);
         //找到服务区的兄弟信息（上、下行）
         JSONObject jsonDataTemp = cache.getJsonByHash(ElectromechanicalConstant.SERVICE_AREA_CACHE_HASH_CACHE_KEY);
-        if(jsonDataTemp !=null && jsonDataTemp.size() > 0){
+        if(jsonDataTemp !=null && !jsonDataTemp.isEmpty()){
             for(String key:jsonDataTemp.keySet()){
                 //服务区名称相同，上下行不同
                 if(jsonDataTemp.getJSONObject(key).getString("serviceName").contains(jsonData.getString("serviceName"))
@@ -300,7 +316,7 @@ public class VideoServiceImpl implements VideoService {
 
     private  List<VideoCloudRightDto> createVideoRightData(Integer topId,List<VideoTypeEnum> enums){
         List<VideoCloudRightDto> rightList = new ArrayList<>();
-        if(enums != null && enums.size() > 0){
+        if(enums != null && !enums.isEmpty()){
             //添加右侧数据
             for(int i = 0 ;i < enums.size() ; i ++ ){
                 VideoCloudRightDto dto = new VideoCloudRightDto();
@@ -322,9 +338,9 @@ public class VideoServiceImpl implements VideoService {
      * @param resource  设备数据字符
      * @param topId     顶部栏目id
      * @param rightId   右侧栏目id
-     * @return
+     * @return list
      */
-    private  List<VideoCloudDetailDto> createVideoDetailData(String resource,Integer topId,Integer rightId){
+    private List<VideoCloudDetailDto> createVideoDetailData(String resource,Integer topId,Integer rightId){
         List<VideoCloudDetailDto>  list= new ArrayList<>();
         if( !StringUtils.isEmpty(resource)){
             String[] split = resource.indexOf(";") > 0 ? resource.substring(0,resource.indexOf(";")).split(",") : resource.split(",");
@@ -360,7 +376,9 @@ public class VideoServiceImpl implements VideoService {
         return list;
     }
 
-    //截取视频名称
+    /**
+     * 截取视频名称
+     */
     private String subVideoName(String videoName){
         int i = videoName.indexOf("-", videoName.indexOf("-") + 1);
         if(i > 0){

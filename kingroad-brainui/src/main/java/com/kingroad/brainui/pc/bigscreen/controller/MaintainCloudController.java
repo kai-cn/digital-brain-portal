@@ -1,13 +1,12 @@
-package com.kingroad.brainui.pc.bigScreen.controller;
+package com.kingroad.brainui.pc.bigscreen.controller;
 
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
-import com.kingroad.brainui.commons.CacheUtil;
-import com.kingroad.brainui.pc.bigScreen.client.IMaintainCloudApi;
-import com.kingroad.brainui.pc.bigScreen.service.IMaintainCloudService;
-import com.kingroad.brainui.pc.cacheEntity.basics.*;
-import com.kingroad.brainui.pc.cacheEntity.basics.inside.*;
+import com.kingroad.brainui.pc.bigscreen.client.IMaintainCloudApi;
+import com.kingroad.brainui.pc.bigscreen.service.IMaintainCloudService;
+import com.kingroad.brainui.pc.cacheentity.basics.*;
+import com.kingroad.brainui.pc.cacheentity.basics.inside.*;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalPointDto;
 import com.kingroad.brainui.pc.maintain.dto.MaintainDto;
 import com.kingroad.brainui.pc.maintain.service.MaintainService;
@@ -20,27 +19,30 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
+/**
+ * 大屏养护云
+ *
+ * @author xlb
+ * @date 2022-06-25
+ */
 @Slf4j
 @Api(tags = "大屏养护云")
 @RestController
 @RequestMapping("bigScreen/maintain")
 public class MaintainCloudController {
 
-    @Autowired
+    @Resource
     private PermissionService permissionService;
 
-    @Autowired
-    private CacheUtil cacheUtil;
-
-    @Autowired
+    @Resource
     private MaintainService maintainService;
 
     @Resource
@@ -76,7 +78,7 @@ public class MaintainCloudController {
     }
 
     @GetMapping("/getInvestment")
-    @ApiOperation("历史养护投入")
+    @ApiOperation("历史(年度)养护投入")
     public JsonResult<List<InvestmentInfoDto>> getInvestment(){
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
@@ -86,31 +88,6 @@ public class MaintainCloudController {
         resultList.sort((Comparator.comparingInt(o -> Integer.parseInt(o.getYear()))));
 
         return JsonResult.ok(resultList);
-    }
-
-    @GetMapping("/getSpecialStatistical")
-    @ApiOperation("机电专项统计")
-    public JsonResult<List<SpecialDetailDto>> getSpecialStatistical(){
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        String orgCode = permissionInfo.getOrgCode();
-
-        EquipmentSpecialCache cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() ->
-                RedisCacheConvertUtils.getCache(EquipmentSpecialCache.class), "_" + orgCode);
-        List<SpecialDetailDto> resultList = cacheWithSuffix.getSpecialStatistical();
-        resultList.sort((Comparator.comparingInt(o -> Integer.parseInt(o.getYear()))));
-        return JsonResult.ok(resultList);
-    }
-
-    @GetMapping("/getDailyFundStatistical")
-    @ApiOperation("机电日常资金统计")
-    public JsonResult<DailyFundStatisticCache> getDailyFundStatistical(){
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        String orgCode = permissionInfo.getOrgCode();
-
-        DailyFundStatisticCache result = RedisCacheConvertUtils.getCacheWithSuffix(() ->
-                RedisCacheConvertUtils.getCache(DailyFundStatisticCache.class), "_" + orgCode);
-        result.getFundStatistical().sort(Comparator.comparingInt(o -> Integer.parseInt(o.getDateTime().replace("月", ""))));
-        return JsonResult.ok(result);
     }
 
     @GetMapping("/getMileageCache")
@@ -178,71 +155,41 @@ public class MaintainCloudController {
         return JsonResult.ok(url);
     }
 
-    @GetMapping("/getJdyhStatisDataCache")
-    @ApiOperation("机电养护")
-    public JsonResult<JdyhStatisDataCache> getJdyhStatisDataCache() {
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        JdyhStatisDataCache jdyhStatisDataCache = maintainCloudService.getJdyhStatisDataCache(permissionInfo.getOrgCode());
-        return JsonResult.ok(jdyhStatisDataCache);
-    }
-
-    @GetMapping("/getSpecialProjectInfoCache")
-    @ApiOperation("专项管理")
-    public JsonResult<List<SpecialProjectDto>> getSpecialProjectInfoCache() {
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        List<SpecialProjectDto> cacheList = maintainCloudService.getSpecialProjectInfoCache(permissionInfo.getOrgCode());
-        return JsonResult.ok(cacheList);
-    }
-
-    @GetMapping("/getMonthlyPatrolAndHitchCache")
-    @ApiOperation("日常管理")
-    public JsonResult<MonthlyPatrolAndHitchCache> getMonthlyPatrolAndHitchCache() {
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        MonthlyPatrolAndHitchCache monthlyPatrolAndHitchCache = maintainCloudService.getMonthlyPatrolAndHitchCache(permissionInfo.getOrgCode());
-        return JsonResult.ok(monthlyPatrolAndHitchCache);
-    }
-
-    @GetMapping("/getFundInvestCache")
-    @ApiOperation("资金管理")
-    public JsonResult<FundInvestCache> getFundInvestCache() {
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        FundInvestCache fundInvestCache = maintainCloudService.getFundInvestCache(permissionInfo.getOrgCode());
-        return JsonResult.ok(fundInvestCache);
-    }
-
-    @GetMapping("/getEnergyConsumptionCache")
-    @ApiOperation("能耗管理")
-    public JsonResult<List<EnergyDto>> getEnergyConsumptionCache() {
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        List<EnergyDto> cacheList = maintainCloudService.getEnergyConsumptionCache(permissionInfo.getOrgCode());
-        return JsonResult.ok(cacheList);
-    }
-
     @GetMapping("/getMapPoint")
     @ApiOperation("获取地图坐标")
     public JsonResult<List<JSONObject>> getMapPoint() {
         List<JSONObject> result = new ArrayList<>();
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        // 作业点信息
+        List<JSONObject> cacheList = maintainCloudService.getSmoJobs(permissionInfo.getSectionCode());
+
+        /*
+         * 故障分组信息
+         */
         HitchAndGroupDetailInfoCache hitchAndGroupDetailInfoCache = maintainCloudService.getHitchAndGroupDetailInfoCache(permissionInfo.getOrgCode());
-        List<ConsDataDto> cacheList = maintainCloudService.getConstructionLocationCache(permissionInfo.getOrgCode());
         List<GroupDto> group = hitchAndGroupDetailInfoCache.getGroup();
 
         List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
         // 故障点采用《机电详细信息-/electromechanical/detail》中的故障点
         List<ElectromechanicalPointDto> hitch = maintainCloudService.getFaultDto(permissionInfo.getOrgLevel(), sectionCodeList);
+        // 病害信息
         List<DiseaseCache> diseaseCacheList = maintainCloudService.getDiseaseCache(sectionCodeList);
+
+        // 巡查车辆
+        List<JSONObject> xjCars = maintainCloudService.getXjCars();
 
 
         AtomicReference<JSONObject> json = new AtomicReference<>(new JSONObject());
         cacheList.stream()
-                .filter(consDataDto -> ObjectUtils.isNotEmpty(consDataDto.getId()))
+                .filter(consDataDto -> ObjectUtils.isNotEmpty(consDataDto.getString("id")))
                 .forEach(consDataDto -> {
                     json.set(new JSONObject());
-                    json.get().put("id", consDataDto.getId());
-                    json.get().put("longitude", consDataDto.getLongitude());
-                    json.get().put("latitude", consDataDto.getLatitude());
-                    json.get().put("name", consDataDto.getName());
+                    json.get().put("id", consDataDto.getString("id"));
+                    json.get().put("longitude", consDataDto.getBigDecimal("jobStartLng"));
+                    json.get().put("latitude", consDataDto.getBigDecimal("jobStartLat"));
+                    json.get().put("name", consDataDto.getString("name"));
                     json.get().put("type", "1");
+                    json.get().put("subType", consDataDto.getString("type"));
                     result.add(json.get());
                 });
         hitch.stream()
@@ -259,6 +206,8 @@ public class MaintainCloudController {
                 });
         group.stream()
                 .filter(groupDto -> ObjectUtils.isNotEmpty(groupDto.getId()))
+                .filter(groupDto -> ObjectUtils.isNotEmpty(groupDto.getLongitude()))
+                .filter(groupDto -> ObjectUtils.isNotEmpty(groupDto.getLatitude()))
                 .forEach(groupDto -> {
                     json.set(new JSONObject());
                     json.get().put("id", groupDto.getId());
@@ -279,6 +228,17 @@ public class MaintainCloudController {
                     json.get().put("type", "4");
                     result.add(json.get());
                 });
+        xjCars.stream()
+                .filter(j -> ObjectUtils.isNotEmpty(j.getString("patrolCar")))
+                .forEach(j -> {
+                    json.set(new JSONObject());
+                    json.get().put("id", j.getString("patrolCar"));
+                    json.get().put("longitude", j.getBigDecimal("longitude"));
+                    json.get().put("latitude", j.getBigDecimal("latitude"));
+                    json.get().put("name", j.getString("patrolCar"));
+                    json.get().put("type", "5");
+                    result.add(json.get());
+                });
         return JsonResult.ok(result);
     }
 
@@ -287,27 +247,44 @@ public class MaintainCloudController {
     public JsonResult<JSONObject> getMapPointInfo(@ApiParam("id: 坐标id, type: 坐标类型") @PathVariable String id, @PathVariable String type) {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         if ("1".equals(type)) {
-            List<ConsDataDto> cacheList = maintainCloudService.getConstructionLocationCache(permissionInfo.getOrgCode());
-            Optional<ConsDataDto> first = cacheList.stream().filter(consDataDto -> id.equals(consDataDto.getId())).findFirst();
-            return first.map(consDataDto -> JsonResult.ok(JSONObject.parseObject(JSONObject.toJSONString(consDataDto)))).orElseGet(() -> JsonResult.error("坐标信息错误"));
-        } else if ("2".equals(type)) {
+            JSONObject smoJobInfo = maintainCloudService.getSmoJobInfo(id);
+            if(null != smoJobInfo)
+            {
+                JSONObject jobInfo = smoJobInfo.getJSONObject("jobInfo");
+                if(null != jobInfo && !jobInfo.isEmpty())
+                {
+                    return JsonResult.ok(smoJobInfo);
+                }
+            }
+        }
+        else if ("2".equals(type)) {
             List<FaultDto> hitchList = maintainCloudService.getHitchAndGroupDetailInfoCache(permissionInfo.getOrgCode()).getHitch();
             Optional<FaultDto> first = hitchList.stream().filter(hitch -> id.equals(hitch.getId())).findFirst();
             return first.map(faultDto -> JsonResult.ok(JSONObject.parseObject(JSONObject.toJSONString(faultDto)))).orElseGet(() -> JsonResult.error("坐标信息错误"));
-        } else if ("3".equals(type)) {
+        }
+        else if ("3".equals(type)) {
             List<GroupDto> groupList = maintainCloudService.getHitchAndGroupDetailInfoCache(permissionInfo.getOrgCode()).getGroup();
             Optional<GroupDto> first = groupList.stream().filter(group -> id.equals(group.getId())).findFirst();
             return first.map(groupDto -> JsonResult.ok(JSONObject.parseObject(JSONObject.toJSONString(groupDto)))).orElseGet(() -> JsonResult.error("坐标信息错误"));
-        } else if ("4".equals(type)) {
+        }
+        else if ("4".equals(type)) {
             List<DiseaseCache> diseaseCacheList = maintainCloudService.getDiseaseCache(Arrays.asList(permissionInfo.getSectionCode().split(",")));
             Optional<DiseaseCache> first = diseaseCacheList.stream().filter(diseaseCache -> id.equals(diseaseCache.getId() + "")).findFirst();
             return first.map(diseaseCache -> JsonResult.ok(JSONObject.parseObject(JSONObject.toJSONString(diseaseCache)))).orElseGet(() -> JsonResult.error("坐标信息错误"));
         }
+        else if ("5".equals(type)) {
+            JSONObject json = maintainCloudService.getXjCar(id);
+            if(null != json && !json.isEmpty())
+            {
+                return JsonResult.ok(json);
+            }
+        }
         return JsonResult.error("坐标信息错误");
     }
 
+    @Deprecated
     @GetMapping("/getMaintainPatrolCache")
-    @ApiOperation("日常巡查信息数据缓存")
+    @ApiOperation("日常巡查(近一周)")
     public JsonResult<MaintainPatrolCache> getMaintainPatrolCache() {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
@@ -357,18 +334,132 @@ public class MaintainCloudController {
         MaintainPatrolCache maintainPatrolCache = maintainCloudService.getMaintainPatrolCache(sectionCodeList);
         Integer totalNums = maintainPatrolCache.getTotalNums();
         // 智慧施工作业处
-        List<ConsDataDto> cacheList = maintainCloudService.getConstructionLocationCache(permissionInfo.getOrgCode());
-        List<ConsDataDto> list = new ArrayList<>();
-        cacheList.stream().forEach(cache -> {
-            if (ObjectUtils.isNotEmpty(cache.getId())) {
-                list.add(cache);
+        List<JSONObject> cacheList = maintainCloudService.getSmoJobs(permissionInfo.getSectionCode());
+        AtomicInteger size = new AtomicInteger(0);
+        cacheList.forEach(cache -> {
+            if (ObjectUtils.isNotEmpty(cache.getString("id"))) {
+                size.getAndIncrement();
             }
         });
-        int size = list.size();
         JSONObject json = new JSONObject();
         json.put("coverage", patrolCoverage);
         json.put("diseaseNums", totalNums);
-        json.put("consNums", size);
+        json.put("consNums", size.intValue());
         return JsonResult.ok(json);
+    }
+
+    /**
+     * 日常养护管理
+     */
+    @GetMapping("/getMaintain")
+    @ApiOperation("日常养护管理")
+    public JsonResult<?> getMaintain() {
+        return JsonResult.ok(maintainCloudService.getMaintains());
+    }
+
+    /**
+     * 公路技术状况
+     */
+    @GetMapping("/getHighwayInfos")
+    @ApiOperation("公路技术状况")
+    public JsonResult<?> getHighwayInfos() {
+        return JsonResult.ok(maintainCloudService.getHighwayInfos());
+    }
+
+    /**
+     * 计划执行情况
+     */
+    @GetMapping("/getPlanExecuteInfos")
+    @ApiOperation("计划执行情况")
+    public JsonResult<?> getPlanExecuteInfos() {
+        return JsonResult.ok(maintainCloudService.getPlanExecuteInfos());
+    }
+
+    /**
+     * 作业安全管理
+     */
+    @GetMapping("/getSmoJobs")
+    @ApiOperation("作业安全管理")
+    public JsonResult<?> getSmoJobs() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        return JsonResult.ok(maintainCloudService.getSmoJob(permissionInfo.getSectionCode()));
+    }
+
+    /**
+     * 作业点详情
+     */
+    @GetMapping("/getSmoJobInfo/{id}")
+    @ApiOperation("作业安全详情")
+    public JsonResult<?> getSmoJobInfo(@PathVariable String id) {
+        return JsonResult.ok(maintainCloudService.getSmoJobInfo(id));
+    }
+
+    /*
+     * 机电相关
+     */
+
+    @GetMapping("/getSpecialStatistical")
+    @ApiOperation("机电专项统计")
+    public JsonResult<List<SpecialDetailDto>> getSpecialStatistical(){
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
+        EquipmentSpecialCache cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCache(EquipmentSpecialCache.class), "_" + orgCode);
+        List<SpecialDetailDto> resultList = cacheWithSuffix.getSpecialStatistical();
+        resultList.sort((Comparator.comparingInt(o -> Integer.parseInt(o.getYear()))));
+        return JsonResult.ok(resultList);
+    }
+
+    @GetMapping("/getDailyFundStatistical")
+    @ApiOperation("机电日常资金统计")
+    public JsonResult<DailyFundStatisticCache> getDailyFundStatistical(){
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+
+        DailyFundStatisticCache result = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+                RedisCacheConvertUtils.getCache(DailyFundStatisticCache.class), "_" + orgCode);
+        result.getFundStatistical().sort(Comparator.comparingInt(o -> Integer.parseInt(o.getDateTime().replace("月", ""))));
+        return JsonResult.ok(result);
+    }
+
+    @GetMapping("/getJdyhStatisDataCache")
+    @ApiOperation("机电养护")
+    public JsonResult<JdyhStatisDataCache> getJdyhStatisDataCache() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        JdyhStatisDataCache jdyhStatisDataCache = maintainCloudService.getJdyhStatisDataCache(permissionInfo.getOrgCode());
+        return JsonResult.ok(jdyhStatisDataCache);
+    }
+
+    @GetMapping("/getSpecialProjectInfoCache")
+    @ApiOperation("机电专项管理")
+    public JsonResult<List<SpecialProjectDto>> getSpecialProjectInfoCache() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        List<SpecialProjectDto> cacheList = maintainCloudService.getSpecialProjectInfoCache(permissionInfo.getOrgCode());
+        return JsonResult.ok(cacheList);
+    }
+
+    @GetMapping("/getMonthlyPatrolAndHitchCache")
+    @ApiOperation("机电日常管理")
+    public JsonResult<MonthlyPatrolAndHitchCache> getMonthlyPatrolAndHitchCache() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        MonthlyPatrolAndHitchCache monthlyPatrolAndHitchCache = maintainCloudService.getMonthlyPatrolAndHitchCache(permissionInfo.getOrgCode());
+        return JsonResult.ok(monthlyPatrolAndHitchCache);
+    }
+
+    @GetMapping("/getFundInvestCache")
+    @ApiOperation("机电资金管理")
+    public JsonResult<FundInvestCache> getFundInvestCache() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        FundInvestCache fundInvestCache = maintainCloudService.getFundInvestCache(permissionInfo.getOrgCode());
+        return JsonResult.ok(fundInvestCache);
+    }
+
+    @GetMapping("/getEnergyConsumptionCache")
+    @ApiOperation("机电能耗管理")
+    public JsonResult<List<EnergyDto>> getEnergyConsumptionCache() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        List<EnergyDto> cacheList = maintainCloudService.getEnergyConsumptionCache(permissionInfo.getOrgCode());
+        return JsonResult.ok(cacheList);
     }
 }

@@ -18,8 +18,8 @@ import com.kingroad.brainui.web.video.entity.VideoPropertiesEntity;
 import com.kingroad.brainui.web.video.service.ICameraQueryService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,20 +31,24 @@ import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
+@Slf4j
 @Api(tags = "视频控制器")
 @RestController
 @RequestMapping("video")
 public class VideoController {
 
-	@Autowired
+	@Resource
 	private CacheUtil cache;
-	@Autowired
+
+	@Resource
 	private VideoPropertiesEntity entity;
-	@Autowired
+
+	@Resource
 	private ICameraQueryService cameraQueryService;
 
-	@Autowired
+	@Resource
 	private IRescueService rescueService;
 
 	@Value("${tunnel.flag}")
@@ -59,12 +63,12 @@ public class VideoController {
 	@GetMapping("videoData")
 	@ApiOperation("详情_收费站视频信息")
 	public JsonResult<VideoResultDto> getVideoData(@Validated VideoQueryDto dto) {
-		/** 拿取对应的收费站信息 */
+		/* 拿取对应的收费站信息 */
 		JSONObject tollCacheJson = cache.getJsonByHashCache(ElectromechanicalConstant.TOLL_HASH_CACHE_KEY,
 				dto.getCode());
-		/** 获取主键信息 */
+		/* 获取主键信息 */
 		String tollKey = tollCacheJson.getString(ElectromechanicalConstant.TOLL_CACHE_KEY_NAME);
-		/** 根据主键信息获取收费站信息 */
+		/* 根据主键信息获取收费站信息 */
 		JSONObject tollInfoJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TOLLAGE_INFO, tollKey);
 		Integer location = dto.getLocation();
 		Integer streamType = dto.getStreamType();
@@ -101,12 +105,61 @@ public class VideoController {
 			if (StringUtils.isNotBlank(result)) {
 				JSONObject resultData = JSONObject.parseObject(result);
 				String url = resultData.getJSONObject("data").getString("url");
-//				if(url.contains("http://36.200.0.94:83") && tunnelFlag){
-//					url = url.replace("http://36.200.0.94:83", "http://172.30.4.59:83");
-//				}else if(url.contains("http://36.200.0.95:83") && tunnelFlag){
-//					url = url.replace("http://36.200.0.95:83", "http://172.30.4.201:83");
-//				}
 				return tunnelFlag ? url.replace("http://36.200.10.3:22333", this.tunnelUrl) : url;
+			}
+			return null;
+		} catch (Exception e) {
+			return null;
+		}
+	}
+
+	private String getHkVideoSurveillanceWs(String videoId, int streamType) {
+		JSONObject jsonBody = new JSONObject();
+		jsonBody.put("cameraIndexCode", videoId);
+		jsonBody.put("streamType", streamType);
+		if(tunnelFlag)
+		{
+			jsonBody.put("protocol", "wss");
+		}else {
+			jsonBody.put("protocol", "ws");
+		}
+		jsonBody.put("transmode", 1);
+		jsonBody.put("expand", "transcode=0");
+		HikvisionUtils.initArtemisConfig(entity);
+		try {
+			String result = HikvisionUtils.getHikvisionData("/artemis/api/video/v1/cameras/previewURLs",
+					jsonBody.toString(), entity.getScheme());
+			if (StringUtils.isNotBlank(result)) {
+				JSONObject resultData = JSONObject.parseObject(result);
+                return resultData.getJSONObject("data").getString("url");
+			}
+			return null;
+		} catch (Exception e) {
+			return null;
+		}
+	}
+
+	/**
+	 * 测试获取历史视频
+	 * @param videoId deviceId
+	 * @return str
+	 */
+	private String getHisVideoUrl(String videoId) {
+		JSONObject jsonBody = new JSONObject();
+		jsonBody.put("cameraIndexCode", videoId);
+		jsonBody.put("beginTime", "2023-11-13T00:00:00.000+08:00");
+		jsonBody.put("endTime", "2023-11-15T00:00:00.000+08:00");
+		jsonBody.put("protocol", "hls");
+		jsonBody.put("expand", "transcode=0");
+		HikvisionUtils.initArtemisConfig(entity);
+		try {
+			String result = HikvisionUtils.getHikvisionData("/artemis/api/video/v1/cameras/playbackURLs",
+					jsonBody.toString(), entity.getScheme());
+			if (StringUtils.isNotBlank(result)) {
+				JSONObject resultData = JSONObject.parseObject(result);
+				String url = resultData.getJSONObject("data").getString("url");
+				log.info(resultData.getJSONObject("data").toJSONString());
+				return url;
 			}
 			return null;
 		} catch (Exception e) {
@@ -140,7 +193,36 @@ public class VideoController {
 		String url = getHkVideoSurveillance(deviceId, entity.getDefaultLeftId(), streamType);
 		url = videoUrlChangeUtil.changeUrl(url);
 		videoInfoDto.setUrl(url);
-//        videoInfoDto.setPicUrl(getHkVideoPicUrl(deviceId));
+		return JsonResult.ok(videoInfoDto);
+	}
+
+	@GetMapping("videoInfoForWs")
+	@ApiOperation("详情_摄像头视频地址详情")
+	public JsonResult<VideoInfoDto> getVideoInfoForWs(VideoInfoQueryDto dto) {
+		Integer streamType = dto.getStreamType();
+		if (streamType == null || (streamType != 0 && streamType != 1)) {
+			streamType = 1;
+		}
+		String deviceId = dto.getDeviceId();
+		if(1 == streamType)
+		{
+			JSONObject json = cache.getJsonByHashCache(ElectromechanicalConstant.MONITOR_RESOURCE_CACHE, deviceId);
+			if(null != json)
+			{
+				Integer temp = json.getInteger("streamType");
+				if(null != temp)
+				{
+					streamType = temp;
+				}
+			}
+		}
+		VideoInfoDto videoInfoDto = new VideoInfoDto();
+		videoInfoDto.setDeviceId(deviceId);
+		videoInfoDto.setStreamType(streamType);
+//		String url = getHisVideoUrl(deviceId);
+		String url = getHkVideoSurveillanceWs(deviceId, streamType);
+		url = videoUrlChangeUtil.changeUrl(url);
+		videoInfoDto.setUrl(url);
 		return JsonResult.ok(videoInfoDto);
 	}
 
@@ -169,13 +251,12 @@ public class VideoController {
 	@ApiOperation("列表_获取告警摄像头")
 	public JsonResult<AlarmCameras> getAlarmCameras(String code) {
 
-		/** 查询是否有指定的拥堵路段, 如果有指定拥堵路段, 查询拥堵路段对应的摄像头列表 并直接返回 start */
+		/* 查询是否有指定的拥堵路段, 如果有指定拥堵路段, 查询拥堵路段对应的摄像头列表 并直接返回 start */
 		JSONObject obj = StringUtils.isEmpty(code) ? null
 				: cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_GD_YD, code);
 		if (obj != null) {
-
 			// 提取坐标
-			List<LngLatDto> points = new ArrayList<LngLatDto>(2);
+			List<LngLatDto> points = new ArrayList<>(2);
 			LngLatDto startPoint = getGdLngLat(obj.getString("startPoint"));
 			if (startPoint != null) {
 				points.add(startPoint);
@@ -190,14 +271,14 @@ public class VideoController {
 
 			AlarmCameras alarmCameras = new AlarmCameras();
 			alarmCameras.setCode(code);
-			List<String> ids = ToList.collect(cameraList.stream().map(o -> o.getDeviceId()));
+			List<String> ids = ToList.collect(cameraList.stream().map(CameraResultDto::getDeviceId));
 			alarmCameras.setVideoList(covertCameraIds(ids));
 
 			return JsonResult.ok(alarmCameras);
 		}
-		/** 如果有指定拥堵路段,查询拥堵路段对应的摄像头列表 并直接返回 end */
+		/* 如果有指定拥堵路段,查询拥堵路段对应的摄像头列表 并直接返回 end */
 
-		/** 轮询查询 拥堵路段 (一条条查询,返回第一条不为空的摄像头数据 和 它的code) start */
+		/* 轮询查询 拥堵路段 (一条条查询,返回第一条不为空的摄像头数据 和 它的code) start */
 		List<Integer> states = Arrays.asList(2, 3, 4);
 		JSONObject obj2 = cache.getJsonByHash(ElectromechanicalConstant.CACHE_AREA_PUB);
 		List<JSONObject> list = obj2.keySet().stream().map(key -> {
@@ -222,14 +303,14 @@ public class VideoController {
 			if (!cameraList.isEmpty()) {
 				AlarmCameras alarmCameras = new AlarmCameras();
 				alarmCameras.setCode(jo.getString("code"));
-				List<String> ids = ToList.collect(cameraList.stream().map(o -> o.getDeviceId()));
+				List<String> ids = ToList.collect(cameraList.stream().map(CameraResultDto::getDeviceId));
 				alarmCameras.setVideoList(covertCameraIds(ids));
 				return JsonResult.ok(alarmCameras);
 			}
 		}
-		/** 轮询查询 拥堵路段 (一条条查询,返回第一条不为空的摄像头数据 和 它的code) end */
+		/* 轮询查询 拥堵路段 (一条条查询,返回第一条不为空的摄像头数据 和 它的code) end */
 
-		/** 轮询查询 收费站预警 (一条条查询,返回第一条不为空的摄像头数据 和 不返回code) start */
+		/* 轮询查询 收费站预警 (一条条查询,返回第一条不为空的摄像头数据 和 不返回code) start */
 		// 预警收费站信息
 		JSONObject rampJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_RAMP_CON_RANK);
 		// 数据格式转换，根据拥堵长度排序
@@ -239,7 +320,7 @@ public class VideoController {
 				int i = rampJson.getJSONObject(key1).getIntValue("congestLength");
 				int j = rampJson.getJSONObject(key2).getIntValue("congestLength");
 				return i - j;
-			}).map(key -> tollInfoJson.getJSONObject(key)).collect(Collectors.toList());
+			}).map(tollInfoJson::getJSONObject).collect(Collectors.toList());
 
 			// 获取第一个有摄像头的收费站信息，封装结果返回
 			for (JSONObject jsonObject : tollList) {
@@ -260,7 +341,7 @@ public class VideoController {
 				return JsonResult.ok(alarmCameras);
 			}
 		}
-		/** 轮询查询 收费站预警 (一条条查询,返回第一条不为空的摄像头数据 和 不返回code) end */
+		/* 轮询查询 收费站预警 (一条条查询,返回第一条不为空的摄像头数据 和 不返回code) end */
 
 		// 最终方案显示 返回收费站流量排名前五的 收费站 外场和内场 摄像头数据
 		return getTopTollFlowCameras(tollInfoJson);
@@ -275,10 +356,57 @@ public class VideoController {
 	}
 
 	/**
+	 * 云台控制
+	 * @param dto dto
+	 * @return json
+	 */
+	@GetMapping("/ptzsVideo")
+	@ApiOperation("云台控制")
+	public JsonResult<?> ptzsVideo(VideoPtzsDto dto) {
+		JSONObject jsonBody = JSONObject.parseObject(JSONObject.toJSONString(dto));
+		HikvisionUtils.initArtemisConfig(entity);
+		try {
+			String result = HikvisionUtils.getHikvisionData("/artemis/api/video/v1/ptzs/controlling",
+					jsonBody.toString(), entity.getScheme());
+			if (StringUtils.isNotBlank(result)) {
+				JSONObject resultData = JSONObject.parseObject(result);
+				return JsonResult.ok(resultData);
+			}
+			return null;
+		} catch (Exception e) {
+			return null;
+		}
+	}
+
+	/**
+	 * 查询预制点
+	 * @param cameraIndexCode code
+	 * @return json
+	 */
+	@GetMapping("/presetsSea")
+	@ApiOperation("云台控制")
+	public JsonResult<?> presetsSea(String cameraIndexCode) {
+		JSONObject jsonBody = new JSONObject();
+		jsonBody.put("cameraIndexCode", cameraIndexCode);
+		HikvisionUtils.initArtemisConfig(entity);
+		try {
+			String result = HikvisionUtils.getHikvisionData("/artemis/api/video/v1/presets/searches",
+					jsonBody.toString(), entity.getScheme());
+			if (StringUtils.isNotBlank(result)) {
+				JSONObject resultData = JSONObject.parseObject(result);
+				return JsonResult.ok(resultData);
+			}
+			return null;
+		} catch (Exception e) {
+			return null;
+		}
+	}
+
+	/**
 	 * 返回收费站流量排名前五的 收费站 外场和内场 摄像头数据
 	 *
-	 * @param tollInfoJson
-	 * @return
+	 * @param tollInfoJson json
+	 * @return jsonResult
 	 */
 	private JsonResult<AlarmCameras> getTopTollFlowCameras(JSONObject tollInfoJson) {
 		// 获取收费站流量排行信息
@@ -345,13 +473,16 @@ public class VideoController {
 		String type = dto.getCategory();
 		List<CameraResultDto> result;
 		switch (type) {
-			case ElectromechanicalConstant.ALARM_TYPE_BD_YD:// 百度拥堵
+			// 百度拥堵
+			case ElectromechanicalConstant.ALARM_TYPE_BD_YD:
 				result = getBdYdCameras(code);
 				break;
-			case ElectromechanicalConstant.ALARM_TYPE_GD_YD:// 高德拥堵
+			// 高德拥堵
+			case ElectromechanicalConstant.ALARM_TYPE_GD_YD:
 				result = getGdYdCameras(code);
 				break;
-			case ElectromechanicalConstant.ALARM_TYPE_TRAFFIC:// 交通
+			// 交通
+			case ElectromechanicalConstant.ALARM_TYPE_TRAFFIC:
 				long start = System.currentTimeMillis();
 				result = getTrafficCameras(code);
 				System.out.println(System.currentTimeMillis() - start);
@@ -366,8 +497,8 @@ public class VideoController {
 	/**
 	 * 交通管制摄像头
 	 *
-	 * @param code
-	 * @return
+	 * @param code code
+	 * @return list
 	 */
 	private List<CameraResultDto> getTrafficCameras(String code) {
 		JSONObject gdConJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_GD_CON, code);
@@ -378,9 +509,9 @@ public class VideoController {
 		JSONArray jsonArray = gdConJson.getJSONArray("lineMaps");
 		if (jsonArray != null && !jsonArray.isEmpty()) {
 			points = ToList.collect(
-					IntStream.range(0, jsonArray.size()).mapToObj(i -> jsonArray.getJSONObject(i)).map(json -> {
-						return new LngLatDto(json.getString("longitude"), json.getString("latitude"));
-					}));
+					IntStream.range(0, jsonArray.size())
+							.mapToObj(jsonArray::getJSONObject)
+							.map(json -> new LngLatDto(json.getString("longitude"), json.getString("latitude"))));
 		}
 		if (points == null) {
 			points = new ArrayList<>(1);
@@ -392,21 +523,20 @@ public class VideoController {
 	/**
 	 * 高德拥堵摄像头
 	 *
-	 * @param code
-	 * @return
+	 * @param code code
+	 * @return list
 	 */
 	private List<CameraResultDto> getGdYdCameras(String code) {
 		JSONObject gdYdJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_GD_YD, code);
-//		JSONObject gdYdJson = JSONObject.parseObject(RealTimeTrafficController.testGdYdStr());
 		if (gdYdJson == null) {
 			throw new ResultDataNotFoundException();
 		}
 		JSONArray jsonArray = gdYdJson.getJSONArray("stateLst");
 		List<LngLatDto> collect = ToList.collect(
-				IntStream.range(0, jsonArray.size()).mapToObj(i -> jsonArray.getJSONObject(i)).flatMap(jsonObject -> {
+				IntStream.range(0, jsonArray.size()).mapToObj(jsonArray::getJSONObject).flatMap(jsonObject -> {
 					JSONArray arr = jsonObject.getJSONArray("lonlats");
 					if (arr == null || arr.isEmpty()) {
-						return Collections.<LngLatDto>emptyList().stream();
+						return Stream.empty();
 					}
 					List<LngLatDto> points = new ArrayList<>(2);
 					JSONObject jsonFirst = arr.getJSONObject(0);
@@ -421,8 +551,8 @@ public class VideoController {
 	/**
 	 * 百度拥堵摄像头
 	 *
-	 * @param code
-	 * @return
+	 * @param code code
+	 * @return list
 	 */
 	private List<CameraResultDto> getBdYdCameras(String code) {
 		JSONObject gdYdJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_BD_YD, code);
@@ -436,16 +566,16 @@ public class VideoController {
 				String string = linkStatesArr.getString(String.valueOf(i));
 				if (StringUtils.isNotEmpty(string)){
 					String[] split = string.split(";");
-					for (int j = 0; j < split.length; j++) {
-						String[] split1 = split[j].split(",");
-						for (int k = 0; k < split1.length; k+=2) {
-							LngLatDto lngLatDto = new LngLatDto();
-							double[] doubles = GPSUtil.bd09_To_gps84(Double.valueOf(split1[k + 1]), Double.valueOf(split1[k]));
-							lngLatDto.setLatitude(String.valueOf(doubles[0]));
-							lngLatDto.setLongitude(String.valueOf(doubles[1]));
-							collect.add(lngLatDto);
-						}
-					}
+                    for (String s : split) {
+                        String[] split1 = s.split(",");
+                        for (int k = 0; k < split1.length; k += 2) {
+                            LngLatDto lngLatDto = new LngLatDto();
+                            double[] doubles = GPSUtil.bd09_To_gps84(Double.parseDouble(split1[k + 1]), Double.parseDouble(split1[k]));
+                            lngLatDto.setLatitude(String.valueOf(doubles[0]));
+                            lngLatDto.setLongitude(String.valueOf(doubles[1]));
+                            collect.add(lngLatDto);
+                        }
+                    }
 				}
 			}
 		}
@@ -455,40 +585,43 @@ public class VideoController {
 	/**
 	 * 救援 / 排障摄像头
 	 *
-	 * @param type
-	 * @param code
-	 * @return
+	 * @param type type
+	 * @param code code
+	 * @return list
 	 */
 	private List<CameraResultDto> getAlarmHelpCameras(String type, String code) {
 		List<LngLatDto> collect = new ArrayList<>(1);
 		JSONObject json;
 		switch (type) {
-			case "201":// 救援
+			// 救援
+			case "201":
 				json = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_OTHERS_HELP, code);
 				if (json == null) {
 					return Collections.emptyList();
 				}
 				collect.add(new LngLatDto(json.getString("longitude"), json.getString("latitude")));
 				break;
-			case "202":// 排障
+			// 排障
+			case "202":
 				json = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_OTHERS_HITCH, code);
 				if (json == null) {
 					return Collections.emptyList();
 				}
 				collect.add(new LngLatDto(json.getString("longitude"), json.getString("latitude")));
 				break;
-			case "203"://清障救援
+			//清障救援
+			case "203":
 				JSONObject helpJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_HELP_INFO);
 				TreeMap<String, Object> param = new TreeMap<>();
 				param.put("time", System.currentTimeMillis());
 				JSONObject hitchJson = RescueSignUtil.parseResponseToJsonObject(rescueService.getAllRescueList(RescueSignUtil.sign(param)));
 				JSONArray jsonArray = hitchJson.getJSONArray("data");
-				LngLatDto orElseThrow = IntStream.range(0, jsonArray.size()).filter(i -> {
-					return code.equals(jsonArray.getJSONObject(i).getString("rescueno"));
-				}).mapToObj(i -> {
-					JSONObject jsonObject = helpJson.getJSONObject(code);
-					return new LngLatDto(jsonObject.getString("longitude"), jsonObject.getString("latitude"));
-				}).findFirst().orElseThrow(() -> new BusinessException("救援订单信息错误"));
+				LngLatDto orElseThrow = IntStream.range(0, jsonArray.size())
+						.filter(i -> code.equals(jsonArray.getJSONObject(i)
+						.getString("rescueno"))).mapToObj(i -> {
+							JSONObject jsonObject = helpJson.getJSONObject(code);
+							return new LngLatDto(jsonObject.getString("longitude"), jsonObject.getString("latitude"));
+						}).findFirst().orElseThrow(() -> new BusinessException("救援订单信息错误"));
 				collect.add(orElseThrow);
 				break;
 			default:

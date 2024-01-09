@@ -1,7 +1,8 @@
-package com.kingroad.brainui.pc.bigScreen.service;
+package com.kingroad.brainui.pc.bigscreen.service;
 
-import com.kingroad.brainui.pc.bigScreen.dto.AccidentEventWithVehicleDetailDto;
-import com.kingroad.brainui.pc.bigScreen.dto.AccidentEventWithVehicleDto;
+import com.alibaba.fastjson.JSONArray;
+import com.kingroad.brainui.pc.bigscreen.dto.AccidentEventWithVehicleDetailDto;
+import com.kingroad.brainui.pc.bigscreen.dto.AccidentEventWithVehicleDto;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 
 import java.util.List;
@@ -42,4 +43,12 @@ public interface IDisPatchService {
     List<Map<String, String>> getHistoryLoca(String dispatchvehiclename, String beginTime, String endTime);
 
     List<String> getUrlList(String cp);
+
+    /**
+     * 查询车辆轨迹
+     * @param plate 车牌
+     * @param beginTime 开始时间
+     * @return json
+     */
+    JSONArray getHisJxgsLoc(String plate, String beginTime);
 }

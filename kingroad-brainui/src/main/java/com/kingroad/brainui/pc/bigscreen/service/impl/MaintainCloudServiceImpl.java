@@ -25,6 +25,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * MaintainServiceImpl
@@ -577,83 +578,7 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
     @Override
     public JSONObject getMaintains() {
         JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN_RCYHGL);
-//        if(null == json || json.isEmpty())
-//        {
-//            /*
-//             * 创建虚拟数据
-//             */
-//            json = new JSONObject();
-//            JSONObject jt = new JSONObject();
-//
-//            JSONArray jtDis = new JSONArray();
-//            JSONObject jtDis1 = new JSONObject();
-//            jtDis1.put("month", "1");
-//            jtDis1.put("finNum", "12");
-//            jtDis1.put("num", "22");
-//            jtDis1.put("rate", "54.55");
-//            jtDis.add(jtDis1);
-//
-//            JSONObject jtDis2 = new JSONObject();
-//            jtDis2.put("month", "2");
-//            jtDis2.put("finNum", "15");
-//            jtDis2.put("num", "18");
-//            jtDis2.put("rate", "83.33");
-//            jtDis.add(jtDis2);
-//
-//            jt.put("diseaseRate", jtDis);
-//            jt.put("diseaseFRate", "67.5");
-//
-//            JSONArray patDis = new JSONArray();
-//            JSONObject patDis1 = new JSONObject();
-//            patDis1.put("month", "1");
-//            patDis1.put("rate", "78.51");
-//            patDis.add(patDis1);
-//
-//            JSONObject patDis2 = new JSONObject();
-//            patDis2.put("month", "2");
-//            patDis2.put("rate", "83.67");
-//            patDis.add(patDis2);
-//
-//            jt.put("patrolRate", patDis);
-//
-//            json.put("JT", jt);
-//
-//            JSONObject glzx = new JSONObject();
-//
-//            JSONArray glDis = new JSONArray();
-//            JSONObject glDis1 = new JSONObject();
-//            glDis1.put("month", "南昌南管理中心");
-//            glDis1.put("finNum", "12");
-//            glDis1.put("num", "22");
-//            glDis1.put("rate", "54.55");
-//            glDis.add(glDis1);
-//
-//            JSONObject glDis2 = new JSONObject();
-//            glDis2.put("month", "赣州管理中心");
-//            glDis2.put("finNum", "15");
-//            glDis2.put("num", "18");
-//            glDis2.put("rate", "83.33");
-//            glDis.add(glDis2);
-//
-//            glzx.put("diseaseRate", glDis);
-//
-//            JSONArray glPat = new JSONArray();
-//            JSONObject glPat1 = new JSONObject();
-//            glPat1.put("month", "赣州管理中心");
-//            glPat1.put("rate", "78.51");
-//            glPat.add(glPat1);
-//
-//            JSONObject glPat2 = new JSONObject();
-//            glPat2.put("month", "南昌南管理中心");
-//            glPat2.put("rate", "83.67");
-//            glPat.add(glPat2);
-//
-//            glzx.put("patrolRate", glPat);
-//
-//            json.put("GLZX", glzx);
-//
-//        }
-//        else
+
         if(null != json && !json.isEmpty())
         {
             JSONObject jt = json.getJSONObject("JT");
@@ -667,6 +592,18 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
                     diseaseFRate = temp.getString("allRate");
                 }
                 jt.put("diseaseFRate", diseaseFRate);
+                JSONArray patrolRate = jt.getJSONArray("patrolRate");
+                if(null != patrolRate && !patrolRate.isEmpty())
+                {
+                    for (int i = 0; i < patrolRate.size(); i++) {
+                        JSONObject temp = patrolRate.getJSONObject(i);
+                        if("0".equals(temp.getString("rate")))
+                        {
+                            temp.put("rate", "");
+                        }
+                    }
+                }
+
             }
         }
 
@@ -675,82 +612,57 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
 
     @Override
     public JSONObject getHighwayInfos() {
-        JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN_GLJSZK);
+        return cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN_GLJSZK);
+    }
+
+    @Override
+    public JSONObject getPlanExecuteInfos() {
+        JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN_JHZXQK);
 //        if(null == json || json.isEmpty())
 //        {
 //            /*
 //             * 创建虚拟数据
 //             */
 //            json = new JSONObject();
+//            JSONObject jt = new JSONObject();
+//            JSONObject road = new JSONObject();
+//            road.put("rcyh", "112");
+//            road.put("yhjc", "213");
+//            road.put("yhgc", "321");
+//            road.put("all", "646");
+//            jt.put("road", road);
+//
+//            JSONObject house = new JSONObject();
+//            house.put("rcyh", "223");
+//            house.put("yhjc", "189");
+//            house.put("yhgc", "456");
+//            house.put("all", "868");
+//            jt.put("house", house);
+//
+//            json.put("JT", jt);
+//
 //            JSONArray glzx = new JSONArray();
-//            JSONObject glzx1 = new JSONObject();
-//            glzx1.put("orgName", "集团");
-//            glzx1.put("rate", "85.32");
-//            glzx.add(glzx1);
-//
-//            JSONObject glzx2 = new JSONObject();
-//            glzx2.put("orgName", "赣州管理中心");
-//            glzx2.put("rate", "95.12");
-//            glzx.add(glzx2);
-//
-//            JSONObject glzx3 = new JSONObject();
-//            glzx3.put("orgName", "南昌南管理中心");
-//            glzx3.put("rate", "81.32");
-//            glzx.add(glzx3);
+//            JSONObject jt1 = new JSONObject();
+//            jt1.put("orgName", "集团");
+//            jt1.put("num", "833");
+//            jt1.put("finNum", "687");
+//            jt1.put("rate", "82.47");
+//            glzx.add(jt1);
+//            JSONObject jt2 = new JSONObject();
+//            jt2.put("orgName", "赣州管理中心");
+//            jt2.put("num", "315");
+//            jt2.put("finNum", "252");
+//            jt2.put("rate", "80");
+//            glzx.add(jt2);
+//            JSONObject jt3 = new JSONObject();
+//            jt3.put("orgName", "南昌南管理中心");
+//            jt3.put("num", "518");
+//            jt3.put("finNum", "435");
+//            jt3.put("rate", "83.98");
+//            glzx.add(jt3);
 //
 //            json.put("GLZX", glzx);
 //        }
-        return json;
-    }
-
-    @Override
-    public JSONObject getPlanExecuteInfos() {
-        JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN_JHZXQK);
-        if(null == json || json.isEmpty())
-        {
-            /*
-             * 创建虚拟数据
-             */
-            json = new JSONObject();
-            JSONObject jt = new JSONObject();
-            JSONObject road = new JSONObject();
-            road.put("rcyh", "112");
-            road.put("yhjc", "213");
-            road.put("yhgc", "321");
-            road.put("all", "646");
-            jt.put("road", road);
-
-            JSONObject house = new JSONObject();
-            house.put("rcyh", "223");
-            house.put("yhjc", "189");
-            house.put("yhgc", "456");
-            house.put("all", "868");
-            jt.put("house", house);
-
-            json.put("JT", jt);
-
-            JSONArray glzx = new JSONArray();
-            JSONObject jt1 = new JSONObject();
-            jt1.put("orgName", "集团");
-            jt1.put("num", "833");
-            jt1.put("finNum", "687");
-            jt1.put("rate", "82.47");
-            glzx.add(jt1);
-            JSONObject jt2 = new JSONObject();
-            jt2.put("orgName", "赣州管理中心");
-            jt2.put("num", "315");
-            jt2.put("finNum", "252");
-            jt2.put("rate", "80");
-            glzx.add(jt2);
-            JSONObject jt3 = new JSONObject();
-            jt3.put("orgName", "南昌南管理中心");
-            jt3.put("num", "518");
-            jt3.put("finNum", "435");
-            jt3.put("rate", "83.98");
-            glzx.add(jt3);
-
-            json.put("GLZX", glzx);
-        }
         return json;
     }
 

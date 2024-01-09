@@ -198,7 +198,8 @@ public class BriefController {
             if(StrUtil.isEmpty(isBrain)){
                 isBrain = "1";
             }
-            if(!"0".equals(isBrain)){ //0:联网收费
+            //0:联网收费
+            if(!"0".equals(isBrain)){
                 isBrain = "1";
             }
 
