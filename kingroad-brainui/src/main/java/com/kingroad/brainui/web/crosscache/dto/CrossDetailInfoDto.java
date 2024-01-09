@@ -22,6 +22,9 @@ public class CrossDetailInfoDto  {
 	
 	@ApiModelProperty("名称")
 	private String name;
+
+	@ApiModelProperty("serviceCode")
+	private String serviceCode;
 	
 	@ApiModelProperty("服务区详情")
 	private ServiceAreaCrossDetailInfoDto serviceDetailInfo;

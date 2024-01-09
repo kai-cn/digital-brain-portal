@@ -1099,6 +1099,7 @@ public class CrossCacheController {
 		result.setType(ElectromechanicalConstant.CROSS_FLAG_SERVER_AREA);
 		result.setOrgName(serverAreaJson.getString("orgName"));
 		result.setName(serverAreaJson.getString("serviceName"));
+		result.setServiceCode(serverAreaJson.getString("serviceCode"));
 		initServerInfo(result);
 		initServerMonitor(result, serverJson);
 		return result;
