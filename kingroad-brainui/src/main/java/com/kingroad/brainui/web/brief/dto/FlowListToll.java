@@ -21,6 +21,9 @@ public class FlowListToll {
     @ApiModelProperty("收费站名称")
     private String tollName;
 
+    @ApiModelProperty("收费站编码")
+    private String tollCode;
+
     @ApiModelProperty("经度")
     private String lon;
 

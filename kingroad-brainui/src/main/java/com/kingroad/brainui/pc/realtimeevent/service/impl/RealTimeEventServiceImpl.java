@@ -15,11 +15,13 @@ import org.springframework.stereotype.Service;
 public class RealTimeEventServiceImpl implements RealTimeEventService {
     @Override
     public JSONObject getRealTimeEvent() {
+        // db-roaddiagramdataaccess
         return RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT");
     }
 
     @Override
     public JSONObject getRealTimeEventDetail() {
+        // db-roaddiagramdataaccess
         return RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT_DETAIL");
     }
 }
