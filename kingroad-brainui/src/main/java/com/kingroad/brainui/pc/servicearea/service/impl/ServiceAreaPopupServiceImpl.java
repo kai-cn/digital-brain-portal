@@ -14,6 +14,7 @@ import com.kingroad.brainui.pc.servicearea.client.IServiceAreaApi;
 import com.kingroad.brainui.pc.servicearea.dto.*;
 import com.kingroad.brainui.pc.servicearea.service.*;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import com.kingroad.brainui.utils.VideoUrlChangeUtil;
 import com.kingroad.brainui.web.video.util.CameraSignUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
@@ -50,6 +51,8 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
     private PermissionService permissionService;
     @Resource
     private IServiceAreaApi serviceAreaApi;
+    @Resource
+    private VideoUrlChangeUtil changeUrlKa;
 
     @Override
     public ServiceAreaRevenue getPopupRevenue(String serviceCode) {
@@ -207,7 +210,8 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
         param.put("endDate", endDate);
         param.put("pageNum", queryParam.getPageNum());
         param.put("pageSize", queryParam.getPageSize());
-        param.put("orderBy", "desc"); //最新倒序排列
+        //最新倒序排列
+        param.put("orderBy", "desc");
         param.put("type", StringUtils.isEmpty(queryParam.getType()) ? "0" : queryParam.getType());
         // 加入签名
         CameraSignUtils.sign(header, param);
@@ -217,7 +221,23 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
         //出入口车流
         JSONObject rtnJson = resource.getJSONObject("obj");
         JSONArray array = rtnJson.getJSONArray("list");
+        if(!array.isEmpty()) {
+            for (int i = 0; i < array.size(); i++) {
+                JSONObject temp = array.getJSONObject(i);
+                JSONArray tempArray = temp.getJSONArray("imgList");
+                if(!tempArray.isEmpty())
+                {
+                    JSONArray ta = new JSONArray();
+                    for (int j = 0; j < tempArray.size(); j++) {
+                        String img = changeUrlKa.changeUrlKa(tempArray.getString(j));
+                        ta.add(img);
+                    }
+                    temp.put("imgList", ta);
+                }
+            }
+        }
         rtnJson.put("list", array);
+
         return rtnJson;
     }
 

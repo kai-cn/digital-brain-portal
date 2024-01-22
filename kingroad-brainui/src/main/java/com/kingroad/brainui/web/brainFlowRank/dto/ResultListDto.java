@@ -17,11 +17,15 @@ public class ResultListDto {
 	@ApiModelProperty("路段名称")
 	private String sectionName;
 
+	@ApiModelProperty("路段编码")
+	private String sectionCode;
+
 	@ApiModelProperty("机构名称")
 	private String orgName;
 
 	@ApiModelProperty("门架名称")
 	private String gantryName;
+	private String gantryCode;
 
 	@ApiModelProperty("收费站名称")
 	private String tollName;
@@ -42,6 +46,14 @@ public class ResultListDto {
 	private String lat;
 
 	@NotEmpty
-	@ApiModelProperty("流量")
+	@ApiModelProperty("流量|实的金额")
 	private String flow;
+
+	@ApiModelProperty("客车金额")
+	private String carFee;
+
+	@ApiModelProperty("货车金额")
+	private String truckFee;
+
+	private Integer rank;
 }

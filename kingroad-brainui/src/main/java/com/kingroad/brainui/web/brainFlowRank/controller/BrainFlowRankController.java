@@ -1,9 +1,7 @@
 package com.kingroad.brainui.web.brainFlowRank.controller;
 
 import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
@@ -21,6 +19,7 @@ import com.kingroad.brainui.utils.DateUtils;
 import com.kingroad.brainui.utils.ReflectBeanUtil;
 import com.kingroad.brainui.web.brainFlowRank.client.BrainFlowRankClient;
 import com.kingroad.brainui.web.brainFlowRank.dto.*;
+import com.kingroad.brainui.web.brainFlowRank.service.IBrainFlowRankService;
 import com.kingroad.brainui.web.brief.dto.*;
 import com.kingroad.brainui.web.flow.client.TrafficFlowService;
 import com.kingroad.brainui.web.video.util.CameraSignUtils;
@@ -57,6 +56,9 @@ public class BrainFlowRankController {
 
 	@Resource
 	private PermissionService permissionService;
+
+	@Resource
+	private IBrainFlowRankService brainFlowRankService;
 
 	@Resource
 	AuthFilterUtil authFilterUtil;
@@ -107,7 +109,6 @@ public class BrainFlowRankController {
 				break;
 			case SERVICE:
 				result = getServiceCache(dto);
-//				result = new ArrayList<>();
 				break;
 			default:
 				return JsonResult.error("参数错误");
@@ -124,7 +125,7 @@ public class BrainFlowRankController {
 		Set<String> strings = json.keySet();
 		for (String key:strings) {
 			ResultCacheDto resultCacheDto = json.getJSONObject(key).toJavaObject(ResultCacheDto.class);
-			if (resultCacheDto.getOrgCode()!=null && resultCacheDto.getOrgCode()!="" && resultCacheDto!=null){
+			if (resultCacheDto!=null && StrUtil.isNotEmpty(resultCacheDto.getOrgCode())) {
 				result.add(resultCacheDto);
 			}
 		}
@@ -144,7 +145,7 @@ public class BrainFlowRankController {
 		if ("".equals(dto.getOrgCode()) || dto.getOrgCode()==null){
 			for (String key:strings) {
 				ResultCacheDto resultCacheDto = json.getJSONObject(key).toJavaObject(ResultCacheDto.class);
-				if (resultCacheDto.getServiceCode()!=null && !"".equals(resultCacheDto.getServiceCode()) && resultCacheDto!=null){
+				if (resultCacheDto != null && StrUtil.isNotEmpty(resultCacheDto.getServiceCode())) {
 					result.add(resultCacheDto);
 				}
 			}
@@ -153,19 +154,19 @@ public class BrainFlowRankController {
 				String orgCode = json.getJSONObject(key).getString("orgCode");
 				if (dto.getOrgCode().equals(orgCode)){
 					ResultCacheDto resultCacheDto = json.getJSONObject(key).toJavaObject(ResultCacheDto.class);
-					if (resultCacheDto.getServiceCode()!=null && !"".equals(resultCacheDto.getServiceCode()) && resultCacheDto!=null){
+					if (resultCacheDto != null && StrUtil.isNotEmpty(resultCacheDto.getServiceCode())) {
 						result.add(resultCacheDto);
 					}
 				}
 			}
 		}
-		result = result.stream().filter(distinctByKey(b -> b.getServiceCode())).collect(Collectors.toList());
+		result = result.stream().filter(distinctByKey(ResultCacheDto::getServiceCode)).collect(Collectors.toList());
 		return result;
 	}
 
 	// 根据属性去重
 	public static <T> Predicate<T> distinctByKey(Function<? super T, ?> keyExtractor) {
-		Map<Object, Boolean> seen = new ConcurrentHashMap<>();
+		Map<Object, Boolean> seen = new ConcurrentHashMap<>(10);
 		return t -> seen.putIfAbsent(keyExtractor.apply(t), Boolean.TRUE) == null;
 	}
 
@@ -179,7 +180,7 @@ public class BrainFlowRankController {
 		if ("".equals(dto.getOrgCode()) || dto.getOrgCode()==null){
 			for (String key:strings) {
 				ResultCacheDto resultCacheDto = json.getJSONObject(key).toJavaObject(ResultCacheDto.class);
-				if (resultCacheDto.getTollCode()!=null && !"".equals(resultCacheDto.getTollCode()) && resultCacheDto!=null){
+				if (resultCacheDto != null && StrUtil.isNotEmpty(resultCacheDto.getTollCode())) {
 					result.add(resultCacheDto);
 				}
 			}
@@ -188,7 +189,7 @@ public class BrainFlowRankController {
 				String orgCode = json.getJSONObject(key).getString("orgCode");
 				if (dto.getOrgCode().equals(orgCode)){
 					ResultCacheDto resultCacheDto = json.getJSONObject(key).toJavaObject(ResultCacheDto.class);
-					if (resultCacheDto.getTollCode()!=null && !"".equals(resultCacheDto.getTollCode()) && resultCacheDto!=null){
+					if (resultCacheDto != null && StrUtil.isNotEmpty(resultCacheDto.getTollCode())) {
 						result.add(resultCacheDto);
 					}
 				}
@@ -231,7 +232,7 @@ public class BrainFlowRankController {
 						resultCacheDto.setGantryCode(gantryCache.getJSONObject(key2).getString("gantryCode"));
 					}
 				}
-				if (resultCacheDto.getGantryCode()!=null && !"".equals(resultCacheDto.getGantryCode()) && resultCacheDto!=null){
+				if (resultCacheDto != null && StrUtil.isNotEmpty(resultCacheDto.getGantryCode())) {
 					result.add(resultCacheDto);
 				}
 			}else {
@@ -243,7 +244,7 @@ public class BrainFlowRankController {
 							resultCacheDto.setGantryCode(gantryCache.getJSONObject(key2).getString("gantryCode"));
 						}
 					}
-					if (resultCacheDto.getGantryCode()!=null && !"".equals(resultCacheDto.getGantryCode()) && resultCacheDto!=null){
+					if (resultCacheDto != null && StrUtil.isNotEmpty(resultCacheDto.getGantryCode())) {
 						result.add(resultCacheDto);
 					}
 				}
@@ -266,7 +267,7 @@ public class BrainFlowRankController {
 		if ("".equals(dto.getOrgCode()) || dto.getOrgCode()==null){
 			for (String key:strings) {
 				ResultCacheDto resultCacheDto = json.getJSONObject(key).toJavaObject(ResultCacheDto.class);
-				if (resultCacheDto.getSectionCode()!=null && !"".equals(resultCacheDto.getSectionCode()) && resultCacheDto!=null){
+				if (resultCacheDto != null && StrUtil.isNotEmpty(resultCacheDto.getSectionCode())) {
 					result.add(resultCacheDto);
 				}
 			}
@@ -275,7 +276,7 @@ public class BrainFlowRankController {
 				String orgCode = json.getJSONObject(key).getString("orgCode");
 				if (dto.getOrgCode().equals(orgCode)){
 					ResultCacheDto resultCacheDto = json.getJSONObject(key).toJavaObject(ResultCacheDto.class);
-					if (resultCacheDto.getSectionCode()!=null && !"".equals(resultCacheDto.getSectionCode()) && resultCacheDto!=null){
+					if (resultCacheDto != null && StrUtil.isNotEmpty(resultCacheDto.getSectionCode())) {
 						result.add(resultCacheDto);
 					}
 				}
@@ -297,16 +298,16 @@ public class BrainFlowRankController {
 		param.put("timeType", "0");
 		param.put("time",DateUtils.parseDateToStr(Time0, new Date()));
 
-		JsonResult<List<ResultListDto>> result = null;
+		JsonResult<List<ResultListDto>> result;
 		switch (dto.getFlowName()) {
 			case SECTION:
-				result = sendPostGetList(param, "getSectionList", "路段流量_列表",false,true);
+				result = brainFlowRankService.sendPostGetList(param, "getSectionList", "路段流量_列表",false,true);
 				break;
 			case BOUNDARY:
-				result = sendPostGetList(param, "getBoundaryList", "省界流量_列表",false,true);
+				result = brainFlowRankService.sendPostGetList(param, "getBoundaryList", "省界流量_列表",false,true);
 				break;
 			case TOLL:
-				result = sendPostGetList(param, "getTollList", "收费站流量_列表",false,true);
+				result = brainFlowRankService.sendPostGetList(param, "getTollList", "收费站流量_列表",false,true);
 				break;
 			case SERVICE:
 				/*result = sendPostGetList(param, "getServiceList", "服务区流量_列表",false,true);*/
@@ -399,7 +400,7 @@ public class BrainFlowRankController {
 		JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_SECTION_YESTERDAY_OBTAIN_FEE_SECTION);
 		for (String key:json.keySet()) {
 			FeeListService feeListService = json.getJSONObject(key).toJavaObject(FeeListService.class);
-			feeListService.setFeelReal(new BigDecimal(feeListService.getFeelReal()).divide(new BigDecimal(10000),2,BigDecimal.ROUND_HALF_UP).toString());
+			feeListService.setFeelReal(new BigDecimal(feeListService.getFeelReal()).divide(new BigDecimal(10000),2, RoundingMode.HALF_UP).toString());
 			feeListServiceList.add(feeListService);
 		}
 		if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())
@@ -465,30 +466,30 @@ public class BrainFlowRankController {
 		switch (dto.getFlowName()) {
 			case SECTION:
 				param.put("sectionCode", dto.getSectionCode());
-				result = sendPostGetList(param, "getSectionList", "路段流量_列表", orderBool,false);
+				result = brainFlowRankService.sendPostGetList(param, "getSectionList", "路段流量_列表", orderBool,false);
 				break;
 			case BOUNDARY:
 				param.put("sectionCode", dto.getSectionCode());
 				param.put("gantryCode", dto.getGantryCode());
 				param.put("boundaryName", dto.getBoundaryName());
-				result = sendPostGetList(param, "getBoundaryList", "省界流量_列表", orderBool,false);
+				result = brainFlowRankService.sendPostGetList(param, "getBoundaryList", "省界流量_列表", orderBool,false);
 				break;
 			case TOLL:
 				param.put("sectionCode", dto.getSectionCode());
 				param.put("tollCode", dto.getTollCode());
-				result = sendPostGetList(param, "getTollList", "收费站流量_列表", orderBool,false);
+				result = brainFlowRankService.sendPostGetList(param, "getTollList", "收费站流量_列表", orderBool,false);
 				break;
 			case SERVICE:
 				param.put("idCard", dto.getIdCard());
 				param.put("serviceCode", dto.getServiceCode());
-				result = sendPostGetList(param, "getServiceList", "服务区流量_列表", orderBool,false);
+				result = brainFlowRankService.sendPostGetList(param, "getServiceList", "服务区流量_列表", orderBool,false);
 				break;
 			case FEE:
 				QueryFeeDto queryFeeDto = new QueryFeeDto();
 				queryFeeDto.setOrder(dto.getOrder());
 				queryFeeDto.setTime(DateUtil.format(dto.getTime(), "yyyy-MM-dd"));
 				queryFeeDto.setTimeType(dto.getTimeType());
-				result = getRealFee(queryFeeDto);
+				result = brainFlowRankService.getRealFee(queryFeeDto);
 				break;
 			default:
 				return JsonResult.error("参数错误");
@@ -496,83 +497,54 @@ public class BrainFlowRankController {
 		return result;
 	}
 
-	/**
-	 * 更多实得收费
-	 * @param dto
-	 * @return
-	 */
-	private JsonResult<List<ResultListDto>> getRealFee(@Validated QueryFeeDto dto){
-		List<ResultListDto> rtnList = new ArrayList<>();
-		PermissionDto permissionInfo = permissionService.getPermissionInfo();
-		if(null == permissionInfo){
-			return JsonResult.ok();
-		}
-		String orgCode = permissionInfo.getOrgCode();
-		String orgLevel = permissionInfo.getOrgLevel();
+	@GetMapping("/getSectionDetail")
+	@ApiOperation("数据_路段详情")
+	public JsonResult<JSONObject> getSectionDetail(@Validated QueryListDto dto) {
+		// 路段信息
+		JSONObject sectionBase = cache.getJsonByHashCache(ElectromechanicalConstant.SECTION_CACHE, dto.getSectionCode());
 
-		// 更多实得通行费
-		TreeMap<String, String> header = getSignHeader();
-		TreeMap<String, Object> paramMap = new TreeMap<>();
-		paramMap.put("orgCode", orgCode);
-		paramMap.put("orgLevel", orgLevel);
-		String format = "";
-		String timeType = dto.getTimeType();
-		if("0".equals(timeType)){
-			//年月日
-			format = "yyyy-MM-dd";
-		}else if("1".equals(timeType)){
-			//年月
-			format = "yyyy-MM";
-		}else{
-			//年
-			format = "yyyy";
+		JSONObject pointJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_SECTION_PATH, dto.getSectionCode());
+		JSONArray points = new JSONArray();
+		if(!pointJson.isEmpty()) {
+			points = pointJson.getJSONArray("paths");
 		}
-		DateTime parse = DateUtil.parse(dto.getTime(), format);
-		paramMap.put("date", DateUtil.format(parse, format));
-		// 加入签名
-		CameraSignUtils.sign(header, paramMap);
-		JSONObject feeObject = trafficFlowService.getFeeList(header, paramMap);
-
-		if(JsonResult.STATUS_CODE_OK == feeObject.getInteger("code")){
-			JSONArray array = feeObject.getJSONArray("list");
-			for (int i = 0; i < array.size(); i++) {
-				JSONObject jsonObject = array.getJSONObject(i);
-				jsonObject.put("flow", jsonObject.getString("feelReal"));
-				jsonObject.put("orgName", jsonObject.getString("manageName"));
-				String sectionName = jsonObject.getString("sectionName");
-				if (!sectionName.contains("段")) {
-					sectionName += "段";
-				}
-				jsonObject.put("sectionName", jsonObject.getString("roadCode") + jsonObject.getString("roadName") + sectionName);
-			}
-			rtnList = array.toJavaList(ResultListDto.class);
-			if(CollectionUtil.isNotEmpty(rtnList)){
-				for (ResultListDto fee : rtnList) {
-					String feelReal = fee.getFlow();
-					if(StrUtil.isNotEmpty(feelReal) && NumberUtil.isNumber(feelReal)){
-						BigDecimal bigDecimal = new BigDecimal(feelReal);
-						feelReal = bigDecimal.multiply(new BigDecimal(0.0001d))
-								.setScale(2, RoundingMode.HALF_UP).toPlainString();
-						fee.setFlow(feelReal);
-					}
-				}
-			}
+		// 路段管辖范围
+		JSONObject sectionRanges = brainFlowRankService.getSectionRange(cache.getJsonByHashCache(ElectromechanicalConstant.SECTION_ASSETS_CACHE, dto.getSectionCode()));
+		// 断面流量
+		List<ResultListDto> sectionDetail = brainFlowRankService.getSectionDetail(dto);
+		/*
+		 * 路段收费信息
+		 */
+		String queryDateStr = DateUtil.formatDate(dto.getTime());
+		/*
+		 * 今天收费查昨日
+		 */
+		String nowDateStr = DateUtil.formatDate(DateUtil.date());
+		if(nowDateStr.equals(queryDateStr))
+		{
+			queryDateStr = DateUtil.formatDate(DateUtil.offsetDay(DateUtil.date(), -1));
 		}
 
-		if("asc".equals(dto.getOrder())){
-			rtnList.sort(((o1, o2) -> {
-				BigDecimal b1 = new BigDecimal(o1.getFlow());
-				BigDecimal b2 = new BigDecimal(o2.getFlow());
-				return b1.compareTo(b2);
-			}));
-		}else{
-			rtnList.sort(((o1, o2) -> {
-				BigDecimal b1 = new BigDecimal(o1.getFlow());
-				BigDecimal b2 = new BigDecimal(o2.getFlow());
-				return b2.compareTo(b1);
-			}));
+		QueryFeeDto fee = new QueryFeeDto();
+		fee.setTimeType(dto.getTimeType());
+		fee.setTime(queryDateStr);
+		fee.setOrder(dto.getOrder());
+		fee.setSectionCode(dto.getSectionCode());
+		JsonResult<List<ResultListDto>> realFee = brainFlowRankService.getRealFee(fee);
+		List<ResultListDto> feeList = realFee.getData();
+		ResultListDto feeInfo = new ResultListDto();
+		if(CollectionUtil.isNotEmpty(feeList))
+		{
+			feeInfo = feeList.get(0);
 		}
-		return JsonResult.ok(rtnList);
+
+		JSONObject rtn = new JSONObject();
+		rtn.put("baseInfo", sectionBase);
+		rtn.put("points", points);
+		rtn.put("sectionRange", sectionRanges);
+		rtn.put("sectionRate", sectionDetail);
+		rtn.put("fee", feeInfo);
+		return JsonResult.ok(rtn);
 	}
 
 
@@ -619,7 +591,6 @@ public class BrainFlowRankController {
 		return result;
 	}
 
-
 	@Deprecated
 	@GetMapping("/getChange")
 	@ApiOperation("数据_变化趋势（已废弃）")
@@ -661,54 +632,6 @@ public class BrainFlowRankController {
 				return JsonResult.error("参数错误");
 		}
 		return result;
-	}
-
-	public JsonResult<List<ResultListDto>> sendPostGetList(TreeMap<String, Object> param, String methodName, String msg, Boolean order, Boolean top){
-		TreeMap<String, String> header = getSignHeader();
-		// 加入签名
-		CameraSignUtils.sign(header, param);
-		try {
-			// 发送请求
-			JSONObject resource = null;
-			switch (methodName) {
-				case "getSectionList":
-					resource = brainFlowRankClient.getSectionList(header,param);
-					break;
-				case "getBoundaryList":
-					resource = brainFlowRankClient.getBoundaryList(header,param);
-					break;
-				case "getTollList":
-					resource = brainFlowRankClient.getTollList(header,param);
-					break;
-				case "getServiceList":
-					resource = brainFlowRankClient.getServiceList(header,param);
-					break;
-				default:
-					throw new Exception();
-			}
-			if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) {
-				return JsonResult.error(resource.getString("msg"));
-			}
-			JSONArray array = jsonArraySort(resource.getJSONArray("obj"), "flow", order);
-			if (top){
-				return JsonResult.ok(array.size()>5?array.toJavaList(ResultListDto.class).subList(0,5):array.toJavaList(ResultListDto.class));
-			}else {
-				return JsonResult.ok(array.toJavaList(ResultListDto.class));
-			}
-		} catch (Exception e) {
-			log.error(msg+"请求失败！", e);
-			List<ResultListDto> list = new ArrayList<>();
-			ResultListDto resultListDto = new ResultListDto();
-			resultListDto.setSectionName("");
-			resultListDto.setOrgName("");
-			resultListDto.setGantryName("");
-			resultListDto.setTollName("");
-			resultListDto.setServiceName("");
-			resultListDto.setBoundaryName("");
-			resultListDto.setFlow("0");
-			list.add(resultListDto);
-			return JsonResult.ok(list);
-		}
 	}
 
 	public JsonResult<ResultRatioDto> sendPostGetRatio(TreeMap<String, Object> param, String methodName, String msg){
@@ -848,38 +771,4 @@ public class BrainFlowRankController {
 		return header;
 	}
 
-	/**
-	 * array 传入待排序的 JSONArray
-	 * sortColName 排序字段
-	 * isAsc 升序还是降序，true表示升序
-	 * sortColName,isAsc 需要加 final,否则现有环境 jenkins 打版本会失败
-	 */
-	public static JSONArray jsonArraySort(JSONArray array, final String sortColName,
-										  final boolean isAsc) {
-		JSONArray sortedJsonArray = new JSONArray();
-		List<JSONObject> jsonList = new ArrayList<JSONObject>();
-		for (int i = 0; i < array.size(); i++) {
-			jsonList.add(array.getJSONObject(i));
-		}
-
-		//将 JSONArray 转换成 List,本质上还是对 List 进行排序
-		Collections.sort(jsonList, new Comparator<JSONObject>() {
-			@Override
-			public int compare(JSONObject o1, JSONObject o2) {
-				Integer valA = Integer.valueOf(o1.getString(sortColName));
-				Integer valB = Integer.valueOf(o2.getString(sortColName));
-				if (isAsc) {
-					// 升序
-					return valA.compareTo(valB);
-				} else {
-					return valB.compareTo(valA);
-				}
-			}
-		});
-		// 此时jsonList已经是排完序的集合了
-		for(JSONObject obj : jsonList) {
-			sortedJsonArray.add(obj);
-		}
-		return sortedJsonArray;
-	}
 }

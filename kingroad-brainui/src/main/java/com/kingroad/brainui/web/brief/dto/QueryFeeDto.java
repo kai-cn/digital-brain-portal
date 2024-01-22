@@ -22,4 +22,7 @@ public class QueryFeeDto {
     @NotEmpty
     @ApiModelProperty(value = "排序[asc:升序,desc:降序]", required = true)
     private String order;
+
+    @ApiModelProperty("路段编码[不传返回所有,多个以逗号隔开]")
+    private String sectionCode;
 }

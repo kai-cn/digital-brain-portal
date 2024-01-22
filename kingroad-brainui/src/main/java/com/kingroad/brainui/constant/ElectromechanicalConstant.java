@@ -82,6 +82,12 @@ public interface ElectromechanicalConstant {
 	String CACHE_HELP_DETAILS = "CACHE_HELP_DETAILS";
 	/** 路段缓存key 名 */
 	String SECTION_CACHE = "SECTION_CACHE";
+
+	/**
+	 * 路段设施
+	 */
+	String SECTION_ASSETS_CACHE = "SECTION_ASSETS_CACHE";
+	String CACHE_SECTION_PATH = "CACHE_SECTION_PATH";
 	/** 收费站拥堵缓存key名 */
 	String CACHE_TOLL_RAMP_CON_RANK = "CACHE_TOLL_RAMP_CON_RANK";
 	/** 车流量缓存key名 */

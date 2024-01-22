@@ -15,6 +15,9 @@ public class FlowListSection {
     @ApiModelProperty("路段名称")
     private String sectionName;
 
+    @ApiModelProperty("路段编码")
+    private String sectionCode;
+
     @ApiModelProperty("机构名称")
     private String orgName;
 
