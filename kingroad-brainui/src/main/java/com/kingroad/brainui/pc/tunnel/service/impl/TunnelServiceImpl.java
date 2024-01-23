@@ -25,12 +25,12 @@ import com.kingroad.brainui.pc.video.service.VideoService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.tool.cache.util.RedisUtil;
 import com.kingroad.brainui.utils.EncryptUtils;
+import com.kingroad.brainui.utils.VideoUrlChangeUtil;
 import com.kingroad.brainui.web.video.dto.TunnelDetailDto;
 import com.kingroad.brainui.web.video.dto.VideoCloudDataDto;
 import com.kingroad.brainui.web.video.util.CameraSignUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -52,17 +52,20 @@ public class TunnelServiceImpl implements TunnelService {
     @Resource
     ITunnelAlarmApi tunnelAlarmApi;
 
-    @Autowired
+    @Resource
     private PermissionService permissionService;
 
-    @Autowired
+    @Resource
     private CacheUtil cache;
 
-    @Autowired
+    @Resource
     private VideoService videoService;
 
-    @Autowired
+    @Resource
     private RedisUtil redisUtil;
+
+    @Resource
+    private VideoUrlChangeUtil videoUrlChangeUtil;
 
     @Override
     public JSONObject getDeviceOnlineData() {
@@ -589,6 +592,11 @@ public class TunnelServiceImpl implements TunnelService {
         if(null != get)
         {
             rtn = (List<Map>)get;
+            if(CollectionUtil.isNotEmpty(rtn)) {
+                for (Map map : rtn) {
+                    map.put("eventVideo", videoUrlChangeUtil.changeUrlTun(map.get("eventVideo").toString()));
+                }
+            }
         }
         return rtn;
     }
