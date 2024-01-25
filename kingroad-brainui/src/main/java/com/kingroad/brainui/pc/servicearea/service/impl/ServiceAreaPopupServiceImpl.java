@@ -7,6 +7,7 @@ import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.pc.bigscreen.dto.DutyDto;
 import com.kingroad.brainui.pc.cacheentity.servicearea.*;
 import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
@@ -15,6 +16,7 @@ import com.kingroad.brainui.pc.servicearea.dto.*;
 import com.kingroad.brainui.pc.servicearea.service.*;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.VideoUrlChangeUtil;
+import com.kingroad.brainui.web.crosscache.client.CrossEquipmentIpClient;
 import com.kingroad.brainui.web.video.util.CameraSignUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
@@ -53,6 +55,9 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
     private IServiceAreaApi serviceAreaApi;
     @Resource
     private VideoUrlChangeUtil changeUrlKa;
+
+    @Resource
+    private CrossEquipmentIpClient crossEquipmentIpClient;
 
     @Override
     public ServiceAreaRevenue getPopupRevenue(String serviceCode) {
@@ -239,6 +244,47 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
         rtnJson.put("list", array);
 
         return rtnJson;
+    }
+
+    @Override
+    public JSONArray getDutyList(DutyDto dto) {
+        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, Object> param = new TreeMap<>();
+        if(StrUtil.isNotEmpty(dto.getOrgCode()))
+        {
+            param.put("orgCode", dto.getOrgCode());
+        }
+
+        if(StrUtil.isNotEmpty(dto.getOrgType()))
+        {
+            param.put("orgType", dto.getOrgType());
+        }
+
+        if(StrUtil.isNotEmpty(dto.getOrgName()))
+        {
+            param.put("orgName", dto.getOrgName());
+        }
+
+        if(StrUtil.isNotEmpty(dto.getTimeMin()))
+        {
+            param.put("timeMin", dto.getTimeMin());
+        }
+
+        if(StrUtil.isNotEmpty(dto.getTimeMax()))
+        {
+            param.put("timeMax", dto.getTimeMax());
+        }
+
+        // 加入签名
+        CameraSignUtils.sign(header, param);
+
+        try {
+            JSONObject dutyList = crossEquipmentIpClient.getDutyList(header, param);
+            return dutyList.getJSONArray("obj");
+        }catch (Exception e) {
+            log.error("值班信息查询失败！", e);
+        }
+        return new JSONArray();
     }
 
     // 获取签名用头部

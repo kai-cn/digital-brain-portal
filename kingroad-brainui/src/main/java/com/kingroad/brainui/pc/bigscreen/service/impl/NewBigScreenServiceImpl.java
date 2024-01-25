@@ -93,6 +93,12 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     }
 
     @Override
+    public Object getComposition(String type, String id) {
+        JSONObject json = cacheUtil.getJsonByHashCache("CACHE_WORK_DUTY", type);
+        return json.get(id);
+    }
+
+    @Override
     public JSONObject getScreenLeft() {
 
         JSONObject rtn = new JSONObject();

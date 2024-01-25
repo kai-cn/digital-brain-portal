@@ -26,6 +26,8 @@ public interface INewBigScreenService {
      */
     Map<String, Object> getComposition();
 
+    Object getComposition(String type, String id);
+
     /**
      * 大屏左侧
      */

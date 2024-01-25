@@ -1,7 +1,9 @@
 package com.kingroad.brainui.pc.servicearea.service;
 
 
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.pc.bigscreen.dto.DutyDto;
 import com.kingroad.brainui.pc.cacheentity.servicearea.ServiceAreaEnergy;
 import com.kingroad.brainui.pc.cacheentity.servicearea.ServiceAreaRevenue;
 import com.kingroad.brainui.pc.servicearea.dto.*;
@@ -27,4 +29,6 @@ public interface ServiceAreaPopupService {
     ServiceAreaPopupRightDto getPopupRight(BaseRequestParam param);
 
     JSONObject getAbnormalParkingCar(ParkingCarQueryParam param);
+
+    JSONArray getDutyList(DutyDto dto);
 }

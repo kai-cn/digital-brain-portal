@@ -31,12 +31,23 @@ public class NewBigScreenController {
     @Resource
     private INewBigScreenService newBigScreenService;
 
+    @Resource
+    private ServiceAreaPopupService serviceAreaPopupService;
+
     @GetMapping("/getScreenHead")
     @ApiOperation("大屏头部")
     public JsonResult<?> getScreenHead() {
         JSONObject json = new JSONObject();
         json.put("weather", newBigScreenService.getWeathers());
         json.put("composition", newBigScreenService.getComposition());
+        return JsonResult.ok(json);
+    }
+
+    @GetMapping("/getComposition")
+    @ApiOperation("排版获取")
+    public JsonResult<?> getComposition(String type, String id) {
+        JSONObject json = new JSONObject();
+        json.put("composition", newBigScreenService.getComposition(type, id));
         return JsonResult.ok(json);
     }
 
@@ -111,5 +122,11 @@ public class NewBigScreenController {
     @ApiOperation("管理中心详情")
     public JsonResult<?> getManagerCenterDetail(String orgCode) {
         return JsonResult.ok(newBigScreenService.getManagerCenter(orgCode));
+    }
+
+    @GetMapping("/getDutyList")
+    @ApiOperation("值班列表查询")
+    public JsonResult<?> getDutyList(DutyDto dto) {
+        return JsonResult.ok(serviceAreaPopupService.getDutyList(dto));
     }
 }
