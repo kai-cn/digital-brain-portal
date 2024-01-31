@@ -17,7 +17,8 @@ import com.kingroad.brainui.pc.cacheentity.basics.TollCongestionCache;
 import com.kingroad.brainui.pc.cacheentity.basics.TollStateCache;
 import com.kingroad.brainui.pc.cacheentity.screen.NewScreenLeftCache;
 import com.kingroad.brainui.pc.cacheentity.screen.inside.IntroductionDto;
-import com.kingroad.brainui.pc.cacheentity.toll.*;
+import com.kingroad.brainui.pc.cacheentity.toll.CacheTollDayFlow;
+import com.kingroad.brainui.pc.cacheentity.toll.CacheTollInfo;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.realtimetraffic.dto.AlarmDataDto;
@@ -45,7 +46,6 @@ import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -95,7 +95,11 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     @Override
     public Object getComposition(String type, String id) {
         JSONObject json = cacheUtil.getJsonByHashCache("CACHE_WORK_DUTY", type);
-        return json.get(id);
+        if(null != json && !json.isEmpty()) {
+            return json.get(id);
+        }else {
+            return "";
+        }
     }
 
     @Override
@@ -449,6 +453,11 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     @Override
     public JSONObject getCongestionList() {
+        return getCongestionList(true);
+    }
+
+    @Override
+    public JSONObject getCongestionList(boolean isAuthorized) {
         // 拥堵路段路线列表(经纬度画线点)
         List<CongestionInfoDto> roadCongestionList = null;
         // 拥堵路段信息列表
@@ -456,12 +465,12 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
         JSONObject tollCash = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_CONGESTION);
         // 拥堵收费站列表
-        List<TrafficRoadTollDto> tollStationsCongestionList = getBdTollStationsCongestionNum(tollCash);
+        List<TrafficRoadTollDto> tollStationsCongestionList = getBdTollStationsCongestionNum(tollCash, isAuthorized);
 
         // 拥堵路段缓存
         JSONObject bdYdJson = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_SECTION_CONGESTION);
-        roadCongestionList = getBdRoadCongestionNumNew(bdYdJson);
-        roadCongestingAlarmList = getBdRoadCongestionAlarmListNew(bdYdJson);
+        roadCongestionList = getBdRoadCongestionNumNew(bdYdJson, isAuthorized);
+        roadCongestingAlarmList = getBdRoadCongestionAlarmListNew(bdYdJson, isAuthorized);
 
         JSONObject json = new JSONObject();
 
@@ -499,7 +508,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         JSONObject tollCash = cacheUtil.getJsonByHashCache(ElectromechanicalConstant.CACHE_SECTION_CONGESTION, id);
         JSONObject json = new JSONObject();
         json.put(id, tollCash);
-        List<CongestionInfoDto> res = getBdRoadCongestionNumNew(json);
+        List<CongestionInfoDto> res = getBdRoadCongestionNumNew(json, true);
 
         JSONObject rtn = new JSONObject();
         if(CollectionUtil.isNotEmpty(res))
@@ -523,7 +532,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             {
                 JSONObject json = new JSONObject();
                 json.put(key, m);
-                List<TrafficRoadTollDto> res = getBdTollStationsCongestionNum(json);
+                List<TrafficRoadTollDto> res = getBdTollStationsCongestionNum(json, true);
                 if(CollectionUtil.isNotEmpty(res))
                 {
                     TrafficRoadTollDto dto = res.get(0);
@@ -565,9 +574,6 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
      */
     private IntroductionDto getIntro()
     {
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        String orgCode = permissionInfo.getOrgCode();
-
         NewScreenLeftCache cache =
                 RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(NewScreenLeftCache.class), "_" + "JT");
         return cache.getIntroduction();
@@ -609,11 +615,26 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
      * 获取百度路段拥堵线路列表
      * @return list
      */
-    private List<CongestionInfoDto> getBdRoadCongestionNumNew(JSONObject bdYdJson) {
-        //获取用户权限
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+    private List<CongestionInfoDto> getBdRoadCongestionNumNew(JSONObject bdYdJson, boolean isAuthorized) {
+        List<String> sectionCodes = new ArrayList<>();
+        try{
+            //获取用户权限
+            PermissionDto permissionInfo = permissionService.getPermissionInfo();
+            if(null != permissionInfo && isAuthorized)
+            {
+                sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
+            }
+        }catch (Exception e)
+        {
 
-        List<String> sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
+        }
+
+        if(!isAuthorized)
+        {
+            JSONObject json = cache.getJsonByHashCache("ORG_SECTION_CACHE", "A01");
+            String sectionCodeStr = json.getString("sectionCode");
+            sectionCodes = Arrays.asList(sectionCodeStr.split(","));
+        }
 
         if (bdYdJson == null || bdYdJson.isEmpty()) {
             log.debug("CACHE_SECTION_CONGESTION 缓存为空!");
@@ -704,22 +725,38 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
      * 获取百度路段拥堵线路列表
      * @return list
      */
-    private List<AlarmDataDto> getBdRoadCongestionAlarmListNew(JSONObject bdYdJson) {
-        //获取用户权限
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        String[] split = permissionInfo.getSectionCode().split(",");
-        List<String> sectionCodes = Arrays.asList(split);
+    private List<AlarmDataDto> getBdRoadCongestionAlarmListNew(JSONObject bdYdJson,  boolean isAuthorized) {
+        List<String> sectionCodes = new ArrayList<>();
+        try{
+            //获取用户权限
+            PermissionDto permissionInfo = permissionService.getPermissionInfo();
+            if(null != permissionInfo && isAuthorized)
+            {
+                sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
+            }
+        }catch (Exception e)
+        {
 
-        if (bdYdJson == null || bdYdJson.size() == 0) {
+        }
+
+        if(!isAuthorized)
+        {
+            JSONObject json = cache.getJsonByHashCache("ORG_SECTION_CACHE", "A01");
+            String sectionCodeStr = json.getString("sectionCode");
+            sectionCodes = Arrays.asList(sectionCodeStr.split(","));
+        }
+
+        if (bdYdJson == null || bdYdJson.isEmpty()) {
             log.debug("CACHE_SECTION_CONGESTION 缓存为空!");
             return Collections.emptyList();
         }
+        List<String> finalSectionCodes = sectionCodes;
         List<AlarmDataDto> collect =
                 ToList.collect(bdYdJson.keySet().stream().filter(key -> null != bdYdJson.getJSONObject(key))
                         .filter(key -> {
                             JSONObject jsonObject = bdYdJson.getJSONObject(key);
                             String sectionCode = jsonObject.getString("sectionCode");
-                            return sectionCodes.contains(sectionCode);
+                            return finalSectionCodes.contains(sectionCode);
                         })
                         .filter(key -> {
                             JSONObject jsonObject = bdYdJson.getJSONObject(key);
@@ -791,9 +828,24 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     /**
      * 获取百度拥堵收费站列表
      */
-    private List<TrafficRoadTollDto> getBdTollStationsCongestionNum(JSONObject bdCacheJson) {
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        List<String> sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
+    private List<TrafficRoadTollDto> getBdTollStationsCongestionNum(JSONObject bdCacheJson, boolean isAuthorized) {
+        List<String> sectionCodes = new ArrayList<>();
+        try {
+            PermissionDto permissionInfo = permissionService.getPermissionInfo();
+            if (null != permissionInfo && isAuthorized) {
+                sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
+            }
+        }catch (Exception e)
+        {
+
+        }
+
+        if(!isAuthorized)
+        {
+            JSONObject json = cache.getJsonByHashCache("ORG_SECTION_CACHE", "A01");
+            String sectionCodeStr = json.getString("sectionCode");
+            sectionCodes = Arrays.asList(sectionCodeStr.split(","));
+        }
 
         List<TollScreenInfoDto> tollList = getTollInfo().getTollList();
         // 临时屏蔽
@@ -879,21 +931,15 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
      */
     private TollScreenDataDto getTollInfo() {
         TollScreenDataDto tollScreenDataDto = new TollScreenDataDto();
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        JSONObject json = cache.getJsonByHashCache("ORG_SECTION_CACHE", "A01");
         // 所管辖路段编号
-        String sectionCode = permissionInfo.getSectionCode();
-        String orgCode = permissionInfo.getOrgCode();
+        String sectionCode = json.getString("sectionCode");;
 
-        //收费站封闭信息，用作统计收费站属于正常；出入口封闭；出口封闭入口封闭(有了)
-        Map<String, CacheTollageCloseTotal> tollageCloseMap = RedisCacheConvertUtils.getCacheToMap(CacheTollageCloseTotal.class);
-        //收费站车道关闭统计信息,用作计算车道管控率（有了）
-        Map<String, CacheTollLane> tollLaneMap = RedisCacheConvertUtils.getCacheToMap(CacheTollLane.class);
         //收费站具体信息（有了）
         Map<String, CacheTollInfo> tollInfoMap = RedisCacheConvertUtils.getCacheToMap(CacheTollInfo.class);
         //收费站基础信息（有了）
         Map<String, TollStateCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(TollStateCache.class);
 
-        Map<String, TollCache> cacheToMap2 = RedisCacheConvertUtils.getCacheToMap(TollCache.class);
         // 将收费站数据根据路段编号权限过滤
         cacheToMap = cacheToMap.entrySet().stream().filter(v -> {
             TollStateCache tollStateCache = v.getValue();
@@ -901,17 +947,13 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             boolean flag = false;
             for (String code : split) {
                 //赣粤角色特殊处理
-                if (ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel()) && "马回岭收费站".equals(tollStateCache.getTollName())) {
+                if ("马回岭收费站".equals(tollStateCache.getTollName())) {
                     flag = true;
                     break;
                 }
                 //抚州管理中心特殊处理(加上南昌东收费站)
-                if ("030000006".equals(orgCode) && "南昌东收费站".equals(tollStateCache.getTollName())) {
+                if ("南昌东收费站".equals(tollStateCache.getTollName())) {
                     flag = true;
-                    break;
-                }
-                //南昌东管理中心特殊处理(去除南昌东收费站)
-                if ("020110017".equals(orgCode) && "南昌东收费站".equals(tollStateCache.getTollName())) {
                     break;
                 }
                 //路段过滤
@@ -929,15 +971,6 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         //收费站流量（有了），用作计算每个收费站车流量排名
         Map<String, CacheTollDayFlow> tollFlow = RedisCacheConvertUtils.getCacheToMap(CacheTollDayFlow.class);
 
-        Map<String, List<TollLaneDto>> tollLaneListMap = RedisCacheConvertUtils.getCacheListToMap(TollLaneDto.class);
-        //收费站昨日收费金额，拿到收费站收费排名
-        Map<String, CacheTollYesterdayFee> yesterdayFee = RedisCacheConvertUtils.getCacheToMap(CacheTollYesterdayFee.class);
-        cacheToMap.values().forEach(v -> {
-            if (ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel()) && "马回岭收费站".equals(v.getTollName())) {
-                yesterdayFee.put(v.getTollCode(), yesterdayFee.get(v.getTollCode()));
-            }
-        });
-
         //春运保障收费站缓存
         JSONObject jsonByHash = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.TOLL_FOCUS_CACHE);
         Map focusToll = jsonByHash.toJavaObject(Map.class);
@@ -949,16 +982,6 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         for (String key : cacheToMap.keySet()) {
             TollScreenInfoDto tollScreenInfoDto = new TollScreenInfoDto();
             TollStateCache tollCache = cacheToMap.get(key);
-            //“11”为正常，正常关闭个数加0，其余加1
-            if (tollageCloseMap.get(cacheToMap.get(key).getTollCode()) != null) {
-                String tollCloseType = tollCloseType(tollInfoMap, cacheToMap.get(key).getTollCode(), tollLaneListMap);
-                tollScreenInfoDto.setCloseType(tollCloseType);
-                if (!tollCloseType.equals("11")) {
-                    closeCount++;
-                }
-            } else {
-                tollScreenInfoDto.setCloseType("11");
-            }
 
 
             //设置收费站的拥堵类型
@@ -966,16 +989,18 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             if (YdMap.size() == 0) {
                 tollScreenInfoDto.setYdType("1");
             } else {
-                for (String S : YdMap.keySet()) {
-                    if (com.google.common.base.Objects.equal(YdMap.get(S).getTollCode(), tollCode)) {
+                for (String s : YdMap.keySet()) {
+                    TollCongestionCache tollCongestionCache = YdMap.get(s);
+                    if (com.google.common.base.Objects.equal(tollCongestionCache.getTollCode(), tollCode)) {
+                        String state = tollCongestionCache.getState();
                         //根据新缓存state字段设置
-                        if ("1".equals(YdMap.get(S).getState())) {
+                        if ("1".equals(state)) {
                             tollScreenInfoDto.setYdType("1");
-                        } else if ("2".equals(YdMap.get(S).getState())) {
+                        } else if ("2".equals(state)) {
                             tollScreenInfoDto.setYdType("2");
-                        } else if ("3".equals(YdMap.get(S).getState())) {
+                        } else if ("3".equals(state)) {
                             tollScreenInfoDto.setYdType("3");
-                        } else if ("4".equals(YdMap.get(S).getState()) || "5".equals(YdMap.get(S).getState())) {
+                        } else if ("4".equals(state) || "5".equals(state)) {
                             tollScreenInfoDto.setYdType("4");
                         }
                         break;
@@ -1026,25 +1051,6 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             tollScreenInfoDto.setTollCodeMerge(tollCache.getTollCodeMerge());
             tollScreenInfoDto.setSquareMonitorResource(tollCache.getSquareMonitorResource());
 
-            //从收费站昨日收费缓存中拿到收费金额排名并设置
-            if (ElectromechanicalConstantPC.PERMISSION_LW.equals(permissionInfo.getOrgLevel())
-                    || ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())) {
-                tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankJT());
-            } else if (ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())) {
-                String rankGY = yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankGY();
-                tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankGY());
-                //马回岭
-                Map<String, TollStateCache> finalCacheToMap = cacheToMap;
-                yesterdayFee.values().forEach(v -> {
-                    finalCacheToMap.values().forEach(o -> {
-                        if ("马回岭收费站".equals(o.getTollName())) {
-                            tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(finalCacheToMap.get(key).getTollCode()).getRankJT());
-                        }
-                    });
-                });
-            } else {
-                tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankZX());
-            }
 
             //判断收费站是否为春运保障收费站，从春运保障中拿到则为是，反之为否
             if (focusToll.containsKey(cacheToMap.get(key).getTollCode())) {
@@ -1054,53 +1060,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             list.add(tollScreenInfoDto);
         }
 
-        // 将收费站数量
-        long totalToll = list.stream().map(TollScreenInfoDto::getTollCodeMerge).distinct().count();
-        long tollLaneCount = tollLaneMap.size();
-        // 赣粤与管理中心收费站流量进行动态排序
-        if (ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())
-                || ElectromechanicalConstantPC.PERMISSION_GLZX.equals(permissionInfo.getOrgLevel())) {
-            list.sort((o1, o2) -> Integer.parseInt(o2.getFlow()) - Integer.parseInt(o1.getFlow()));
-            AtomicLong atomicInteger = new AtomicLong(1);
-            list.forEach(v -> {
-                if (atomicInteger.get() >= totalToll) {
-                    v.setTollFlowRank(totalToll + "");
-                } else {
-                    v.setTollFlowRank(atomicInteger.get() + "");
-                }
-                if (totalToll < Long.parseLong(v.getTollFeeRank())) {
-                    v.setTollFeeRank(totalToll + "");
-                }
-                atomicInteger.incrementAndGet();
-            });
-            // 过滤重复的收费站，用于计算车道管控数量
-            List<String> tollCodeList = list.stream().map(TollScreenInfoDto::getTollCode).distinct().collect(Collectors.toList());
-            // 获取key
-            tollLaneCount = tollLaneMap.keySet().stream().filter(key -> {
-                String substring = key.substring(0, key.indexOf("_"));
-                return tollCodeList.contains(substring);
-            }).count();
-        }
-        // 当前用户按路段编码过滤拥堵缓存
-        List<TollCongestionCache> currentYDList = YdMap.values().stream()
-                .filter(e -> {
-                    boolean flag = false;
-                    String tollCode = e.getTollCode();
-                    TollCache tollCache = cacheToMap2.get(tollCode);
-                    if (tollCache != null) {
-                        flag = sectionCode.contains(tollCache.getSectionCode());
-                    }
-                    return flag;
-                })
-                .collect(Collectors.toList());
-
         tollScreenDataDto.setTollList(list);
-        tollScreenDataDto.setCloseNumber(String.valueOf(closeCount));
-        tollScreenDataDto.setYdNumber(String.valueOf(currentYDList.size()));
-        //计算车道管控数量，直接用车道管控缓存的size
-        tollScreenDataDto.setControlRate(String.valueOf(Optional.ofNullable(tollLaneCount).orElse(0L)));
-        tollScreenDataDto.setTotalToll(totalToll);
-        tollScreenDataDto.setLaneTotalCount(laneTotalCount);
         return tollScreenDataDto;
     }
 

@@ -70,6 +70,8 @@ public interface INewBigScreenService {
      */
     JSONObject getCongestionList();
 
+    JSONObject getCongestionList(boolean isAuthorized);
+
     /**
      * 路段拥堵详情
      * @param id code

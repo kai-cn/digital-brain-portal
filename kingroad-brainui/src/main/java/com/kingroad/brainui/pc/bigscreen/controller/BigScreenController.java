@@ -259,8 +259,9 @@ public class BigScreenController {
             switch(key){
                 case 0:
                     //取接口总流量数据
-                    TrafficFlowDto lastYearDto = querySpringFestivalTravelData(permissionInfo,"2022-01-17","2022-02-25");
-                    TrafficFlowDto currentYearDto = querySpringFestivalTravelData(permissionInfo,"2023-01-07","2023-02-15");
+//                    TrafficFlowDto lastYearDto = querySpringFestivalTravelData(permissionInfo,"2022-01-17","2022-02-25");
+                    TrafficFlowDto lastYearDto = querySpringFestivalTravelData(permissionInfo,"2023-01-07","2023-02-15");
+                    TrafficFlowDto currentYearDto = querySpringFestivalTravelData(permissionInfo,"2024-01-26","2024-03-05");
                     resultList = handleSpringFestivalTravelData(lastYearDto, currentYearDto);
                     return JsonResult.ok(resultList);
                 case 1:
@@ -346,8 +347,13 @@ public class BigScreenController {
                 CacheHolDayFlow flow = new CacheHolDayFlow();
                 String lastTotal = zpsLast.get(i);
                 String total = zpsCurrent.get(i);
+                BigDecimal bigTotal = BigDecimal.ZERO;
+                if(!"".equals(total))
+                {
+                    bigTotal = new BigDecimal(total);
+                }
                 BigDecimal last = new BigDecimal(lastTotal);
-                BigDecimal sub = new BigDecimal(total).subtract(last);
+                BigDecimal sub = bigTotal.subtract(last);
                 boolean isZero = BigDecimal.ZERO.compareTo(last) == 0 || BigDecimal.ZERO.compareTo(sub) == 0;
                 //（本年-去年）/去年 * 100%
                 String growthRate = isZero ? "0" :

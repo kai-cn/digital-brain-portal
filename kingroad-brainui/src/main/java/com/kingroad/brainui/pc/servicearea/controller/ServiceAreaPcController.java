@@ -3,7 +3,9 @@ package com.kingroad.brainui.pc.servicearea.controller;
 import cn.hutool.core.collection.CollectionUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
-import com.kingroad.brainui.pc.servicearea.dto.*;
+import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaMainBoardVo;
+import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaRandDto;
+import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaRightBoardDto;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaService;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.utils.AuthFilterUtil;
@@ -34,6 +36,7 @@ public class ServiceAreaPcController {
 
     @Autowired
     private ServiceAreaService service;
+
     @Autowired
     AuthFilterUtil authFilterUtil;
 
@@ -77,14 +80,14 @@ public class ServiceAreaPcController {
     public JsonResult<List<JSONObject>> InformationBoardList()
     {
 
-        Map<String, Object> jsonObjectMap = cache.getJsonByHash("CACHE_EQUIPMENT_INTELLIGENCE");
+        Map<String, Object> jsonObjectMap = cache.getJsonByHash("CACHE_EQUIPMENT_INTELLIGENCE_TEST");
 
         List<JSONObject> jsonObjectList = new LinkedList<>();
 
         List<Object> valueList = jsonObjectMap.values().stream().collect(Collectors.toList());
 
         for (Object value : valueList) {
-                jsonObjectList.addAll((Collection<? extends JSONObject>) value);
+            jsonObjectList.addAll((Collection<? extends JSONObject>) value);
         }
 
         return JsonResult.ok(jsonObjectList);
@@ -96,7 +99,7 @@ public class ServiceAreaPcController {
     @ResponseBody
     public JsonResult<JSONObject> informationBoardInfo(String deviceId){
         AtomicReference<JSONObject> jsonObject = new AtomicReference<>(new JSONObject());
-        Map<String, Object> cacheMap = cache.getJsonByHash("CACHE_EQUIPMENT_INTELLIGENCE_INFO");
+        Map<String, Object> cacheMap = cache.getJsonByHash("CACHE_EQUIPMENT_INTELLIGENCE_INFO_TEST");
         if(CollectionUtil.isNotEmpty(cacheMap)){
             cacheMap.forEach((k,v) -> {
                 if(deviceId.equals(k)){
