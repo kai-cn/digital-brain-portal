@@ -33,4 +33,5 @@ public interface VideoService {
      * @return
      */
     VideoInfoDto getVideoInfo(VideoInfoQueryDto dto);
+    VideoInfoDto getVideoInfoWs(VideoInfoQueryDto dto);
 }

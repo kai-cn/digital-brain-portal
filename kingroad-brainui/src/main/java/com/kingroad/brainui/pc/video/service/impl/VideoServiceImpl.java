@@ -43,6 +43,9 @@ public class VideoServiceImpl implements VideoService {
     @Value("${tunnel.url}")
     private String tunnelUrl;
 
+    @Value("${https.used}")
+    private Boolean httpsUsed;
+
     @Resource
     private VideoUrlChangeUtil videoUrlChangeUtil;
 
@@ -198,6 +201,34 @@ public class VideoServiceImpl implements VideoService {
         return videoInfoDto;
     }
 
+    @Override
+    public VideoInfoDto getVideoInfoWs(VideoInfoQueryDto dto) {
+        Integer streamType = dto.getStreamType();
+        if (streamType == null || (streamType != 0 && streamType != 1)) {
+            streamType = 1;
+        }
+        String deviceId = dto.getDeviceId();
+        if(1 == streamType)
+        {
+            JSONObject json = cache.getJsonByHashCache(ElectromechanicalConstant.MONITOR_RESOURCE_CACHE, deviceId);
+            if(null != json)
+            {
+                Integer temp = json.getInteger("streamType");
+                if(null != temp)
+                {
+                    streamType = temp;
+                }
+            }
+        }
+        VideoInfoDto videoInfoDto = new VideoInfoDto();
+        videoInfoDto.setDeviceId(deviceId);
+        videoInfoDto.setStreamType(streamType);
+        String url = getHkVideoSurveillanceWs(deviceId, entity.getDefaultLeftId(), streamType);
+        url = videoUrlChangeUtil.changeUrl(url);
+        videoInfoDto.setUrl(url);
+        return videoInfoDto;
+    }
+
     public String getHkVideoPicUrl(String deviceId) {
         JSONObject jsonBody = new JSONObject();
         jsonBody.put("pageNo", 1);
@@ -224,6 +255,33 @@ public class VideoServiceImpl implements VideoService {
         jsonBody.put("cameraIndexCode", videoId);
         jsonBody.put("streamType", streamType);
         jsonBody.put("protocol", "hls");
+        jsonBody.put("transmode", 1);
+        jsonBody.put("expand", "transcode=0");
+        HikvisionUtils.initArtemisConfig(entity);
+        try {
+            String result = HikvisionUtils.getHikvisionData("/artemis/api/video/v1/cameras/previewURLs",
+                    jsonBody.toString(), entity.getScheme());
+            if (StringUtils.isNotBlank(result)) {
+                JSONObject resultData = JSONObject.parseObject(result);
+                String url = resultData.getJSONObject("data").getString("url");
+                return tunnelFlag ? url.replace("http://36.200.10.3:22333", this.tunnelUrl) : url;
+            }
+            return null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private String getHkVideoSurveillanceWs(String videoId, String defaultVideoId, int streamType) {
+        JSONObject jsonBody = new JSONObject();
+        jsonBody.put("cameraIndexCode", videoId);
+        jsonBody.put("streamType", streamType);
+        if(httpsUsed)
+        {
+            jsonBody.put("protocol", "wss");
+        }else {
+            jsonBody.put("protocol", "ws");
+        }
         jsonBody.put("transmode", 1);
         jsonBody.put("expand", "transcode=0");
         HikvisionUtils.initArtemisConfig(entity);

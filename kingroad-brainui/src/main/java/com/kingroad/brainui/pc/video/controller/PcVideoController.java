@@ -41,16 +41,19 @@ import java.util.stream.IntStream;
 @RequestMapping("pc/video")
 public class PcVideoController {
 
-	@Autowired
+	@Resource
 	private CacheUtil cache;
-	@Autowired
+
+	@Resource
 	private VideoPropertiesEntity entity;
-	@Autowired
+
+	@Resource
 	private ICameraQueryService cameraQueryService;
 
-	@Autowired
+	@Resource
 	private IRescueService rescueService;
-	@Autowired
+
+	@Resource
 	private VideoService videoService;
 
 	@Value("${tunnel.flag}")
@@ -58,6 +61,9 @@ public class PcVideoController {
 
 	@Value("${tunnel.url}")
 	private String tunnelUrl;
+
+	@Value("${https.used}")
+	private Boolean httpsUsed;
 
 	@Resource
 	private VideoUrlChangeUtil videoUrlChangeUtil;
@@ -114,6 +120,41 @@ public class PcVideoController {
 		return JsonResult.ok(result);
 	}
 
+	@GetMapping("videoDataWs")
+	@ApiOperation("详情_收费站视频信息")
+	public JsonResult<VideoResultDto> getVideoDataWs(@Validated VideoQueryDto dto) {
+		VideoResultDto result = new VideoResultDto();
+		/*
+		 * 根据主键信息获取收费站信息
+		 */
+		JSONObject tollInfoJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TOLL_INFO, dto.getCode());
+		if(tollInfoJson == null || tollInfoJson.size() <= 0){
+			log.error("收费站信息数据不存在, chacheKey: CACHE_TOLL_INFO, hashKey:{}", dto.getCode());
+			return JsonResult.ok(result);
+		}
+		Integer location = dto.getLocation();
+		Integer streamType = dto.getStreamType();
+		String video;
+		if (location == null || location != 2) {
+			video = "LEFT_VIDEO_URL";
+		} else {
+			video = "RIGHT_VIDEO_URL";
+		}
+
+		if (streamType == null || (streamType != 1 && streamType != 2)) {
+			streamType = ElectromechanicalConstant.VIDEO_CLEAR_TYPE;
+		}
+
+		String videoId = tollInfoJson.getString(video);
+		String videoUrlResult = getHkVideoSurveillanceWs(videoId, entity.getDefaultLeftId(), streamType);
+		videoUrlResult = videoUrlChangeUtil.changeUrl(videoUrlResult);
+		result.setStreamType(streamType);
+		result.setVideoUrl(videoUrlResult);
+		result.setTollCode(dto.getCode());
+		result.setVideoCode(videoId);
+		return JsonResult.ok(result);
+	}
+
 	private String getHkVideoSurveillance(String videoId, String defaultVideoId, int streamType) {
 		JSONObject jsonBody = new JSONObject();
 		jsonBody.put("cameraIndexCode", videoId);
@@ -141,10 +182,44 @@ public class PcVideoController {
 		}
 	}
 
+	private String getHkVideoSurveillanceWs(String videoId, String defaultVideoId, int streamType) {
+		JSONObject jsonBody = new JSONObject();
+		jsonBody.put("cameraIndexCode", videoId);
+		jsonBody.put("streamType", streamType);
+		if(httpsUsed)
+		{
+			jsonBody.put("protocol", "wss");
+		}else {
+			jsonBody.put("protocol", "ws");
+		}
+		jsonBody.put("transmode", 1);
+		jsonBody.put("expand", "transcode=0");
+		HikvisionUtils.initArtemisConfig(entity);
+		try {
+			String result = HikvisionUtils.getHikvisionData("/artemis/api/video/v1/cameras/previewURLs",
+					jsonBody.toString(), entity.getScheme());
+			if (StringUtils.isNotBlank(result)) {
+				JSONObject resultData = JSONObject.parseObject(result);
+				String url = resultData.getJSONObject("data").getString("url");
+				return tunnelFlag ? url.replace("http://36.200.10.3:22333", this.tunnelUrl) : url;
+			}
+			return null;
+		} catch (Exception e) {
+			return null;
+		}
+	}
+
 	@GetMapping("videoInfo")
 	@ApiOperation("详情_摄像头视频地址详情")
 	public JsonResult<VideoInfoDto> getVideoInfo(VideoInfoQueryDto dto) {
 		VideoInfoDto videoInfoDto = videoService.getVideoInfo(dto);
+		return JsonResult.ok(videoInfoDto);
+	}
+
+	@GetMapping("videoInfoWs")
+	@ApiOperation("详情_摄像头视频地址详情")
+	public JsonResult<VideoInfoDto> getVideoInfoWs(VideoInfoQueryDto dto) {
+		VideoInfoDto videoInfoDto = videoService.getVideoInfoWs(dto);
 		return JsonResult.ok(videoInfoDto);
 	}
 

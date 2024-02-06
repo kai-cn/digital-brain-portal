@@ -54,6 +54,9 @@ public class VideoController {
 	@Value("${tunnel.flag}")
 	private boolean tunnelFlag;
 
+	@Value("${https.used}")
+	private Boolean httpsUsed;
+
 	@Value("${tunnel.url}")
 	private String tunnelUrl;
 
@@ -91,6 +94,37 @@ public class VideoController {
 		return JsonResult.ok(result);
 	}
 
+	@GetMapping("videoDataWs")
+	@ApiOperation("详情_收费站视频信息")
+	public JsonResult<VideoResultDto> getVideoDataWs(@Validated VideoQueryDto dto) {
+		/* 拿取对应的收费站信息 */
+		JSONObject tollCacheJson = cache.getJsonByHashCache(ElectromechanicalConstant.TOLL_HASH_CACHE_KEY,
+				dto.getCode());
+		/* 获取主键信息 */
+		String tollKey = tollCacheJson.getString(ElectromechanicalConstant.TOLL_CACHE_KEY_NAME);
+		/* 根据主键信息获取收费站信息 */
+		JSONObject tollInfoJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TOLLAGE_INFO, tollKey);
+		Integer location = dto.getLocation();
+		Integer streamType = dto.getStreamType();
+		String video;
+		if (location == null || location != 2) {
+			video = "LEFT_VIDEO_URL";
+		} else {
+			video = "RIGHT_VIDEO_URL";
+		}
+		if (streamType == null || (streamType != 1 && streamType != 2)) {
+			streamType = ElectromechanicalConstant.VIDEO_CLEAR_TYPE;
+		}
+		String videoId = tollInfoJson.getString(video);
+		String videoUrlResult = getHkVideoSurveillanceWs(videoId, streamType);
+		videoUrlResult = videoUrlChangeUtil.changeUrl(videoUrlResult);
+		VideoResultDto result = new VideoResultDto();
+		result.setStreamType(streamType);
+		result.setVideoUrl(videoUrlResult);
+		result.setTollCode(dto.getCode());
+		return JsonResult.ok(result);
+	}
+
 	private String getHkVideoSurveillance(String videoId, String defaultVideoId, int streamType) {
 		JSONObject jsonBody = new JSONObject();
 		jsonBody.put("cameraIndexCode", videoId);
@@ -117,7 +151,7 @@ public class VideoController {
 		JSONObject jsonBody = new JSONObject();
 		jsonBody.put("cameraIndexCode", videoId);
 		jsonBody.put("streamType", streamType);
-		if(tunnelFlag)
+		if(httpsUsed)
 		{
 			jsonBody.put("protocol", "wss");
 		}else {
@@ -196,9 +230,9 @@ public class VideoController {
 		return JsonResult.ok(videoInfoDto);
 	}
 
-	@GetMapping("videoInfoForWs")
+	@GetMapping("videoInfoWs")
 	@ApiOperation("详情_摄像头视频地址详情")
-	public JsonResult<VideoInfoDto> getVideoInfoForWs(VideoInfoQueryDto dto) {
+	public JsonResult<VideoInfoDto> getVideoInfoWs(VideoInfoQueryDto dto) {
 		Integer streamType = dto.getStreamType();
 		if (streamType == null || (streamType != 0 && streamType != 1)) {
 			streamType = 1;
