@@ -5,6 +5,7 @@ import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.cacheentity.toll.CacheTollCarFlowWeek;
 import com.kingroad.brainui.pc.cacheentity.toll.CacheTollInfo;
 import com.kingroad.brainui.pc.cacheentity.toll.CacheTollYesterdayFee;
+import com.kingroad.brainui.pc.cacheentity.toll.TollCache;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.tollAge.dto.DayFlowDto;
@@ -59,6 +60,8 @@ public class WindowTollController {
         //通用收费站编码拿到该收费站的信息
         CacheTollInfo cacheTollInfo = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollInfo.class);
 
+        TollCache tollCache = RedisCacheConvertUtils.getCacheByKey(tollCode, TollCache.class);
+
         // 设置排名
         if(ElectromechanicalConstantPC.PERMISSION_LW.equals(permissionInfo.getOrgLevel())
                 || ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())){
@@ -74,6 +77,7 @@ public class WindowTollController {
         tollStableDto.setCacheTollYesterdayFee(tollYesterdayFee);
         tollStableDto.setLeftVideoUrl(cacheTollInfo.getLeftVideoUrl());
         tollStableDto.setRightVideoUrl(cacheTollInfo.getRightVideoUrl());
+        tollStableDto.setIsAccess(tollCache.getIsAccess());
         List<DayFlowDto> carWeekFlow = Optional.ofNullable(tollCarFlowWeek.getCarWeekFlow()).orElse(new ArrayList<>());
         List<DayFlowDto> truckWeekFlow = Optional.ofNullable(tollCarFlowWeek.getTruckWeekFlow()).orElse(new ArrayList<>());
 

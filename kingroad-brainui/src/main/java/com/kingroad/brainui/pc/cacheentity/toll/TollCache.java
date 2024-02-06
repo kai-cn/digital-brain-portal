@@ -87,4 +87,8 @@ public class TollCache {
     @ApiModelProperty("动环监控资源，多个以英文逗号分割")
     @RedisCacheField(value = "dynamicMonitorResource", type = RedisCacheFieldTypeEnum.FIELD)
     private String dynamicMonitorResource;
+
+    @ApiModelProperty("是否接入流水")
+    @RedisCacheField(value = "isAccess", type = RedisCacheFieldTypeEnum.FIELD)
+    private String isAccess;
 }

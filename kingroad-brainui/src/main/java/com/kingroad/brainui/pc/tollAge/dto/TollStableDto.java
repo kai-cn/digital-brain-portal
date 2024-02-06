@@ -35,4 +35,7 @@ public class TollStableDto {
 
     @ApiModelProperty("前七天货车流量")
     private List<String> truckFlow;
+
+    @ApiModelProperty("是否接入流水")
+    private String isAccess;
 }
