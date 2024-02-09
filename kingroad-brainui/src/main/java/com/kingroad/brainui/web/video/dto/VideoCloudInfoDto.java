@@ -26,6 +26,8 @@ public class VideoCloudInfoDto {
 	@ApiModelProperty("所属机构名称")
 	private String orgName;
 
+	private String orgCode;
+
 	@ApiModelProperty("长度分类[1:特长隧道>3000米,2:长隧道>=1000米,3:中隧道>250米,4:短隧道<=250米]")
 	private String lenType;
 

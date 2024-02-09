@@ -52,25 +52,29 @@ public class PcVideoCloudController {
         }
 
         switch (dto.getType()) {
-            case ElectromechanicalConstant.VIDEO_ROAD://道路监控
+            //道路监控
+            case ElectromechanicalConstant.VIDEO_ROAD:
                 result = getVideoRoadInfo(ElectromechanicalConstant.MONITOR_RESOURCE_LANE_CACHE,
                         "name",
                         ElectromechanicalConstant.VIDEO_ROAD,
                         "latitude","longitude","installPlace");
                 break;
-            case ElectromechanicalConstant.VIDEO_TOLL://收费站监控
+            //收费站监控
+            case ElectromechanicalConstant.VIDEO_TOLL:
                 result = getVideoInfo(ElectromechanicalConstant.TOLL_CACHE_HASH_CACHE_KEY,
                         ElectromechanicalConstant.TOLL_CACHE_NAME_KEY,
                         ElectromechanicalConstant.VIDEO_TOLL,
                         "latitude","longitude","orgName");
                 break;
-            case ElectromechanicalConstant.VIDEO_TUNNEL://隧道监控
+            //隧道监控
+            case ElectromechanicalConstant.VIDEO_TUNNEL:
                 result = getTunnelVideoInfo(ElectromechanicalConstant.CACHE_TUNNEL,
                         ElectromechanicalConstant.TUNNEL_NAME_KEY,
                         ElectromechanicalConstant.VIDEO_TUNNEL,
                         "lat","lon","belongOrgName");
                 break;
-            case ElectromechanicalConstant.VIDEO_SERVICE://服务区监控
+            //服务区监控
+            case ElectromechanicalConstant.VIDEO_SERVICE:
                 result = getVideoInfo(ElectromechanicalConstant.SERVICE_AREA_CACHE_HASH_CACHE_KEY,
                         ElectromechanicalConstant.SERVER_AREA_CACHE_NAME_KEY,
                         ElectromechanicalConstant.VIDEO_SERVICE,
@@ -81,26 +85,35 @@ public class PcVideoCloudController {
                 break;
         }
 
-        // 所管辖路段编号
-        String sectionCode = permissionInfo.getSectionCode();
-        // 根据用户权限筛选路段
-        if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())
-                || ElectromechanicalConstantPC.PERMISSION_GLZX.equals(permissionInfo.getOrgLevel())){
-            result = result.stream().filter(v -> {
-                String[] split = sectionCode.split(",");
-                boolean flag = false;
-                for (String code : split) {
-                    if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel()) && "马回岭收费站".equals(v.getName())){
-                        flag = true;
-                        break;
+        if(ElectromechanicalConstant.VIDEO_ROAD.equals(dto.getType()) &&
+                ElectromechanicalConstantPC.PERMISSION_GLZX.equals(permissionInfo.getOrgLevel()))
+        {
+            String orgCode = permissionInfo.getOrgCode();
+            result = result.stream().filter(v -> orgCode.equals(v.getOrgCode())).collect(Collectors.toList());
+        }
+        else {
+            // 所管辖路段编号
+            String sectionCode = permissionInfo.getSectionCode();
+            // 根据用户权限筛选路段
+            if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())
+                    || ElectromechanicalConstantPC.PERMISSION_GLZX.equals(permissionInfo.getOrgLevel()))
+            {
+                result = result.stream().filter(v -> {
+                    String[] split = sectionCode.split(",");
+                    boolean flag = false;
+                    for (String code : split) {
+                        if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel()) && "马回岭收费站".equals(v.getName())){
+                            flag = true;
+                            break;
+                        }
+                        if (code.equals(v.getSectionCode())) {
+                            flag = true;
+                            break;
+                        }
                     }
-                    if (code.equals(v.getSectionCode())) {
-                        flag = true;
-                        break;
-                    }
-                }
-                return flag;
-            }).collect(Collectors.toList());
+                    return flag;
+                }).collect(Collectors.toList());
+            }
         }
 
         return JsonResult.ok(result);
@@ -118,18 +131,20 @@ public class PcVideoCloudController {
 
         JSONObject jsonData = cache.getJsonByHash(cacheKey);
         List<VideoCloudInfoDto> list = jsonData.keySet().stream().map(key -> {
+            JSONObject json = jsonData.getJSONObject(key);
             VideoCloudInfoDto dto = new VideoCloudInfoDto();
             dto.setDeviceId(key);
-            dto.setName(jsonData.getJSONObject(key).getString(nameKey));
+            dto.setName(json.getString(nameKey));
             dto.setType(videoType);
-            dto.setLatitude(jsonData.getJSONObject(key).getString(latitudeKry));
-            dto.setLongitude(jsonData.getJSONObject(key).getString(longitudeKey));
-            dto.setOrgName(jsonData.getJSONObject(key).getString(orgNameKey));
+            dto.setLatitude(json.getString(latitudeKry));
+            dto.setLongitude(json.getString(longitudeKey));
+            dto.setOrgName(json.getString(orgNameKey));
+            dto.setOrgCode(json.getString("orgCode"));
             //新增 监控资源类型 和 监控资源状态
-            dto.setCameraType(jsonData.getJSONObject(key).getString("cameraType"));
-            dto.setStatus(jsonData.getJSONObject(key).getString("status"));
-            dto.setSectionCode(jsonData.getJSONObject(key).getString("sectionCode"));
-            dto.setSectionName(jsonData.getJSONObject(key).getString("sectionName"));
+            dto.setCameraType(json.getString("cameraType"));
+            dto.setStatus(json.getString("status"));
+            dto.setSectionCode(json.getString("sectionCode"));
+            dto.setSectionName(json.getString("sectionName"));
             return dto;
         }).collect(Collectors.toList());
         return list;
