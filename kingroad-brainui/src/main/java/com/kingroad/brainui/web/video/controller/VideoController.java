@@ -130,8 +130,8 @@ public class VideoController {
 		jsonBody.put("cameraIndexCode", videoId);
 		jsonBody.put("streamType", streamType);
 		jsonBody.put("protocol", "hls");
-		jsonBody.put("transmode", 1);
-		jsonBody.put("expand", "transcode=0");
+		jsonBody.put("transmode", 0);
+		jsonBody.put("expand", "systemformat=rtp&videotype=h264&transcode=1&audiotype=aac");
 		HikvisionUtils.initArtemisConfig(entity);
 		try {
 			String result = HikvisionUtils.getHikvisionData("/artemis/api/video/v1/cameras/previewURLs",
@@ -157,8 +157,8 @@ public class VideoController {
 		}else {
 			jsonBody.put("protocol", "ws");
 		}
-		jsonBody.put("transmode", 1);
-		jsonBody.put("expand", "transcode=0");
+		jsonBody.put("transmode", 0);
+		jsonBody.put("expand", "systemformat=rtp&videotype=h264&transcode=1&audiotype=aac");
 		HikvisionUtils.initArtemisConfig(entity);
 		try {
 			String result = HikvisionUtils.getHikvisionData("/artemis/api/video/v1/cameras/previewURLs",
