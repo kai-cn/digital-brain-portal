@@ -9,6 +9,7 @@ import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.enums.*;
 import com.kingroad.brainui.exception.BusinessException;
 import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.DateTimeUtil;
 import com.kingroad.brainui.utils.ReflectBeanUtil;
 import com.kingroad.brainui.web.crosscache.dto.*;
@@ -684,6 +685,23 @@ public class CrossCacheController {
 															  JSONObject closeTollJson, String code) {
 		boolean codeNotBlank = StringUtils.isNotBlank(code);
 		List<CrossDataResultDto> result = codeNotBlank ? new ArrayList<>(1) : new ArrayList<>(tollJson.size());
+		JSONObject cacheRealTimeEvent = RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT");
+		Map<String, JSONObject> closeToll = new HashMap<>();
+		if(null != cacheRealTimeEvent)
+		{
+			JSONArray sealing = cacheRealTimeEvent.getJSONArray("sealing");
+			if(!sealing.isEmpty())
+			{
+				for (int i = 0; i < sealing.size(); i++) {
+					JSONObject json = sealing.getJSONObject(i);
+					String name = json.getString("name");
+					if(!name.contains("收费站") && name.contains("站")) {
+						name = name.replaceAll("站", "") + "收费站";
+					}
+					closeToll.put(name, json);
+				}
+			}
+		}
 		for (Entry<String, Object> entry : tollJson.entrySet()) {
 			String key = entry.getKey();
 			if (codeNotBlank && !key.equals(code)) {
@@ -705,12 +723,14 @@ public class CrossCacheController {
 			CrossDataResultDto cdrd = formatCrossData(json.getString(ElectromechanicalConstant.TOLL_CACHE_NAME_KEY),
 					json.getString(ElectromechanicalConstant.LON_KEY),
 					json.getString(ElectromechanicalConstant.LAT_KEY), key,
-					closeTollJson.get(stateCode) != null ? TollCloseEnum.TOLL_CLOSE.getCode()
-							: isColse(jsonObject.getInteger("IN_LANE_OPEN_NUMBER")) && hasLane
-							? TollCloseEnum.TOLL_IN_CLOSE.getCode()
-							: isColse(jsonObject.getInteger("OUT_LANE_OPEN_NUMBER")) && hasLane
-							? TollCloseEnum.TOLL_OUT_CLOSE.getCode()
-							: TollCloseEnum.TOLL_OPEN.getCode(),
+//					closeTollJson.get(stateCode) != null ? TollCloseEnum.TOLL_CLOSE.getCode()
+//							: isColse(jsonObject.getInteger("IN_LANE_OPEN_NUMBER")) && hasLane
+//							? TollCloseEnum.TOLL_IN_CLOSE.getCode()
+//							: isColse(jsonObject.getInteger("OUT_LANE_OPEN_NUMBER")) && hasLane
+//							? TollCloseEnum.TOLL_OUT_CLOSE.getCode()
+//							: TollCloseEnum.TOLL_OPEN.getCode(),
+					closeToll.get(json.getString(ElectromechanicalConstant.TOLL_CACHE_NAME_KEY)) != null ?
+							TollCloseEnum.TOLL_CLOSE.getCode() : TollCloseEnum.TOLL_OPEN.getCode(),
 					ElectromechanicalConstant.CROSS_FLAG_TOLL);
 
 			if (cdrd == null) {

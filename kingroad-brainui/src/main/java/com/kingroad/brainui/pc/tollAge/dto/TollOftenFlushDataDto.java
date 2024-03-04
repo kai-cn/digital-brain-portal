@@ -58,5 +58,14 @@ public class TollOftenFlushDataDto {
 
     @ApiModelProperty("长度")
     private String length;
+// 状态：封闭，方向：反向，时长：8个月
 
+    @ApiModelProperty("拥堵状态：1-开启，0:关闭")
+    private String closeType;
+
+    @ApiModelProperty("开始时间")
+    private String closeTime;
+
+    @ApiModelProperty("方向")
+    private String closeDirect;
 }

@@ -257,6 +257,27 @@ public class ScreenTollController {
             list.add(tollScreenInfoDto);
         }
 
+        JSONObject cacheRealTimeEvent = RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT");
+        Map<String, JSONObject> closeToll = new HashMap<>();
+        //收费站关闭数量
+        closeCount = 0;
+        if(null != cacheRealTimeEvent)
+        {
+            closeCount = cacheRealTimeEvent.getInteger("sealingNum");
+            JSONArray sealing = cacheRealTimeEvent.getJSONArray("sealing");
+            if(!sealing.isEmpty())
+            {
+                for (int i = 0; i < sealing.size(); i++) {
+                    JSONObject json = sealing.getJSONObject(i);
+                    String name = json.getString("name");
+                    if(!name.contains("收费站") && name.contains("站")) {
+                        name = name.replaceAll("站", "") + "收费站";
+                    }
+                    closeToll.put(name, json);
+                }
+            }
+        }
+
         // 将收费站数量
         long totalToll = list.stream().map(TollScreenInfoDto::getTollCodeMerge).distinct().count();
         long tollLaneCount = tollLaneMap.size();
@@ -274,6 +295,7 @@ public class ScreenTollController {
                 if(totalToll < Long.parseLong(v.getTollFeeRank())){
                     v.setTollFeeRank(totalToll + "");
                 }
+
                 atomicInteger.incrementAndGet();
             });
             // 过滤重复的收费站，用于计算车道管控数量
@@ -284,6 +306,15 @@ public class ScreenTollController {
                 return tollCodeList.contains(substring);
             }).count();
         }
+        list.forEach(v ->{
+            String tollName = v.getTollName();
+            if(null != closeToll.get(tollName))
+            {
+                v.setCloseType("00");
+            }else {
+                v.setCloseType("11");
+            }
+        });
         // app端合并严重拥堵为拥堵
         if("phone".equals(callType)){
             for (TollScreenInfoDto dto : list) {
@@ -306,6 +337,7 @@ public class ScreenTollController {
                 .collect(Collectors.toList());
 
         tollScreenDataDto.setTollList(list);
+
         tollScreenDataDto.setCloseNumber(String.valueOf(closeCount));
         tollScreenDataDto.setYdNumber(String.valueOf(currentYDList.size()));
         //计算车道管控数量，直接用车道管控缓存的size

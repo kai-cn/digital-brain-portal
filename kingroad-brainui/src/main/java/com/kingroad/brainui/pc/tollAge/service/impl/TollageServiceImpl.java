@@ -87,6 +87,26 @@ public class TollageServiceImpl implements TollageService {
             return JsonResult.ok(tollOftenFlushDataDto);
         }
 
+        CacheTollInfo cacheTollInfo = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollInfo.class);
+        JSONObject cacheRealTimeEvent = RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT");
+        JSONObject closeJson = null;
+        if(null != cacheRealTimeEvent)
+        {
+            JSONArray sealing = cacheRealTimeEvent.getJSONArray("sealing");
+            if(!sealing.isEmpty())
+            {
+                for (int i = 0; i < sealing.size(); i++) {
+                    JSONObject json = sealing.getJSONObject(i);
+                    String name = json.getString("name");
+                    if(cacheTollInfo.getTollgateName().equals(name))
+                    {
+                        closeJson = json;
+                        break;
+                    }
+                }
+            }
+        }
+
         //获取收费站车道车流量
         JSONObject jsonByHash = cacheUtil.getJsonByHash("CACHE_TOLL_LANE_FLOW" + new SimpleDateFormat("yyyyMMdd").format(new Date()) + ":CACHE_TOLL_LANE_FLOW_" + tollCode);
         Map laneMap = jsonByHash.toJavaObject(Map.class);
@@ -165,6 +185,14 @@ public class TollageServiceImpl implements TollageService {
         tollOftenFlushDataDto.setOutFlow(Integer.parseInt(Optional.ofNullable(tollDayFlowDto.getOutCarFlow()).orElse("0")));
         tollOftenFlushDataDto.setInFlowRank(Optional.ofNullable(carFlowRankCache.getInCarFlowRank()).orElse("292"));
         tollOftenFlushDataDto.setOutFlowRank(Optional.ofNullable(carFlowRankCache.getOutCarFlowRank()).orElse("292"));
+        if(null == closeJson)
+        {
+            tollOftenFlushDataDto.setCloseType("1");
+        }else {
+            tollOftenFlushDataDto.setCloseType("0");
+            tollOftenFlushDataDto.setCloseTime(closeJson.getString("foundTime"));
+            tollOftenFlushDataDto.setCloseDirect(closeJson.getString("direction"));
+        }
         //设置拥堵类型，根据缓存中的拥堵指数进行判断
         if (ydBdCacheMap.size() != 0) {
             for (String key : ydBdCacheMap.keySet()) {
