@@ -68,4 +68,5 @@ public class TollOftenFlushDataDto {
 
     @ApiModelProperty("方向")
     private String closeDirect;
+    private String secReport;
 }
