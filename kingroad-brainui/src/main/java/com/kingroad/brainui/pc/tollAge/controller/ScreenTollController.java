@@ -259,11 +259,8 @@ public class ScreenTollController {
 
         JSONObject cacheRealTimeEvent = RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT");
         Map<String, JSONObject> closeToll = new HashMap<>();
-        //收费站关闭数量
-        closeCount = 0;
         if(null != cacheRealTimeEvent)
         {
-            closeCount = cacheRealTimeEvent.getInteger("sealingNum");
             JSONArray sealing = cacheRealTimeEvent.getJSONArray("sealing");
             if(!sealing.isEmpty())
             {
@@ -306,15 +303,18 @@ public class ScreenTollController {
                 return tollCodeList.contains(substring);
             }).count();
         }
-        list.forEach(v ->{
+        //收费站关闭数量
+        closeCount = 0;
+        for (TollScreenInfoDto v : list) {
             String tollName = v.getTollName();
             if(null != closeToll.get(tollName))
             {
                 v.setCloseType("00");
+                closeCount += 1;
             }else {
                 v.setCloseType("11");
             }
-        });
+        }
         // app端合并严重拥堵为拥堵
         if("phone".equals(callType)){
             for (TollScreenInfoDto dto : list) {
