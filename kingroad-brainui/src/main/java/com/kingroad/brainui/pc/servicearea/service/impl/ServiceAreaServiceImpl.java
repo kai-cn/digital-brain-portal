@@ -117,6 +117,25 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         if (MapUtil.isEmpty(serviceAreaInfoMap)) {
             return serviceAreaMainBoardVo;
         }
+        JSONObject cacheRealTimeEvent = RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT");
+        List<String> closeSer = new ArrayList<>();
+        if(null != cacheRealTimeEvent)
+        {
+            JSONArray closeService = cacheRealTimeEvent.getJSONArray("closeService");
+            if(CollectionUtil.isNotEmpty(closeService))
+            {
+                for (int i = 0; i < closeService.size(); i++) {
+                    JSONObject jsonObject = closeService.getJSONObject(i);
+                    String name = jsonObject.getString("name");
+                    if(!name.contains("服务区"))
+                    {
+                        name += "服务区";
+                    }
+                    closeSer.add(name);
+                }
+            }
+        }
+
         Map<String, List<ServiceAreaMainBoardDto>> map = new HashMap<>(16);
         serviceAreaInfoMap.forEach((key, value) -> {
             List<ServiceAreaMainBoardDto> list = new ArrayList<>();
@@ -147,7 +166,12 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             if (jsonObjectEvaluate != null && jsonObjectEvaluate.size() > 0) {
                 serviceAreaEvaluate = jsonObjectEvaluate.toJavaObject(ServiceAreaEvaluate.class);
             }
-            serviceAreaMainBoardDto.setWarnStatus(statusObject == null ? 0 : Integer.parseInt(String.valueOf(statusObject)));
+            if(closeSer.contains(value.getServiceName()))
+            {
+                serviceAreaMainBoardDto.setWarnStatus(1);
+            }else {
+                serviceAreaMainBoardDto.setWarnStatus(statusObject == null ? 0 : Integer.parseInt(String.valueOf(statusObject)));
+            }
             serviceAreaMainBoardDto.setVehicleStatus(jsonObject.size() > 0 ? 1 : 0);
             serviceAreaMainBoardDto.setCashYesterdayRank(serviceAreaRevenue == null ? -1 : serviceAreaRevenue.getCashYesterdayRank());
             serviceAreaMainBoardDto.setSatisfaction(serviceAreaEvaluate == null ? "100%" : serviceAreaEvaluate.getSatisfaction());
