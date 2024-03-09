@@ -3,8 +3,7 @@ package com.kingroad.brainui.scheduler;
 import cn.hutool.core.date.DateUtil;
 import com.kingroad.brainui.pc.bigscreen.service.IDailyService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.context.event.ApplicationStartedEvent;
-import org.springframework.context.ApplicationListener;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -16,17 +15,18 @@ import javax.annotation.Resource;
  * @author Alec
  * @date 2024-01-25 11:26
  */
-@Component
 @Slf4j
-public class DailyTask implements ApplicationListener<ApplicationStartedEvent> {
+@Component
+@ConditionalOnProperty(prefix = "scheduling", name = "daily-enabled", havingValue = "true")
+public class DailyTask {
 
     @Resource
     private IDailyService dailyService;
 
-    @Override
-    public void onApplicationEvent(ApplicationStartedEvent event) {
-        syncTodayData();
-    }
+//    @Override
+//    public void onApplicationEvent(ApplicationStartedEvent event) {
+//        syncTodayData();
+//    }
 
     @Scheduled(cron = "0 58,59 23 * * ? ")
     void syncTodayData() {
