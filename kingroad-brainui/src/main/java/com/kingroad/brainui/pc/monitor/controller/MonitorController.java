@@ -1,15 +1,20 @@
 package com.kingroad.brainui.pc.monitor.controller;
 
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.monitor.dto.MonitorOnlineDto;
+import com.kingroad.brainui.pc.monitor.dto.MonitorReportVo;
 import com.kingroad.brainui.pc.monitor.service.MonitorService;
 import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.web.crosscache.client.CrossEquipmentIpClient;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
 
 /**
  * @author yf
@@ -24,11 +29,47 @@ public class MonitorController {
     @Autowired
     private MonitorService service;
 
+    @Resource
+    private CrossEquipmentIpClient client;
+
     @Deprecated
     @GetMapping("")
     @ApiOperation("获取监控在线率（已废弃）")
     public JsonResult<MonitorOnlineDto> getMonitorOnlineStatistic(){
         return JsonResult.ok(this.service.getMonitorOnlineStatistic());
+    }
+
+    @PostMapping("/saveMonitoryReport")
+    @ApiOperation("监控问题上报")
+    public JsonResult<?> saveMonitorReportVo(@RequestBody MonitorReportVo vo) {
+        if(StrUtil.isEmpty(vo.getReportTime()))
+        {
+            vo.setReportTime(DateUtil.now());
+        }
+        JSONObject jsonObject = client.saveMonitorReport(vo);
+        Integer code = jsonObject.getInteger("code");
+        if(200 == code)
+        {
+            return JsonResult.ok(jsonObject.getJSONObject("payload"));
+        }else {
+            String msg = jsonObject.getString("msg");
+            return JsonResult.fail(msg);
+        }
+    }
+
+    @GetMapping("/getByCode")
+    @ApiOperation("监控问题上报")
+    public JsonResult<?> getByCode(String monitorCode) {
+
+        JSONObject jsonObject = client.getByCode(monitorCode);
+        Integer code = jsonObject.getInteger("code");
+        if(200 == code)
+        {
+            return JsonResult.ok(jsonObject.getJSONObject("payload"));
+        }else {
+            String msg = jsonObject.getString("msg");
+            return JsonResult.fail(msg);
+        }
     }
 
 }

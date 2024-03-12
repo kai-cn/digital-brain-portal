@@ -2,6 +2,7 @@ package com.kingroad.brainui.web.crosscache.client;
 
 import com.alibaba.fastjson.JSONObject;
 import com.dtflys.forest.annotation.*;
+import com.kingroad.brainui.pc.monitor.dto.MonitorReportVo;
 
 import java.util.Map;
 
@@ -25,4 +26,34 @@ public interface CrossEquipmentIpClient {
     @Headers({ "Connection:close"})
     @Post("${crossMonitorUrl}/duty/getDutyList")
     JSONObject getDutyList(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
+
+    /*
+     * 监控问题上报业务
+     */
+
+    /**
+     *
+     * @param vo
+     * @return
+     */
+    @Headers({ "Connection:close"})
+    @Post("${crossMonitorUrl}/monitorReport/save")
+    JSONObject saveMonitorReport(@Body MonitorReportVo vo);
+
+    /**
+     *
+     * @return
+     */
+    @Headers({ "Connection:close"})
+    @Get("${crossMonitorUrl}/monitorReport/getAllList")
+    JSONObject getAllMonitorReport();
+
+    /**
+     *
+     * @param monitorCode
+     * @return
+     */
+    @Headers({ "Connection:close"})
+    @Get("${crossMonitorUrl}/monitorReport/getByCode")
+    JSONObject getByCode(@Query("monitorCode")String monitorCode);
 }
