@@ -13,6 +13,7 @@ import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.enums.CameraFaultEnum;
 import com.kingroad.brainui.pc.bigscreen.service.INewBigScreenService;
+import com.kingroad.brainui.pc.cacheentity.basics.ManageCenterOrgCache;
 import com.kingroad.brainui.pc.cacheentity.basics.TollCongestionCache;
 import com.kingroad.brainui.pc.cacheentity.basics.TollStateCache;
 import com.kingroad.brainui.pc.cacheentity.screen.NewScreenLeftCache;
@@ -104,239 +105,53 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     @Override
     public JSONObject getScreenLeft() {
-
         JSONObject rtn = new JSONObject();
+
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+        String orgLevel = permissionInfo.getOrgLevel();
+        List<String> sectionList = Arrays.asList(permissionInfo.getSectionCode().split(","));
+
         // 集团概览
-        IntroductionDto introduction = getIntro();
+        IntroductionDto introduction = getIntro(orgCode);
         rtn.put("introduction", introduction);
 
         String dateStr = DateUtil.formatDate(DateUtil.date()).replaceAll("-", "");
+
+        JSONObject scFlowMap = cache.getJsonByHash("CACHE_PC_SCREEN_CAR_FLOW_" + dateStr);
+        if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel))
+        {
+            List<String> tolls = getTolls(sectionList);
+            scFlowMap = sumTollScMap(tolls, sectionList, dateStr, orgCode);
+        }
+        JSONObject serFlowMap = cache.getJsonByHash("CACHE_SERVICE_IN_OUT_FLOW");
+        JSONObject feeMap = cache.getJsonByHash("CACHE_FEE_" + orgCode);
         /*
          * 路网流量
          */
-        JSONObject totalFlow = new JSONObject();
         JSONObject cuFlowMap = cache.getJsonByHash("CACHE_CURRENT_CAR_FLOW");
-        JSONObject feeMap = cache.getJsonByHash("CACHE_FEE_A01");
-        JSONObject serFlowMap = cache.getJsonByHash("CACHE_SERVICE_IN_OUT_FLOW");
-        JSONObject scFlowMap = cache.getJsonByHash("CACHE_PC_SCREEN_CAR_FLOW_" + dateStr);
-        // 在网流量
-        Object total = cuFlowMap.get("cur_pass_flow");
-        // 入口流量
-        Object inFlow = scFlowMap.get("in_flow");
-        // 出口流量
-        Object outFlow = scFlowMap.get("out_flow");
-        // 日均流量
-        Object avgFlow = cuFlowMap.get("year_avg_flow");
+        if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel))
+        {
+            cuFlowMap = sumCuMap(sectionList);
+        }
 
         // 路网流量
-        totalFlow.put("total", total);
-        totalFlow.put("inFlow", inFlow);
-        totalFlow.put("outFlow", outFlow);
-        totalFlow.put("avgFlow", avgFlow);
-        rtn.put("totalFlow", totalFlow);
+        getTotalFlow(rtn, cuFlowMap, scFlowMap);
 
-        JSONObject carFlowJson = new JSONObject();
-        // 货车
-        String truckFlow = cuFlowMap.getString("day_pass_truck_flow");
-        // 客车
-        String carFlow = cuFlowMap.getString("day_pass_car_flow");
-        String cPer = "0";
-        String tPer = "0";
-        Double cTotalFlow = 0D;
-        if(NumberUtil.isNumber(carFlow) && NumberUtil.isNumber(truckFlow))
-        {
-            double cl = Double.parseDouble(carFlow);
-            double tl = Double.parseDouble(truckFlow);
-            cTotalFlow = cl + tl;
-            if(cTotalFlow.compareTo(0D) != 0) {
-                cPer = NumberUtil.formatPercent(cl / cTotalFlow, 0);
-                tPer = NumberUtil.formatPercent(tl / cTotalFlow, 0);
-            }
-        }
         // 路网流量——客货分类
-        carFlowJson.put("carFlow", carFlow);
-        carFlowJson.put("cPer", cPer);
-        carFlowJson.put("truckFlow", truckFlow);
-        carFlowJson.put("tPer", tPer);
-        rtn.put("carFlow", carFlowJson);
+        getCarTruckFlow(rtn, cuFlowMap);
 
-        // 收费站
-        JSONObject tollFlowJson = new JSONObject();
-        String tollIn = scFlowMap.getString("toll_in_flow");
-        String tollOut = scFlowMap.getString("toll_out_flow");
-        Object tollAvg = scFlowMap.getString("toll_avg_flow");
-        String tiPer = "0";
-        String toPer = "0";
-        Double tTotalFlow = 0D;
-        if(NumberUtil.isNumber(tollIn) && NumberUtil.isNumber(tollOut))
-        {
-            double cl = Double.parseDouble(tollIn);
-            double tl = Double.parseDouble(tollOut);
-            tTotalFlow = cl + tl;
-            if(tTotalFlow.compareTo(0D) != 0)
-            {
-                tiPer = NumberUtil.formatPercent(cl / tTotalFlow, 0);
-                toPer = NumberUtil.formatPercent(tl / tTotalFlow, 0);
-            }
-        }
-        // 路网流量——收费站流量
-        tollFlowJson.put("tollIn", tollIn);
-        tollFlowJson.put("tiPer", tiPer);
-        tollFlowJson.put("tollOut", tollOut);
-        tollFlowJson.put("toPer", toPer);
-        tollFlowJson.put("tollAvg", tollAvg);
-        tollFlowJson.put("tTotalFlow", tTotalFlow);
-
-        // etc
-        String etcFlow = scFlowMap.getString("etc_flow");
-        String mtcFlow = scFlowMap.getString("mtc_flow");
-        String etcPer = "0";
-        String mtcPer = "0";
-        Double emtcTotalFlow = 0D;
-        if(NumberUtil.isNumber(etcFlow) && NumberUtil.isNumber(mtcFlow))
-        {
-            double cl = Double.parseDouble(etcFlow);
-            double tl = Double.parseDouble(mtcFlow);
-            emtcTotalFlow = cl + tl;
-            if(emtcTotalFlow.compareTo(0D) != 0) {
-                etcPer = NumberUtil.formatPercent(cl / emtcTotalFlow, 0);
-                mtcPer = NumberUtil.formatPercent(tl / emtcTotalFlow, 0);
-            }
-        }
-        // 路网流量——收费站ETC流量
-        tollFlowJson.put("etcFlow", etcFlow);
-        tollFlowJson.put("etcPer", etcPer);
-        tollFlowJson.put("mtcFlow", mtcFlow);
-        tollFlowJson.put("mtcPer", mtcPer);
-        rtn.put("tollFlow", tollFlowJson);
-
-        // 省界
-        JSONObject jxFlowJson = new JSONObject();
-        String jxIn = scFlowMap.getString("in_jx_flow");
-        String jxOut = scFlowMap.getString("out_jx_flow");
-        Object jxAvg = scFlowMap.getString("boundary_avg_flow");
-        String jiPer = "0";
-        String joPer = "0";
-        Double jxTotalFlow = 0D;
-        if(NumberUtil.isNumber(jxIn) && NumberUtil.isNumber(jxOut))
-        {
-            double cl = Double.parseDouble(jxIn);
-            double tl = Double.parseDouble(jxOut);
-            jxTotalFlow = cl + tl;
-            if(jxTotalFlow.compareTo(0D) != 0) {
-                jiPer = NumberUtil.formatPercent(cl / jxTotalFlow, 0);
-                joPer = NumberUtil.formatPercent(tl / jxTotalFlow, 0);
-            }
-        }
+        // 收费站&ETC流量
+        getTollFlow(rtn, scFlowMap);
 
         // 路网流量——省级流量
-        jxFlowJson.put("jxIn", jxIn);
-        jxFlowJson.put("jiPer", jiPer);
-        jxFlowJson.put("jxOut", jxOut);
-        jxFlowJson.put("joPer", joPer);
-        jxFlowJson.put("jxAvg", jxAvg);
-        jxFlowJson.put("jxTotalFlow", jxTotalFlow);
-        rtn.put("jxFlow", jxFlowJson);
-
-        // 服务区
-        JSONObject serFlowJson = new JSONObject();
-        // 流量
-        String serFlow = serFlowMap.getString("service_flow");
-        // 断面
-        String secFlow = serFlowMap.getString("section_flow");
-        String serPer = "0";
-        String serAvgFlow = serFlowMap.getString("service_avg_flow");
-        if(NumberUtil.isNumber(serFlow) && NumberUtil.isNumber(secFlow))
-        {
-            Double cl = Double.parseDouble(serFlow);
-            Double tl = Double.parseDouble(secFlow);
-            if(tl.compareTo(0D) != 0) {
-                serPer = NumberUtil.formatPercent(cl / tl, 0);
-            }
-        }
+        getProvincialFlow(rtn, scFlowMap);
 
         // 路网流量——服务区
-        serFlowJson.put("serFlow", serFlow);
-        serFlowJson.put("serPer", serPer);
-        serFlowJson.put("serAvgFlow", serAvgFlow);
-        serFlowJson.put("secFlow", secFlow);
-        rtn.put("serFlow", serFlowJson);
-
-        /*
-         * 收费情况
-         */
-        JSONObject feeJson = new JSONObject();
-        // 预估收费
-        Object totalFee = cuFlowMap.getString("total_fee");
-        if(null != totalFee && StrUtil.isNotBlank(totalFee.toString()))
-        {
-            BigDecimal bigDecimal = new BigDecimal(totalFee.toString());
-            totalFee = bigDecimal.multiply(new BigDecimal("0.01")).setScale(0, RoundingMode.HALF_UP);
-        }
-        // 累计收费
-        String obtainFee = feeMap.getString("asYesterdayObtain");
-        // 客车收费
-        String carObtainFee = feeMap.getString("asYesterdayCarObtain");
-        // 货车收费
-        String truckObtainFee = feeMap.getString("asYesterdayTruckObtain");
-        // 现金收费
-        String cashObtainFee = feeMap.getString("asYesterdayCashObtain");
-        // 其他
-        String otObtainFee = feeMap.getString("asYesterdayOtherObtain");
-        // etc收费
-        String etcObtainFee = feeMap.getString("asYesterdayEtcObtain");
-        // 非现金
-        Double unCashObtainFee = 0D;
-
-        String carObtainPer = "0";
-        String truckObtainPer = "0";
-        if(NumberUtil.isNumber(carObtainFee) && NumberUtil.isNumber(truckObtainFee))
-        {
-            double cl = Double.parseDouble(carObtainFee);
-            double tl = Double.parseDouble(truckObtainFee);
-            Double ttl = cl + tl;
-            if(ttl.compareTo(0D) != 0) {
-                carObtainPer = NumberUtil.formatPercent(cl / ttl, 0);
-                truckObtainPer = NumberUtil.formatPercent(tl / ttl, 0);
-            }
-        }
-
-        String cashPer = "0";
-        String unCashPer = "0";
-        String etcObtainPer = "0";
-        if(NumberUtil.isNumber(otObtainFee) && NumberUtil.isNumber(etcObtainFee) && NumberUtil.isNumber(cashObtainFee))
-        {
-            double cl = Double.parseDouble(otObtainFee);
-            double tl = Double.parseDouble(etcObtainFee);
-            double ol = Double.parseDouble(cashObtainFee);
-
-            unCashObtainFee = cl + tl;
-            Double all = ol + unCashObtainFee;
-            if(all.compareTo(0D) != 0) {
-                cashPer = NumberUtil.formatPercent(ol / all, 0);
-                etcObtainPer = NumberUtil.formatPercent(tl / all, 0);
-                unCashPer = NumberUtil.formatPercent(unCashObtainFee / all, 0);
-            }
-        }
+        getServiceFlow(rtn, serFlowMap);
 
         // 收费情况
-        feeJson.put("totalFee", totalFee);
-        feeJson.put("obtainFee", obtainFee);
-        // 收费情况——客货分类
-        feeJson.put("carObtainFee", carObtainFee);
-        feeJson.put("carObtainPer", carObtainPer);
-        feeJson.put("truckObtainFee", truckObtainFee);
-        feeJson.put("truckObtainPer", truckObtainPer);
-        // 收费情况——支付方式
-        feeJson.put("cashObtainFee", cashObtainFee);
-        feeJson.put("cashPer", cashPer);
-        feeJson.put("unCashObtainFee", unCashObtainFee);
-        feeJson.put("unCashPer", unCashPer);
-        // 收费情况——通行方式
-        feeJson.put("etcObtainFee", etcObtainFee);
-        feeJson.put("etcObtainPer", etcObtainPer);
-
-        rtn.put("fee", feeJson);
+        getFees(rtn, cuFlowMap, feeMap);
 
         return rtn;
     }
@@ -397,6 +212,10 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     @Override
     public JSONObject getRescueList() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+        String orgLevel = permissionInfo.getOrgLevel();
+
         Map<String, Object> result = redisUtil.hmget(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL);
         JSONObject rtn = new JSONObject();
         if(CollectionUtil.isNotEmpty(result))
@@ -405,6 +224,19 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             Iterator<Object> it = result.values().iterator();
             while (it.hasNext()) {
                 JSONObject next = (JSONObject)it.next();
+                /*
+                 * 权限过滤
+                 */
+                if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)) {
+                    Map<String, ManageCenterOrgCache> orgMap = RedisCacheConvertUtils.getCacheToMap(ManageCenterOrgCache.class);
+                    ManageCenterOrgCache mc = orgMap.get(orgCode);
+                    String orgName = mc.getOrgName();
+                    if(!orgName.equals(next.getString("compName")))
+                    {
+                        continue;
+                    }
+                }
+
                 JSONObject info = new JSONObject();
 
                 // 路线code 路线 路段
@@ -443,10 +275,9 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 info.put("latitude", next.getString("latitude"));
                 info.put("longitude", next.getString("longitude"));
                 list.add(info);
-
-                rtn.put("list", list);
-                rtn.put("num", list.size());
             }
+            rtn.put("list", list);
+            rtn.put("num", list.size());
         }
         return rtn;
     }
@@ -572,10 +403,11 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
      * 集团概述
      * @return dto
      */
-    private IntroductionDto getIntro()
+    private IntroductionDto getIntro(String orgCode)
     {
+        // permission
         NewScreenLeftCache cache =
-                RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(NewScreenLeftCache.class), "_" + "JT");
+                RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(NewScreenLeftCache.class), "_" + orgCode);
         return cache.getIntroduction();
     }
 
@@ -583,10 +415,11 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
      * 1畅通,2缓行,3拥堵,4严重拥堵,5比例
      */
     private Map<String, Object> getSumCongestionLength(List<CongestionInfoDto> list) {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
         Map<Integer, List<CongestionInfoDto>> collect = list.stream().filter(t -> null != t.getState()).filter(t -> StrUtil.isNotBlank(t.getDistance()))
                 .collect(Collectors.groupingBy(CongestionInfoDto::getState));
         Map<String, Object> rtn = new HashMap<>();
-        IntroductionDto intro = getIntro();
+        IntroductionDto intro = getIntro(permissionInfo.getOrgCode());
         double mileage = Double.parseDouble(intro.getMileage());
         double all = Double.parseDouble(intro.getMileage());
         for (Map.Entry<Integer, List<CongestionInfoDto>> entry : collect.entrySet()) {
@@ -835,10 +668,8 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             if (null != permissionInfo && isAuthorized) {
                 sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
             }
-        }catch (Exception e)
-        {
-
         }
+        catch (Exception e) {}
 
         if(!isAuthorized)
         {
@@ -1109,8 +940,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
      * @param s str
      * @return list
      */
-    private List<Map<String, Object>> handlerDetail(String s)
-    {
+    private List<Map<String, Object>> handlerDetail(String s) {
         List<Map<String, Object>> rtn = new ArrayList<>();
 
         if(StrUtil.isNotBlank(s))
@@ -1136,8 +966,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
      * @param s str
      * @return list
      */
-    private List<Map<String, Object>> handlerSection(String s)
-    {
+    private List<Map<String, Object>> handlerSection(String s) {
         List<Map<String, Object>> rtn = new ArrayList<>();
 
         if(StrUtil.isNotBlank(s))
@@ -1199,6 +1028,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 .collect(Collectors.toList());
         return collect;
     }
+
     private List<FlowDto> initFlows(JSONArray flowArray) {
         if(flowArray == null || flowArray.isEmpty()) return new ArrayList<>();
         return IntStream.range(0, flowArray.size()).mapToObj(index -> {
@@ -1231,4 +1061,381 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         }).collect(Collectors.toList());
     }
 
+    /**
+     * 总流量
+     * @param rtn 返回
+     * @param cuFlowMap 车流量
+     * @param scFlowMap 收费站流量
+     */
+    private void getTotalFlow(JSONObject rtn, JSONObject cuFlowMap, JSONObject scFlowMap) {
+        JSONObject totalFlow = new JSONObject();
+
+        // 在网流量
+        Object total = cuFlowMap.get("cur_pass_flow");
+        // 入口流量
+        Object inFlow = scFlowMap.get("in_flow");
+        // 出口流量
+        Object outFlow = scFlowMap.get("out_flow");
+        // 日均流量
+        Object avgFlow = cuFlowMap.get("year_avg_flow");
+
+        // 路网流量
+        totalFlow.put("total", total);
+        totalFlow.put("inFlow", inFlow);
+        totalFlow.put("outFlow", outFlow);
+        totalFlow.put("avgFlow", avgFlow);
+        rtn.put("totalFlow", totalFlow);
+
+    }
+
+    /**
+     * 客货分类
+     * @param rtn 返回
+     * @param cuFlowMap 车流量
+     */
+    private void getCarTruckFlow(JSONObject rtn, JSONObject cuFlowMap) {
+        JSONObject carFlowJson = new JSONObject();
+
+        // 货车
+        String truckFlow = cuFlowMap.getString("day_pass_truck_flow");
+        // 客车
+        String carFlow = cuFlowMap.getString("day_pass_car_flow");
+        String cPer = "0";
+        String tPer = "0";
+        Double cTotalFlow = 0D;
+        if(NumberUtil.isNumber(carFlow) && NumberUtil.isNumber(truckFlow))
+        {
+            double cl = Double.parseDouble(carFlow);
+            double tl = Double.parseDouble(truckFlow);
+            cTotalFlow = cl + tl;
+            if(cTotalFlow.compareTo(0D) != 0) {
+                cPer = NumberUtil.formatPercent(cl / cTotalFlow, 0);
+                tPer = NumberUtil.formatPercent(tl / cTotalFlow, 0);
+            }
+        }
+        // 路网流量——客货分类
+        carFlowJson.put("carFlow", carFlow);
+        carFlowJson.put("cPer", cPer);
+        carFlowJson.put("truckFlow", truckFlow);
+        carFlowJson.put("tPer", tPer);
+        rtn.put("carFlow", carFlowJson);
+
+    }
+
+    /**
+     * 收费站流量
+     * @param rtn 返回
+     * @param scFlowMap 收费站流量
+     */
+    private void getTollFlow(JSONObject rtn, JSONObject scFlowMap) {
+        JSONObject tollFlowJson = new JSONObject();
+
+        String tollIn = scFlowMap.getString("toll_in_flow");
+        String tollOut = scFlowMap.getString("toll_out_flow");
+        Object tollAvg = scFlowMap.getString("toll_avg_flow");
+        String tiPer = "0";
+        String toPer = "0";
+        Double tTotalFlow = 0D;
+        if(NumberUtil.isNumber(tollIn) && NumberUtil.isNumber(tollOut))
+        {
+            double cl = Double.parseDouble(tollIn);
+            double tl = Double.parseDouble(tollOut);
+            tTotalFlow = cl + tl;
+            if(tTotalFlow.compareTo(0D) != 0)
+            {
+                tiPer = NumberUtil.formatPercent(cl / tTotalFlow, 0);
+                toPer = NumberUtil.formatPercent(tl / tTotalFlow, 0);
+            }
+        }
+        // 路网流量——收费站流量
+        tollFlowJson.put("tollIn", tollIn);
+        tollFlowJson.put("tiPer", tiPer);
+        tollFlowJson.put("tollOut", tollOut);
+        tollFlowJson.put("toPer", toPer);
+        tollFlowJson.put("tollAvg", tollAvg);
+        tollFlowJson.put("tTotalFlow", tTotalFlow);
+
+        // etc
+        String etcFlow = scFlowMap.getString("etc_flow");
+        String mtcFlow = scFlowMap.getString("mtc_flow");
+        String etcPer = "0";
+        String mtcPer = "0";
+        Double emtcTotalFlow = 0D;
+        if(NumberUtil.isNumber(etcFlow) && NumberUtil.isNumber(mtcFlow))
+        {
+            double cl = Double.parseDouble(etcFlow);
+            double tl = Double.parseDouble(mtcFlow);
+            emtcTotalFlow = cl + tl;
+            if(emtcTotalFlow.compareTo(0D) != 0) {
+                etcPer = NumberUtil.formatPercent(cl / emtcTotalFlow, 0);
+                mtcPer = NumberUtil.formatPercent(tl / emtcTotalFlow, 0);
+            }
+        }
+        // 路网流量——收费站ETC流量
+        tollFlowJson.put("etcFlow", etcFlow);
+        tollFlowJson.put("etcPer", etcPer);
+        tollFlowJson.put("mtcFlow", mtcFlow);
+        tollFlowJson.put("mtcPer", mtcPer);
+        rtn.put("tollFlow", tollFlowJson);
+    }
+
+    /**
+     * 省界流量
+     * @param rtn 返回
+     * @param scFlowMap 收费站流量
+     */
+    private void getProvincialFlow(JSONObject rtn, JSONObject scFlowMap) {
+        JSONObject jxFlowJson = new JSONObject();
+
+        String jxIn = scFlowMap.getString("in_jx_flow");
+        String jxOut = scFlowMap.getString("out_jx_flow");
+        Object jxAvg = scFlowMap.getString("boundary_avg_flow");
+        String jiPer = "0";
+        String joPer = "0";
+        Double jxTotalFlow = 0D;
+        if(NumberUtil.isNumber(jxIn) && NumberUtil.isNumber(jxOut))
+        {
+            double cl = Double.parseDouble(jxIn);
+            double tl = Double.parseDouble(jxOut);
+            jxTotalFlow = cl + tl;
+            if(jxTotalFlow.compareTo(0D) != 0) {
+                jiPer = NumberUtil.formatPercent(cl / jxTotalFlow, 0);
+                joPer = NumberUtil.formatPercent(tl / jxTotalFlow, 0);
+            }
+        }
+
+        // 路网流量——省级流量
+        jxFlowJson.put("jxIn", jxIn);
+        jxFlowJson.put("jiPer", jiPer);
+        jxFlowJson.put("jxOut", jxOut);
+        jxFlowJson.put("joPer", joPer);
+        jxFlowJson.put("jxAvg", jxAvg);
+        jxFlowJson.put("jxTotalFlow", jxTotalFlow);
+        rtn.put("jxFlow", jxFlowJson);
+    }
+
+    /**
+     * 服务区流量
+     * @param rtn 返回
+     * @param serFlowMap 服务区流量
+     */
+    private void getServiceFlow(JSONObject rtn, JSONObject serFlowMap) {
+        JSONObject serFlowJson = new JSONObject();
+        // 流量
+        String serFlow = serFlowMap.getString("service_flow");
+        // 断面
+        String secFlow = serFlowMap.getString("section_flow");
+        String serPer = "0";
+        String serAvgFlow = serFlowMap.getString("service_avg_flow");
+        if(NumberUtil.isNumber(serFlow) && NumberUtil.isNumber(secFlow))
+        {
+            Double cl = Double.parseDouble(serFlow);
+            Double tl = Double.parseDouble(secFlow);
+            if(tl.compareTo(0D) != 0) {
+                serPer = NumberUtil.formatPercent(cl / tl, 0);
+            }
+        }
+
+        // 路网流量——服务区
+        serFlowJson.put("serFlow", serFlow);
+        serFlowJson.put("serPer", serPer);
+        serFlowJson.put("serAvgFlow", serAvgFlow);
+        serFlowJson.put("secFlow", secFlow);
+        rtn.put("serFlow", serFlowJson);
+    }
+
+    /**
+     * 收费情况
+     * @param rtn 返回
+     * @param cuFlowMap 车流量
+     * @param feeMap 收费
+     */
+    private void getFees(JSONObject rtn, JSONObject cuFlowMap, JSONObject feeMap) {
+        JSONObject feeJson = new JSONObject();
+        // 预估收费
+        Object totalFee = cuFlowMap.getString("total_fee");
+        if(null != totalFee && StrUtil.isNotBlank(totalFee.toString()))
+        {
+            BigDecimal bigDecimal = new BigDecimal(totalFee.toString());
+            totalFee = bigDecimal.multiply(new BigDecimal("0.01")).setScale(0, RoundingMode.HALF_UP);
+        }
+        // 累计收费
+        String obtainFee = feeMap.getString("asYesterdayObtain");
+        // 客车收费
+        String carObtainFee = feeMap.getString("asYesterdayCarObtain");
+        // 货车收费
+        String truckObtainFee = feeMap.getString("asYesterdayTruckObtain");
+        // 现金收费
+        String cashObtainFee = feeMap.getString("asYesterdayCashObtain");
+        // 其他
+        String otObtainFee = feeMap.getString("asYesterdayOtherObtain");
+        // etc收费
+        String etcObtainFee = feeMap.getString("asYesterdayEtcObtain");
+        // 昨日预估
+        String yesterdayObtainFee = feeMap.getString("yesterdayObtainFee");
+        // 非现金
+        Double unCashObtainFee = 0D;
+
+        String carObtainPer = "0";
+        String truckObtainPer = "0";
+        if(NumberUtil.isNumber(carObtainFee) && NumberUtil.isNumber(truckObtainFee))
+        {
+            double cl = Double.parseDouble(carObtainFee);
+            double tl = Double.parseDouble(truckObtainFee);
+            Double ttl = cl + tl;
+            if(ttl.compareTo(0D) != 0) {
+                carObtainPer = NumberUtil.formatPercent(cl / ttl, 0);
+                truckObtainPer = NumberUtil.formatPercent(tl / ttl, 0);
+            }
+        }
+
+        String cashPer = "0";
+        String unCashPer = "0";
+        String etcObtainPer = "0";
+        if(NumberUtil.isNumber(otObtainFee) && NumberUtil.isNumber(etcObtainFee) && NumberUtil.isNumber(cashObtainFee))
+        {
+            double cl = Double.parseDouble(otObtainFee);
+            double tl = Double.parseDouble(etcObtainFee);
+            double ol = Double.parseDouble(cashObtainFee);
+
+            unCashObtainFee = cl + tl;
+            Double all = ol + unCashObtainFee;
+            if(all.compareTo(0D) != 0) {
+                cashPer = NumberUtil.formatPercent(ol / all, 0);
+                etcObtainPer = NumberUtil.formatPercent(tl / all, 0);
+                unCashPer = NumberUtil.formatPercent(unCashObtainFee / all, 0);
+            }
+        }
+        else {
+            cashObtainFee = "0";
+            etcObtainFee = "0";
+        }
+
+        // 收费情况
+        feeJson.put("totalFee", totalFee);
+        feeJson.put("obtainFee", obtainFee);
+        // 收费情况——客货分类
+        feeJson.put("carObtainFee", carObtainFee);
+        feeJson.put("carObtainPer", carObtainPer);
+        feeJson.put("truckObtainFee", truckObtainFee);
+        feeJson.put("truckObtainPer", truckObtainPer);
+        // 收费情况——支付方式
+        feeJson.put("cashObtainFee", cashObtainFee);
+        feeJson.put("cashPer", cashPer);
+        feeJson.put("unCashObtainFee", unCashObtainFee);
+        feeJson.put("unCashPer", unCashPer);
+        // 收费情况——通行方式
+        feeJson.put("etcObtainFee", etcObtainFee);
+        feeJson.put("etcObtainPer", etcObtainPer);
+
+        feeJson.put("yesterdayObtainFee", yesterdayObtainFee);
+
+        rtn.put("fee", feeJson);
+    }
+
+    /**
+     * 获取路段范围内的收费站编码
+     * @param sectionCodes 路段
+     * @return list
+     */
+    private List<String> getTolls(List<String> sectionCodes) {
+        JSONObject tollCacheJson = cacheUtil.getJsonByHash(ElectromechanicalConstant.TOLL_CACHE);
+        List<String> rtn = new ArrayList<>();
+        for (String toll : tollCacheJson.keySet()) {
+            JSONObject tollJsonObject = tollCacheJson.getJSONObject(toll);
+            if (tollJsonObject != null) {
+                //按 sectionCode过滤
+                String sectionCode = tollJsonObject.getString("sectionCode");
+                if (sectionCodes.contains(sectionCode)) {
+                    rtn.add(toll);
+                }
+            }
+        }
+        return rtn;
+    }
+
+    /**
+     * 合计各个路段流量
+     * @param sectionCodes 路段
+     * @return json
+     */
+    private JSONObject sumCuMap(List<String> sectionCodes) {
+        JSONObject rtn = new JSONObject();
+        int totalFlow = 0;
+        int totalTruckFlow = 0;
+        int totalCarFlow = 0;
+        int totalAvgFlows = 0;
+
+        for (String code : sectionCodes) {
+            JSONObject temp = cache.getJsonByHash("CACHE_CURRENT_CAR_FLOW:CACHE_CURRENT_CAR_FLOW_" + code);
+            totalFlow += temp.getIntValue("cur_pass_flow");
+            totalTruckFlow += temp.getIntValue("day_pass_truck_flow");
+            totalCarFlow += temp.getIntValue("day_pass_car_flow");
+            totalAvgFlows += temp.getIntValue("year_avg_flow");
+            temp.getIntValue("total_fee");
+        }
+        rtn.put("cur_pass_flow", totalFlow);
+        rtn.put("day_pass_truck_flow", totalTruckFlow);
+        rtn.put("day_pass_car_flow", totalCarFlow);
+        rtn.put("year_avg_flow", totalAvgFlows);
+        rtn.put("total_fee", 0);
+        return rtn;
+    }
+
+    /**
+     * 合计各个收费站流量数据
+     * @param tollCodeList 收费站集合
+     * @param sectionCodes 路段
+     * @param dateStr 日期
+     * @return json
+     */
+    private JSONObject sumTollScMap(List<String> tollCodeList, List<String> sectionCodes, String dateStr, String orgCode) {
+        JSONObject rtn = new JSONObject();
+        int totalIn = 0;
+        int totalOut = 0;
+
+        int totalTollIn = 0;
+        int totalTollOut = 0;
+//        int totalTollAvg = 0;
+        int totalEtcFlow = 0;
+        int totalMtcFlow = 0;
+
+        for (String code : tollCodeList) {
+//            JSONObject temp = cache.getJsonByHash("CACHE_PC_SCREEN_CAR_FLOW_" + dateStr + "_" + code);
+            JSONObject temp1 = cache.getJsonByHash("CACHE_TOLL_ACTUAL_INANDOUT_FLOW" + dateStr + ":CACHE_TOLL_ACTUAL_INANDOUT_FLOW_" + code);
+            totalTollIn += temp1.getIntValue("inCarFlow");
+            totalTollOut += temp1.getIntValue("outCarFlow");
+
+//            totalTollAvg += temp.getIntValue("toll_avg_flow");
+//            totalEtcFlow += temp.getIntValue("etc_flow");
+//            totalMtcFlow += temp.getIntValue("mtc_flow");
+        }
+
+        for (String code : sectionCodes) {
+            JSONObject temp = cache.getJsonByHash("CACHE_CAR_FLOW" + dateStr + ":CACHE_CAR_FLOW_" + code + "_" + dateStr);
+            totalIn += temp.getIntValue("in_car_flow");
+            totalOut += temp.getIntValue("out_car_flow");
+        }
+
+        String avgFlows = cache.getStringByHashCache("MANAGE_CENTER_FLOW_DAYAVG_CACHE", orgCode);
+        if(StrUtil.isEmpty(avgFlows))
+        {
+            avgFlows = "0";
+        }
+        rtn.put("toll_avg_flow", avgFlows);
+
+        rtn.put("toll_in_flow", totalTollIn);
+        rtn.put("toll_out_flow", totalTollOut);
+//        rtn.put("toll_avg_flow", totalTollAvg);
+        rtn.put("etc_flow", totalEtcFlow);
+        rtn.put("mtc_flow", totalMtcFlow);
+
+        rtn.put("in_jx_flow", 0);
+        rtn.put("out_jx_flow", 0);
+        rtn.put("boundary_avg_flow", 0);
+
+        rtn.put("in_flow", totalIn);
+        rtn.put("out_flow", totalOut);
+        return rtn;
+    }
 }

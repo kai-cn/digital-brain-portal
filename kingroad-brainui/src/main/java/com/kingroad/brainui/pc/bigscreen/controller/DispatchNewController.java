@@ -68,7 +68,7 @@ public class DispatchNewController {
     @ApiOperation("查询养护站")
     @GetMapping("/tMaintainGroup/list")
     public JsonResult<?> getMaintainGroup() {
-        List<JSONObject> rtn = disPatchNewService.getRedisList(ElectromechanicalConstant.CACHE_YHZ);
+        List<JSONObject> rtn = disPatchNewService.getYhzList();
         return JsonResult.ok(rtn);
     }
 

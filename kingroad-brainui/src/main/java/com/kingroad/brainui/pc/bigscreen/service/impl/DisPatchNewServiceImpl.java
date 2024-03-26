@@ -7,6 +7,7 @@ import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.bigscreen.domain.HikResource;
 import com.kingroad.brainui.pc.bigscreen.domain.HikUnit;
 import com.kingroad.brainui.pc.bigscreen.domain.VBasicData;
@@ -216,5 +217,22 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
             children.removeAll(needRemove);
         }
         return hasMonitor;
+    }
+
+    @Override
+    public List<com.alibaba.fastjson.JSONObject> getYhzList() {
+        List<com.alibaba.fastjson.JSONObject> redisList = getRedisList(ElectromechanicalConstant.CACHE_YHZ);
+        if(CollectionUtil.isNotEmpty(redisList)) {
+            PermissionDto permissionInfo = permissionService.getPermissionInfo();
+            String orgCode = permissionInfo.getOrgCode();
+            String orgLevel = permissionInfo.getOrgLevel();
+
+            if(!ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) &&
+                    !ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel))
+            {
+                redisList = redisList.stream().filter(j -> orgCode.equals(j.getString("centralCode"))).collect(Collectors.toList());
+            }
+        }
+        return redisList;
     }
 }

@@ -66,4 +66,10 @@ public interface IDisPatchNewService {
      * @return map
      */
     Map<String, Object> getNewScreenLeft();
+
+    /**
+     * 获取养护站列表（带权限）
+     * @return list
+     */
+    List<JSONObject> getYhzList();
 }
