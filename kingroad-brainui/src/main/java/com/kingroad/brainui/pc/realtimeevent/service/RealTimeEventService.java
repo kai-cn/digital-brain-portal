@@ -10,7 +10,30 @@ import com.alibaba.fastjson.JSONObject;
  **/
 public interface RealTimeEventService {
 
-    public JSONObject getRealTimeEvent();
+    /**
+     * 事件列表
+     * @return json
+     */
+    JSONObject getRealTimeEvent();
 
-    public JSONObject getRealTimeEventDetail();
+    /**
+     * 事件详情
+     * @param id 事件id
+     * @return json
+     */
+    JSONObject getRealTimeEventDetail(String id);
+
+    /**
+     * 天气详情
+     * @param regionId 区域编号
+     * @return json
+     */
+    JSONObject getWeatherDetail(String regionId);
+
+    /**
+     * 天气图表详情
+     * @param regionId 区域编号
+     * @return json
+     */
+    JSONObject getWeatherChartDetail(String regionId);
 }

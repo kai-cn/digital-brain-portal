@@ -37,10 +37,21 @@ public class RealTimeEventController {
     @GetMapping("/getDetail")
     @ApiOperation("获取事件信息详情")
     public JsonResult<JSONObject> getRealTimeEventDetail(@ApiParam(name = "id", value = "事件id", required = true) @RequestParam("id") String id) {
-        JSONObject realTimeEventDetail = realTimeEventService.getRealTimeEventDetail();
-        JSONObject result = realTimeEventDetail.getJSONObject(id);
+        JSONObject result = realTimeEventService.getRealTimeEventDetail(id);
         return JsonResult.ok(result);
     }
 
+    @GetMapping("/getWeaDetail")
+    @ApiOperation("气象点详情")
+    public JsonResult<JSONObject> getWeaDetail(@ApiParam(name = "id", value = "事件id", required = true) @RequestParam("id") String id) {
+        JSONObject result = realTimeEventService.getWeatherDetail(id);
+        return JsonResult.ok(result);
+    }
 
+    @GetMapping("/getWeaChart")
+    @ApiOperation("气象点图表详情")
+    public JsonResult<JSONObject> getWeaChart(@ApiParam(name = "id", value = "事件id", required = true) @RequestParam("id") String id) {
+        JSONObject result = realTimeEventService.getWeatherChartDetail(id);
+        return JsonResult.ok(result);
+    }
 }

@@ -420,14 +420,20 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 .collect(Collectors.groupingBy(CongestionInfoDto::getState));
         Map<String, Object> rtn = new HashMap<>();
         IntroductionDto intro = getIntro(permissionInfo.getOrgCode());
-        double mileage = Double.parseDouble(intro.getMileage());
-        double all = Double.parseDouble(intro.getMileage());
+        double mileage = 0d;
+        double all = 0d;
+
+        if(null != intro && null != intro.getMileage())
+        {
+            mileage = Double.parseDouble(intro.getMileage());
+            all = Double.parseDouble(intro.getMileage());
+        }
         for (Map.Entry<Integer, List<CongestionInfoDto>> entry : collect.entrySet()) {
             Integer key = entry.getKey();
             List<CongestionInfoDto> value = entry.getValue();
             if (CollectionUtil.isNotEmpty(value)) {
                 double sumLength = value.stream().map(CongestionInfoDto::getDistance).mapToDouble(Double::parseDouble).sum();
-                rtn.put(key + "", new BigDecimal(sumLength).multiply(new BigDecimal(0.001D)).setScale(2, RoundingMode.HALF_UP));
+                rtn.put(key + "", new BigDecimal(sumLength).multiply(new BigDecimal("0.001")).setScale(2, RoundingMode.HALF_UP));
             }
         }
         for (int i = 2; i <= 4; i++) {
