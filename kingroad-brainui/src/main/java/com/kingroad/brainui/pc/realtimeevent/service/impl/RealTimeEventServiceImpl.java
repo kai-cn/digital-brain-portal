@@ -11,6 +11,7 @@ import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.realtimeevent.service.RealTimeEventService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -22,6 +23,7 @@ import java.util.*;
  * @description
  * @date 2023/9/18 15:48
  **/
+@Slf4j
 @Service
 public class RealTimeEventServiceImpl implements RealTimeEventService {
 
@@ -36,10 +38,17 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
         // 缓存来源：db-roaddiagramdataaccess
         JSONObject json = RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT");
         JSONObject rtn = new JSONObject();
+        String orgLevel = ElectromechanicalConstantPC.PERMISSION_JT;
+        String orgCode = "A01";
 
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        String orgLevel = permissionInfo.getOrgLevel();
-        String orgCode = permissionInfo.getOrgCode();
+        try {
+            PermissionDto permissionInfo = permissionService.getPermissionInfo();
+            orgLevel = permissionInfo.getOrgLevel();
+            orgCode = permissionInfo.getOrgCode();
+        }
+        catch (Exception e) {
+            log.error("获取权限信息失败", e);
+        }
 
         if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)) {
             Map<String, ManageCenterOrgCache> orgMap = RedisCacheConvertUtils.getCacheToMap(ManageCenterOrgCache.class);
@@ -61,37 +70,40 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
          * 缓存来源：刘胜利
          */
         // 线路
-        JSONObject weatherSection = RedisCacheConvertUtils.getCacheJsonObject("CACHE_WEATHER_SECTION");
-        Collection<Object> ws = weatherSection == null ? CollectionUtil.newArrayList() : weatherSection.values();
-        if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel) && null != weatherSection) {
-            Map<String, ManageCenterOrgCache> orgMap = RedisCacheConvertUtils.getCacheToMap(ManageCenterOrgCache.class);
-            ManageCenterOrgCache mc = orgMap.get(orgCode);
-            String orgName = mc.getOrgName();
-            ws = CollectionUtil.newArrayList();
-            for (String s : weatherSection.keySet()) {
-                JSONObject js = weatherSection.getJSONObject(s);
-                String companyName = js.getString("companyName");
-                if(orgName.equals(companyName))
-                {
-                    ws.add(js);
+        try {
+            JSONObject weatherSection = RedisCacheConvertUtils.getCacheJsonObject("CACHE_WEATHER_SECTION");
+            Collection<Object> ws = weatherSection == null ? CollectionUtil.newArrayList() : weatherSection.values();
+            if (ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel) && null != weatherSection) {
+                Map<String, ManageCenterOrgCache> orgMap = RedisCacheConvertUtils.getCacheToMap(ManageCenterOrgCache.class);
+                ManageCenterOrgCache mc = orgMap.get(orgCode);
+                String orgName = mc.getOrgName();
+                ws = CollectionUtil.newArrayList();
+                for (String s : weatherSection.keySet()) {
+                    JSONObject js = weatherSection.getJSONObject(s);
+                    String companyName = js.getString("companyName");
+                    if (orgName.equals(companyName)) {
+                        ws.add(js);
+                    }
                 }
             }
-        }
-        if(CollectionUtil.isNotEmpty(ws))
-        {
-            for (Object o : ws) {
-                Map js = (Map) o;
-                String geometry = js.get("geometry").toString();
-                JSONArray location = getLocation(geometry);
-                js.put("geometry", location);
+            if (CollectionUtil.isNotEmpty(ws)) {
+                for (Object o : ws) {
+                    Map js = (Map) o;
+                    String geometry = js.get("geometry").toString();
+                    JSONArray location = getLocation(geometry);
+                    js.put("geometry", location);
+                }
             }
-        }
-        rtn.put("weather_sec", ws);
+            rtn.put("weather_sec", ws);
 
-        // 坐标点
-        JSONObject weatherPoint = RedisCacheConvertUtils.getCacheJsonObject("CACHE_WEATHER_STATION");
-        Collection<Object> wp = weatherPoint == null ? CollectionUtil.newArrayList() : weatherPoint.values();
-        rtn.put("weather_point", wp);
+            // 坐标点
+            JSONObject weatherPoint = RedisCacheConvertUtils.getCacheJsonObject("CACHE_WEATHER_STATION");
+            Collection<Object> wp = weatherPoint == null ? CollectionUtil.newArrayList() : weatherPoint.values();
+            rtn.put("weather_point", wp);
+        }
+        catch (Exception e) {
+            log.error("获取天气信息失败", e);
+        }
 
 
         return rtn;

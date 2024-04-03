@@ -240,10 +240,12 @@ public class DailyServiceImpl implements IDailyService {
             {
                 // 查询昨日车流量
                 JSONObject carFlow = trafficFlowService.getBulletin("A01", dateStr);
-                dailyInfo.setCarFlow(carFlow.getInteger("totalFlow"));
-                dailyInfo.setCarFlowIn(carFlow.getInteger("totalIn"));
-                dailyInfo.setCarFlowOut(carFlow.getInteger("totalOut"));
-                dailyInfo.setCarFlowRate(carFlow.getString("growthRate"));
+                if(null != carFlow) {
+                    dailyInfo.setCarFlow(carFlow.getInteger("totalFlow"));
+                    dailyInfo.setCarFlowIn(carFlow.getInteger("totalIn"));
+                    dailyInfo.setCarFlowOut(carFlow.getInteger("totalOut"));
+                    dailyInfo.setCarFlowRate(carFlow.getString("growthRate"));
+                }
 
             }
             Timestamp timestamp = DateUtil.date().toTimestamp();

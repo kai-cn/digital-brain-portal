@@ -415,11 +415,20 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
      * 1畅通,2缓行,3拥堵,4严重拥堵,5比例
      */
     private Map<String, Object> getSumCongestionLength(List<CongestionInfoDto> list) {
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
         Map<Integer, List<CongestionInfoDto>> collect = list.stream().filter(t -> null != t.getState()).filter(t -> StrUtil.isNotBlank(t.getDistance()))
                 .collect(Collectors.groupingBy(CongestionInfoDto::getState));
-        Map<String, Object> rtn = new HashMap<>();
-        IntroductionDto intro = getIntro(permissionInfo.getOrgCode());
+        Map<String, Object> rtn = new HashMap<>(6);
+
+        String orgCode = "A01";
+        try {
+            PermissionDto permissionInfo = permissionService.getPermissionInfo();
+            orgCode = permissionInfo.getOrgCode();
+        }
+        catch (Exception e) {
+            log.error("获取权限信息失败", e);
+        }
+        IntroductionDto intro = getIntro(orgCode);
+
         double mileage = 0d;
         double all = 0d;
 
