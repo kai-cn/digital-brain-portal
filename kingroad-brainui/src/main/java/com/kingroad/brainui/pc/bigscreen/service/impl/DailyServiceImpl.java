@@ -70,15 +70,14 @@ public class DailyServiceImpl implements IDailyService {
 
     @Override
     public void download(HttpServletRequest request, HttpServletResponse response, String date) {
-        org.springframework.core.io.Resource resource = resourceLoader.getResource("classpath:/江西高速路网运行监测日报.docx");
-        if(resource.isFile())
+        File file = new File("/home/deployment/digital-brain/res/江西高速路网运行监测日报.docx");
+        if(file.isFile() && file.exists())
         {
             // 读取文件
             RandomAccessFile randomFile = null;
             File outFile = null;
             try {
                 ServletOutputStream ops = response.getOutputStream();
-                File file = resource.getFile();
                 HashMap<String, Object> changes = new HashMap<>(10);
                 String dateStr = DateUtil.format(DateUtil.parseDate(date), "yyyy年MM月dd日");
 
@@ -139,6 +138,9 @@ public class DailyServiceImpl implements IDailyService {
                     outFile.delete();
                 }
             }
+        }else
+        {
+            throw new BusinessException("文件读取失败!");
         }
     }
 

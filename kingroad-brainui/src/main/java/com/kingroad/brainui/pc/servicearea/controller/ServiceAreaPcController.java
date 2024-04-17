@@ -80,7 +80,7 @@ public class ServiceAreaPcController {
     public JsonResult<List<JSONObject>> InformationBoardList()
     {
 
-        Map<String, Object> jsonObjectMap = cache.getJsonByHash("CACHE_EQUIPMENT_INTELLIGENCE_TEST");
+        Map<String, Object> jsonObjectMap = cache.getJsonByHash("CACHE_EQUIPMENT_INTELLIGENCE");
 
         List<JSONObject> jsonObjectList = new LinkedList<>();
 
@@ -99,7 +99,7 @@ public class ServiceAreaPcController {
     @ResponseBody
     public JsonResult<JSONObject> informationBoardInfo(String deviceId){
         AtomicReference<JSONObject> jsonObject = new AtomicReference<>(new JSONObject());
-        Map<String, Object> cacheMap = cache.getJsonByHash("CACHE_EQUIPMENT_INTELLIGENCE_INFO_TEST");
+        Map<String, Object> cacheMap = cache.getJsonByHash("CACHE_EQUIPMENT_INTELLIGENCE_INFO");
         if(CollectionUtil.isNotEmpty(cacheMap)){
             cacheMap.forEach((k,v) -> {
                 if(deviceId.equals(k)){
