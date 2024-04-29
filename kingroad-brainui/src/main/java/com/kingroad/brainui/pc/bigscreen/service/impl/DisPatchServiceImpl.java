@@ -19,6 +19,7 @@ import com.kingroad.brainui.pc.bigscreen.dto.AccidentEventWithVehicleDetailDto;
 import com.kingroad.brainui.pc.bigscreen.dto.AccidentEventWithVehicleDto;
 import com.kingroad.brainui.pc.bigscreen.dto.DispatchDetailDto;
 import com.kingroad.brainui.pc.bigscreen.dto.DispatchDto;
+import com.kingroad.brainui.pc.bigscreen.service.IDisPatchNewService;
 import com.kingroad.brainui.pc.bigscreen.service.IDisPatchService;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.trafficIncident.dto.BlockDto;
@@ -87,6 +88,9 @@ public class DisPatchServiceImpl implements IDisPatchService {
     @Resource
     private RedisUtil redisUtil;
 
+    @Resource
+    private IDisPatchNewService disPatchNewService;
+
     @Override
     public List<AccidentEventWithVehicleDto> getAccidentEventWithVehicle(PermissionDto permissionInfo) {
         List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
@@ -130,6 +134,11 @@ public class DisPatchServiceImpl implements IDisPatchService {
 
     @Override
     public void handleDetails(AccidentEventWithVehicleDetailDto rtn) {
+        String glzx = "管理中心";
+        String fzx = rtn.getCompName().replace(glzx, "");
+        List<JSONObject> dh = disPatchNewService.getRedisList(ElectromechanicalConstant.CACHE_SPDH);
+        rtn.setFzxJson(getDh(dh, fzx));
+
         RoadlaneDto roadlane = rtn.getRoadlane();
         rtn.setLane(getLane(roadlane));
         String desc = rtn.getRoadCode() + rtn.getRoadName() + rtn.getStation() + "K" + rtn.getMiles().replace(".", "+");
@@ -137,6 +146,7 @@ public class DisPatchServiceImpl implements IDisPatchService {
         List<DispatchDetailDto> dispath = rtn.getDispath();
         if (CollectionUtil.isNotEmpty(dispath)) {
             DispatchDetailDto dispatchDetailDto = dispath.get(0);
+            rtn.setDdJson(getDh(dh, dispatchDetailDto.getBigTeamName()));
             List<RackDto> track = dispatchDetailDto.getTrack();
             if (CollectionUtil.isNotEmpty(track)) {
                 String startTime = null;
@@ -153,27 +163,6 @@ public class DisPatchServiceImpl implements IDisPatchService {
                     }
                 }
 
-//                try {
-//                    if(null != startTime)
-//                    {
-//                        /*
-//                         * 获取车载监控的地址
-//                         */
-//                        String jsession = getSession();
-//                        String deviceId = deviceId(cp);
-//                        if (StrUtil.isNotEmpty(deviceId) && StrUtil.isNotEmpty(jsession)) {
-////                        String videoMu = cmsVideoUrl + "/hls/1_" + deviceId + "_#ch_1.m3u8?JSESSIONID=" + jsession;
-//                            String videoMu = cmsVideoUrl + "/3/3?AVType=1&DevIDNO=" + deviceId + "&jsession=" + jsession + "&Channel=#ch&Stream=1";
-//                            ArrayList<String> list1 = new ArrayList<>();
-//                            for (int i = 0; i < 4; i++) {
-//                                list1.add(videoMu.replace("#ch", String.valueOf(i)));
-//                            }
-//                            rtn.setVideoUrl(list1);
-//                        }
-//                    }
-//                } catch (Exception e) {
-//                    log.error("获取车机系统车载监控的地址异常！", e);
-//                }
                 /*
                  * 判断车辆是否到达，未到达这需要规划出后续路径
                  */
@@ -680,6 +669,23 @@ public class DisPatchServiceImpl implements IDisPatchService {
             token = value.toString();
         }
         return token;
+    }
+
+    private JSONObject getDh(List<JSONObject> list, String name) {
+        JSONObject rtn = new JSONObject();
+        for (JSONObject json : list) {
+            String dhName = json.getString("name");
+            String dataType = json.getString("dataType");
+            if(dhName.contains(name) && "4".equals(dataType))
+            {
+                rtn.put("name", json.getString("name"));
+                rtn.put("number", json.getString("number"));
+                rtn.put("longitude", json.getString("longitude"));
+                rtn.put("latitude", json.getString("latitude"));
+                break;
+            }
+        }
+        return rtn;
     }
 
 }

@@ -74,4 +74,7 @@ public class DispatchDetailDto extends com.kingroad.brainui.pc.trafficIncident.d
     @ApiModelProperty(value = "队伍类型 (108888: 自建，188010: 社会)" )
     private String teamType;
 
+    @ApiModelProperty(value = "救援大队")
+    private String bigTeamName;
+
 }

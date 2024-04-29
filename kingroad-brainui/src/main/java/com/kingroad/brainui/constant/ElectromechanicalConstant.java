@@ -232,6 +232,9 @@ public interface ElectromechanicalConstant {
 	/** 卡口类型 : 隧道类型 */
 	String CROSS_FLAG_TUNNEL = "5";
 
+	String CONTACT = "contact";
+	String COMPANY = "company";
+
 
 	/*
 	 * 卡口开放 / 关闭 状态常量

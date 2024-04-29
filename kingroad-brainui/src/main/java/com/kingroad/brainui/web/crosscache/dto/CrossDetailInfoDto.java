@@ -31,4 +31,10 @@ public class CrossDetailInfoDto  {
 	
 	@ApiModelProperty("隧道详情")
 	private TunnelCrossDetailInfoDto tunnelDetailInfo;
+
+	@ApiModelProperty("联系人")
+	private String contact;
+
+	@ApiModelProperty("所属组织")
+	private String company;
 }

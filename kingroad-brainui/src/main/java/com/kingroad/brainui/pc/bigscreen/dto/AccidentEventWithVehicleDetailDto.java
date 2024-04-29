@@ -1,5 +1,6 @@
 package com.kingroad.brainui.pc.bigscreen.dto;
 
+import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.trafficIncident.dto.LaneDto;
 import com.kingroad.brainui.pc.trafficIncident.dto.RoadlaneDto;
 import io.swagger.annotations.ApiModel;
@@ -111,4 +112,10 @@ public class AccidentEventWithVehicleDetailDto {
 
     @ApiModelProperty("规划轨迹")
     private List<Map<String, String>> planTrack;
+
+    @ApiModelProperty("信息分中心")
+    private JSONObject fzxJson;
+
+    @ApiModelProperty("救援大队")
+    private JSONObject ddJson;
 }
