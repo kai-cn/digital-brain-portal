@@ -161,7 +161,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         JSONObject cuFlowMap = cache.getJsonByHash("CACHE_CURRENT_CAR_FLOW");
         JSONObject feeJson = new JSONObject();
         // 预估收费
-        Object totalFee = cuFlowMap.getString("total_fee");
+        Object totalFee = cuFlowMap.getString("real_total_fee");
         if(StrUtil.isNotBlank(totalFee.toString()))
         {
             BigDecimal bigDecimal = new BigDecimal(totalFee.toString());
@@ -1267,8 +1267,8 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
      */
     private void getFees(JSONObject rtn, JSONObject cuFlowMap, JSONObject feeMap) {
         JSONObject feeJson = new JSONObject();
-        // 预估收费
-        Object totalFee = cuFlowMap.getString("total_fee");
+        // 今日预估收费
+        Object totalFee = cuFlowMap.getString("real_total_fee");
         if(null != totalFee && StrUtil.isNotBlank(totalFee.toString()))
         {
             BigDecimal bigDecimal = new BigDecimal(totalFee.toString());
@@ -1387,13 +1387,13 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             totalTruckFlow += temp.getIntValue("day_pass_truck_flow");
             totalCarFlow += temp.getIntValue("day_pass_car_flow");
             totalAvgFlows += temp.getIntValue("year_avg_flow");
-            temp.getIntValue("total_fee");
+            temp.getIntValue("real_total_fee");
         }
         rtn.put("cur_pass_flow", totalFlow);
         rtn.put("day_pass_truck_flow", totalTruckFlow);
         rtn.put("day_pass_car_flow", totalCarFlow);
         rtn.put("year_avg_flow", totalAvgFlows);
-        rtn.put("total_fee", 0);
+        rtn.put("real_total_fee", 0);
         return rtn;
     }
 

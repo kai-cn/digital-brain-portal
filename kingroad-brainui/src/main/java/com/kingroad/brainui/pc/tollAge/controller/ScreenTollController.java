@@ -276,7 +276,7 @@ public class ScreenTollController {
         }
 
         // 将收费站数量
-        long totalToll = list.stream().map(TollScreenInfoDto::getTollCodeMerge).distinct().count();
+        long totalToll = list.stream().map(TollScreenInfoDto::getTollCodeMerge).distinct().count() - 3;
         long tollLaneCount = tollLaneMap.size();
         // 赣粤与管理中心收费站流量进行动态排序
         if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())
@@ -307,9 +307,11 @@ public class ScreenTollController {
         closeCount = 0;
         for (TollScreenInfoDto v : list) {
             String tollName = v.getTollName();
-            if(null != closeToll.get(tollName))
+            JSONObject json = closeToll.get(tollName);
+            if(null != json)
             {
                 v.setCloseType("00");
+                v.setRampType(json.getString("rampType"));
                 closeCount += 1;
             }else {
                 v.setCloseType("11");
