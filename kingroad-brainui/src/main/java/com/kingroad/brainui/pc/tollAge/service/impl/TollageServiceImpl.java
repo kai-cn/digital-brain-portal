@@ -189,10 +189,10 @@ public class TollageServiceImpl implements TollageService {
         {
             tollOftenFlushDataDto.setCloseType("1");
         }else {
-            tollOftenFlushDataDto.setCloseType("0");
+            tollOftenFlushDataDto.setCloseType(closeJson.getString("rampType"));
             tollOftenFlushDataDto.setCloseTime(closeJson.getString("foundTime"));
             tollOftenFlushDataDto.setCloseDirect(closeJson.getString("direction"));
-            tollOftenFlushDataDto.setSecReport(closeJson.getString("secReport"));
+            tollOftenFlushDataDto.setSecReport(closeJson.getString("detail"));
         }
         //设置拥堵类型，根据缓存中的拥堵指数进行判断
         if (ydBdCacheMap.size() != 0) {

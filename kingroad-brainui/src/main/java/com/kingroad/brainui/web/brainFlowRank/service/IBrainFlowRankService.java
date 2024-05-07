@@ -4,7 +4,6 @@ import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.web.brainFlowRank.dto.QueryListDto;
 import com.kingroad.brainui.web.brainFlowRank.dto.ResultListDto;
-import com.kingroad.brainui.web.brief.dto.QueryFeeDto;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
@@ -25,7 +24,7 @@ public interface IBrainFlowRankService {
      * @param dto
      * @return
      */
-    JsonResult<List<ResultListDto>> getRealFee(@Validated QueryFeeDto dto);
+    JsonResult<List<ResultListDto>> getRealFee(@Validated QueryListDto dto);
 
     /**
      * 路段详情

@@ -75,6 +75,7 @@ public class BrainFlowRankController {
 	final String TimeType0 = "0";
 	final String TimeType1 = "1";
 	final String TimeType2 = "2";
+	final String TimeType3 = "3";
 
 	final String Time0 = "yyyyMMdd";
 	final String Time1 = "yyyyMM";
@@ -455,13 +456,8 @@ public class BrainFlowRankController {
 		}
 		param.put("type", dto.getType());
 		param.put("timeType", dto.getTimeType());
-		if (TimeType0.equals(dto.getTimeType())){
-			param.put("time",DateUtils.parseDateToStr(Time0, dto.getTime()));
-		}else if (TimeType1.equals(dto.getTimeType())){
-			param.put("time",DateUtils.parseDateToStr(Time1, dto.getTime()));
-		}else if (TimeType2.equals(dto.getTimeType())){
-			param.put("time",DateUtils.parseDateToStr(Time2, dto.getTime()));
-		}
+		param.put("time", dto.getTime());
+
 		boolean orderBool = dto.getOrder().equals(ASC) || (!dto.getOrder().equals(DESC));
 		switch (dto.getFlowName()) {
 			case SECTION:
@@ -485,11 +481,7 @@ public class BrainFlowRankController {
 				result = brainFlowRankService.sendPostGetList(param, "getServiceList", "服务区流量_列表", orderBool,false);
 				break;
 			case FEE:
-				QueryFeeDto queryFeeDto = new QueryFeeDto();
-				queryFeeDto.setOrder(dto.getOrder());
-				queryFeeDto.setTime(DateUtil.format(dto.getTime(), "yyyy-MM-dd"));
-				queryFeeDto.setTimeType(dto.getTimeType());
-				result = brainFlowRankService.getRealFee(queryFeeDto);
+				result = brainFlowRankService.getRealFee(dto);
 				break;
 			default:
 				return JsonResult.error("参数错误");
@@ -512,25 +504,22 @@ public class BrainFlowRankController {
 		JSONObject sectionRanges = brainFlowRankService.getSectionRange(cache.getJsonByHashCache(ElectromechanicalConstant.SECTION_ASSETS_CACHE, dto.getSectionCode()));
 		// 断面流量
 		List<ResultListDto> sectionDetail = brainFlowRankService.getSectionDetail(dto);
-		/*
-		 * 路段收费信息
-		 */
-		String queryDateStr = DateUtil.formatDate(dto.getTime());
+
 		/*
 		 * 今天收费查昨日
 		 */
-		String nowDateStr = DateUtil.formatDate(DateUtil.date());
-		if(nowDateStr.equals(queryDateStr))
+		if(TimeType0.equals(dto.getTimeType()))
 		{
-			queryDateStr = DateUtil.formatDate(DateUtil.offsetDay(DateUtil.date(), -1));
+			String queryDateStr = DateUtil.formatDate(DateUtil.parse(dto.getTime(), "yyyyMMdd"));
+			String nowDateStr = DateUtil.formatDate(DateUtil.date());
+			if(nowDateStr.equals(queryDateStr))
+			{
+				queryDateStr = DateUtil.formatDate(DateUtil.offsetDay(DateUtil.date(), -1));
+				dto.setTime(queryDateStr);
+			}
 		}
 
-		QueryFeeDto fee = new QueryFeeDto();
-		fee.setTimeType(dto.getTimeType());
-		fee.setTime(queryDateStr);
-		fee.setOrder(dto.getOrder());
-		fee.setSectionCode(dto.getSectionCode());
-		JsonResult<List<ResultListDto>> realFee = brainFlowRankService.getRealFee(fee);
+		JsonResult<List<ResultListDto>> realFee = brainFlowRankService.getRealFee(dto);
 		List<ResultListDto> feeList = realFee.getData();
 		ResultListDto feeInfo = new ResultListDto();
 		if(CollectionUtil.isNotEmpty(feeList))

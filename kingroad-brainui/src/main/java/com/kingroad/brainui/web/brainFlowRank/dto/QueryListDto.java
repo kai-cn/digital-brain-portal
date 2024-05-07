@@ -45,12 +45,12 @@ public class QueryListDto {
 	private String type;
 
 	@NotEmpty
-	@ApiModelProperty(value = "限制time的格式[0:年月日,1:年月,2:年]", required = true)
+	@ApiModelProperty(value = "限制time的格式[0:年月日,1:年月,2:年,3:期间年月日-年月日]", required = true)
 	private String timeType;
 
 	@NotNull
-	@ApiModelProperty(value = "查询日期[yyyy-mm-dd]", required = true)
-	private Date time;
+	@ApiModelProperty(value = "查询日期[yyyyMMdd]|[yyyyMMdd-yyyyMMdd]", required = true)
+	private String time;
 
 	@NotEmpty
 	@ApiModelProperty(value = "排序[asc:升序,desc:降序]", required = true)

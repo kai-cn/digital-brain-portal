@@ -54,6 +54,7 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
     final String TimeType0 = "0";
     final String TimeType1 = "1";
     final String TimeType2 = "2";
+    final String TimeType3 = "3";
 
     final String Time0 = "yyyyMMdd";
     final String Time1 = "yyyyMM";
@@ -111,7 +112,7 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
     }
 
     @Override
-    public JsonResult<List<ResultListDto>> getRealFee(QueryFeeDto dto) {
+    public JsonResult<List<ResultListDto>> getRealFee(QueryListDto dto) {
         List<ResultListDto> rtnList = new ArrayList<>();
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         if(null == permissionInfo){
@@ -129,21 +130,27 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
         {
             paramMap.put("sectionCode", dto.getSectionCode());
         }
-        String format;
+        String format = Time0;
         String timeType = dto.getTimeType();
-        if("0".equals(timeType)){
+        String time = dto.getTime();
+        if (TimeType0.equals(timeType)) {
             //年月日
             format = "yyyy-MM-dd";
-        }
-        else if("1".equals(timeType)){
+        } else if (TimeType1.equals(timeType)) {
             //年月
             format = "yyyy-MM";
-        }
-        else{
+        } else if (TimeType2.equals(timeType)) {
             //年
             format = "yyyy";
+        } else if (TimeType3.equals(timeType)) {
+            //年月日-年月日
+            format = "yyyy-MM-dd";
+            String[] times = time.split("-");
+            time = times[0];
+            DateTime parse = DateUtil.parse(times[1], Time0);
+            paramMap.put("enddate", DateUtil.format(parse, format));
         }
-        DateTime parse = DateUtil.parse(dto.getTime(), format);
+        DateTime parse = DateUtil.parse(time, Time0);
         paramMap.put("date", DateUtil.format(parse, format));
 
         // 加入签名
@@ -208,15 +215,7 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
         }
         param.put("type", dto.getType());
         param.put("timeType", dto.getTimeType());
-        if (TimeType0.equals(dto.getTimeType())) {
-            param.put("time", DateUtils.parseDateToStr(Time0, dto.getTime()));
-        }
-        else if (TimeType1.equals(dto.getTimeType())) {
-            param.put("time", DateUtils.parseDateToStr(Time1, dto.getTime()));
-        }
-        else if (TimeType2.equals(dto.getTimeType())) {
-            param.put("time", DateUtils.parseDateToStr(Time2, dto.getTime()));
-        }
+        param.put("time", dto.getTime());
         param.put("sectionCode", dto.getSectionCode());
         JsonResult<List<ResultListDto>> result = sendPostGetList(param, "getSectionList", "路段流量_列表", orderBool, false);
         List<ResultListDto> data = result.getData();
