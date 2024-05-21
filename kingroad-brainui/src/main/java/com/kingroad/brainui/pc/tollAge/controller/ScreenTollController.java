@@ -64,6 +64,7 @@ public class ScreenTollController {
             log.info("缓存中不存在信息！！");
             return JsonResult.ok(tollScreenDataDto);
         }
+        String orgLevel = permissionInfo.getOrgLevel();
         // 所管辖路段编号
         String sectionCode = permissionInfo.getSectionCode();
         String orgCode = permissionInfo.getOrgCode();
@@ -88,7 +89,7 @@ public class ScreenTollController {
             boolean flag = false;
             for (String code : split) {
                 //赣粤角色特殊处理
-                if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel()) && "马回岭收费站".equals(tollStateCache.getTollName())){
+                if(ElectromechanicalConstantPC.PERMISSION_GY.equals(orgLevel) && "马回岭收费站".equals(tollStateCache.getTollName())){
                     flag = true;
                     break;
                 }
@@ -121,7 +122,7 @@ public class ScreenTollController {
         //收费站昨日收费金额，拿到收费站收费排名
         Map<String, CacheTollYesterdayFee> yesterdayFee = RedisCacheConvertUtils.getCacheToMap(CacheTollYesterdayFee.class);
         cacheToMap.values().forEach(v -> {
-            if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel()) && "马回岭收费站".equals(v.getTollName())){
+            if(ElectromechanicalConstantPC.PERMISSION_GY.equals(orgLevel) && "马回岭收费站".equals(v.getTollName())){
                 yesterdayFee.put(v.getTollCode(),yesterdayFee.get(v.getTollCode()));
             }
         });
@@ -230,10 +231,10 @@ public class ScreenTollController {
             tollScreenInfoDto.setTollCodeMerge(tollCache.getTollCodeMerge());
 
             //从收费站昨日收费缓存中拿到收费金额排名并设置
-            if(ElectromechanicalConstantPC.PERMISSION_LW.equals(permissionInfo.getOrgLevel())
-                    || ElectromechanicalConstantPC.PERMISSION_JT.equals(permissionInfo.getOrgLevel())){
+            if(ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel)
+                    || ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)){
                 tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankJT());
-            } else if (ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())){
+            } else if (ElectromechanicalConstantPC.PERMISSION_GY.equals(orgLevel)){
                 String rankGY = yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankGY();
                 tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankGY());
                 //马回岭
@@ -277,20 +278,27 @@ public class ScreenTollController {
 
         // 将收费站数量
         long totalToll = list.stream().map(TollScreenInfoDto::getTollCodeMerge).distinct().count() - 3;
+        if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel) ||
+                ElectromechanicalConstantPC.PERMISSION_GY.equals(orgLevel))
+        {
+            totalToll += 3;
+        }
         long tollLaneCount = tollLaneMap.size();
         // 赣粤与管理中心收费站流量进行动态排序
-        if(ElectromechanicalConstantPC.PERMISSION_GY.equals(permissionInfo.getOrgLevel())
-                || ElectromechanicalConstantPC.PERMISSION_GLZX.equals(permissionInfo.getOrgLevel()) ){
+        if(ElectromechanicalConstantPC.PERMISSION_GY.equals(orgLevel) ||
+                ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel) )
+        {
             list.sort((o1, o2) -> Integer.parseInt(o2.getFlow()) - Integer.parseInt(o1.getFlow()));
             AtomicLong atomicInteger = new AtomicLong(1);
+            long finalTotalToll = totalToll;
             list.forEach(v ->{
-                if(atomicInteger.get() >= totalToll){
-                    v.setTollFlowRank(totalToll + "");
+                if(atomicInteger.get() >= finalTotalToll){
+                    v.setTollFlowRank(finalTotalToll + "");
                 } else {
                     v.setTollFlowRank(atomicInteger.get() + "");
                 }
-                if(totalToll < Long.parseLong(v.getTollFeeRank())){
-                    v.setTollFeeRank(totalToll + "");
+                if(finalTotalToll < Long.parseLong(v.getTollFeeRank())){
+                    v.setTollFeeRank(finalTotalToll + "");
                 }
 
                 atomicInteger.incrementAndGet();
