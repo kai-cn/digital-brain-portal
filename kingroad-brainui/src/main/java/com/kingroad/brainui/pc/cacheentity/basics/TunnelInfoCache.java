@@ -36,4 +36,8 @@ public class TunnelInfoCache {
     @RedisCacheField(value = "tunnelType", type = RedisCacheFieldTypeEnum.LIST)
     private List<TypeDto> tunnelType;
 
+    @ApiModelProperty("隧道级别分类")
+    @RedisCacheField(value = "levelType", type = RedisCacheFieldTypeEnum.LIST)
+    private List<TypeDto> levelType;
+
 }

@@ -51,6 +51,8 @@ public class CacheUtil {
 		switch (name) {
 		case "java.util.HashMap":
 			return new JSONObjectImpl((Map) obj);
+		case "java.util.LinkedHashMap":
+			return new JSONObjectImpl((Map) obj);
 		case "com.alibaba.fastjson.JSONObject":
 			return new JSONObjectImpl((JSONObject) obj);
 		default:
@@ -205,11 +207,11 @@ public class CacheUtil {
 
 	private JSONArray getJsonArrayByName(String name, Object obj) {
 		switch (name) {
-		case "java.util.List":
-		case "java.util.ArrayList":
-			return new JSONArrayImpl((List) obj);
-		case "com.alibaba.fastjson.JSONArray":
-			return new JSONArrayImpl((JSONArray) obj);
+			case "java.util.List":
+			case "java.util.ArrayList":
+				return new JSONArrayImpl((List) obj);
+			case "com.alibaba.fastjson.JSONArray":
+				return new JSONArrayImpl((JSONArray) obj);
 		}
 		return null;
 	}

@@ -199,4 +199,18 @@ public interface IMaintainCloudService {
      */
     JSONObject getXjCar(String id);
 
+    /**
+     * 安全普查地图
+     * @param param 管理中心名称
+     * @return list
+     */
+    List<JSONObject> getDisasterCensuses(String param);
+
+    /**
+     * 安全普查详情
+     * @param id id
+     * @return json
+     */
+    JSONObject getDisasterCensus(String id);
+
 }

@@ -203,38 +203,51 @@ public interface ElectromechanicalConstantPC {
 
 	/**
 	 * 日常养护管理
+	 * 李帆
 	 */
 	String CACHE_MAINTAIN_RCYHGL = "CACHE_MAINTAIN_RCYHGL";
 
 	/**
 	 * 公路技术状况
+	 * 李帆
 	 */
 	String CACHE_MAINTAIN_GLJSZK = "CACHE_MAINTAIN_GLJSZK";
 
 	/**
 	 * 计划执行情况
+	 * 李帆
 	 */
 	String CACHE_MAINTAIN_JHZXQK = "CACHE_MAINTAIN_JHZXQK";
 
 	/**
-	 * （四）智能巡检车?
+	 * （四）智能巡检车
+	 * 李帆
 	 */
 	String CACHE_MAINTAIN_ZNXJC = "CACHE_MAINTAIN_ZNXJC";
 
 	/**
 	 * 作业点信息
+	 * 刘胜利
 	 */
 	String CACHE_SMO_JOB_INFO = "CACHE_SMO_JOB_INFO";
 
 	/**
 	 * 作业点规则
+	 * 刘胜利
 	 */
 	String CACHE_SMO_JOB_RULE = "CACHE_SMO_JOB_RULE";
 
 	/**
 	 * 作业点告警
+	 * 刘胜利
 	 */
 	String CACHE_SMO_JOB_WARN = "CACHE_SMO_JOB_WARN";
+
+	/**
+	 * 灾害普查
+	 * 李帆
+	 */
+	String CACHE_DISASTER_SURVEY = "CACHE_DISASTER_SURVEY";
 
 	/**
 	 * jxgs.dasikj——Authorization

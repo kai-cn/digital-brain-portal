@@ -35,4 +35,8 @@ public class BridgeCache {
     @ApiModelProperty("桥梁分类")
     @RedisCacheField(value = "bridgeType", type = RedisCacheFieldTypeEnum.LIST)
     private List<TypeDto> bridgeType;
+
+    @ApiModelProperty("桥梁级别分类")
+    @RedisCacheField(value = "levelType", type = RedisCacheFieldTypeEnum.LIST)
+    private List<TypeDto> levelType;
 }

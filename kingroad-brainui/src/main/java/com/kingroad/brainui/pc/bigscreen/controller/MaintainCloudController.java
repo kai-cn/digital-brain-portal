@@ -462,4 +462,19 @@ public class MaintainCloudController {
         List<EnergyDto> cacheList = maintainCloudService.getEnergyConsumptionCache(permissionInfo.getOrgCode());
         return JsonResult.ok(cacheList);
     }
+
+    @GetMapping("/getDisasterCensuses")
+    @ApiOperation("安全普查地图")
+    public JsonResult<?> getDisasterCensuses() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        List<JSONObject> disasterCensuses = maintainCloudService.getDisasterCensuses(permissionInfo.getSectionCode());
+        return JsonResult.ok(disasterCensuses);
+    }
+
+    @GetMapping("/getDisasterCensus/{id}")
+    @ApiOperation("安全普查详情")
+    public JsonResult<?> getDisasterCensus(@PathVariable String id) {
+        JSONObject disasterCensus = maintainCloudService.getDisasterCensus(id);
+        return JsonResult.ok(disasterCensus);
+    }
 }

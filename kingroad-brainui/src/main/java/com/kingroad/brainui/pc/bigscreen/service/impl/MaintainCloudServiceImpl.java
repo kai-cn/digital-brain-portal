@@ -25,7 +25,6 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 /**
  * MaintainServiceImpl
@@ -682,6 +681,31 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
         return json;
     }
 
+    @Override
+    public List<JSONObject> getDisasterCensuses(String param) {
+        List<JSONObject> rtn  = new ArrayList<>();
+        JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_DISASTER_SURVEY);
+        if(null!= json && !json.isEmpty())
+        {
+            json.keySet().forEach(k -> {
+                JSONObject temp = json.getJSONObject(k);
+                temp.put("id", k);
+                if(param.contains(temp.getString("sectionCode")))
+                {
+                    rtn.add(temp);
+                }
+            });
+        }
+
+        return rtn;
+    }
+
+    @Override
+    public JSONObject getDisasterCensus(String id) {
+        JSONObject rtn = cacheUtil.getJsonByHashCache(ElectromechanicalConstantPC.CACHE_DISASTER_SURVEY, id);
+        return rtn;
+    }
+
     /**
      * 汇总路段数据
      *
@@ -694,6 +718,7 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
         long sumCompLastYear = 0L;
         long sumTotalNums = 0L;
         Map<String, String> total = new HashMap<>(10);
+        Map<String, String> totalLevel = new HashMap<>(10);
         for (BridgeCache cach : caches) {
             long compLastYear = cach.getCompLastYear();
             long totalNums = Long.parseLong(cach.getTotalNums());
@@ -703,6 +728,13 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
             sumCompLastYear += compLastYear;
             sumTotalNums += totalNums;
             sumMap(total, collect);
+
+            List<TypeDto> levelType = cach.getLevelType();
+            if(CollectionUtils.isNotEmpty(levelType))
+            {
+                Map<String, String> levCollect = levelType.stream().collect(Collectors.toMap(TypeDto::getTypeName, TypeDto::getNums));
+                sumMap(totalLevel, levCollect);
+            }
         }
         List<TypeDto> collect = total.entrySet().stream().map(e -> {
             TypeDto typeDto = new TypeDto();
@@ -710,7 +742,16 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
             typeDto.setNums(e.getValue());
             return typeDto;
         }).collect(Collectors.toList());
+
+        List<TypeDto> levCollect = totalLevel.entrySet().stream().map(e -> {
+            TypeDto typeDto = new TypeDto();
+            typeDto.setTypeName(e.getKey());
+            typeDto.setNums(e.getValue());
+            return typeDto;
+        }).collect(Collectors.toList());
+
         rtn.setBridgeType(collect);
+        rtn.setLevelType(levCollect);
         rtn.setCompLastYear(sumCompLastYear);
         rtn.setTotalNums(sumTotalNums + "");
         return rtn;
@@ -728,6 +769,7 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
         long sumCompLastYear = 0L;
         long sumTotalNums = 0L;
         Map<String, String> total = new HashMap<>(10);
+        Map<String, String> totalLevel = new HashMap<>(10);
         for (TunnelInfoCache cach : caches) {
             long compLastYear = cach.getCompLastYear();
             long totalNums = Long.parseLong(cach.getTotalNums());
@@ -737,6 +779,13 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
             sumCompLastYear += compLastYear;
             sumTotalNums += totalNums;
             sumMap(total, collect);
+
+            List<TypeDto> levelType = cach.getLevelType();
+            if(CollectionUtils.isNotEmpty(levelType))
+            {
+                Map<String, String> levCollect = levelType.stream().collect(Collectors.toMap(TypeDto::getTypeName, TypeDto::getNums));
+                sumMap(totalLevel, levCollect);
+            }
         }
         List<TypeDto> collect = total.entrySet().stream().map(e -> {
             TypeDto typeDto = new TypeDto();
@@ -744,7 +793,16 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
             typeDto.setNums(e.getValue());
             return typeDto;
         }).collect(Collectors.toList());
+
+        List<TypeDto> levCollect = totalLevel.entrySet().stream().map(e -> {
+            TypeDto typeDto = new TypeDto();
+            typeDto.setTypeName(e.getKey());
+            typeDto.setNums(e.getValue());
+            return typeDto;
+        }).collect(Collectors.toList());
+
         rtn.setTunnelType(collect);
+        rtn.setLevelType(levCollect);
         rtn.setCompLastYear(sumCompLastYear);
         rtn.setTotalNums(sumTotalNums + "");
         return rtn;
