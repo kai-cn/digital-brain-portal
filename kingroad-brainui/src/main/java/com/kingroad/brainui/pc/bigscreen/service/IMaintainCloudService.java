@@ -213,4 +213,18 @@ public interface IMaintainCloudService {
      */
     JSONObject getDisasterCensus(String id);
 
+    /**
+     * 日常巡查病害
+     * @param sectionStr 路段
+     * @return 统计数据
+     */
+    MaintainConstructionCache getNewMaintainPatrolCache(String sectionStr);
+
+    /**
+     * 病害地图
+     * @param sectionStr 路段
+     * @return list
+     */
+    List<JSONObject> getPatrolDisease(String sectionStr);
+
 }

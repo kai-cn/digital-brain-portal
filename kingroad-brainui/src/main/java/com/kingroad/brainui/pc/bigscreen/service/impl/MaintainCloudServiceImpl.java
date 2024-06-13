@@ -40,6 +40,8 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
     @Resource
     private CacheUtil cacheUtil;
 
+    private String diseaseMainTypeKey = "隧道、路基路面、交安、桥涵、其他";
+
     @Override
     public MileageDto getMileageCache(String orgCode) {
         MileageDto rtn = RedisCacheConvertUtils.getCacheWithSuffix(() ->
@@ -706,6 +708,58 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
         return rtn;
     }
 
+    @Override
+    public MaintainConstructionCache getNewMaintainPatrolCache(String sectionStr) {
+        List<JSONObject> patrolDisease = getPatrolDisease(sectionStr);
+        Map<String, List<JSONObject>> staticMap =
+                patrolDisease.stream()
+                        .filter(o -> diseaseMainTypeKey.contains(o.getString("type")))
+                        .collect(Collectors.groupingBy(o -> o.getString("type")));
+        MaintainConstructionCache rtn = new MaintainConstructionCache();
+        List<MaintenanceTypeDetail> list = new ArrayList<>();
+        int total = 0;
+        if(CollectionUtil.isNotEmpty(staticMap))
+        {
+            for (String type : staticMap.keySet()) {
+                int size = 0;
+                List<JSONObject> temp = staticMap.get(type);
+                if(CollectionUtil.isNotEmpty(temp))
+                {
+                    size = temp.size();
+                }
+                MaintenanceTypeDetail bo = new MaintenanceTypeDetail();
+                bo.setTypeName(type);
+                bo.setNums(size);
+                list.add(bo);
+                total += size;
+            }
+        }
+        rtn.setTotalNums(total);
+        rtn.setMaintenanceType(list);
+        return rtn;
+    }
+
+    @Override
+    public List<JSONObject> getPatrolDisease(String sectionStr) {
+        List<JSONObject> rtn  = new ArrayList<>();
+        JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_SJZT_PATROL_DISEASES);
+        if(null!= json && !json.isEmpty())
+        {
+            json.keySet().forEach(k -> {
+                JSONObject temp = json.getJSONObject(k);
+                temp.put("id", k);
+                if(sectionStr.contains(temp.getString("road_section_id")))
+                {
+                    String type = changeDiseaseType(temp.getString("disease_part_name"));
+                    temp.put("type", type);
+                    rtn.add(temp);
+                }
+            });
+        }
+
+        return rtn;
+    }
+
     /**
      * 汇总路段数据
      *
@@ -826,5 +880,33 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
             }
             totalMap.put(key, String.valueOf(val));
         }
+    }
+
+    /**
+     * 替换类型
+     * @param type
+     * @return
+     */
+    private String changeDiseaseType(String type) {
+        String diseaseBridgeKey = "桥梁、涵洞";
+        String diseaseRoadKey = "路基、路面";
+        String diseaseSafeKey = "交安设施";
+        if(diseaseBridgeKey.contains(type))
+        {
+            type = "桥涵";
+        }
+        else if(diseaseRoadKey.contains(type))
+        {
+            type = "路基路面";
+        }
+        else if(diseaseSafeKey.contains(type))
+        {
+            type = "交安";
+        }
+        else if(!diseaseMainTypeKey.contains(type))
+        {
+            type = "其他";
+        }
+        return type;
     }
 }

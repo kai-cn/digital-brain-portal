@@ -284,12 +284,22 @@ public class MaintainCloudController {
 
     @Deprecated
     @GetMapping("/getMaintainPatrolCache")
-    @ApiOperation("日常巡查(近一周)")
-    public JsonResult<MaintainPatrolCache> getMaintainPatrolCache() {
+    @ApiOperation("日常巡查(new)")
+    public JsonResult<MaintainConstructionCache> getMaintainPatrolCache() {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
-        MaintainPatrolCache maintainPatrolCache = maintainCloudService.getMaintainPatrolCache(sectionCodeList);
-        return JsonResult.ok(maintainPatrolCache);
+        String sectionCode = permissionInfo.getSectionCode();
+        MaintainConstructionCache patrolCache = maintainCloudService.getNewMaintainPatrolCache(sectionCode);
+        return JsonResult.ok(patrolCache);
+    }
+
+    @Deprecated
+    @GetMapping("/getMaintainPatrolCacheMap")
+    @ApiOperation("日常巡查地图")
+    public JsonResult<?> getMaintainPatrolCacheMap() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String sectionCode = permissionInfo.getSectionCode();
+        List<JSONObject> patrolDisease = maintainCloudService.getPatrolDisease(sectionCode);
+        return JsonResult.ok(patrolDisease);
     }
 
     /**

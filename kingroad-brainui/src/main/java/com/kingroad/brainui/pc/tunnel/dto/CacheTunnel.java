@@ -53,4 +53,8 @@ public class CacheTunnel {
 
     @ApiModelProperty("是否事件报警（0：否，1：是）")
     private String isEventAlarm;
+
+    @ApiModelProperty("技术等级 （1：一类、2：二类、3：三类、4：四类、5：五类）")
+    @RedisCacheField("level")
+    private String level;
 }

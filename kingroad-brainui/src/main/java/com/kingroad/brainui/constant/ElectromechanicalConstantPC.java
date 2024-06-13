@@ -253,4 +253,10 @@ public interface ElectromechanicalConstantPC {
 	 * jxgs.dasikj——Authorization
 	 */
 	String JXGS_DASIKJ_AUTORKEY = "JXGS_DASIKJ_AUTORKEY";
+
+	/**
+	 * CACHE_SJZT_PATROL_DISEASES
+	 * 李帆
+	 */
+	String CACHE_SJZT_PATROL_DISEASES = "CACHE_SJZT_PATROL_DISEASES";
 }
