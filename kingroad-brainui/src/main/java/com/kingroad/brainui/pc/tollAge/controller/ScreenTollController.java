@@ -93,15 +93,7 @@ public class ScreenTollController {
                     flag = true;
                     break;
                 }
-                //抚州管理中心特殊处理(加上南昌东收费站)
-                if("030000006".equals(orgCode) && "南昌东收费站".equals(tollStateCache.getTollName())){
-                    flag = true;
-                    break;
-                }
-                //南昌东管理中心特殊处理(去除南昌东收费站)
-                if("020110017".equals(orgCode) && "南昌东收费站".equals(tollStateCache.getTollName())){
-                    break;
-                }
+
                 //路段过滤
                 if (code.equals(tollStateCache.getSectionCode())) {
                     flag = true;
