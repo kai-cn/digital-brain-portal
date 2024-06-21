@@ -18,9 +18,9 @@ public enum VideoTypeEnum {
     INSIDE("inFieldResource", "内场", ElectromechanicalConstant.VIDEO_SERVICE),
     CROSS("gateOutResource,gateInResource", "出入口", ElectromechanicalConstant.VIDEO_SERVICE),
     JYZ("gasStationResource", "加油站", ElectromechanicalConstant.VIDEO_SERVICE),
-    DDN("inResource", "洞内", "5"),
-    DDK("outResource", "洞口", "5"),
-    DPDF("powerroomResource", "配电房", "5");
+    DDN("inResource", "洞内", ElectromechanicalConstant.VIDEO_DOUBLE_TUNNEL),
+    DDK("outResource", "洞口", ElectromechanicalConstant.VIDEO_DOUBLE_TUNNEL),
+    DPDF("powerroomResource", "配电房", ElectromechanicalConstant.VIDEO_DOUBLE_TUNNEL)
     ;
 
     private String typeKey;

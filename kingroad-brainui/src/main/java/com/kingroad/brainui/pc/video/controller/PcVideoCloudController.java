@@ -244,6 +244,7 @@ public class PcVideoCloudController {
             case ElectromechanicalConstant.VIDEO_SERVICE:
                 result = videoService.getVideoServiceData(dto.getId());
                 break;
+            //双福隧道监控
             case ElectromechanicalConstant.VIDEO_DOUBLE_TUNNEL:
                 result = videoService.getVideoTunnelDoubleData(dto.getId());
                 break;

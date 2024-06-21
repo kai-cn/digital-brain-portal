@@ -26,6 +26,7 @@ public interface VideoService {
      * @return
      */
     VideoCloudDataDto getVideoTunnelData(String tunnelCode);
+    VideoCloudDataDto getVideoTunnelDoubleData(String tunnelCode);
 
     VideoCloudDataDto getVideoTunnelDoubleData(String var1);
 

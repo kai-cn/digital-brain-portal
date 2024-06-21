@@ -487,13 +487,16 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
 
     @Override
     public List<JSONObject> getSmoJobs(String sections) {
-        List<JSONObject> rtn = new ArrayList<>();
-        if (StrUtil.isNotEmpty(sections)) {
+        List<JSONObject> rtn  = new ArrayList<>();
+        if(StrUtil.isNotEmpty(sections))
+        {
             JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_SMO_JOB_INFO);
-            if (null != json && !json.isEmpty()) {
+            if(null!= json && !json.isEmpty())
+            {
                 json.keySet().forEach(k -> {
                     JSONObject temp = json.getJSONObject(k);
-                    if (sections.contains(temp.getString("sectionCode"))) {
+                    if(sections.contains(temp.getString("sectionCode")))
+                    {
                         rtn.add(temp);
                     }
                 });
@@ -654,6 +657,7 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
                         }
                     }
                 }
+
             }
         }
 
@@ -797,9 +801,11 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
             json.keySet().forEach(k -> {
                 JSONObject temp = json.getJSONObject(k);
                 temp.put("id", k);
-                if(sectionStr.contains(temp.getString("road_section_id")))
+                String str = temp.getString("road_section_id");
+                String type = temp.getString("disease_part_name");
+                if(StrUtil.isNotEmpty(str) && StrUtil.isNotEmpty(str) && sectionStr.contains(str))
                 {
-                    String type = changeDiseaseType(temp.getString("disease_part_name"));
+                    type = changeDiseaseType(type);
                     temp.put("type", type);
                     rtn.add(temp);
                 }
@@ -811,39 +817,28 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
 
     @Override
     public JSONObject getRoadConditions() {
-        JSONObject json = this.cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_SJZT_GLJSZK_ROAD);
+        JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_SJZT_GLJSZK_ROAD);
         JSONObject jszkX = json.getJSONObject("JSZK_X");
         JSONObject ldnx = json.getJSONObject("LDNX");
         JSONObject jszkS = json.getJSONObject("JSZK_S");
-        Iterator var5;
-        String s;
-        JSONArray array;
-        if (null != jszkX) {
-            var5 = jszkX.keySet().iterator();
 
-            while(var5.hasNext()) {
-                s = (String)var5.next();
-                array = this.changeStr(jszkX.getString(s));
+        if(null != jszkX) {
+            for (String s : jszkX.keySet()) {
+                JSONArray array = changeStr(jszkX.getString(s));
                 jszkX.put(s, array);
             }
         }
 
-        if (null != ldnx) {
-            var5 = ldnx.keySet().iterator();
-
-            while(var5.hasNext()) {
-                s = (String)var5.next();
-                array = this.changeStr(ldnx.getString(s));
+        if(null != ldnx) {
+            for (String s : ldnx.keySet()) {
+                JSONArray array = changeStr(ldnx.getString(s));
                 ldnx.put(s, array);
             }
         }
 
-        if (null != jszkS) {
-            var5 = jszkS.keySet().iterator();
-
-            while(var5.hasNext()) {
-                s = (String)var5.next();
-                array = this.changeStr(jszkS.getString(s));
+        if(null != jszkS) {
+            for (String s : jszkS.keySet()) {
+                JSONArray array = changeStr(jszkS.getString(s));
                 jszkS.put(s, array);
             }
         }
@@ -891,18 +886,15 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
     @Override
     public MaintainBridgeInfo getBridgeInfo(String keyCode) {
         MaintainBridgeInfo cacheByKey = RedisCacheConvertUtils.getCacheByKey(keyCode, MaintainBridgeInfo.class);
-        if (StringUtils.isNotBlank(cacheByKey.getBridgePicString())) {
+        if(StringUtils.isNotBlank(cacheByKey.getBridgePicString())){
             String[] split = cacheByKey.getBridgePicString().split(",");
-
-            for(int i = 0; i < split.length; ++i) {
-                if ("null".equals(split[i].trim())) {
+            for (int i = 0; i < split.length; i++) {
+                if("null".equals(split[i].trim())){
                     split[i] = split[i].replace("null", "").trim();
                 }
             }
-
             cacheByKey.setBridgePic(split);
         }
-
         return cacheByKey;
     }
 
@@ -939,13 +931,10 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
 
     @Override
     public JSONArray getMilageGlzx() {
-        JSONArray rtn = new JSONArray();
-        JSONObject temp = this.cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_SJZT_MAINTAIN_MILEAGE);
-        if (null != temp) {
-            Iterator var3 = temp.keySet().iterator();
-
-            while(var3.hasNext()) {
-                String s = (String)var3.next();
+        JSONArray rtn  = new JSONArray();
+        JSONObject temp = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_SJZT_MAINTAIN_MILEAGE);
+        if(null != temp) {
+            for (String s : temp.keySet()) {
                 JSONObject json = new JSONObject();
                 String totalMileage = temp.getString(s);
                 json.put("orgName", s);
@@ -953,33 +942,30 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
                 rtn.add(json);
             }
         }
-
         return rtn;
     }
 
     @Override
     public CacheSjMaintain getMaintainStatistics(String orgCode) {
-        return RedisCacheConvertUtils.getCacheWithSuffix(() ->  RedisCacheConvertUtils.getCache(CacheSjMaintain.class), "_" + orgCode);
+        return RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheSjMaintain.class), "_" + orgCode);
     }
 
     @Override
     public JSONObject getPlan(String orgCode) {
         JSONObject rtn = new JSONObject();
         JSONArray list = new JSONArray();
-        JSONObject json = this.cacheUtil.getJsonByHash("CACHE_SJZT_PROJECT_INVEST_" + orgCode);
+        JSONObject json = cacheUtil.getJsonByHash("CACHE_SJZT_PROJECT_INVEST_" + orgCode);
         BigDecimal total = BigDecimal.ZERO;
-        BigDecimal big;
-        if (null != json) {
-            for(Iterator var6 = json.keySet().iterator(); var6.hasNext(); total = total.add(big)) {
-                String s = (String)var6.next();
-                big = json.getBigDecimal(s).multiply(new BigDecimal("0.0001")).setScale(2, RoundingMode.HALF_UP);
+        if(null != json) {
+            for (String s : json.keySet()) {
+                BigDecimal big = json.getBigDecimal(s).multiply(new BigDecimal("0.0001")).setScale(2, RoundingMode.HALF_UP);
                 JSONObject temp = new JSONObject();
                 temp.put("typeName", s);
                 temp.put("amount", big);
                 list.add(temp);
+                total = total.add(big);
             }
         }
-
         rtn.put("orgType", list);
         rtn.put("total", total);
         return rtn;
@@ -1135,22 +1121,19 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
         return type;
     }
 
+    /**
+     * 道路技术状况特殊处理
+     * @param jsonStr str
+     * @return array
+     */
     private JSONArray changeStr(String jsonStr) {
         JSONArray array = new JSONArray();
-        if (StrUtil.isNotEmpty(jsonStr)) {
+        if(StrUtil.isNotEmpty(jsonStr)) {
             String[] list = jsonStr.split("]],\\[\\[");
-            String[] var4 = list;
-            int var5 = list.length;
-
-            for(int var6 = 0; var6 < var5; ++var6) {
-                String s = var4[var6];
+            for (String s : list) {
                 String[] split = s.split("],\\[");
                 JSONArray arrayTemp = new JSONArray();
-                String[] var10 = split;
-                int var11 = split.length;
-
-                for(int var12 = 0; var12 < var11; ++var12) {
-                    String t = var10[var12];
+                for (String t : split) {
                     t = t.replaceAll("\\[", "").replaceAll("]", "");
                     String[] zb = t.split(",");
                     JSONObject temp = new JSONObject();
@@ -1158,11 +1141,9 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
                     temp.put("latitude", zb[1]);
                     arrayTemp.add(temp);
                 }
-
                 array.add(arrayTemp);
             }
         }
-
         return array;
     }
 }

@@ -416,51 +416,51 @@ public class MaintainCloudController {
         return JsonResult.ok(disasterCensus);
     }
 
-    @GetMapping({"/getRoadConditions"})
+    @GetMapping("/getRoadConditions")
     @ApiOperation("道路技术状况")
     public JsonResult<?> getRoadConditions() {
-        return JsonResult.ok(this.maintainCloudService.getRoadConditions());
+        return JsonResult.ok(maintainCloudService.getRoadConditions());
     }
 
-    @GetMapping({"/getMilageGlzx"})
+    @GetMapping("/getMilageGlzx")
     @ApiOperation("管辖里程")
     public JsonResult<?> getMilageGlzx() {
-        return JsonResult.ok(this.maintainCloudService.getMilageGlzx());
+        return JsonResult.ok(maintainCloudService.getMilageGlzx());
     }
 
-    @GetMapping({"/getBridgeInfos"})
+    @GetMapping("/getBridgeInfos")
     @ApiOperation("养护桥梁信息")
     public JsonResult<?> getBridgeInfos() {
-        PermissionDto permissionInfo = this.permissionService.getPermissionInfo();
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
         List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
-        return JsonResult.ok(this.maintainCloudService.getBridgeInfos(sectionCodeList));
+        return JsonResult.ok(maintainCloudService.getBridgeInfos(sectionCodeList));
     }
 
-    @GetMapping({"/getBridgeInfo/{keyCode}"})
+    @GetMapping("/getBridgeInfo/{keyCode}")
     @ApiOperation("养护桥梁信息")
     public JsonResult<?> getBridgeInfo(@PathVariable String keyCode) {
-        return JsonResult.ok(this.maintainCloudService.getBridgeInfo(keyCode));
+        return JsonResult.ok(maintainCloudService.getBridgeInfo(keyCode));
     }
 
-    @GetMapping({"/getTunnels"})
+    @GetMapping("/getTunnels")
     @ApiOperation("养护隧道信息")
     public JsonResult<?> getTunnels() {
-        PermissionDto permissionInfo = this.permissionService.getPermissionInfo();
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
         List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
-        return JsonResult.ok(this.maintainCloudService.getTunnels(sectionCodeList));
+        return JsonResult.ok(maintainCloudService.getTunnels(sectionCodeList));
     }
 
-    @GetMapping({"/getTunnel/{keyCode}"})
+    @GetMapping("/getTunnel/{keyCode}")
     @ApiOperation("养护隧道信息")
     public JsonResult<?> getTunnel(@PathVariable String keyCode) {
-        return JsonResult.ok(this.maintainCloudService.getTunnel(keyCode));
+        return JsonResult.ok(maintainCloudService.getTunnel(keyCode));
     }
 
-    @GetMapping({"/getMaintainStatistics"})
+    @GetMapping("/getMaintainStatistics")
     @ApiOperation("公路技术状况统计")
     public JsonResult<?> getMaintainStatistics() {
-        PermissionDto permissionInfo = this.permissionService.getPermissionInfo();
-        return JsonResult.ok(this.maintainCloudService.getMaintainStatistics(permissionInfo.getOrgCode()));
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        return JsonResult.ok(maintainCloudService.getMaintainStatistics(permissionInfo.getOrgCode()));
     }
 
     @GetMapping({"/getSmoJobMap"})

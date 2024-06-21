@@ -238,20 +238,28 @@ public interface IMaintainCloudService {
      */
     List<JSONObject> getPatrolDisease(String sectionStr);
 
+    /**
+     * 获取道路技术状况
+     * @return json
+     */
     JSONObject getRoadConditions();
 
-    JSONObject getBridgeInfos(List<String> var1);
+    List<MaintainBridgeInfo> getBridgeInfos(List<String> sectionCodeList);
 
-    MaintainBridgeInfo getBridgeInfo(String var1);
+    MaintainBridgeInfo getBridgeInfo(String keyCode);
 
-    JSONObject getTunnels(List<String> var1);
+    List<MaintainTunnel> getTunnels(List<String> sectionCodeList);
 
-    MaintainTunnel getTunnel(String var1);
+    MaintainTunnel getTunnel(String keyCode);
 
+    /**
+     * 管辖里程
+     * @return json
+     */
     JSONArray getMilageGlzx();
 
-    CacheSjMaintain getMaintainStatistics(String var1);
+    CacheSjMaintain getMaintainStatistics(String orgCode);
 
-    JSONObject getPlan(String var1);
+    JSONObject getPlan(String orgCode);
 
 }
