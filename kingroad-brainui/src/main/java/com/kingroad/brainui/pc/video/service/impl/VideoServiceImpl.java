@@ -82,94 +82,87 @@ public class VideoServiceImpl implements VideoService {
         JSONObject tunnelJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TUNNEL_CACHE, id);
         JSONObject jsonData = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TUNNEL_VIDEO_CACHE, id);
         VideoCloudDataDto dataDto = new VideoCloudDataDto();
+        if(null != tunnelJson && null != jsonData) {
 
-        //隧道详情
-        TunnelDetailDto tunnelDetailDto = tunnelJson.toJavaObject(TunnelDetailDto.class);
-        tunnelDetailDto.setLenType(StrUtil.nullToEmpty(tunnelDetailDto.getLenType()));
-        tunnelDetailDto.setSectionName(StrUtil.nullToEmpty(tunnelDetailDto.getSectionName()));
-        tunnelDetailDto.setLevel(StrUtil.nullToEmpty(tunnelDetailDto.getLevel()));
+            //隧道详情
+            TunnelDetailDto tunnelDetailDto = tunnelJson.toJavaObject(TunnelDetailDto.class);
+            tunnelDetailDto.setLenType(StrUtil.nullToEmpty(tunnelDetailDto.getLenType()));
+            tunnelDetailDto.setSectionName(StrUtil.nullToEmpty(tunnelDetailDto.getSectionName()));
+            tunnelDetailDto.setLevel(StrUtil.nullToEmpty(tunnelDetailDto.getLevel()));
 
-        if(tunnelDetailDto.getLen()==null){
-            tunnelDetailDto.setLen("");
-        }
-        else{
-            DecimalFormat decimalFormat = new DecimalFormat("#.0");
-            tunnelDetailDto.setLen(decimalFormat.format(Double.valueOf(tunnelDetailDto.getLen())));
-        }
-        if(tunnelDetailDto.getPileNo()==null){
-            tunnelDetailDto.setPileNo("");
-        }
-        else{
-            if (tunnelDetailDto.getPileNo().contains(".")){
-                String[] split = tunnelDetailDto.getPileNo().split("\\.");
-                String pileNo = "k" + split[0] + "+" + split[1];
-                tunnelDetailDto.setPileNo(pileNo);
+            if (tunnelDetailDto.getLen() == null) {
+                tunnelDetailDto.setLen("");
+            } else {
+                DecimalFormat decimalFormat = new DecimalFormat("#.0");
+                tunnelDetailDto.setLen(decimalFormat.format(Double.valueOf(tunnelDetailDto.getLen())));
             }
-        }
-        if(tunnelDetailDto.getLevelDate()==null){
-            tunnelDetailDto.setLevelDate("");
-        }
-        else {
-            tunnelDetailDto.setLevelDate(new Date(Long.parseLong(tunnelDetailDto.getLevelDate())).toString());
-        }
-
-        dataDto.setTunnelData(tunnelDetailDto);
-
-        //顶部数据
-        dataDto.setTopData(createVideoTopData("上行监控", "下行监控"));
-
-        //右侧数据
-        List<VideoTypeEnum> enumList = VideoTypeEnum.getByType(ElectromechanicalConstant.VIDEO_TUNNEL);
-        List<VideoCloudRightDto> videoRightData = createVideoRightData(1, enumList);
-        videoRightData.addAll(createVideoRightData(2, enumList));
-        dataDto.setRightData(videoRightData);
-
-        //摄像头详情数据
-        List<VideoCloudDetailDto> videoDetailData = new ArrayList<>();
-        for (VideoTypeEnum videoTypeEnum:enumList) {
-            String[] split = videoTypeEnum.getTypeKey().split(",");
-            for (String s : split) {
-                String jsonStr = jsonData == null ? null : jsonData.getString(s);
-                if (s.contains("up")) {
-                    if (s.contains("Out")) {
-                        videoDetailData.addAll(createVideoDetailData(jsonStr, 1, 101));
-                    }
-                    else {
-                        videoDetailData.addAll(createVideoDetailData(jsonStr, 1, 100));
-                    }
-                }
-                else if (s.contains("down")) {
-                    if (s.contains("Out")) {
-                        videoDetailData.addAll(createVideoDetailData(jsonStr, 2, 201));
-                    }
-                    else {
-                        videoDetailData.addAll(createVideoDetailData(jsonStr, 2, 200));
-                    }
-                }
-                else {
-                    videoDetailData.addAll(createVideoDetailData(jsonStr, 1, 102));
-                    videoDetailData.addAll(createVideoDetailData(jsonStr, 2, 202));
+            if (tunnelDetailDto.getPileNo() == null) {
+                tunnelDetailDto.setPileNo("");
+            } else {
+                if (tunnelDetailDto.getPileNo().contains(".")) {
+                    String[] split = tunnelDetailDto.getPileNo().split("\\.");
+                    String pileNo = "k" + split[0] + "+" + split[1];
+                    tunnelDetailDto.setPileNo(pileNo);
                 }
             }
-        }
+            if (tunnelDetailDto.getLevelDate() == null) {
+                tunnelDetailDto.setLevelDate("");
+            } else {
+                tunnelDetailDto.setLevelDate(new Date(Long.parseLong(tunnelDetailDto.getLevelDate())).toString());
+            }
 
-        if(CollectionUtil.isNotEmpty(videoDetailData))
-        {
-            JSONArray videoJson = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_TUNNEL_EVIDEO_CACHE, id);
-            if(CollectionUtil.isNotEmpty(videoJson))
-            {
-                Map<String, JSONObject> map = IntStream.range(0, videoJson.size()).mapToObj(videoJson::getJSONObject)
-                        .collect(Collectors.toMap(j -> j.getString("cameraIndexCode"), j -> j, (j1, j2) -> j2));
-                for (VideoCloudDetailDto dto : videoDetailData) {
-                    String deviceId = dto.getDeviceId();
-                    JSONObject jsonObject = map.get(deviceId);
-                    if(null != jsonObject) {
-                        dto.setPileNo(jsonObject.getString("pileNo"));
+            dataDto.setTunnelData(tunnelDetailDto);
+
+            //顶部数据
+            dataDto.setTopData(createVideoTopData("上行监控", "下行监控"));
+
+            //右侧数据
+            List<VideoTypeEnum> enumList = VideoTypeEnum.getByType(ElectromechanicalConstant.VIDEO_TUNNEL);
+            List<VideoCloudRightDto> videoRightData = createVideoRightData(1, enumList);
+            videoRightData.addAll(createVideoRightData(2, enumList));
+            dataDto.setRightData(videoRightData);
+
+            //摄像头详情数据
+            List<VideoCloudDetailDto> videoDetailData = new ArrayList<>();
+            for (VideoTypeEnum videoTypeEnum : enumList) {
+                String[] split = videoTypeEnum.getTypeKey().split(",");
+                for (String s : split) {
+                    String jsonStr = jsonData == null ? null : jsonData.getString(s);
+                    if (s.contains("up")) {
+                        if (s.contains("Out")) {
+                            videoDetailData.addAll(createVideoDetailData(jsonStr, 1, 101));
+                        } else {
+                            videoDetailData.addAll(createVideoDetailData(jsonStr, 1, 100));
+                        }
+                    } else if (s.contains("down")) {
+                        if (s.contains("Out")) {
+                            videoDetailData.addAll(createVideoDetailData(jsonStr, 2, 201));
+                        } else {
+                            videoDetailData.addAll(createVideoDetailData(jsonStr, 2, 200));
+                        }
+                    } else {
+                        videoDetailData.addAll(createVideoDetailData(jsonStr, 1, 102));
+                        videoDetailData.addAll(createVideoDetailData(jsonStr, 2, 202));
                     }
                 }
             }
+
+            if (CollectionUtil.isNotEmpty(videoDetailData)) {
+                JSONArray videoJson = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_TUNNEL_EVIDEO_CACHE, id);
+                if (CollectionUtil.isNotEmpty(videoJson)) {
+                    Map<String, JSONObject> map = IntStream.range(0, videoJson.size()).mapToObj(videoJson::getJSONObject)
+                            .collect(Collectors.toMap(j -> j.getString("cameraIndexCode"), j -> j, (j1, j2) -> j2));
+                    for (VideoCloudDetailDto dto : videoDetailData) {
+                        String deviceId = dto.getDeviceId();
+                        JSONObject jsonObject = map.get(deviceId);
+                        if (null != jsonObject) {
+                            dto.setPileNo(jsonObject.getString("pileNo"));
+                        }
+                    }
+                }
+            }
+            dataDto.setVideoData(videoDetailData);
         }
-        dataDto.setVideoData(videoDetailData);
         return dataDto;
     }
 
