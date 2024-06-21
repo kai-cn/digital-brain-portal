@@ -10,12 +10,10 @@ import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.resultutils.JsonResult;
-import com.kingroad.brainui.utils.DateUtils;
 import com.kingroad.brainui.web.brainFlowRank.client.BrainFlowRankClient;
 import com.kingroad.brainui.web.brainFlowRank.dto.QueryListDto;
 import com.kingroad.brainui.web.brainFlowRank.dto.ResultListDto;
 import com.kingroad.brainui.web.brainFlowRank.service.IBrainFlowRankService;
-import com.kingroad.brainui.web.brief.dto.QueryFeeDto;
 import com.kingroad.brainui.web.flow.client.TrafficFlowService;
 import com.kingroad.brainui.web.video.util.CameraSignUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -126,10 +124,10 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
         TreeMap<String, Object> paramMap = new TreeMap<>();
         paramMap.put("orgCode", orgCode);
         paramMap.put("orgLevel", orgLevel);
-        if(StrUtil.isNotEmpty(dto.getSectionCode()))
-        {
-            paramMap.put("sectionCode", dto.getSectionCode());
-        }
+//        if(StrUtil.isNotEmpty(dto.getSectionCode()))
+//        {
+//            paramMap.put("sectionCode", dto.getSectionCode());
+//        }
         String format = Time0;
         String timeType = dto.getTimeType();
         String time = dto.getTime();
