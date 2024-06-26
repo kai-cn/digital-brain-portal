@@ -67,14 +67,11 @@ public class MaintainCloudController {
 
     @GetMapping("/getPlan")
     @ApiOperation("养护方案金额分布")
-    public JsonResult<MaintainPlanCache> getPlan() {
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+    public JsonResult<?> getPlan() {
+        PermissionDto permissionInfo = this.permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
-
-        MaintainPlanCache result = RedisCacheConvertUtils.getCacheWithSuffix(() ->
-                RedisCacheConvertUtils.getCache(MaintainPlanCache.class), "_" + orgCode);
-
-        return JsonResult.ok(result);
+        JSONObject plan = this.maintainCloudService.getPlan(orgCode);
+        return JsonResult.ok(plan);
     }
 
     @GetMapping("/getInvestment")
@@ -404,6 +401,68 @@ public class MaintainCloudController {
         return JsonResult.ok(maintainCloudService.getSmoJobInfo(id));
     }
 
+    @GetMapping("/getDisasterCensuses")
+    @ApiOperation("安全普查地图")
+    public JsonResult<?> getDisasterCensuses() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        List<JSONObject> disasterCensuses = maintainCloudService.getDisasterCensuses(permissionInfo.getSectionCode());
+        return JsonResult.ok(disasterCensuses);
+    }
+
+    @GetMapping("/getDisasterCensus/{id}")
+    @ApiOperation("安全普查详情")
+    public JsonResult<?> getDisasterCensus(@PathVariable String id) {
+        JSONObject disasterCensus = maintainCloudService.getDisasterCensus(id);
+        return JsonResult.ok(disasterCensus);
+    }
+
+    @GetMapping({"/getRoadConditions"})
+    @ApiOperation("道路技术状况")
+    public JsonResult<?> getRoadConditions() {
+        return JsonResult.ok(this.maintainCloudService.getRoadConditions());
+    }
+
+    @GetMapping({"/getMilageGlzx"})
+    @ApiOperation("管辖里程")
+    public JsonResult<?> getMilageGlzx() {
+        return JsonResult.ok(this.maintainCloudService.getMilageGlzx());
+    }
+
+    @GetMapping({"/getBridgeInfos"})
+    @ApiOperation("养护桥梁信息")
+    public JsonResult<?> getBridgeInfos() {
+        PermissionDto permissionInfo = this.permissionService.getPermissionInfo();
+        List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
+        return JsonResult.ok(this.maintainCloudService.getBridgeInfos(sectionCodeList));
+    }
+
+    @GetMapping({"/getBridgeInfo/{keyCode}"})
+    @ApiOperation("养护桥梁信息")
+    public JsonResult<?> getBridgeInfo(@PathVariable String keyCode) {
+        return JsonResult.ok(this.maintainCloudService.getBridgeInfo(keyCode));
+    }
+
+    @GetMapping({"/getTunnels"})
+    @ApiOperation("养护隧道信息")
+    public JsonResult<?> getTunnels() {
+        PermissionDto permissionInfo = this.permissionService.getPermissionInfo();
+        List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
+        return JsonResult.ok(this.maintainCloudService.getTunnels(sectionCodeList));
+    }
+
+    @GetMapping({"/getTunnel/{keyCode}"})
+    @ApiOperation("养护隧道信息")
+    public JsonResult<?> getTunnel(@PathVariable String keyCode) {
+        return JsonResult.ok(this.maintainCloudService.getTunnel(keyCode));
+    }
+
+    @GetMapping({"/getMaintainStatistics"})
+    @ApiOperation("公路技术状况统计")
+    public JsonResult<?> getMaintainStatistics() {
+        PermissionDto permissionInfo = this.permissionService.getPermissionInfo();
+        return JsonResult.ok(this.maintainCloudService.getMaintainStatistics(permissionInfo.getOrgCode()));
+    }
+
     /*
      * 机电相关
      */
@@ -473,18 +532,4 @@ public class MaintainCloudController {
         return JsonResult.ok(cacheList);
     }
 
-    @GetMapping("/getDisasterCensuses")
-    @ApiOperation("安全普查地图")
-    public JsonResult<?> getDisasterCensuses() {
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        List<JSONObject> disasterCensuses = maintainCloudService.getDisasterCensuses(permissionInfo.getSectionCode());
-        return JsonResult.ok(disasterCensuses);
-    }
-
-    @GetMapping("/getDisasterCensus/{id}")
-    @ApiOperation("安全普查详情")
-    public JsonResult<?> getDisasterCensus(@PathVariable String id) {
-        JSONObject disasterCensus = maintainCloudService.getDisasterCensus(id);
-        return JsonResult.ok(disasterCensus);
-    }
 }

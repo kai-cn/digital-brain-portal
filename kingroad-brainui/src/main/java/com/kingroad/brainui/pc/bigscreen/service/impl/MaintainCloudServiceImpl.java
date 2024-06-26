@@ -8,6 +8,9 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.pc.bigscreen.dto.CacheSjMaintain;
+import com.kingroad.brainui.pc.bigscreen.dto.MaintainBridgeInfo;
+import com.kingroad.brainui.pc.bigscreen.dto.MaintainTunnel;
 import com.kingroad.brainui.pc.bigscreen.service.IMaintainCloudService;
 import com.kingroad.brainui.pc.cacheentity.basics.*;
 import com.kingroad.brainui.pc.cacheentity.basics.inside.*;
@@ -17,13 +20,16 @@ import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.ReflectBeanUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 /**
@@ -482,8 +488,10 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
     @Override
     public List<JSONObject> getSmoJobs(String sections) {
         List<JSONObject> rtn  = new ArrayList<>();
+//        List<JSONObject> list  = new ArrayList<>();
         if(StrUtil.isNotEmpty(sections))
         {
+//            DateTime date = DateUtil.offsetDay(DateUtil.beginOfDay(DateUtil.date()), -3);
             JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_SMO_JOB_INFO);
             if(null!= json && !json.isEmpty())
             {
@@ -493,6 +501,13 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
                     {
                         rtn.add(temp);
                     }
+//                    Date workEndTime = temp.getDate("workEndTime");
+//                    if(null != workEndTime) {
+//                        if (date.isBefore(workEndTime)) {
+//                            log.info(temp.getString("name") + "===" + temp.getString("status") + "===" + temp.getString("workEndTime"));
+//                            list.add(temp);
+//                        }
+//                    }
                 });
             }
         }
@@ -760,6 +775,182 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
         return rtn;
     }
 
+    @Override
+    public JSONObject getRoadConditions() {
+        JSONObject json = this.cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_SJZT_GLJSZK_ROAD);
+        JSONObject jszkX = json.getJSONObject("JSZK_X");
+        JSONObject ldnx = json.getJSONObject("LDNX");
+        JSONObject jszkS = json.getJSONObject("JSZK_S");
+        Iterator var5;
+        String s;
+        JSONArray array;
+        if (null != jszkX) {
+            var5 = jszkX.keySet().iterator();
+
+            while(var5.hasNext()) {
+                s = (String)var5.next();
+                array = this.changeStr(jszkX.getString(s));
+                jszkX.put(s, array);
+            }
+        }
+
+        if (null != ldnx) {
+            var5 = ldnx.keySet().iterator();
+
+            while(var5.hasNext()) {
+                s = (String)var5.next();
+                array = this.changeStr(ldnx.getString(s));
+                ldnx.put(s, array);
+            }
+        }
+
+        if (null != jszkS) {
+            var5 = jszkS.keySet().iterator();
+
+            while(var5.hasNext()) {
+                s = (String)var5.next();
+                array = this.changeStr(jszkS.getString(s));
+                jszkS.put(s, array);
+            }
+        }
+
+        return json;
+    }
+
+    @Override
+    public JSONObject getBridgeInfos(List<String> sectionCodeList) {
+        JSONObject rtn = new JSONObject();
+        List<MaintainBridgeInfo> bridgeInfoList = new ArrayList<>();
+        Map<String, MaintainBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(MaintainBridgeInfo.class);
+        AtomicReference<BigDecimal> totalMil = new AtomicReference<>(BigDecimal.ZERO);
+        cacheToMap.forEach((k, v) -> {
+            MaintainBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
+            cacheBridgeInfo.setKeyCode(k);
+            cacheBridgeInfo.setBridgeType(v.getBridgeType());
+            if (StringUtils.isNotBlank(cacheBridgeInfo.getBridgePicString())) {
+                String[] split = cacheBridgeInfo.getBridgePicString().split(",");
+
+                for(int i = 0; i < split.length; ++i) {
+                    if ("null".equals(split[i].trim())) {
+                        split[i] = split[i].replace("null", "").trim();
+                    }
+                }
+                cacheBridgeInfo.setBridgePic(split);
+            }
+
+            if (sectionCodeList.contains(cacheBridgeInfo.getSectionCode())) {
+                bridgeInfoList.add(cacheBridgeInfo);
+                String bridgeLength = cacheBridgeInfo.getBridgeLength();
+                if(StrUtil.isNotEmpty(bridgeLength))
+                {
+                    BigDecimal add = totalMil.get().add(new BigDecimal(bridgeLength));
+                    totalMil.set(add);
+                }
+            }
+
+        });
+        rtn.put("list", bridgeInfoList);
+        rtn.put("totalMil", totalMil.get().multiply(new BigDecimal("0.001")).setScale(3, RoundingMode.HALF_UP));
+        return rtn;
+    }
+
+    @Override
+    public MaintainBridgeInfo getBridgeInfo(String keyCode) {
+        MaintainBridgeInfo cacheByKey = RedisCacheConvertUtils.getCacheByKey(keyCode, MaintainBridgeInfo.class);
+        if (StringUtils.isNotBlank(cacheByKey.getBridgePicString())) {
+            String[] split = cacheByKey.getBridgePicString().split(",");
+
+            for(int i = 0; i < split.length; ++i) {
+                if ("null".equals(split[i].trim())) {
+                    split[i] = split[i].replace("null", "").trim();
+                }
+            }
+
+            cacheByKey.setBridgePic(split);
+        }
+
+        return cacheByKey;
+    }
+
+    @Override
+    public JSONObject getTunnels(List<String> sectionCodeList) {
+        JSONObject rtn = new JSONObject();
+        List<MaintainTunnel> tunnelList = new ArrayList<>();
+        Map<String, MaintainTunnel> cacheToMap = RedisCacheConvertUtils.getCacheToMap(MaintainTunnel.class);
+        AtomicReference<BigDecimal> totalMil = new AtomicReference<>(BigDecimal.ZERO);
+        cacheToMap.forEach((k, v) -> {
+            MaintainTunnel tunnel = cacheToMap.get(k);
+            tunnel.setKeyCode(k);
+            if (sectionCodeList.contains(tunnel.getSectionCode())) {
+                tunnelList.add(tunnel);
+                BigDecimal length = tunnel.getLen();
+                if(null != length)
+                {
+                    BigDecimal add = totalMil.get().add(length);
+                    totalMil.set(add);
+                }
+            }
+
+        });
+        rtn.put("list", tunnelList);
+        rtn.put("totalMil", totalMil.get().multiply(new BigDecimal("0.001")).setScale(3, RoundingMode.HALF_UP));
+        return rtn;
+    }
+
+    @Override
+    public MaintainTunnel getTunnel(String keyCode) {
+        MaintainTunnel cacheByKey = RedisCacheConvertUtils.getCacheByKey(keyCode, MaintainTunnel.class);
+        return cacheByKey;
+    }
+
+    @Override
+    public JSONArray getMilageGlzx() {
+        JSONArray rtn = new JSONArray();
+        JSONObject temp = this.cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_SJZT_MAINTAIN_MILEAGE);
+        if (null != temp) {
+            Iterator var3 = temp.keySet().iterator();
+
+            while(var3.hasNext()) {
+                String s = (String)var3.next();
+                JSONObject json = new JSONObject();
+                String totalMileage = temp.getString(s);
+                json.put("orgName", s);
+                json.put("totalMileage", totalMileage);
+                rtn.add(json);
+            }
+        }
+
+        return rtn;
+    }
+
+    @Override
+    public CacheSjMaintain getMaintainStatistics(String orgCode) {
+        return RedisCacheConvertUtils.getCacheWithSuffix(() ->  RedisCacheConvertUtils.getCache(CacheSjMaintain.class), "_" + orgCode);
+    }
+
+    @Override
+    public JSONObject getPlan(String orgCode) {
+        JSONObject rtn = new JSONObject();
+        JSONArray list = new JSONArray();
+        JSONObject json = this.cacheUtil.getJsonByHash("CACHE_SJZT_PROJECT_INVEST_" + orgCode);
+        BigDecimal total = BigDecimal.ZERO;
+        BigDecimal big;
+        if (null != json) {
+            for(Iterator var6 = json.keySet().iterator(); var6.hasNext(); total = total.add(big)) {
+                String s = (String)var6.next();
+                big = json.getBigDecimal(s).multiply(new BigDecimal("0.0001")).setScale(2, RoundingMode.HALF_UP);
+                JSONObject temp = new JSONObject();
+                temp.put("typeName", s);
+                temp.put("amount", big);
+                list.add(temp);
+            }
+        }
+
+        rtn.put("orgType", list);
+        rtn.put("total", total);
+        return rtn;
+    }
+
     /**
      * 汇总路段数据
      *
@@ -908,5 +1099,36 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
             type = "其他";
         }
         return type;
+    }
+
+    private JSONArray changeStr(String jsonStr) {
+        JSONArray array = new JSONArray();
+        if (StrUtil.isNotEmpty(jsonStr)) {
+            String[] list = jsonStr.split("]],\\[\\[");
+            String[] var4 = list;
+            int var5 = list.length;
+
+            for(int var6 = 0; var6 < var5; ++var6) {
+                String s = var4[var6];
+                String[] split = s.split("],\\[");
+                JSONArray arrayTemp = new JSONArray();
+                String[] var10 = split;
+                int var11 = split.length;
+
+                for(int var12 = 0; var12 < var11; ++var12) {
+                    String t = var10[var12];
+                    t = t.replaceAll("\\[", "").replaceAll("]", "");
+                    String[] zb = t.split(",");
+                    JSONObject temp = new JSONObject();
+                    temp.put("longitude", zb[0]);
+                    temp.put("latitude", zb[1]);
+                    arrayTemp.add(temp);
+                }
+
+                array.add(arrayTemp);
+            }
+        }
+
+        return array;
     }
 }

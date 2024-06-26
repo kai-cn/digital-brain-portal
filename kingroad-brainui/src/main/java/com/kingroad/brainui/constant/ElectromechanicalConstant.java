@@ -397,6 +397,8 @@ public interface ElectromechanicalConstant {
 	/** 服务区监控 */
 	String VIDEO_SERVICE = "4";
 
+	String VIDEO_DOUBLE_TUNNEL = "5";
+
 	/** 机构 */
 	String MANAGE_CENTER_ORG_CACHE = "MANAGE_CENTER_ORG_CACHE";
 	/** 服务区 */

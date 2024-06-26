@@ -21,10 +21,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.sql.Date;
 import java.text.DecimalFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -158,6 +155,41 @@ public class VideoServiceImpl implements VideoService {
                         if (null != jsonObject) {
                             dto.setPileNo(jsonObject.getString("pileNo"));
                         }
+                    }
+                }
+            }
+            dataDto.setVideoData(videoDetailData);
+        }
+        return dataDto;
+    }
+
+    @Override
+    public VideoCloudDataDto getVideoTunnelDoubleData(String tunnelCode) {
+        JSONObject jsonData = this.cache.getJsonByHashCache("CACHE_DOUBLE_TUNNEL_HIK_RESOURCE", tunnelCode);
+        VideoCloudDataDto dataDto = new VideoCloudDataDto();
+        if (null != jsonData) {
+            dataDto.setTopData(this.createVideoTopData("监控"));
+            List<VideoTypeEnum> enumList = VideoTypeEnum.getByType("5");
+            List<VideoCloudRightDto> videoRightData = this.createVideoRightData(1, enumList);
+            dataDto.setRightData(videoRightData);
+            List<VideoCloudDetailDto> videoDetailData = new ArrayList();
+            Iterator var7 = enumList.iterator();
+
+            while(var7.hasNext()) {
+                VideoTypeEnum videoTypeEnum = (VideoTypeEnum)var7.next();
+                String[] split = videoTypeEnum.getTypeKey().split(",");
+                String[] var10 = split;
+                int var11 = split.length;
+
+                for(int var12 = 0; var12 < var11; ++var12) {
+                    String s = var10[var12];
+                    String jsonStr = jsonData.getString(s);
+                    if (s.contains("in")) {
+                        videoDetailData.addAll(this.createVideoDetailData(jsonStr, 1, 100));
+                    } else if (s.contains("out")) {
+                        videoDetailData.addAll(this.createVideoDetailData(jsonStr, 1, 101));
+                    } else {
+                        videoDetailData.addAll(this.createVideoDetailData(jsonStr, 1, 102));
                     }
                 }
             }

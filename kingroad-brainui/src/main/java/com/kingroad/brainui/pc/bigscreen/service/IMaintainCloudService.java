@@ -1,6 +1,10 @@
 package com.kingroad.brainui.pc.bigscreen.service;
 
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.pc.bigscreen.dto.CacheSjMaintain;
+import com.kingroad.brainui.pc.bigscreen.dto.MaintainBridgeInfo;
+import com.kingroad.brainui.pc.bigscreen.dto.MaintainTunnel;
 import com.kingroad.brainui.pc.cacheentity.basics.*;
 import com.kingroad.brainui.pc.cacheentity.basics.inside.ConsDataDto;
 import com.kingroad.brainui.pc.cacheentity.basics.inside.EnergyDto;
@@ -226,5 +230,21 @@ public interface IMaintainCloudService {
      * @return list
      */
     List<JSONObject> getPatrolDisease(String sectionStr);
+
+    JSONObject getRoadConditions();
+
+    JSONObject getBridgeInfos(List<String> var1);
+
+    MaintainBridgeInfo getBridgeInfo(String var1);
+
+    JSONObject getTunnels(List<String> var1);
+
+    MaintainTunnel getTunnel(String var1);
+
+    JSONArray getMilageGlzx();
+
+    CacheSjMaintain getMaintainStatistics(String var1);
+
+    JSONObject getPlan(String var1);
 
 }

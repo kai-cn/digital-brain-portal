@@ -228,17 +228,24 @@ public class PcVideoCloudController {
     public JsonResult<VideoCloudDataDto> getVideoData(@Validated VideoCloudDataQueryDto dto) {
         VideoCloudDataDto result = null;
         switch (dto.getType()) {
-            case ElectromechanicalConstant.VIDEO_ROAD://道路监控
+            //道路监控
+            case ElectromechanicalConstant.VIDEO_ROAD:
                 result = new VideoCloudDataDto();
                 break;
-            case ElectromechanicalConstant.VIDEO_TOLL://收费站监控
+            //收费站监控
+            case ElectromechanicalConstant.VIDEO_TOLL:
                 result = videoService.getVideoTollData(dto.getId());
                 break;
-            case ElectromechanicalConstant.VIDEO_TUNNEL://隧道监控
+            //隧道监控
+            case ElectromechanicalConstant.VIDEO_TUNNEL:
                 result = videoService.getVideoTunnelData(dto.getId());
                 break;
-            case ElectromechanicalConstant.VIDEO_SERVICE://服务区监控
+            //服务区监控
+            case ElectromechanicalConstant.VIDEO_SERVICE:
                 result = videoService.getVideoServiceData(dto.getId());
+                break;
+            case ElectromechanicalConstant.VIDEO_DOUBLE_TUNNEL:
+                result = videoService.getVideoTunnelDoubleData(dto.getId());
                 break;
             default:
                 result = new VideoCloudDataDto();
