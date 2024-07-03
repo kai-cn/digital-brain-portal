@@ -213,7 +213,7 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
         }
         param.put("type", dto.getType());
         param.put("timeType", dto.getTimeType());
-        param.put("time", dto.getTime());
+        param.put("time", dto.getTime().replaceAll("-", ""));
         param.put("sectionCode", dto.getSectionCode());
         JsonResult<List<ResultListDto>> result = sendPostGetList(param, "getSectionList", "路段流量_列表", orderBool, false);
         List<ResultListDto> data = result.getData();
