@@ -487,27 +487,15 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
 
     @Override
     public List<JSONObject> getSmoJobs(String sections) {
-        List<JSONObject> rtn  = new ArrayList<>();
-//        List<JSONObject> list  = new ArrayList<>();
-        if(StrUtil.isNotEmpty(sections))
-        {
-//            DateTime date = DateUtil.offsetDay(DateUtil.beginOfDay(DateUtil.date()), -3);
+        List<JSONObject> rtn = new ArrayList<>();
+        if (StrUtil.isNotEmpty(sections)) {
             JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_SMO_JOB_INFO);
-            if(null!= json && !json.isEmpty())
-            {
+            if (null != json && !json.isEmpty()) {
                 json.keySet().forEach(k -> {
                     JSONObject temp = json.getJSONObject(k);
-                    if(sections.contains(temp.getString("sectionCode")))
-                    {
+                    if (sections.contains(temp.getString("sectionCode"))) {
                         rtn.add(temp);
                     }
-//                    Date workEndTime = temp.getDate("workEndTime");
-//                    if(null != workEndTime) {
-//                        if (date.isBefore(workEndTime)) {
-//                            log.info(temp.getString("name") + "===" + temp.getString("status") + "===" + temp.getString("workEndTime"));
-//                            list.add(temp);
-//                        }
-//                    }
                 });
             }
         }
@@ -592,6 +580,53 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
     }
 
     @Override
+    public JSONObject getSmoJobMap(String sections) {
+        List<JSONObject> smoJobs = getSmoJobs(sections);
+        JSONObject rtn = new JSONObject();
+        List<JSONObject> list = new ArrayList<>();
+        int finishI = 0;
+        int unStartI = 0;
+        int startI = 0;
+        DateTime date = DateUtil.offsetDay(DateUtil.beginOfDay(DateUtil.date()), -3);
+        if (CollectionUtil.isNotEmpty(smoJobs)) {
+            for (JSONObject temp : smoJobs) {
+                Date startTime = temp.getDate("startTime");
+                String status = temp.getString("status");
+                if (date.isBefore(startTime)) {
+                    JSONObject json = new JSONObject();
+                    json.put("id", temp.getString("id"));
+                    json.put("name", temp.getString("name"));
+                    json.put("type", temp.getString("type"));
+                    json.put("status", temp.getString("status"));
+                    json.put("longitude", temp.getBigDecimal("jobStartLng"));
+                    json.put("latitude", temp.getBigDecimal("jobStartLat"));
+
+                    if("0".equals(status))
+                    {
+                        unStartI++;
+                        list.add(json);
+                    }
+                    else if("1".equals(status))
+                    {
+                        startI++;
+                        list.add(json);
+                    }
+                    else if("2".equals(status))
+                    {
+                        finishI++;
+                        list.add(json);
+                    }
+                }
+            }
+        }
+        rtn.put("finish", finishI);
+        rtn.put("start", startI);
+        rtn.put("unStart", unStartI);
+        rtn.put("list", list);
+        return rtn;
+    }
+
+    @Override
     public JSONObject getMaintains() {
         JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN_RCYHGL);
 
@@ -619,7 +654,6 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
                         }
                     }
                 }
-
             }
         }
 

@@ -463,6 +463,13 @@ public class MaintainCloudController {
         return JsonResult.ok(this.maintainCloudService.getMaintainStatistics(permissionInfo.getOrgCode()));
     }
 
+    @GetMapping({"/getSmoJobMap"})
+    @ApiOperation("pc养护地图")
+    public JsonResult<?> getSmoJobMap() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        return JsonResult.ok(this.maintainCloudService.getSmoJobMap(permissionInfo.getSectionCode()));
+    }
+
     /*
      * 机电相关
      */

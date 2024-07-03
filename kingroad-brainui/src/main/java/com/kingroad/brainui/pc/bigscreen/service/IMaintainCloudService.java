@@ -166,6 +166,20 @@ public interface IMaintainCloudService {
     JSONObject getSmoJobInfo(String id);
 
     /**
+     * 作业安全管理
+     * @param sections 路段权限字符串
+     * @return json
+     */
+    List<JSONObject> getSmoJob(String sections);
+
+    /**
+     * pc养护作业点地图
+     * @param sections
+     * @return
+     */
+    JSONObject getSmoJobMap(String sections);
+
+    /**
      * 日常养护管理——集团、管理中心（巡查覆盖率、病害维修率）
      * @return json
      */
@@ -182,13 +196,6 @@ public interface IMaintainCloudService {
      * @return json
      */
     JSONObject getPlanExecuteInfos();
-
-    /**
-     * 作业安全管理
-     * @param sections 路段权限字符串
-     * @return json
-     */
-    List<JSONObject> getSmoJob(String sections);
 
     /**
      * 获取巡检车辆
