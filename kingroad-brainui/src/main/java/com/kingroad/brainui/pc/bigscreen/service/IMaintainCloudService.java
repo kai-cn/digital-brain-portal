@@ -244,11 +244,11 @@ public interface IMaintainCloudService {
      */
     JSONObject getRoadConditions();
 
-    List<MaintainBridgeInfo> getBridgeInfos(List<String> sectionCodeList);
+    JSONObject getBridgeInfos(List<String> sectionCodeList);
 
     MaintainBridgeInfo getBridgeInfo(String keyCode);
 
-    List<MaintainTunnel> getTunnels(List<String> sectionCodeList);
+    JSONObject getTunnels(List<String> sectionCodeList);
 
     MaintainTunnel getTunnel(String keyCode);
 

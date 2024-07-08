@@ -26,9 +26,9 @@ public interface VideoService {
      * @return
      */
     VideoCloudDataDto getVideoTunnelData(String tunnelCode);
+
     VideoCloudDataDto getVideoTunnelDoubleData(String tunnelCode);
 
-    VideoCloudDataDto getVideoTunnelDoubleData(String var1);
 
     /**
      * 根据设备id获取摄像头视频地址详情

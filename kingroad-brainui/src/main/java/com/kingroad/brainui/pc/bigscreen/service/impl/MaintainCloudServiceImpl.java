@@ -931,7 +931,7 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
 
     @Override
     public JSONArray getMilageGlzx() {
-        JSONArray rtn  = new JSONArray();
+        JSONArray rtn = new JSONArray();
         JSONObject temp = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_SJZT_MAINTAIN_MILEAGE);
         if(null != temp) {
             for (String s : temp.keySet()) {
