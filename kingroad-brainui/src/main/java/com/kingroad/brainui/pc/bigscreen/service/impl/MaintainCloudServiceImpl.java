@@ -657,7 +657,6 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
                         }
                     }
                 }
-
             }
         }
 
@@ -672,51 +671,6 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
     @Override
     public JSONObject getPlanExecuteInfos() {
         JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN_JHZXQK);
-//        if(null == json || json.isEmpty())
-//        {
-//            /*
-//             * 创建虚拟数据
-//             */
-//            json = new JSONObject();
-//            JSONObject jt = new JSONObject();
-//            JSONObject road = new JSONObject();
-//            road.put("rcyh", "112");
-//            road.put("yhjc", "213");
-//            road.put("yhgc", "321");
-//            road.put("all", "646");
-//            jt.put("road", road);
-//
-//            JSONObject house = new JSONObject();
-//            house.put("rcyh", "223");
-//            house.put("yhjc", "189");
-//            house.put("yhgc", "456");
-//            house.put("all", "868");
-//            jt.put("house", house);
-//
-//            json.put("JT", jt);
-//
-//            JSONArray glzx = new JSONArray();
-//            JSONObject jt1 = new JSONObject();
-//            jt1.put("orgName", "集团");
-//            jt1.put("num", "833");
-//            jt1.put("finNum", "687");
-//            jt1.put("rate", "82.47");
-//            glzx.add(jt1);
-//            JSONObject jt2 = new JSONObject();
-//            jt2.put("orgName", "赣州管理中心");
-//            jt2.put("num", "315");
-//            jt2.put("finNum", "252");
-//            jt2.put("rate", "80");
-//            glzx.add(jt2);
-//            JSONObject jt3 = new JSONObject();
-//            jt3.put("orgName", "南昌南管理中心");
-//            jt3.put("num", "518");
-//            jt3.put("finNum", "435");
-//            jt3.put("rate", "83.98");
-//            glzx.add(jt3);
-//
-//            json.put("GLZX", glzx);
-//        }
         return json;
     }
 
@@ -801,11 +755,9 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
             json.keySet().forEach(k -> {
                 JSONObject temp = json.getJSONObject(k);
                 temp.put("id", k);
-                String str = temp.getString("road_section_id");
-                String type = temp.getString("disease_part_name");
-                if(StrUtil.isNotEmpty(str) && StrUtil.isNotEmpty(str) && sectionStr.contains(str))
+                if(sectionStr.contains(temp.getString("road_section_id")))
                 {
-                    type = changeDiseaseType(type);
+                    String type = changeDiseaseType(temp.getString("disease_part_name"));
                     temp.put("type", type);
                     rtn.add(temp);
                 }
