@@ -10,7 +10,9 @@ import com.kingroad.brainui.tool.cache.enums.RedisCacheFieldTypeEnum;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.List;
 
@@ -22,6 +24,8 @@ import java.util.List;
  */
 @AllArgsConstructor
 @NoArgsConstructor
+@Getter
+@Setter
 @ApiModel(description = "养护数据统计")
 @RedisCacheData("CACHE_SJZT_MAINTAIN")
 public class CacheSjMaintain {
