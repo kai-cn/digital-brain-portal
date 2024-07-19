@@ -1340,7 +1340,7 @@ public class CrossCacheController {
 				}
 			}
 		}
-		list.sort((o1, o2) -> o1.getSort() - o2.getSort());
+		list.sort(Comparator.comparingInt(MonitorAreaInfoDto::getSort));
 	}
 
 	private List<CameraResultDto> initServiceCamars(String camarStrs, JSONObject monitorJson, int sort) {
@@ -1353,8 +1353,8 @@ public class CrossCacheController {
 			CameraResultDto dto = new CameraResultDto();
 			dto.setDeviceId(split[i]);
 			JSONObject jsonObject = monitorJson.getJSONObject(split[i]);
-			// 内场摄像头有名字给名字
-			if (sort == ServerMonitorSourceEnum.inFieldResource.getSort()){
+			//   // 内场摄像头有名字给名字
+//			if (sort == ServerMonitorSourceEnum.inFieldResource.getSort()){
 				if (jsonObject == null){
 					dto.setName("监控" + ((i + 1)<10?"0"+(i + 1):(i + 1)));
 				}else {
@@ -1362,17 +1362,18 @@ public class CrossCacheController {
 					int index1 = name.indexOf("内场");
 					int index2 = name.indexOf("外场");
 					dto.setStatus(jsonObject.getString("status"));
-					dto.setName(name.substring(index1!=-1?index1+2:index2!=-1?index2+2:0));
+//					dto.setName(name.substring(index1!=-1?index1+2:index2!=-1?index2+2:0));
+					dto.setName(name);
 				}
-			}else {
-				dto.setName("监控" + ((i + 1)<10?"0"+(i + 1):(i + 1)));
-				if (jsonObject != null){
-					dto.setStatus(jsonObject.getString("status"));
-				}
-			}
+//			}else {
+//				dto.setName("监控" + ((i + 1)<10?"0"+(i + 1):(i + 1)));
+//				if (jsonObject != null){
+//					dto.setStatus(jsonObject.getString("status"));
+//				}
+//			}
 			result.add(dto);
 		}
-		result.sort(Comparator.comparing(x -> x.getName()));
+		result.sort(Comparator.comparing(CameraResultDto::getName));
 		return result;
 	}
 
