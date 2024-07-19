@@ -206,6 +206,14 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                     data.setOnlineStatus(json.getString("status"));
                 }
             }
+            else if("vt".equals(data.getType()))
+            {
+                JSONObject json = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_SPDH, data.getId());
+                if(null != json)
+                {
+                    data.setOnlineStatus(json.getString("status"));
+                }
+            }
         }
         return list;
     }
