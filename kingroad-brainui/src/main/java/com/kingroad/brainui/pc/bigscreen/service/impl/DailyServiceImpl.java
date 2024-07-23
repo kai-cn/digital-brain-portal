@@ -281,7 +281,7 @@ public class DailyServiceImpl implements IDailyService {
              */
             JSONArray sealing = realTimeEvent.getJSONArray("sealing");
             if (null != sealing && !sealing.isEmpty()) {
-                String strFormat = "收费站封闭事件{}站次，较前日{}{}站次，封闭总时长{}，主要受大雾天气影响，封闭时间最长的收费站是:";
+                String strFormat = "收费站封闭事件{}站次，较前日{}{}站次，封闭总时长{}，主要受{}影响，封闭时间最长的收费站是:";
                 // 数量
                 int todaySize = sealing.size();
                 rtn.setTollEvents(todaySize);
@@ -300,6 +300,7 @@ public class DailyServiceImpl implements IDailyService {
                 }
                 JSONArray tollJsons = new JSONArray();
                 long allTime = 0;
+                Map<String, Integer> reasonMap = new HashMap<>();
                 for (int i = 0; i < sealing.size(); i++) {
                     JSONObject toll = new JSONObject();
                     JSONObject temp = sealing.getJSONObject(i);
@@ -307,10 +308,35 @@ public class DailyServiceImpl implements IDailyService {
                     toll.put("name", tollName);
                     tollJsons.add(toll);
                     Date foundTime = temp.getDate("foundTime");
+                    String[] reasons = temp.getString("detail").split("，");
+                    for (String reason : reasons) {
+                        if(reason.contains("由于"))
+                        {
+                            reason = reason.replaceAll("由于", "");
+                            Integer count = reasonMap.get(reason);
+                            if(null == count)
+                            {
+                                count = 0;
+                            }
+                            count += 1;
+                            reasonMap.put(reason, count);
+                        }
+                    }
                     allTime += DateUtil.between(foundTime, DateUtil.date(), DateUnit.MS);
                 }
+                int deafaultCount = 0;
+                String deafaultReason = "高速公路道路施工";
+                if(CollectionUtil.isNotEmpty(reasonMap)) {
+                    for (String s : reasonMap.keySet()) {
+                        Integer i = reasonMap.get(s);
+                        if (i > deafaultCount) {
+                            deafaultCount = i;
+                            deafaultReason = s;
+                        }
+                    }
+                }
                 BetweenFormater bf = new BetweenFormater(allTime, BetweenFormater.Level.MINUTE);
-                rtn.setTollDesc(StrUtil.format(strFormat, todaySize, diffStr, diffSize, bf.format()));
+                rtn.setTollDesc(StrUtil.format(strFormat, todaySize, diffStr, diffSize, bf.format(), deafaultReason));
                 rtn.setTollJson(tollJsons.toJSONString());
             }
 
