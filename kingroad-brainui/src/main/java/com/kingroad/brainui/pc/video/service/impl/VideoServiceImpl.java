@@ -254,6 +254,95 @@ public class VideoServiceImpl implements VideoService {
         return videoInfoDto;
     }
 
+    @Override
+    public VideoCount getTollVideoCount(JSONObject monitor, String tollCode) {
+        VideoCount rtn = new VideoCount();
+
+        JSONObject jsonData = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TOLL_HIK_RESOURCE, tollCode);
+        List<VideoTypeEnum> enumList = VideoTypeEnum.getByType(ElectromechanicalConstant.VIDEO_TOLL);
+
+        /*
+         * 第一步循环分组枚举
+         */
+        for (VideoTypeEnum vt : enumList) {
+            String[] split = vt.getTypeKey().split(",");
+            for (String s : split) {
+                // 监控设备id
+                String devices = jsonData == null ? null : jsonData.getString(s);
+                /*
+                 * 根据分组枚举取出设备id
+                 */
+                if(StrUtil.isNotBlank(devices))
+                {
+                    assert devices != null;
+                    count(monitor, devices, rtn);
+                }
+            }
+        }
+        return rtn;
+    }
+
+    @Override
+    public VideoCount getServiceVideoCount(JSONObject monitor, String serviceCode) {
+        VideoCount rtn = new VideoCount();
+
+        List<VideoTypeEnum> enumList = VideoTypeEnum.getByType(ElectromechanicalConstant.VIDEO_SERVICE);
+        /*
+         * 服务区记录
+         */
+        List<String> array = new ArrayList<>();
+        array.add(serviceCode);
+        String substring = serviceCode.substring(0, serviceCode.length() - 1);
+        if(serviceCode.endsWith("0"))
+        {
+            array.add(substring + "1");
+        }
+        else if(serviceCode.endsWith("1"))
+        {
+            array.add(substring + "0");
+        }
+
+        for (String service : array) {
+            JSONObject hikJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_SERVICE_HIK_RESOURCE, service);
+            if(null != hikJson) {
+                for (VideoTypeEnum vt : enumList) {
+                    String[] split = vt.getTypeKey().split(",");
+                    for (String s : split) {
+                        String devices = hikJson.getString(s);
+                        if (StrUtil.isNotBlank(devices)) {
+                            count(monitor, devices, rtn);
+                        }
+                    }
+                }
+            }
+        }
+        return rtn;
+    }
+
+    @Override
+    public VideoCount getTunnelVideoCount(JSONObject monitor, String tunnelCode) {
+        VideoCount rtn = new VideoCount();
+
+        List<VideoTypeEnum> enumList = VideoTypeEnum.getByType(ElectromechanicalConstant.VIDEO_TUNNEL);
+        JSONObject jsonData = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TUNNEL_VIDEO_CACHE, tunnelCode);
+
+        for (VideoTypeEnum vt : enumList) {
+            String[] split = vt.getTypeKey().split(",");
+            for (String s : split) {
+                String devices = jsonData == null ? null : jsonData.getString(s);
+                /*
+                 * 根据分组枚举取出设备id
+                 */
+                if(StrUtil.isNotBlank(devices))
+                {
+                    assert devices != null;
+                    count(monitor, devices, rtn);
+                }
+            }
+        }
+        return rtn;
+    }
+
     public String getHkVideoPicUrl(String deviceId) {
         JSONObject jsonBody = new JSONObject();
         jsonBody.put("pageNo", 1);
@@ -327,22 +416,7 @@ public class VideoServiceImpl implements VideoService {
     @Override
     public VideoCloudDataDto getVideoServiceData(String id){
         //服务区记录
-        JSONArray array = new JSONArray(2);
-        //找到对用的服务区信息
-        JSONObject jsonData = cache.getJsonByHashCache(ElectromechanicalConstant.SERVICE_AREA_CACHE_HASH_CACHE_KEY, id);
-        array.add(jsonData);
-        //找到服务区的兄弟信息（上、下行）
-        JSONObject jsonDataTemp = cache.getJsonByHash(ElectromechanicalConstant.SERVICE_AREA_CACHE_HASH_CACHE_KEY);
-        if(jsonDataTemp !=null && !jsonDataTemp.isEmpty()){
-            for(String key:jsonDataTemp.keySet()){
-                //服务区名称相同，上下行不同
-                if(jsonDataTemp.getJSONObject(key).getString("serviceName").contains(jsonData.getString("serviceName"))
-                        && !jsonDataTemp.getJSONObject(key).getString("direction").equals(jsonData.getString("direction"))){
-                    array.add(jsonDataTemp.getJSONObject(key));
-                    break;
-                }
-            }
-        }
+        JSONArray array = getServices(id);
         VideoCloudDataDto dataDto = new VideoCloudDataDto();
         //顶部数据
         List<VideoCloudTopDto> videoTopData = createVideoTopData("上行服务区", "下行服务区");
@@ -468,5 +542,65 @@ public class VideoServiceImpl implements VideoService {
             return videoName.substring(i+1);
         }
         return videoName;
+    }
+
+    /**
+     * 获取服务区上下行
+     * @param id
+     * @return
+     */
+    private JSONArray getServices(String id) {
+        //服务区记录
+        JSONArray array = new JSONArray(2);
+        //找到对用的服务区信息
+        JSONObject jsonData = cache.getJsonByHashCache(ElectromechanicalConstant.SERVICE_AREA_CACHE_HASH_CACHE_KEY, id);
+        array.add(jsonData);
+        //找到服务区的兄弟信息（上、下行）
+        JSONObject jsonDataTemp = cache.getJsonByHash(ElectromechanicalConstant.SERVICE_AREA_CACHE_HASH_CACHE_KEY);
+        if(jsonDataTemp !=null && !jsonDataTemp.isEmpty()){
+            for (String key : jsonDataTemp.keySet()) {
+                //服务区名称相同，上下行不同
+                if(jsonDataTemp.getJSONObject(key).getString("serviceName").contains(jsonData.getString("serviceName"))
+                        && !jsonDataTemp.getJSONObject(key).getString("direction").equals(jsonData.getString("direction"))){
+                    array.add(jsonDataTemp.getJSONObject(key));
+                    break;
+                }
+            }
+        }
+        return array;
+    }
+
+    /**
+     * 处理监控在线离线信息
+     * @param monitor 监控信息
+     * @param jsonStr 设备id str
+     * @param vc 视频计数实体
+     */
+    private void count(JSONObject monitor, String jsonStr, VideoCount vc) {
+        String[] deviceIds = jsonStr.split(",");
+        Integer onlineCount = vc.getOnlineCount();
+        Integer offlineCount = vc.getOfflineCount();
+        Integer unknownCount = vc.getUnknownCount();
+        /*
+         * 统计在线|离线数量
+         */
+        for (String deviceId : deviceIds) {
+            JSONObject device = monitor.getJSONObject(deviceId);
+            if (null != device) {
+                Integer status = device.getInteger("status");
+                if (status == 1) {
+                    onlineCount += 1;
+                }
+                else {
+                    offlineCount += 1;
+                }
+            }
+            else {
+                unknownCount += 1;
+            }
+        }
+        vc.setOnlineCount(onlineCount);
+        vc.setOfflineCount(offlineCount);
+        vc.setUnknownCount(unknownCount);
     }
 }

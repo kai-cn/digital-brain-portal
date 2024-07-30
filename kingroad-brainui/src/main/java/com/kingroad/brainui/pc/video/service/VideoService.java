@@ -1,6 +1,8 @@
 package com.kingroad.brainui.pc.video.service;
 
+import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.web.video.dto.VideoCloudDataDto;
+import com.kingroad.brainui.web.video.dto.VideoCount;
 import com.kingroad.brainui.web.video.dto.VideoInfoDto;
 import com.kingroad.brainui.web.video.dto.VideoInfoQueryDto;
 
@@ -37,4 +39,28 @@ public interface VideoService {
      */
     VideoInfoDto getVideoInfo(VideoInfoQueryDto dto);
     VideoInfoDto getVideoInfoWs(VideoInfoQueryDto dto);
+
+    /**
+     * 统计每个收费站监控在线|离线数量
+     * @param monitor 监控信息
+     * @param tollCode 收费站id
+     * @return 计数实体
+     */
+    VideoCount getTollVideoCount(JSONObject monitor, String tollCode);
+
+    /**
+     * 统计每个服务区监控在线|离线数量
+     * @param monitor 监控信息
+     * @param serviceCode 服务区id
+     * @return 计数实体
+     */
+    VideoCount getServiceVideoCount(JSONObject monitor, String serviceCode);
+
+    /**
+     * 统计每个隧道监控在线|离线数量
+     * @param monitor 监控信息
+     * @param tunnelCode 隧道id
+     * @return 计数实体
+     */
+    VideoCount getTunnelVideoCount(JSONObject monitor, String tunnelCode);
 }

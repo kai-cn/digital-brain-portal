@@ -161,16 +161,26 @@ public class PcVideoCloudController {
                                                  String latitudeKry,String longitudeKey,String orgNameKey){
 
         JSONObject jsonData = cache.getJsonByHash(cacheKey);
+        JSONObject monitor = cache.getJsonByHash(ElectromechanicalConstant.MONITOR_RESOURCE_CACHE);
         List<VideoCloudInfoDto> list = jsonData.keySet().stream().map(key -> {
             VideoCloudInfoDto dto = new VideoCloudInfoDto();
+            JSONObject json = jsonData.getJSONObject(key);
             dto.setDeviceId(key);
-            dto.setName(jsonData.getJSONObject(key).getString(nameKey));
+            dto.setName(json.getString(nameKey));
             dto.setType(videoType);
-            dto.setLatitude(jsonData.getJSONObject(key).getString(latitudeKry));
-            dto.setLongitude(jsonData.getJSONObject(key).getString(longitudeKey));
-            dto.setOrgName(jsonData.getJSONObject(key).getString(orgNameKey));
-            dto.setSectionCode(jsonData.getJSONObject(key).getString("sectionCode"));
-            dto.setSectionName(jsonData.getJSONObject(key).getString("sectionName"));
+            dto.setLatitude(json.getString(latitudeKry));
+            dto.setLongitude(json.getString(longitudeKey));
+            dto.setOrgName(json.getString(orgNameKey));
+            dto.setSectionCode(json.getString("sectionCode"));
+            dto.setSectionName(json.getString("sectionName"));
+            if(videoType.equals(ElectromechanicalConstant.VIDEO_TOLL)) {
+                VideoCount tollVideoCount = videoService.getTollVideoCount(monitor, key);
+                dto.setCounts(tollVideoCount);
+            }
+            else if(videoType.equals(ElectromechanicalConstant.VIDEO_SERVICE)) {
+                VideoCount tollVideoCount = videoService.getServiceVideoCount(monitor, key);
+                dto.setCounts(tollVideoCount);
+            }
             return dto;
         }).collect(Collectors.toList());
         return list;
@@ -185,7 +195,7 @@ public class PcVideoCloudController {
      */
     private List<VideoCloudInfoDto> getTunnelVideoInfo(String cacheKey,String nameKey,String videoType,
                                                  String latitudeKry,String longitudeKey,String orgNameKey){
-
+        JSONObject monitor = cache.getJsonByHash(ElectromechanicalConstant.MONITOR_RESOURCE_CACHE);
         JSONObject jsonData = cache.getJsonByHash(cacheKey);
         JSONObject tunnelData = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TUNNEL_VIDEO_CACHE);
         List<VideoCloudInfoDto> list = jsonData.keySet().stream().map(key -> {
@@ -218,6 +228,9 @@ public class PcVideoCloudController {
                     dto.setGrayStatus(1);
                 }
             }
+            // 统计视频监控在线|离线数量
+            VideoCount tunnelVideoCount = videoService.getTunnelVideoCount(monitor, key);
+            dto.setCounts(tunnelVideoCount);
             return dto;
         }).collect(Collectors.toList());
         return list;
