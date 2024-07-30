@@ -617,29 +617,30 @@ public class ScreenTollController {
 
         //当月日期数
         int nowDay = DateUtil.thisDayOfMonth();
-        //偏移量
-        int offNum = 11 - nowDay;
-        if(offNum > 0){
-            //计算分隔点日期: 月末日期 - 偏移量
-            //画线起始点需要多一个点,多减去一天
-            int splitDay = length - offNum - 1;
-            for (int i = 0; i < length; i++) {
-                if(i < size)
-                {
-                    LastYearMonthChargeDto dto = currentYearLastMonthCharge.get(i);
-                    //当前日期
-                    int dayInt = i+1;
-                    if (i>=splitDay){
-                        newList.add(dto);
-                        if(i>splitDay){
-                            oldList.add(new LastYearMonthChargeDto(dayInt +"日",""));
-                        }else if(i==splitDay){
-                            oldList.add(dto);
-                        }
-                    }else{
-                        newList.add(new LastYearMonthChargeDto(dayInt +"日",""));
+        /*
+         * 偏移量, e.g. 假如当前是1号，则上月有（10-1）9天是虚线
+         */
+        int offNum = 0;
+        if(nowDay < 10) {
+            offNum = 10 - nowDay;
+        }
+        int splitDay = length - offNum;
+        for (int i = 0; i < length; i++) {
+            if(i < size)
+            {
+                LastYearMonthChargeDto dto = currentYearLastMonthCharge.get(i);
+                //当前日期
+                int dayInt = i+1;
+                if (i>=splitDay){
+                    newList.add(dto);
+                    if(i>splitDay){
+                        oldList.add(new LastYearMonthChargeDto(dayInt +"日",""));
+                    }else if(i==splitDay){
                         oldList.add(dto);
                     }
+                }else{
+                    newList.add(new LastYearMonthChargeDto(dayInt +"日",""));
+                    oldList.add(dto);
                 }
             }
         }
