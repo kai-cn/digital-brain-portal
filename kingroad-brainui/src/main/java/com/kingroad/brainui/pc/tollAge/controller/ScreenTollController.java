@@ -621,8 +621,8 @@ public class ScreenTollController {
          * 偏移量, e.g. 假如当前是1号，则上月有（10-1）9天是虚线
          */
         int offNum = 0;
-        if(nowDay < 10) {
-            offNum = 10 - nowDay;
+        if(nowDay < 11) {
+            offNum = 11 - nowDay;
         }
         int splitDay = length - offNum;
         for (int i = 0; i < length; i++) {
