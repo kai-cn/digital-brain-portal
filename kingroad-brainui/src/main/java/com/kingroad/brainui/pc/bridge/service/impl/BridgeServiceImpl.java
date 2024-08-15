@@ -2,9 +2,11 @@ package com.kingroad.brainui.pc.bridge.service.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.bridge.dto.*;
 import com.kingroad.brainui.pc.bridge.service.IBridgeService;
 import com.kingroad.brainui.pc.cacheentity.basics.CacheBridgeInfo;
@@ -237,6 +239,9 @@ public class BridgeServiceImpl implements IBridgeService {
     @Override
     public List<CacheWeighPoint> getWeighPointList() {
         List<CacheWeighPoint> rtnList = new ArrayList<>();
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgLevel = permissionInfo.getOrgLevel();
+        String orgCode = permissionInfo.getOrgCode();
 
         Map<String, CacheWeighPoint> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheWeighPoint.class);
         cacheToMap.forEach((k,v) -> {
@@ -246,11 +251,18 @@ public class BridgeServiceImpl implements IBridgeService {
             if(CacheWeighPoint.BRIDGE.equals(pointType)){
                 CacheBridgeInfo cacheByKey = RedisCacheConvertUtils.getCacheByKey(point.getSfbm(), CacheBridgeInfo.class);
                 point.setOrgCode(cacheByKey.getOrgCode());
-                PermissionDto cacheByKey2 = RedisCacheConvertUtils.getCacheByKey(cacheByKey.getOrgCode(), PermissionDto.class);
-                point.setOrgName(cacheByKey2.getOrgName());
+                point.setOrgName(cacheByKey.getOrgName());
             }
 
-            rtnList.add(point);
+            if(orgLevel.equals(ElectromechanicalConstantPC.PERMISSION_GLZX))
+            {
+                if(orgCode.equals(point.getOrgCode()))
+                {
+                    rtnList.add(point);
+                }
+            }else {
+                rtnList.add(point);
+            }
         });
         return rtnList;
     }
@@ -262,7 +274,6 @@ public class BridgeServiceImpl implements IBridgeService {
         Map<String, CacheWeighPoint> cacheWeighPointMap = RedisCacheConvertUtils.getCacheToMap(CacheWeighPoint.class);
         Set<String> codes = cacheWeighPointMap.keySet();
 
-//        List<CacheWeighDataList> tempList = new ArrayList<>();
         for (String code : codes) {
             List<CacheWeighDataList> list = this.getDataList(code);
             for (CacheWeighDataList weigh : list) {
@@ -274,16 +285,10 @@ public class BridgeServiceImpl implements IBridgeService {
                 CacheWeighPoint cacheWeighPoint = cacheWeighPointMap.get(code);
                 if(CacheWeighPoint.BRIDGE.equals(cacheWeighPoint.getPointType())){
                     CacheBridgeInfo cacheByKey = RedisCacheConvertUtils.getCacheByKey(cacheWeighPoint.getSfbm(), CacheBridgeInfo.class);
-                    String orgCode = cacheByKey.getOrgCode();
-                    PermissionDto cacheByKey2 = RedisCacheConvertUtils.getCacheByKey(orgCode, PermissionDto.class);
-                    dto.setOrgName(cacheByKey2.getOrgName());
+                    dto.setOrgName(cacheByKey.getOrgName());
                     rtnList.add(dto);
                 }
-//                else{
-//                    dto.setOrgName(cacheWeighPoint.getOrgName());
-//                }
             }
-//            tempList.addAll(list);
         }
         for (RealtimeMonitoringDto dto : rtnList) {
             if("车牌".equals(dto.getPlateNo())){
