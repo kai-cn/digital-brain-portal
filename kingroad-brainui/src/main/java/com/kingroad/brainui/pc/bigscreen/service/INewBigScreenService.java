@@ -6,6 +6,7 @@ import com.kingroad.brainui.pc.bigscreen.dto.MonitorQueryDto;
 import com.kingroad.brainui.phone.nearby.dto.BaseDataDto;
 import com.kingroad.brainui.phone.nearby.dto.QueryDistanceDto;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Map;
 
@@ -119,4 +120,11 @@ public interface INewBigScreenService {
      * @return json
      */
     JSONArray getMonitorRateList(MonitorQueryDto dto);
+
+    /**
+     * 监控在线率导出
+     * @param dto queryDto
+     * @param response response
+     */
+    void exportMonitorRateList(MonitorQueryDto dto, HttpServletResponse response);
 }

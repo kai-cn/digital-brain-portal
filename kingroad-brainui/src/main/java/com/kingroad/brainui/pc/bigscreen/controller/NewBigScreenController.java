@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
 /**
@@ -149,11 +150,17 @@ public class NewBigScreenController {
     }
 
     @GetMapping("/getMonitorRateList")
-    @ApiOperation("监控在线率下拉列表")
+    @ApiOperation("监控在线率列表")
     public JsonResult<?> getMonitorRateList(MonitorQueryDto dto) {
         if (StrUtil.isEmpty(dto.getType())) {
             return JsonResult.error("监控类型不能为空!");
         }
         return JsonResult.ok(newBigScreenService.getMonitorRateList(dto));
+    }
+
+    @GetMapping("exportMonitorRateList")
+    @ApiOperation("监控在线率列表导出")
+    public void exportMonitorRateList(MonitorQueryDto dto, HttpServletResponse response){
+        newBigScreenService.exportMonitorRateList(dto, response);
     }
 }

@@ -5,6 +5,8 @@ import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.support.ExcelTypeEnum;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
@@ -31,6 +33,10 @@ import com.kingroad.brainui.pc.realtimetraffic.dto.TrafficRoadTollDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollLaneDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollScreenDataDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollScreenInfoDto;
+import com.kingroad.brainui.pc.tollAge.excel.Custemhandler;
+import com.kingroad.brainui.pc.tollAge.excel.CustomCellWriteWeightConfig;
+import com.kingroad.brainui.pc.tunnel.dto.AlarmData;
+import com.kingroad.brainui.pc.tunnel.excel.CustomMergeStrategy;
 import com.kingroad.brainui.phone.gantry.dto.CameraDeviceDto;
 import com.kingroad.brainui.phone.gantry.dto.FlowDto;
 import com.kingroad.brainui.phone.gantry.dto.GantryDto;
@@ -50,8 +56,11 @@ import org.springframework.util.ObjectUtils;
 import shz.ToList;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.net.URLEncoder;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -530,6 +539,67 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             }
         }
         return new JSONArray();
+    }
+
+    @Override
+    public void exportMonitorRateList(MonitorQueryDto dto, HttpServletResponse response) {
+        JSONArray monitorRateList = getMonitorRateList(dto);
+        List<List<String>> rtnList = new ArrayList<>();
+        String type = dto.getType();
+        if(CollectionUtil.isNotEmpty(monitorRateList))
+        {
+            rtnList = IntStream.range(0, monitorRateList.size()).mapToObj(i -> {
+                JSONObject json = monitorRateList.getJSONObject(i);
+                List<String> rtn = new ArrayList<>();
+                rtn.add((i + 1) + "");
+                if("2".equals(type))
+                {
+                    rtn.add(json.getString("tollName"));
+                }else if("3".equals(type))
+                {
+                    rtn.add(json.getString("tunnelName"));
+                }else if("4".equals(type))
+                {
+                    rtn.add(json.getString("serviceName"));
+                }
+                rtn.add(json.getString("sectionName"));
+                rtn.add(json.getString("orgName"));
+                rtn.add(json.getString("resourceNum"));
+                rtn.add(json.getString("onlineNum"));
+                rtn.add(json.getString("offlineNum"));
+                String rate = json.getString("onlineRate");
+                if(StrUtil.isBlank(rate.trim()))
+                {
+                    rtn.add("-");
+                }else
+                {
+                    rtn.add(rate + "%");
+                }
+                return rtn;
+            }).collect(Collectors.toList());
+        }
+        try {
+            response.setCharacterEncoding("UTF-8");
+            response.setHeader("content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(getMonitorRateTitle(type) + ExcelTypeEnum.XLSX.getValue(), "UTF-8"));
+            EasyExcel.write(response.getOutputStream())
+                    .sheet(getMonitorRateTitle(type))
+                    .head(getMonitorRateHead(type))
+                    .registerWriteHandler(new Custemhandler())
+                    .doWrite(rtnList);
+        } catch (Exception e) {
+            response.resetBuffer();
+            response.setContentType("application/json");
+            response.setCharacterEncoding("utf-8");
+            Map<String, String> map = new HashMap<>(2);
+            map.put("status", "failure");
+            map.put("message", "下载文件失败" + e.getMessage());
+            try {
+                response.getWriter().println(JSON.toJSONString(map));
+            } catch (IOException e1) {
+                log.error("导出监控流量文件失败", e1);
+            }
+        }
     }
 
     /**
@@ -1585,5 +1655,70 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         rtn.put("in_flow", totalIn);
         rtn.put("out_flow", totalOut);
         return rtn;
+    }
+
+    private List<List<String>> getMonitorRateHead(String type) {
+        List<List<String>> list = new ArrayList<>();
+        List<String> head0 = new ArrayList<>();
+        head0.add("排名");
+
+        List<String> head1 = new ArrayList<>();
+        if("1".equals(type))
+        {
+            head1.add("路段");
+        }else if("2".equals(type))
+        {
+            head1.add("收费站");
+        }else if("3".equals(type))
+        {
+            head1.add("隧道");
+        }else if("4".equals(type))
+        {
+            head1.add("服务区");
+        }
+
+        List<String> head2 = new ArrayList<>();
+        head2.add("路段");
+
+        List<String> head3 = new ArrayList<>();
+        head3.add("管理中心");
+        List<String> head4 = new ArrayList<>();
+        head4.add("资源数");
+        List<String> head5 = new ArrayList<>();
+        head5.add("在线数");
+        List<String> head6 = new ArrayList<>();
+        head6.add("离线数");
+        List<String> head7 = new ArrayList<>();
+        head7.add("在线率");
+
+        list.add(head0);
+        list.add(head1);
+        if(!"1".equals(type)) {
+            list.add(head2);
+        }
+        list.add(head3);
+        list.add(head4);
+        list.add(head5);
+        list.add(head6);
+        list.add(head7);
+
+        return list;
+    }
+
+    private String getMonitorRateTitle(String type) {
+        if("1".equals(type))
+        {
+            return "路段监控统计";
+        }else if("2".equals(type))
+        {
+            return "收费站监控统计";
+        }else if("3".equals(type))
+        {
+            return "隧道监控统计";
+        }else if("4".equals(type))
+        {
+            return "服务区监控统计";
+        }
+        return "";
     }
 }
