@@ -3,6 +3,7 @@ package com.kingroad.brainui.pc.bigscreen.controller;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.bigscreen.dto.DutyDto;
+import com.kingroad.brainui.pc.bigscreen.dto.MonitorQueryDto;
 import com.kingroad.brainui.pc.bigscreen.service.INewBigScreenService;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaPopupService;
 import com.kingroad.brainui.phone.nearby.dto.BaseDataDto;
@@ -130,5 +131,29 @@ public class NewBigScreenController {
     @ApiOperation("值班列表查询")
     public JsonResult<?> getDutyList(DutyDto dto) {
         return JsonResult.ok(serviceAreaPopupService.getDutyList(dto));
+    }
+
+    @GetMapping("/getParkingEvent")
+    @ApiOperation("异常停车信息")
+    public JsonResult<?> getParkingEvent() {
+        return JsonResult.ok(newBigScreenService.getParkingEvent());
+    }
+
+    @GetMapping("/getMonitorDropdown")
+    @ApiOperation("监控在线率下拉列表")
+    public JsonResult<?> getMonitorDropdown(MonitorQueryDto dto) {
+        if (StrUtil.isEmpty(dto.getType())) {
+            return JsonResult.error("列表类型不能为空!");
+        }
+        return JsonResult.ok(newBigScreenService.getMonitorDropdown(dto));
+    }
+
+    @GetMapping("/getMonitorRateList")
+    @ApiOperation("监控在线率下拉列表")
+    public JsonResult<?> getMonitorRateList(MonitorQueryDto dto) {
+        if (StrUtil.isEmpty(dto.getType())) {
+            return JsonResult.error("监控类型不能为空!");
+        }
+        return JsonResult.ok(newBigScreenService.getMonitorRateList(dto));
     }
 }

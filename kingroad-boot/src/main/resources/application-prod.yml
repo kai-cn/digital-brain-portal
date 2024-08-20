@@ -79,9 +79,9 @@ toll:
     scheme: https://
 
 forest:
-  timeout: 16000 # 请求超时时间，单位为毫秒（默认为 3000）
-  connect-timeout: 8000 # 连接超时时间，单位为毫秒（默认为 timeout）
-  read-timeout: 8000 # 数据读取超时时间，单位为毫秒（默认为 timeout）
+  timeout: 30000 # 请求超时时间，单位为毫秒（默认为 3000)
+  connect-timeout: 8000 # 连接超时时间，单位为毫秒（默认为 timeout)
+  read-timeout: 30000 # 数据读取超时时间，单位为毫秒（默认为 timeout)
   variables:
     rescueUrl: https://jxgsqzjy.u-road.com/
     cameraUrl: http://36.200.20.13:8999
@@ -98,6 +98,7 @@ forest:
     tunnelUrl: http://36.64.4.11
     communicateUrl: http://36.200.20.65:8081
     tunnelAlarmUrl: http://36.200.20.41:8090
+    hikvisionUrl: http://36.200.20.12:7091
 
 tunnel:
   flag: false

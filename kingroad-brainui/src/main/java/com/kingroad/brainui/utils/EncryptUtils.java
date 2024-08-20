@@ -1,7 +1,9 @@
 package com.kingroad.brainui.utils;
 
 import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
@@ -47,6 +49,25 @@ public class EncryptUtils {
 			System.err.println("加密出错...");
 		}
 		return signature;
+	}
+
+	/**
+	 * hik加密
+	 * @param headerMap head
+	 * @param secretKey secretKey
+	 * @param jsonStr json
+	 * @return str
+	 */
+	public static String createSignatures(Map<String, String> headerMap, String secretKey, String jsonStr) {
+		List<String> list = Arrays.asList(headerMap.get("appID").toString().replace("[", "").replace("]", ""),
+				headerMap.get("timestamp").toString().replace("[", "").replace("]", ""),
+				headerMap.get("nonce").toString().replace("[", "").replace("]", ""), secretKey);
+
+		String publicStr = list.stream().sorted(String::compareTo).collect(Collectors.joining("&"));
+		// 删除String中的换行和空格
+		jsonStr = jsonStr.replace("\n", "").replace(" ", "");
+		String strAdd = publicStr + "&" + jsonStr;
+		return DigestUtils.md5DigestAsHex(strAdd.getBytes(StandardCharsets.UTF_8));
 	}
 	
 	public static String getCiphertext(String appid, String secretKey, String nonce, String timestamp) {

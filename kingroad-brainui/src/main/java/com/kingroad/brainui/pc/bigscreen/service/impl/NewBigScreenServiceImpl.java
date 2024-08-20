@@ -12,6 +12,8 @@ import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.enums.CameraFaultEnum;
+import com.kingroad.brainui.pc.bigscreen.client.IHikvisionApi;
+import com.kingroad.brainui.pc.bigscreen.dto.MonitorQueryDto;
 import com.kingroad.brainui.pc.bigscreen.service.INewBigScreenService;
 import com.kingroad.brainui.pc.cacheentity.basics.ManageCenterOrgCache;
 import com.kingroad.brainui.pc.cacheentity.basics.TollCongestionCache;
@@ -35,10 +37,14 @@ import com.kingroad.brainui.phone.gantry.dto.GantryDto;
 import com.kingroad.brainui.phone.nearby.dto.BaseDataDto;
 import com.kingroad.brainui.phone.nearby.dto.QueryDistanceDto;
 import com.kingroad.brainui.phone.nearby.mapper.BaseInfoMapper;
+import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.tool.cache.util.RedisUtil;
+import com.kingroad.brainui.utils.EncryptUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 import shz.ToList;
@@ -74,6 +80,9 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     @Resource
     private CacheUtil cache;
+
+    @Resource
+    private IHikvisionApi hikvisionApi;
 
     @Override
     public JSONObject getWeathers() {
@@ -405,6 +414,122 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         m.put("bridgeDetails", handlerDetail(m.get("bridgeDetails").toString()));
         m.put("sectionDetails", handlerSection(m.get("sectionDetails").toString()));
         return m;
+    }
+
+    @Override
+    public JSONArray getParkingEvent() {
+        JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TEMP_PARKING_WARNING);
+        JSONArray rtn = new JSONArray();
+        if(CollectionUtil.isNotEmpty(json))
+        {
+            for (Object value : json.values()) {
+                if(value instanceof HashMap)
+                {
+                    JSONObject temp = new JSONObject((HashMap) value);
+                    String roadname = temp.getString("roadname");
+                    String pilevalue = temp.getString("pilevalue");
+                    String updown = temp.getString("updown");
+                    if(StrUtil.isNotBlank(updown)){
+                        if("1".equalsIgnoreCase(updown))
+                        {
+                            roadname += " 上行";
+                        }else if("2".equals(updown))
+                        {
+                            roadname += " 下行";
+                        }
+                    }
+                    if(StrUtil.isNotBlank(pilevalue))
+                    {
+                        roadname += " K" + pilevalue;
+                    }
+                    temp.put("roadname", roadname);
+                }
+                rtn.add(value);
+            }
+            rtn.addAll(json.values());
+        }
+        return rtn;
+    }
+
+    @Override
+    public JSONArray getMonitorDropdown(MonitorQueryDto dto) {
+        //设置请求头
+        Map<String, String> header = new LinkedHashMap<>();
+        header.put("appID", "HIK");
+        header.put("nonce", RandomStringUtils.randomAlphabetic(12));
+        header.put("timestamp", DateFormatUtils.format(new Date(), "yyyyMMddHHmmss"));
+
+        //请求体
+        JSONObject body = new JSONObject();
+        body.put("orgCode", dto.getOrgCode());
+        body.put("sectionCode", dto.getSectionCode());
+        body.put("type", dto.getType());
+
+        String signature = EncryptUtils.createSignatures(header, "ef32734f-4027-11ef-ab98-fa163e5fbed4", body.toJSONString());
+        header.put("signature", signature);
+
+        JSONObject dropdownList = hikvisionApi.getDropdownList(header, body);
+
+        if(JsonResult.STATUS_CODE_OK == dropdownList.getInteger("code"))
+        {
+            JSONArray jsonArray = dropdownList.getJSONArray("data");
+            if(CollectionUtil.isNotEmpty(jsonArray))
+            {
+                return jsonArray;
+            }
+        }
+        return new JSONArray();
+    }
+
+    @Override
+    public JSONArray getMonitorRateList(MonitorQueryDto dto) {
+        //设置请求头
+        Map<String, String> header = new LinkedHashMap<>();
+        header.put("appID", "HIK");
+        header.put("nonce", RandomStringUtils.randomAlphabetic(12));
+        header.put("timestamp", DateFormatUtils.format(new Date(), "yyyyMMddHHmmss"));
+
+        //请求体
+        JSONObject body = new JSONObject();
+        String type = dto.getType();
+        body.put("orgCode", dto.getOrgCode());
+        body.put("sectionCode", dto.getSectionCode());
+        body.put("type", type);
+        if(StrUtil.isNotEmpty(type))
+        {
+            if("2".equals(type))
+            {
+                body.put("tollCode", dto.getCode());
+                body.put("tollPosition", dto.getPosition());
+            }
+            else if("3".equals(type))
+            {
+                body.put("tunnelCode", dto.getCode());
+                body.put("tunnelDirection", dto.getDirection());
+                body.put("tunnelPosition", dto.getPosition());
+            }
+            else if("4".equals(type))
+            {
+                body.put("serviceCode", dto.getCode());
+                body.put("serviceDirection", dto.getDirection());
+                body.put("servicePosition", dto.getPosition());
+            }
+        }
+
+        String signature = EncryptUtils.createSignatures(header, "ef32734f-4027-11ef-ab98-fa163e5fbed4", body.toJSONString());
+        header.put("signature", signature);
+
+        JSONObject dropdownList = hikvisionApi.getInfoList(header, body);
+
+        if(JsonResult.STATUS_CODE_OK == dropdownList.getInteger("code"))
+        {
+            JSONArray jsonArray = dropdownList.getJSONArray("data");
+            if(CollectionUtil.isNotEmpty(jsonArray))
+            {
+                return jsonArray;
+            }
+        }
+        return new JSONArray();
     }
 
     /**

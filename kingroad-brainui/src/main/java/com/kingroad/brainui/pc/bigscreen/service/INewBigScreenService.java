@@ -2,6 +2,7 @@ package com.kingroad.brainui.pc.bigscreen.service;
 
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.pc.bigscreen.dto.MonitorQueryDto;
 import com.kingroad.brainui.phone.nearby.dto.BaseDataDto;
 import com.kingroad.brainui.phone.nearby.dto.QueryDistanceDto;
 
@@ -98,4 +99,24 @@ public interface INewBigScreenService {
      * @return json
      */
     Map<String, Object> getManagerCenter(String id);
+
+    /**
+     * 停车事件
+     * @return json
+     */
+    JSONArray getParkingEvent();
+
+    /**
+     * 监控在线率下拉列表接口
+     * @param dto queryDto
+     * @return json
+     */
+    JSONArray getMonitorDropdown(MonitorQueryDto dto);
+
+    /**
+     * 监控在线率
+     * @param dto queryDto
+     * @return json
+     */
+    JSONArray getMonitorRateList(MonitorQueryDto dto);
 }
