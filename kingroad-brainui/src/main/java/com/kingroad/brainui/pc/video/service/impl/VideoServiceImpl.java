@@ -6,6 +6,7 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.enums.VideoCountTypeEnum;
 import com.kingroad.brainui.enums.VideoTypeEnum;
 import com.kingroad.brainui.pc.video.service.VideoService;
 import com.kingroad.brainui.utils.HikvisionUtils;
@@ -259,12 +260,12 @@ public class VideoServiceImpl implements VideoService {
         VideoCount rtn = new VideoCount();
 
         JSONObject jsonData = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TOLL_HIK_RESOURCE, tollCode);
-        List<VideoTypeEnum> enumList = VideoTypeEnum.getByType(ElectromechanicalConstant.VIDEO_TOLL);
+        List<VideoCountTypeEnum> enumList = VideoCountTypeEnum.getByType(ElectromechanicalConstant.VIDEO_TOLL);
 
         /*
          * 第一步循环分组枚举
          */
-        for (VideoTypeEnum vt : enumList) {
+        for (VideoCountTypeEnum vt : enumList) {
             String[] split = vt.getTypeKey().split(",");
             for (String s : split) {
                 // 监控设备id
@@ -286,7 +287,7 @@ public class VideoServiceImpl implements VideoService {
     public VideoCount getServiceVideoCount(JSONObject monitor, String serviceCode) {
         VideoCount rtn = new VideoCount();
 
-        List<VideoTypeEnum> enumList = VideoTypeEnum.getByType(ElectromechanicalConstant.VIDEO_SERVICE);
+        List<VideoCountTypeEnum> enumList = VideoCountTypeEnum.getByType(ElectromechanicalConstant.VIDEO_SERVICE);
         /*
          * 服务区记录
          */
@@ -305,7 +306,7 @@ public class VideoServiceImpl implements VideoService {
         for (String service : array) {
             JSONObject hikJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_SERVICE_HIK_RESOURCE, service);
             if(null != hikJson) {
-                for (VideoTypeEnum vt : enumList) {
+                for (VideoCountTypeEnum vt : enumList) {
                     String[] split = vt.getTypeKey().split(",");
                     for (String s : split) {
                         String devices = hikJson.getString(s);
@@ -323,10 +324,10 @@ public class VideoServiceImpl implements VideoService {
     public VideoCount getTunnelVideoCount(JSONObject monitor, String tunnelCode) {
         VideoCount rtn = new VideoCount();
 
-        List<VideoTypeEnum> enumList = VideoTypeEnum.getByType(ElectromechanicalConstant.VIDEO_TUNNEL);
+        List<VideoCountTypeEnum> enumList = VideoCountTypeEnum.getByType(ElectromechanicalConstant.VIDEO_TUNNEL);
         JSONObject jsonData = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_TUNNEL_VIDEO_CACHE, tunnelCode);
 
-        for (VideoTypeEnum vt : enumList) {
+        for (VideoCountTypeEnum vt : enumList) {
             String[] split = vt.getTypeKey().split(",");
             for (String s : split) {
                 String devices = jsonData == null ? null : jsonData.getString(s);

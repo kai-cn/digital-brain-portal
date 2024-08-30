@@ -5,12 +5,18 @@ import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * @author Alec
+ */
 public enum VideoTypeEnum {
 
-    square("squareInResource,squareOutResource", "内外广场",ElectromechanicalConstant.VIDEO_TOLL),
-    lane("laneResource", "车道抓拍",ElectromechanicalConstant.VIDEO_TOLL),
+    /**
+     * 监控资源枚举，分类（收费站，隧道，服务区，双隧道）
+     */
+    SQUARE("squareInResource,squareOutResource", "内外广场",ElectromechanicalConstant.VIDEO_TOLL),
+    LANE("laneResource", "车道抓拍",ElectromechanicalConstant.VIDEO_TOLL),
     IN("overloadResource", "入口治超", ElectromechanicalConstant.VIDEO_TOLL),
-    sentry("boxResource", "岗亭监控", ElectromechanicalConstant.VIDEO_TOLL),
+    SENTRY("boxResource,boxAreaCode", "岗亭监控", ElectromechanicalConstant.VIDEO_TOLL),
     DN("upInResource,downInResource", "洞内", ElectromechanicalConstant.VIDEO_TUNNEL),
     DK("upOutResource,downOutResource", "洞口", ElectromechanicalConstant.VIDEO_TUNNEL),
     PDF("powerroomResource", "配电房", ElectromechanicalConstant.VIDEO_TUNNEL),
