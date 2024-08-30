@@ -34,9 +34,6 @@ import com.kingroad.brainui.pc.tollAge.dto.TollLaneDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollScreenDataDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollScreenInfoDto;
 import com.kingroad.brainui.pc.tollAge.excel.Custemhandler;
-import com.kingroad.brainui.pc.tollAge.excel.CustomCellWriteWeightConfig;
-import com.kingroad.brainui.pc.tunnel.dto.AlarmData;
-import com.kingroad.brainui.pc.tunnel.excel.CustomMergeStrategy;
 import com.kingroad.brainui.phone.gantry.dto.CameraDeviceDto;
 import com.kingroad.brainui.phone.gantry.dto.FlowDto;
 import com.kingroad.brainui.phone.gantry.dto.GantryDto;
@@ -224,7 +221,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                     data.setOnlineStatus(json.getString("status"));
                 }
             }
-            else if("vt".equals(data.getType()))
+            else if(data.getType().contains("vt"))
             {
                 JSONObject json = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_SPDH, data.getId());
                 if(null != json)
@@ -504,6 +501,8 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         body.put("orgCode", dto.getOrgCode());
         body.put("sectionCode", dto.getSectionCode());
         body.put("type", type);
+        body.put("sort", dto.getSort());
+        body.put("orderBy", dto.getOrderBy());
         if(StrUtil.isNotEmpty(type))
         {
             if("2".equals(type))

@@ -281,7 +281,7 @@ public class MaintainCloudController {
 
     @Deprecated
     @GetMapping("/getMaintainPatrolCache")
-    @ApiOperation("日常巡查(new)")
+    @ApiOperation("日常巡查病害(new)")
     public JsonResult<MaintainConstructionCache> getMaintainPatrolCache() {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String sectionCode = permissionInfo.getSectionCode();

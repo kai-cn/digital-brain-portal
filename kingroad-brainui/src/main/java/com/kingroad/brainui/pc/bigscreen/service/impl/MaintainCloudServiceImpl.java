@@ -699,10 +699,7 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
             json.keySet().forEach(k -> {
                 JSONObject temp = json.getJSONObject(k);
                 temp.put("id", k);
-                if(param.contains(temp.getString("sectionCode")))
-                {
-                    rtn.add(temp);
-                }
+                rtn.add(temp);
             });
         }
 

@@ -65,6 +65,13 @@ public class DispatchNewController {
         return JsonResult.ok(rtn);
     }
 
+    @ApiOperation("查询视频终端详情")
+    @GetMapping("/tVideoTerminals/{id}")
+    public JsonResult<?> getVideoTerminal(@PathVariable String id) {
+        JSONObject rtn = disPatchNewService.getRedisDetail(ElectromechanicalConstant.CACHE_SPDH, id);
+        return JsonResult.ok(rtn);
+    }
+
     @ApiOperation("查询养护站")
     @GetMapping("/tMaintainGroup/list")
     public JsonResult<?> getMaintainGroup() {
