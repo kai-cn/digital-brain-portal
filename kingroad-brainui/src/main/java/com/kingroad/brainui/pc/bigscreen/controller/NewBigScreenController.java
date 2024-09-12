@@ -163,4 +163,24 @@ public class NewBigScreenController {
     public void exportMonitorRateList(MonitorQueryDto dto, HttpServletResponse response){
         newBigScreenService.exportMonitorRateList(dto, response);
     }
+
+    @GetMapping("wxWeather")
+    @ApiOperation("监控在线率列表导出")
+    public JsonResult<?> getWxWeather(String longitude, String latitude){
+
+        if(StrUtil.isNotEmpty(longitude) && StrUtil.isNotEmpty(latitude))
+        {
+            JSONObject rtn = new JSONObject();
+            try {
+                rtn = newBigScreenService.getWeatherWx(longitude, latitude);
+            }catch (Exception ex)
+            {
+                log.error("获取天气信息失败！", ex);
+                return JsonResult.error("获取天气信息失败！");
+            }
+            return JsonResult.ok(rtn);
+        }else {
+            return JsonResult.error("未传入经纬度！");
+        }
+    }
 }

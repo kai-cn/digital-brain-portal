@@ -35,6 +35,12 @@ public class PermissionController {
         return JsonResult.ok(this.permissionService.getRawPermissionInfo());
     }
 
+    @GetMapping("select")
+    @ApiOperation("pc用户选择的权限信息")
+    public JsonResult<PermissionDto> getPermissionSelect(){
+        return JsonResult.ok(this.permissionService.getPermissionInfo());
+    }
+
     @GetMapping("/userOrg")
     @ApiOperation("pc用户组织（管理中心以上层级）")
     public JsonResult<Map> getUserOrg()

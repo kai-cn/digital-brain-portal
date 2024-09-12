@@ -32,4 +32,6 @@ public class BaseDataDto {
 
     @ApiModelProperty("在线状态：1在线")
     private String onlineStatus;
+
+    private String groupName;
 }

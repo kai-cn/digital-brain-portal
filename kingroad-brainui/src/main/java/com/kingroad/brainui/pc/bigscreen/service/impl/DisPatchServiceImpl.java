@@ -682,6 +682,7 @@ public class DisPatchServiceImpl implements IDisPatchService {
                 rtn.put("number", json.getString("number"));
                 rtn.put("longitude", json.getString("longitude"));
                 rtn.put("latitude", json.getString("latitude"));
+                rtn.put("status", json.getString("status"));
                 break;
             }
         }

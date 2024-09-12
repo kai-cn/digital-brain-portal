@@ -10,6 +10,8 @@ import com.alibaba.excel.support.ExcelTypeEnum;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.dtflys.forest.utils.Base64Utils;
+import com.kingroad.brainui.api.rescue.client.IQqApi;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
@@ -44,10 +46,12 @@ import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.tool.cache.util.RedisUtil;
 import com.kingroad.brainui.utils.EncryptUtils;
+import com.kingroad.brainui.utils.MD5Util;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 import shz.ToList;
@@ -89,6 +93,15 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     @Resource
     private IHikvisionApi hikvisionApi;
+
+    @Resource
+    private IQqApi qqApi;
+
+    @Value("${rescue.wx.apiKey}")
+    private String wxApiKey;
+
+    @Value("${rescue.wx.appKey}")
+    private String wxAppKey;
 
     @Override
     public JSONObject getWeathers() {
@@ -227,6 +240,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 if(null != json)
                 {
                     data.setOnlineStatus(json.getString("status"));
+                    data.setGroupName(json.getString("groupName"));
                 }
             }
         }
@@ -599,6 +613,28 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 log.error("导出监控流量文件失败", e1);
             }
         }
+    }
+
+    @Override
+    public JSONObject getWeatherWx(String lon, String lat) {
+        JSONObject rtn;
+        long time = DateUtil.date().getTime();
+        String str = wxApiKey + "lat=" + lat + "&lon=" + lon + time;
+
+        String encryptStr1 = MD5Util.encryptHexStr(str);
+        rtn = qqApi.getWxWeather(String.valueOf(time), encryptStr1, wxAppKey, lat, lon);
+        if(null != rtn && 0 == rtn.getInteger("code"))
+        {
+            String data = rtn.getString("data");
+            if(StrUtil.isNotEmpty(data)) {
+                rtn = JSONObject.parseObject(new String(Base64Utils.decode(data)));
+            }else {
+                rtn = new JSONObject();
+            }
+        }else {
+            rtn = new JSONObject();
+        }
+        return rtn;
     }
 
     /**

@@ -1,5 +1,6 @@
 package com.kingroad.brainui.pc.bigscreen.controller;
 
+import cn.hutool.core.collection.CollectionUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.pc.bigscreen.domain.HikUnit;
@@ -12,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -61,7 +63,17 @@ public class DispatchNewController {
     @ApiOperation("查询视频终端")
     @GetMapping("/tVideoTerminals/list")
     public JsonResult<?> getVideoTerminals() {
-        List<JSONObject> rtn = disPatchNewService.getRedisList(ElectromechanicalConstant.CACHE_SPDH);
+        List<JSONObject> rtn = new ArrayList<>();
+        List<JSONObject> vt = disPatchNewService.getRedisList(ElectromechanicalConstant.CACHE_SPDH);
+        List<JSONObject> droneList =  disPatchNewService.getRedisList(ElectromechanicalConstant.CACHE_DRONE);
+        if(CollectionUtil.isNotEmpty(vt))
+        {
+            rtn.addAll(vt);
+        }
+        if(CollectionUtil.isNotEmpty(droneList))
+        {
+            rtn.addAll(droneList);
+        }
         return JsonResult.ok(rtn);
     }
 
@@ -69,6 +81,10 @@ public class DispatchNewController {
     @GetMapping("/tVideoTerminals/{id}")
     public JsonResult<?> getVideoTerminal(@PathVariable String id) {
         JSONObject rtn = disPatchNewService.getRedisDetail(ElectromechanicalConstant.CACHE_SPDH, id);
+        if(null == rtn)
+        {
+            rtn = disPatchNewService.getRedisDetail(ElectromechanicalConstant.CACHE_DRONE, id);
+        }
         return JsonResult.ok(rtn);
     }
 

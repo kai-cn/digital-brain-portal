@@ -145,6 +145,9 @@ rescue:
     url: http://jxgs.dasikj.com:8083
     id: NzI3LjczOC42Nzk
     secret: 6bd5170f2affca4e9061420098c8fff2
+  wx:
+    apiKey: 43c0c165e063c6b65a4993472e35c13b
+    appKey: 186a22acff2f8735d8a3350bb80dff77
 
 maintain:
   tunnelPopUrl: http://36.64.4.11/intelligentPlatform/ip/organ/getUrlByTunnelCode.action

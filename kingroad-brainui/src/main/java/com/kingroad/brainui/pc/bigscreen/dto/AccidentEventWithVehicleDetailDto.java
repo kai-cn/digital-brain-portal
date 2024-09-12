@@ -116,6 +116,9 @@ public class AccidentEventWithVehicleDetailDto {
     @ApiModelProperty("信息分中心")
     private JSONObject fzxJson;
 
+    @ApiModelProperty("天气情况")
+    private JSONObject weather;
+
     @ApiModelProperty("救援大队")
     private JSONObject ddJson;
 }

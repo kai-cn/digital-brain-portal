@@ -28,4 +28,17 @@ public class MD5Util {
 		return Base64Utils.encodeToString(bytes);
 	}
 
+	public static String encryptHexStr(String param) {
+		try {
+			MessageDigest md = MessageDigest.getInstance("MD5");
+			byte[] messageDigest = md.digest(param.getBytes());
+			StringBuilder hexString = new StringBuilder();
+			for (byte b : messageDigest) {
+				hexString.append(String.format("%02x", b));
+			}
+			return hexString.toString();
+		} catch (NoSuchAlgorithmException e) {
+			throw new RuntimeException(e);
+		}
+	}
 }

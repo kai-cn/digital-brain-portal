@@ -484,6 +484,7 @@ public interface ElectromechanicalConstant {
 	 * 视频终端
  	 */
 	String CACHE_SPDH = "CACHE_SPDH";
+	String CACHE_DRONE = "CACHE_DRONE";
 
 	/**
 	 * 救援车辆

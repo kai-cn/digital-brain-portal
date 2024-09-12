@@ -127,4 +127,10 @@ public interface INewBigScreenService {
      * @param response response
      */
     void exportMonitorRateList(MonitorQueryDto dto, HttpServletResponse response);
+
+    /**
+     * 获取指定经纬度天气
+     * @return json
+     */
+    JSONObject getWeatherWx(String lon, String lat);
 }
