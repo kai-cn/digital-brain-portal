@@ -1,6 +1,7 @@
 package com.kingroad.brainui.pc.bigscreen.controller;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.pc.bigscreen.domain.HikUnit;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -73,6 +75,61 @@ public class DispatchNewController {
         if(CollectionUtil.isNotEmpty(droneList))
         {
             rtn.addAll(droneList);
+        }
+        return JsonResult.ok(rtn);
+    }
+
+    /**
+     *
+     * @param name
+     * @param type 1、收费站；2、管理中心；3、养护站；4、服务区；5、驻点
+     * @return
+     */
+    @ApiOperation("查询指定名称视频终端")
+    @GetMapping("/tVideoTerminals/findByName")
+    public JsonResult<?> getVideoTerminals(String name, String type) {
+        if(StrUtil.isEmpty(name) || StrUtil.isEmpty(type))
+        {
+            return JsonResult.fail("参数不能为空！");
+        }
+        List<JSONObject> rtn = new ArrayList<>();
+        List<JSONObject> vt = disPatchNewService.getRedisList(ElectromechanicalConstant.CACHE_SPDH);
+        String group = "";
+        if("1".equals(type))
+        {
+            group = "收费站";
+        }
+        else if("2".equals(type))
+        {
+            group = "信息分中心";
+        }
+        else if("3".equals(type))
+        {
+            group = "养护站";
+        }
+//        else if("4".equals(type))
+//        {
+//            group = "养护站";
+//        }
+        else if("5".equals(type))
+        {
+            group = "救援大队";
+        }
+        for (JSONObject json : vt) {
+            String groupName = json.getString("groupName");
+            String searchName = json.getString("name");
+            if(StrUtil.isBlank(groupName))
+            {
+                continue;
+            }
+            if(groupName.contains(group) && searchName.contains(name))
+            {
+                rtn.add(json);
+            }
+        }
+        if(CollectionUtil.isNotEmpty(rtn))
+        {
+            rtn.sort(Comparator.comparing(o -> o.getString("name")));
         }
         return JsonResult.ok(rtn);
     }

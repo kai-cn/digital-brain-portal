@@ -104,7 +104,6 @@ public class ScreenTollController {
         }).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
 
         //收费站拥堵信息(有了)
-        //Map<String, TollYdBdCache> YDMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
         Map<String, TollCongestionCache> YDMap = RedisCacheConvertUtils.getCacheToMap(TollCongestionCache.class);
 
         //收费站流量（有了），用作计算每个收费站车流量排名
@@ -132,7 +131,6 @@ public class ScreenTollController {
             TollStateCache tollCache = cacheToMap.get(key);
             //“11”为正常，正常关闭个数加0，其余加1
             if (tollageCloseMap.get(cacheToMap.get(key).getTollCode()) != null) {
-//                tollScreenInfoDto.setCloseType(tollageCloseMap.get(key).getCloseType());
                 String tollCloseType = tollCloseType(tollInfoMap, cacheToMap.get(key).getTollCode(), tollLaneListMap);
                 tollScreenInfoDto.setCloseType(tollCloseType);
                 if (!tollCloseType.equals("11")) {
@@ -145,33 +143,12 @@ public class ScreenTollController {
 
             //设置收费站的拥堵类型
             String tollCode = tollCache.getTollCode();
-            if (YDMap.size() == 0) {
+            if (YDMap.isEmpty()) {
                 tollScreenInfoDto.setYdType("0");
             } else {
                 for (String s : YDMap.keySet()) {
                     TollCongestionCache tollCongestionCache = YDMap.get(s);
                     if (Objects.equal(tollCongestionCache.getTollCode(), tollCode)) {
-                        /*double congestIndex = Double.parseDouble(YDMap.get(S).getCongestIndex());
-                        if (congestIndex < 1.5) {
-                            tollScreenInfoDto.setYdType("1");
-                        } else if (congestIndex >= 1.5 && congestIndex < 2) {
-                            tollScreenInfoDto.setYdType("2");
-                        } else if (congestIndex >= 2 && congestIndex < 3) {
-                            tollScreenInfoDto.setYdType("3");
-                        } else {
-                            tollScreenInfoDto.setYdType("4");
-                        }
-                        break;*/
-                        //根据新缓存state字段设置
-//                        if("1".equals(YDMap.get(S).getState())){
-//                            tollScreenInfoDto.setYdType("1");
-//                        }else if("2".equals(YDMap.get(S).getState())){
-//                            tollScreenInfoDto.setYdType("2");
-//                        }else if("3".equals(YDMap.get(S).getState())) {
-//                            tollScreenInfoDto.setYdType("3");
-//                        }else if("4".equals(YDMap.get(S).getState()) || "5".equals(YDMap.get(S).getState())) {
-//                            tollScreenInfoDto.setYdType("4");
-//                        }
                         tollScreenInfoDto.setYdType(tollCongestionCache.getState());
                         break;
                     } else {
@@ -221,12 +198,14 @@ public class ScreenTollController {
             tollScreenInfoDto.setTollCode(tollCache.getTollCode());
             tollScreenInfoDto.setTollName(tollCache.getTollName());
             tollScreenInfoDto.setTollCodeMerge(tollCache.getTollCodeMerge());
+            tollScreenInfoDto.setStateCodeMerge(tollCache.getStateCodeMerge());
 
             //从收费站昨日收费缓存中拿到收费金额排名并设置
             if(ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel)
                     || ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)){
                 tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankJT());
-            } else if (ElectromechanicalConstantPC.PERMISSION_GY.equals(orgLevel)){
+            }
+            else if (ElectromechanicalConstantPC.PERMISSION_GY.equals(orgLevel)){
                 String rankGY = yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankGY();
                 tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankGY());
                 //马回岭
@@ -238,7 +217,8 @@ public class ScreenTollController {
                         }
                     });
                 });
-            } else {
+            }
+            else {
                 tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankZX());
             }
 
@@ -269,7 +249,7 @@ public class ScreenTollController {
         }
 
         // 将收费站数量
-        long totalToll = list.stream().map(TollScreenInfoDto::getTollCodeMerge).distinct().count() - 3;
+        long totalToll = list.stream().map(TollScreenInfoDto::getStateCodeMerge).distinct().count() - 3;
         if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel) ||
                 ElectromechanicalConstantPC.PERMISSION_GY.equals(orgLevel))
         {

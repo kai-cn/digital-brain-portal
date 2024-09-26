@@ -176,11 +176,11 @@ public class NewBigScreenController {
             }catch (Exception ex)
             {
                 log.error("获取天气信息失败！", ex);
-                return JsonResult.error("获取天气信息失败！");
+                return JsonResult.ok("获取天气信息失败！");
             }
             return JsonResult.ok(rtn);
         }else {
-            return JsonResult.error("未传入经纬度！");
+            return JsonResult.ok("未传入经纬度！");
         }
     }
 }
