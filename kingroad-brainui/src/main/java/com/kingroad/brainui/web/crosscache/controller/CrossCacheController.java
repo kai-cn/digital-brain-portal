@@ -1,5 +1,6 @@
 package com.kingroad.brainui.web.crosscache.controller;
 
+import cn.hutool.core.date.TimeInterval;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
@@ -657,16 +658,20 @@ public class CrossCacheController {
 		JSONObject closeTollJson = cache.getJsonByHash(ElectromechanicalConstant.TOLL_CLOSE_STATIC_HASH_CACHE_KEY);
 		List<CrossDataResultDto> result;
 		switch (status) {
-			case ElectromechanicalConstant.TOLL_STATUS_LANE_CLOSE:// 车道封闭
+			// 车道封闭
+			case ElectromechanicalConstant.TOLL_STATUS_LANE_CLOSE:
 				result = getTollStatusLaneCloseResult(tollJson, tollInfoJson, closeTollJson, code);
 				break;
-			case ElectromechanicalConstant.TOLL_STATUS_RAMP:// 收费站预警
+			// 收费站预警
+			case ElectromechanicalConstant.TOLL_STATUS_RAMP:
 				result = getTollStatusRampResult(tollJson, tollInfoJson, closeTollJson, code);
 				break;
-			case ElectromechanicalConstant.TOLL_DH_ALARM:// 收费站动环预警
+			// 收费站动环预警
+			case ElectromechanicalConstant.TOLL_DH_ALARM:
 				result = getTollDhAlarmResult(tollJson, tollInfoJson, closeTollJson, code);
 				break;
-			default:// 收费站封闭
+			// 收费站封闭
+			default:
 				result = getTollStatusCloseResult(tollJson, tollInfoJson, closeTollJson, code);
 		}
 		return result;
@@ -1087,10 +1092,12 @@ public class CrossCacheController {
 		String code = dto.getCode();
 		CrossDetailInfoDto result;
 		switch (type) {
-			case ElectromechanicalConstant.CROSS_FLAG_SERVER_AREA:// 服务区详细信息
+			// 服务区详细信息
+			case ElectromechanicalConstant.CROSS_FLAG_SERVER_AREA:
 				result = getServerDetail(code);
 				break;
-			case ElectromechanicalConstant.CROSS_FLAG_TUNNEL:// 隧道详细信息
+			// 隧道详细信息
+			case ElectromechanicalConstant.CROSS_FLAG_TUNNEL:
 				result = getTunnelDetail(code);
 				break;
 			default:
@@ -1311,26 +1318,27 @@ public class CrossCacheController {
 				}else {
                     jsonObject = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_SERVICE_HIK_RESOURCE, serviceAreaInfoDto.getCode());
                 }
-				String camarStrs;
-				if (source.name().equals("inOutMonitorResource")){
-					String inMonitorResource = jsonObject.getString("gateInResource");
-					String outMonitorResource = jsonObject.getString("gateOutResource");
-					if (inMonitorResource==null && outMonitorResource==null){
-						camarStrs = "";
-					}else {
-						camarStrs = inMonitorResource==null?outMonitorResource:inMonitorResource+","+outMonitorResource;
-					}
-				}else if(source.name().equals("internalResource"))
-				{
-					camarStrs = jsonObject.getString("innerPassageResource");
-					if(StrUtil.isBlank(camarStrs))
-					{
-						camarStrs = "";
-					}
-				}
-				else {
-					camarStrs = jsonObject.getString(source.name());
-				}
+//				String camarStrs;
+//				if (source.name().equals("inOutMonitorResource")){
+//					String inMonitorResource = jsonObject.getString("gateInResource");
+//					String outMonitorResource = jsonObject.getString("gateOutResource");
+//					if (inMonitorResource==null && outMonitorResource==null){
+//						camarStrs = "";
+//					}else {
+//						camarStrs = inMonitorResource==null?outMonitorResource:inMonitorResource+","+outMonitorResource;
+//					}
+//				}else if(source.name().equals("internalResource"))
+//				{
+//					camarStrs = jsonObject.getString("innerPassageResource");
+//					if(StrUtil.isBlank(camarStrs))
+//					{
+//						camarStrs = "";
+//					}
+//				}
+//				else {
+//					camarStrs = jsonObject.getString(source.name());
+//				}
+				String camarStrs = jsonObject.getString(source.name());
 				switch (serviceAreaInfoDto.getType()) {
 					case "1":
 						monitorAreaInfoDto.setUpCameras(initServiceCamars(camarStrs, monitorJson, source.getSort()));
@@ -1412,6 +1420,106 @@ public class CrossCacheController {
 			infos.add(initServiceAreaInfo);
 		}
 		dto.setServiceDetailInfo(result);
+
+		// 服务区（新）扩展信息
+		ServiceExpandDto expDto = new ServiceExpandDto();
+		getServices(infos, expDto);
+		dto.setServiceExpand(expDto);
+	}
+
+	/**
+	 * 服务区扩展信息处理
+	 * @param serviceAreaInfos 服务区上下行信息
+	 * @param expDto dto
+	 */
+	private void getServices(List<ServiceAreaInfoDto> serviceAreaInfos, ServiceExpandDto expDto) {
+		ServiceAreaInfoDto serviceAreaInfoDto = serviceAreaInfos.get(0);
+		String code = serviceAreaInfoDto.getCode();
+		//找到对用的服务区信息
+		JSONObject tempJson =  cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_SERVICE_SUBSIDIARY, code);
+
+		String destination = tempJson.getString("destination");
+		int parkingTotal = tempJson.getInteger("parkingTotal") == null ? 0 : tempJson.getInteger("parkingTotal");
+		int chargeNum = tempJson.getInteger("chargeNum") == null ? 0 : tempJson.getInteger("chargeNum");
+
+		if("1".equals(serviceAreaInfoDto.getType()))
+		{
+			expDto.setUpDestination(destination);
+			expDto.setUpParkSpace(parkingTotal + "");
+			expDto.setUpChargPiles(chargeNum + "");
+		}else {
+
+			expDto.setDownDestination(destination);
+			expDto.setDownParkSpace(parkingTotal + "");
+			expDto.setDownChargPiles(chargeNum + "");
+		}
+		expDto.setDirector(tempJson.getString("director"));
+		expDto.setTelephone(tempJson.getString("telephone"));
+		expDto.setHotline(tempJson.getString("hotline"));
+		expDto.setType(tempJson.getString("type"));
+		expDto.setMonitorCharacter(tempJson.getString("monitorCharacter"));
+
+		expDto.setSupermarketService(tempJson.getString("supermarketService"));
+		expDto.setFoodService(tempJson.getString("foodService"));
+		expDto.setStayService(tempJson.getString("stayService"));
+		expDto.setDriverHomeService(tempJson.getString("driverHomeService"));
+		expDto.setGasService(tempJson.getString("gasService"));
+
+		expDto.setSwapService(tempJson.getString("swapService"));
+		expDto.setGasGunService(tempJson.getString("gasGunService"));
+		expDto.setAutomobileService(tempJson.getString("automobileService"));
+		expDto.setEtcCustomerService(tempJson.getString("etcCustomerService"));
+
+		if(serviceAreaInfos.size() > 1)
+		{
+			serviceAreaInfoDto = serviceAreaInfos.get(1);
+			code = serviceAreaInfoDto.getCode();
+			JSONObject temp = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_SERVICE_SUBSIDIARY, code);
+			destination = temp.getString("destination");
+			parkingTotal = temp.getInteger("parkingTotal") == null ? 0 : temp.getInteger("parkingTotal");
+			chargeNum = temp.getInteger("chargeNum") == null ? 0 : temp.getInteger("chargeNum");
+
+			if ("1".equals(serviceAreaInfoDto.getType())) {
+				expDto.setUpDestination(destination);
+				expDto.setUpParkSpace(parkingTotal + "");
+				expDto.setUpChargPiles(chargeNum + "");
+			} else {
+
+				expDto.setDownDestination(destination);
+				expDto.setDownParkSpace(parkingTotal + "");
+				expDto.setDownChargPiles(chargeNum + "");
+			}
+
+			expDto.setSupermarketService(judgeExpVal(expDto.getSupermarketService(), temp.getString("supermarketService")));
+			expDto.setFoodService(judgeExpVal(expDto.getFoodService(), temp.getString("foodService")));
+			expDto.setStayService(judgeExpVal(expDto.getStayService(), temp.getString("stayService")));
+			expDto.setDriverHomeService(judgeExpVal(expDto.getDriverHomeService(), temp.getString("driverHomeService")));
+			expDto.setGasService(judgeExpVal(expDto.getGasService(), temp.getString("gasService")));
+
+			expDto.setSwapService(judgeExpVal(expDto.getSwapService(), temp.getString("swapService")));
+			expDto.setGasGunService(judgeExpVal(expDto.getGasGunService(), temp.getString("gasGunService")));
+			expDto.setAutomobileService(judgeExpVal(expDto.getAutomobileService(), temp.getString("automobileService")));
+			expDto.setEtcCustomerService(judgeExpVal(expDto.getEtcCustomerService(), temp.getString("etcCustomerService")));
+		}
+
+		expDto.setTotalChargPiles(Integer.parseInt(expDto.getUpChargPiles()) + Integer.parseInt(expDto.getDownChargPiles()) + "");
+		expDto.setTotalParkSpace(Integer.parseInt(expDto.getUpParkSpace()) + Integer.parseInt(expDto.getDownParkSpace()) + "");
+	}
+
+	/**
+	 * 判断是否在线
+	 * @param oriStr 原值
+	 * @param nowStr 现值
+	 * @return str
+	 */
+	private String judgeExpVal(String oriStr, String nowStr)
+	{
+		if(StrUtil.isNotEmpty(oriStr) && "1".equals(oriStr))
+		{
+			return oriStr;
+		}else {
+			return nowStr;
+		}
 	}
 
 	/**

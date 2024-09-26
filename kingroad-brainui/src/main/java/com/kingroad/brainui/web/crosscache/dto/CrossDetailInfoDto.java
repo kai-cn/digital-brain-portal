@@ -37,4 +37,7 @@ public class CrossDetailInfoDto  {
 
 	@ApiModelProperty("所属组织")
 	private String company;
+
+	@ApiModelProperty("收费站扩展信息")
+	private ServiceExpandDto serviceExpand;
 }

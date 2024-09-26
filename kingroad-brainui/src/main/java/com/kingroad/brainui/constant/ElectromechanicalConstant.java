@@ -111,6 +111,10 @@ public interface ElectromechanicalConstant {
 	/** 服务区监控数据缓存key名 */
 	String SERVICE_AREA_CACHE_HASH_CACHE_KEY = "SERVICE_AREA_CACHE";
 	String CACHE_SERVICE_HIK_RESOURCE = "CACHE_SERVICE_HIK_RESOURCE";
+	/**
+	 * 服务区附属信息缓存
+	 */
+	String CACHE_SERVICE_SUBSIDIARY = "CACHE_SERVICE_SUBSIDIARY";
 	/** 道路监控数据缓存key名 */
 	String MONITOR_RESOURCE_LANE_CACHE = "MONITOR_RESOURCE_LANE";
 	/** 隧道监控数据缓存key名 */
