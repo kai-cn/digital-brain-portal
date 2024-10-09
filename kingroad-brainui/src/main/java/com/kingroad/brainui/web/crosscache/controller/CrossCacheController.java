@@ -1128,7 +1128,9 @@ public class CrossCacheController {
 		result.setName(serverAreaJson.getString("serviceName"));
 		result.setServiceCode(serverAreaJson.getString("serviceCode"));
 		result.setContact(serverAreaJson.getString(ElectromechanicalConstant.CONTACT));
+		result.setGasContact(serverAreaJson.getString(ElectromechanicalConstant.GASCONTACT));
 		result.setCompany(serverAreaJson.getString(ElectromechanicalConstant.COMPANY));
+		result.setParentCompany(serverAreaJson.getString(ElectromechanicalConstant.PARENTCOMPANY));
 		initServerInfo(result);
 		initServerMonitor(result, serverJson);
 		return result;

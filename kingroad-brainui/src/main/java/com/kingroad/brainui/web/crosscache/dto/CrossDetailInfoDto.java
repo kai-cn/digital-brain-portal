@@ -35,8 +35,14 @@ public class CrossDetailInfoDto  {
 	@ApiModelProperty("联系人")
 	private String contact;
 
+	@ApiModelProperty("加油站联系人")
+	private String gasContact;
+
 	@ApiModelProperty("所属组织")
 	private String company;
+
+	@ApiModelProperty("所属组织")
+	private String parentCompany;
 
 	@ApiModelProperty("收费站扩展信息")
 	private ServiceExpandDto serviceExpand;
