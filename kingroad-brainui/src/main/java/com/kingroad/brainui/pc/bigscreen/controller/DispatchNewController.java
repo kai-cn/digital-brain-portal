@@ -107,10 +107,10 @@ public class DispatchNewController {
         {
             group = "养护站";
         }
-//        else if("4".equals(type))
-//        {
-//            group = "养护站";
-//        }
+        else if("4".equals(type))
+        {
+            group = "服务区";
+        }
         else if("5".equals(type))
         {
             group = "救援大队";

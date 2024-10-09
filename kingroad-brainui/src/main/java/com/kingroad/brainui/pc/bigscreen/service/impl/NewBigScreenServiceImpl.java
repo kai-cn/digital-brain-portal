@@ -46,6 +46,7 @@ import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.tool.cache.util.RedisUtil;
 import com.kingroad.brainui.utils.EncryptUtils;
+import com.kingroad.brainui.utils.GisUtil;
 import com.kingroad.brainui.utils.MD5Util;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
@@ -244,6 +245,18 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 }
             }
         }
+
+        if("vt10".equals(type)) {
+            getDb(distance, lat, lon, list);
+        }
+        else if("vt20".equals(type)) {
+            getDrone(distance, lat, lon, list);
+        }
+        else if(StrUtil.isEmpty(type))
+        {
+            getDb(distance, lat, lon, list);
+            getDrone(distance, lat, lon, list);
+        }
         return list;
     }
 
@@ -277,7 +290,8 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 JSONObject info = new JSONObject();
 
                 // 路线code 路线 路段
-                String title = "{}{}{}段";
+                String title = "{}{}" +
+                        "";
                 String type = next.getString("typename");
                 // 事件 title 公里数 区间 方向 类型 进度
                 String detail = "{}，{}{}公里处（{}间发往{}方向）发生{}，救援进展：{}。";
@@ -298,7 +312,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                     mileStr = NumberUtil.toStr(miles);
                 }
 
-                title = StrUtil.format(title, next.getString("roadcode"), next.getString("roadname"), next.getString("sectionNameLw"));
+                title = StrUtil.format(title, next.getString("roadcode"), next.getString("roadname"), next.getString("sectionNameLw")).replace("null段", "");
                 detail = StrUtil.format(detail, timeStr, title, mileStr, StrUtil.nullToEmpty(next.getString("station")),
                         next.getString("directionname"), next.getString("typename"), next.getString("statusname"));
                 // 救援单号
@@ -466,7 +480,6 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 }
                 rtn.add(value);
             }
-            rtn.addAll(json.values());
         }
         return rtn;
     }
@@ -1755,5 +1768,65 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             return "服务区监控统计";
         }
         return "";
+    }
+
+    private void getDb(String distance, String lat, String lon, List<BaseDataDto> list) {
+        JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_SPDH);
+        for (String s : json.keySet()) {
+            JSONObject temp = json.getJSONObject(s);
+            String dataType = temp.getString("dataType");
+            if("10".equals(dataType))
+            {
+                BigDecimal latitude = temp.getBigDecimal("latitude");
+                BigDecimal longitude = temp.getBigDecimal("longitude");
+                if(null != latitude && null != longitude) {
+                    BigDecimal dis = GisUtil.getDistance(new BigDecimal(lat), new BigDecimal(lon), latitude, longitude);
+                    BigDecimal disMb = new BigDecimal(distance);
+                    if (disMb.compareTo(dis) >= 0) {
+                        BaseDataDto data = new BaseDataDto();
+                        data.setId(temp.getString("number"));
+                        data.setCode(temp.getString("number"));
+                        data.setName(temp.getString("name"));
+                        data.setType("vt" + dataType);
+                        data.setLatitude(latitude.toString());
+                        data.setLongitude(longitude.toString());
+                        data.setDistance(dis.toString());
+
+                        data.setOnlineStatus(temp.getString("status"));
+                        data.setGroupName(temp.getString("groupName"));
+
+                        list.add(data);
+                    }
+                }
+            }
+        }
+    }
+
+    private void getDrone(String distance, String lat, String lon, List<BaseDataDto> list) {
+        JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_DRONE);
+        for (String s : json.keySet()) {
+            JSONObject temp = json.getJSONObject(s);
+            String dataType = temp.getString("dataType");
+            BigDecimal latitude = temp.getBigDecimal("latitude");
+            BigDecimal longitude = temp.getBigDecimal("longitude");
+            if (null != latitude && null != longitude) {
+                BigDecimal dis = GisUtil.getDistance(new BigDecimal(lat), new BigDecimal(lon), latitude, longitude);
+                BigDecimal disMb = new BigDecimal(distance);
+                if (disMb.compareTo(dis) >= 0) {
+                    BaseDataDto data = new BaseDataDto();
+                    data.setId(temp.getString("id"));
+                    data.setCode(temp.getString("id"));
+                    data.setName(temp.getString("name"));
+                    data.setType("vt" + dataType);
+                    data.setDistance(dis.toString());
+
+                    data.setLatitude(latitude.toString());
+                    data.setLongitude(longitude.toString());
+                    data.setOnlineStatus(temp.getString("status"));
+
+                    list.add(data);
+                }
+            }
+        }
     }
 }

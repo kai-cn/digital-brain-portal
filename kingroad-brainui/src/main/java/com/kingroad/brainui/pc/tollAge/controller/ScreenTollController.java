@@ -249,12 +249,12 @@ public class ScreenTollController {
         }
 
         // 将收费站数量
-        long totalToll = list.stream().map(TollScreenInfoDto::getStateCodeMerge).distinct().count() - 3;
-        if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel) ||
-                ElectromechanicalConstantPC.PERMISSION_GY.equals(orgLevel))
-        {
-            totalToll += 3;
-        }
+        long totalToll = list.stream().map(TollScreenInfoDto::getStateCodeMerge).distinct().count();
+//        if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel) ||
+//                ElectromechanicalConstantPC.PERMISSION_GY.equals(orgLevel))
+//        {
+//            totalToll += 3;
+//        }
         long tollLaneCount = tollLaneMap.size();
         // 赣粤与管理中心收费站流量进行动态排序
         if(ElectromechanicalConstantPC.PERMISSION_GY.equals(orgLevel) ||

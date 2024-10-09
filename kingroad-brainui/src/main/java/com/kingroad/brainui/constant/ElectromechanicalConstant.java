@@ -239,7 +239,9 @@ public interface ElectromechanicalConstant {
 	String CROSS_FLAG_TUNNEL = "5";
 
 	String CONTACT = "contact";
+	String GASCONTACT = "gasContact";
 	String COMPANY = "company";
+	String PARENTCOMPANY = "parentCompany";
 
 
 	/*
