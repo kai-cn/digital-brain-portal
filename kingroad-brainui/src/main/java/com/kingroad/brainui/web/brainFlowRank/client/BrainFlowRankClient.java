@@ -120,6 +120,18 @@ public interface BrainFlowRankClient {
 
 	/**
 	 *
+	 * 获取收费站流量小时列表
+	 *
+	 * @param header
+	 * @param param
+	 * @return
+	 */
+	@Headers({ "Connection:close"})
+	@Post("${brainFlowRankUrl}/toll/getTollHourList")
+	JSONObject getHourTollList(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
+
+	/**
+	 *
 	 * 获取服务区流量列表
 	 *
 	 * @param header

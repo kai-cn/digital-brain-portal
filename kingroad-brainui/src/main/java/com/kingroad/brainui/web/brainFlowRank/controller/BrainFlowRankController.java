@@ -31,6 +31,7 @@ import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -621,6 +622,51 @@ public class BrainFlowRankController {
 				return JsonResult.error("参数错误");
 		}
 		return result;
+	}
+
+	@GetMapping("/getHourTollList")
+	@ApiOperation("收费站分时流量表")
+	public JsonResult getHourTollList(String tollCode, @RequestParam(required = false)String dataTime)
+	{
+		TreeMap<String, String> header = getSignHeader();
+		TreeMap<String, Object> param = new TreeMap<>();
+		if(StrUtil.isNotEmpty(tollCode))
+		{
+			param.put("tollCode", tollCode);
+		}else {
+			return JsonResult.error("未传入收费站编码");
+		}
+
+		if(StrUtil.isNotEmpty(dataTime))
+		{
+			param.put("time", dataTime);
+		}
+		// 加入签名
+		CameraSignUtils.sign(header, param);
+		JSONObject hourTollList = brainFlowRankClient.getHourTollList(header, param);
+		Integer code = hourTollList.getInteger("code");
+//		JSONObject rtn = new JSONObject();
+		Map<String, JSONObject> rtn = new LinkedHashMap<>(24);
+		if(200 == code)
+		{
+			JSONArray obj = hourTollList.getJSONArray("obj");
+			for (int i = 0; i < obj.size(); i++) {
+				JSONObject json = obj.getJSONObject(i);
+				String hour = String.format("%02d", json.getInteger("hour"));
+				Integer flow = json.getInteger("flow");
+				Integer carFlow = json.getInteger("carFlow");
+				Integer truckFlow = json.getInteger("truckFlow");
+				JSONObject temp = new JSONObject();
+				temp.put("flow", flow);
+				temp.put("carFlow", carFlow);
+				temp.put("truckFlow", truckFlow);
+
+				rtn.put(hour, temp);
+			}
+
+
+		}
+		return JsonResult.ok(rtn);
 	}
 
 	public JsonResult<ResultRatioDto> sendPostGetRatio(TreeMap<String, Object> param, String methodName, String msg){
