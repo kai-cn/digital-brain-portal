@@ -7,6 +7,8 @@ import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.resultutils.JsonResult;
@@ -25,6 +27,8 @@ import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 /**
  * BrainFlowRankServiceImpl Description
@@ -44,6 +48,9 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
 
     @Resource
     private BrainFlowRankClient brainFlowRankClient;
+
+    @Resource
+    private CacheUtil cache;
 
     final String ASC = "asc";
     final String DESC = "desc";
@@ -118,19 +125,24 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
         }
         String orgCode = permissionInfo.getOrgCode();
         String orgLevel = permissionInfo.getOrgLevel();
+        List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
+
 
         // 更多实得通行费
         TreeMap<String, String> header = getSignHeader();
         TreeMap<String, Object> paramMap = new TreeMap<>();
         paramMap.put("orgCode", orgCode);
         paramMap.put("orgLevel", orgLevel);
-//        if(StrUtil.isNotEmpty(dto.getSectionCode()))
-//        {
-//            paramMap.put("sectionCode", dto.getSectionCode());
-//        }
+        if(StrUtil.isNotEmpty(dto.getSectionCode()))
+        {
+            paramMap.put("sectionCode", dto.getSectionCode());
+            sectionCodeList = new ArrayList<>();
+            sectionCodeList.add(dto.getSectionCode());
+        }
         String format = Time0;
         String timeType = dto.getTimeType();
         String time = dto.getTime();
+        String endDate = "";
         if (TimeType0.equals(timeType)) {
             //年月日
             format = "yyyy-MM-dd";
@@ -146,10 +158,13 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
             String[] times = time.split("-");
             time = times[0];
             DateTime parse = DateUtil.parse(times[1], Time0);
-            paramMap.put("enddate", DateUtil.format(parse, format));
+            endDate = DateUtil.format(parse, format);
+            paramMap.put("enddate", endDate);
         }
         DateTime parse = DateUtil.parse(time, Time0);
-        paramMap.put("date", DateUtil.format(parse, format));
+        String dateStr = DateUtil.format(parse, format);
+        paramMap.put("date", dateStr);
+        String todayDate = DateUtil.formatDate(DateUtil.date());
 
         // 加入签名
         CameraSignUtils.sign(header, paramMap);
@@ -185,6 +200,35 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
                     fee.setTruckFee(truBig.toPlainString());
                 }
             }
+            if(todayDate.equals(dateStr) || todayDate.equals(endDate))
+            {
+                List<ResultListDto> redisList = getRedisList(sectionCodeList, todayDate.replaceAll("-", ""));
+                if(CollectionUtil.isNotEmpty(rtnList))
+                {
+                    if(CollectionUtil.isNotEmpty(redisList))
+                    {
+                        Map<String, ResultListDto> collect = redisList.stream().collect(Collectors.toMap(ResultListDto::getSectionCode, r -> r));
+                        for (ResultListDto r : rtnList) {
+                            ResultListDto temp = collect.get(r.getSectionCode());
+                            if(null != temp)
+                            {
+                                r.setFlow(NumberUtil.add(r.getFlow(), temp.getFlow()).toPlainString());
+                                r.setCarFee(NumberUtil.add(r.getCarFee(), temp.getCarFee()).toPlainString());
+                                r.setTruckFee(NumberUtil.add(r.getTruckFee(), temp.getTruckFee()).toPlainString());
+                            }
+                        }
+                    }
+                }else {
+                    rtnList = redisList;
+                }
+                AtomicInteger i = new AtomicInteger(1);
+                rtnList = rtnList.stream().sorted(Comparator.comparing(l -> Double.parseDouble(l.getFlow()), Comparator.reverseOrder()))
+                        .peek(l -> {
+                            l.setRank(i.get());
+                            i.incrementAndGet();
+                        })
+                        .collect(Collectors.toList());
+            }
         }
 
         if(ASC.equals(dto.getOrder())){
@@ -213,7 +257,7 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
         }
         param.put("type", dto.getType());
         param.put("timeType", dto.getTimeType());
-        param.put("time", dto.getTime().replaceAll("-", ""));
+        param.put("time", dto.getTime());
         param.put("sectionCode", dto.getSectionCode());
         JsonResult<List<ResultListDto>> result = sendPostGetList(param, "getSectionList", "路段流量_列表", orderBool, false);
         List<ResultListDto> data = result.getData();
@@ -358,5 +402,55 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
                     .setScale(2, RoundingMode.HALF_UP);
         }
         return bigDecimal;
+    }
+
+    private List<ResultListDto> getRedisList(List<String> sectionCodeList, String formatDate)
+    {
+        JSONObject section = cache.getJsonByHash(ElectromechanicalConstant.SECTION_CACHE);
+        List<ResultListDto> list = new ArrayList<>();
+        for (String sectionCode : sectionCodeList) {
+            String key = "CACHE_ALL_CAR_FLOW" + formatDate + ":CACHE_ALL_CAR_FLOW_" + sectionCode + "_" + formatDate;
+            JSONObject json = cache.getJsonByHash(key);
+            JSONObject sectionJson = section.getJSONObject(sectionCode);
+            if(null != json)
+            {
+                ResultListDto temp = new ResultListDto();
+                temp.setSectionCode(sectionCode);
+                BigDecimal fee = json.getBigDecimal("total_fee");
+                BigDecimal truckFee = json.getBigDecimal("total_truck_fee");
+                BigDecimal carFee = json.getBigDecimal("total_car_fee");
+                if(null != fee)
+                {
+                    fee = fee.multiply(new BigDecimal("0.000001")).setScale(2, RoundingMode.HALF_UP);
+                    temp.setFlow(fee.toString());
+                }else {
+                    temp.setFlow("0.00");
+                }
+
+                if(null != truckFee)
+                {
+                    truckFee = truckFee.multiply(new BigDecimal("0.000001")).setScale(2, RoundingMode.HALF_UP);
+                    temp.setTruckFee(truckFee.toString());
+                }else {
+                    temp.setTruckFee("0.00");
+                }
+
+                if(null != carFee)
+                {
+                    carFee = carFee.multiply(new BigDecimal("0.000001")).setScale(2, RoundingMode.HALF_UP);
+                    temp.setCarFee(carFee.toString());
+                }else {
+                    temp.setCarFee("0.00");
+                }
+
+                if(null != sectionJson)
+                {
+                    temp.setSectionName(sectionJson.getString("roadCode") + sectionJson.getString("roadName") + sectionJson.getString("sectionName") + "段");
+                    temp.setOrgName(sectionJson.getString("orgName"));
+                }
+                list.add(temp);
+            }
+        }
+        return list;
     }
 }

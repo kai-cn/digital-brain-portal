@@ -38,6 +38,7 @@ import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 /**
@@ -76,8 +77,9 @@ public class BriefController {
         return str;
     }
 
+    @Deprecated
     @GetMapping("/carFlow")
-    @ApiOperation("昨日简介_车流量")
+    @ApiOperation("昨日简介_车流量--废弃")
     public JsonResult<BriefCarDto> carFlow() {
         BriefCarDto result = new BriefCarDto();
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
@@ -175,6 +177,7 @@ public class BriefController {
         if(null == permissionInfo){
             return JsonResult.ok(result);
         }
+        List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
         String orgCode = permissionInfo.getOrgCode();
         String orgLevel = permissionInfo.getOrgLevel();
         try {
@@ -187,10 +190,10 @@ public class BriefController {
         }
         String yestDate = DateUtil.formatDate(DateUtil.offsetDay(DateUtil.date(), -1));
         String todayDate = DateUtil.formatDate(DateUtil.date());
-        if(date.equals(yestDate) || date.equals(todayDate))
-        {
-            date = DateUtil.format(DateUtil.offset(DateUtil.date(), DateField.DAY_OF_MONTH, -1), "yyyy-MM-dd");
-        }
+//        if(date.equals(yestDate) || date.equals(todayDate))
+//        {
+//            date = DateUtil.format(DateUtil.offset(DateUtil.date(), DateField.DAY_OF_MONTH, -1), "yyyy-MM-dd");
+//        }
 
         if(StrUtil.isNotEmpty(orgCode) && StrUtil.isNotEmpty(date)) {
             String formatDate = date.replaceAll("-", "");
@@ -242,7 +245,7 @@ public class BriefController {
 
             if(resJson != null){
                 if(bulletin != null){
-                    BigDecimal totalFlow = bulletin.getBigDecimal("totalFlow"); //辆
+                    BigDecimal totalFlow = bulletin.getBigDecimal("totalFlow");
                     BigDecimal carFlowRatio = bulletin.getBigDecimal("carFlowRatio");
                     BigDecimal truckFlowRatio = bulletin.getBigDecimal("truckFlowRatio");
                     String carFlowNum = totalFlow.multiply(carFlowRatio).multiply(new BigDecimal("0.0001")).divide(new BigDecimal("100")).setScale(2, BigDecimal.ROUND_HALF_UP).toPlainString();
@@ -250,8 +253,8 @@ public class BriefController {
                     bulletin.put("carFlowNum", carFlowNum);
                     bulletin.put("truckFlowNum", truckFlowNum);
 
-                    //昨日货车流量
-                    BigDecimal lastTotalFlow = lastBulletin.getBigDecimal("totalFlow"); //辆
+                    //昨日货车流量-辆
+                    BigDecimal lastTotalFlow = lastBulletin.getBigDecimal("totalFlow");
                     BigDecimal lastTruckFlowRatio = lastBulletin.getBigDecimal("truckFlowRatio");
                     String lastTruckFlowNum = lastTotalFlow.multiply(lastTruckFlowRatio).multiply(new BigDecimal("0.0001")).divide(new BigDecimal("100")).setScale(2, BigDecimal.ROUND_HALF_UP).toPlainString();
                     //货车环比增长/减少: (当天货车-前一天)/前一天
@@ -325,37 +328,84 @@ public class BriefController {
             }
 
             // 实得通行费前五路段
-            TreeMap<String, String> header = getSignHeader();
-            TreeMap<String, Object> paramMap = new TreeMap<>();
-            paramMap.put("orgCode", orgCode);
-            paramMap.put("orgLevel", orgLevel);
-            paramMap.put("date", date);
-
-            // 加入签名
-            CameraSignUtils.sign(header, paramMap);
-            JSONObject feeObject = trafficFlowService.getFeeList(header, paramMap);
-            if (feeObject.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) {
-                List<FeeListService> list = feeObject.getJSONArray("list").toJavaList(FeeListService.class);
-                if(CollectionUtil.isNotEmpty(list))
-                {
-                    if(list.size() > 5)
+            if(date.equals(todayDate))
+            {
+                JSONObject section = cache.getJsonByHash(ElectromechanicalConstant.SECTION_CACHE);
+                List<FeeListService> list = new ArrayList<>();
+                for (String sectionCode : sectionCodeList) {
+                    String key = "CACHE_ALL_CAR_FLOW" + formatDate + ":CACHE_ALL_CAR_FLOW_" + sectionCode + "_" + formatDate;
+                    JSONObject json = cache.getJsonByHash(key);
+                    JSONObject sectionJson = section.getJSONObject(sectionCode);
+                    if(null != json)
                     {
-                        list = list.subList(0,5);
-                    }
-                    for (FeeListService feeListService : list) {
-                        String feelReal = feeListService.getFeelReal();
-                        if(StrUtil.isNotEmpty(feelReal) && NumberUtil.isNumber(feelReal))
+                        FeeListService temp = new FeeListService();
+                        temp.setSectionCode(sectionCode);
+                        BigDecimal fee = json.getBigDecimal("total_fee");
+                        if(null != fee)
                         {
-                            BigDecimal bigDecimal = new BigDecimal(feelReal);
-                            feelReal = bigDecimal.multiply(new BigDecimal(0.0001d))
-                                    .setScale(2, RoundingMode.HALF_UP).toPlainString();
-                            feeListService.setFeelReal(feelReal);
+                            fee = fee.multiply(new BigDecimal("0.000001")).setScale(2, RoundingMode.HALF_UP);
+                            temp.setFeelReal(fee.toString());
+                        }else {
+                            temp.setFeelReal("0.00");
                         }
+                        if(null != sectionJson)
+                        {
+                            temp.setSectionName(sectionJson.getString("sectionName") + "路");
+                            temp.setManageName(sectionJson.getString("orgName"));
+                            temp.setRoadCode(sectionJson.getString("roadCode"));
+                            temp.setRoadName(sectionJson.getString("roadName"));
+                        }
+                        list.add(temp);
                     }
+                }
+                AtomicInteger i = new AtomicInteger(1);
+                list = list.stream()
+                            .sorted(Comparator.comparing(l -> Double.parseDouble(l.getFeelReal()), Comparator.reverseOrder()))
+                            .peek(l -> {
+                                l.setRank(i.get() + "");
+                                i.incrementAndGet();
+                            })
+                            .collect(Collectors.toList());
+                if(list.size() > 5)
+                {
+                    list = list.subList(0,5);
                 }
                 result.setSectionFeeList(list);
             }
+            else {
+                TreeMap<String, String> header = getSignHeader();
+                TreeMap<String, Object> paramMap = new TreeMap<>();
+                paramMap.put("orgCode", orgCode);
+                paramMap.put("orgLevel", orgLevel);
+                paramMap.put("date", date);
+
+                // 加入签名
+                CameraSignUtils.sign(header, paramMap);
+                JSONObject feeObject = trafficFlowService.getFeeList(header, paramMap);
+                if (feeObject.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) {
+                    List<FeeListService> list = feeObject.getJSONArray("list").toJavaList(FeeListService.class);
+                    if(CollectionUtil.isNotEmpty(list))
+                    {
+                        if(list.size() > 5)
+                        {
+                            list = list.subList(0,5);
+                        }
+                        for (FeeListService feeListService : list) {
+                            String feelReal = feeListService.getFeelReal();
+                            if(StrUtil.isNotEmpty(feelReal) && NumberUtil.isNumber(feelReal))
+                            {
+                                BigDecimal bigDecimal = new BigDecimal(feelReal);
+                                feelReal = bigDecimal.multiply(new BigDecimal(0.0001d))
+                                        .setScale(2, RoundingMode.HALF_UP).toPlainString();
+                                feeListService.setFeelReal(feelReal);
+                            }
+                        }
+                    }
+                    result.setSectionFeeList(list);
+                }
+            }
         }
+
         /*
          * app端返回参数
          */

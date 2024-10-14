@@ -509,16 +509,16 @@ public class BrainFlowRankController {
 		/*
 		 * 今天收费查昨日
 		 */
-		if(TimeType0.equals(dto.getTimeType()))
-		{
-			String queryDateStr = DateUtil.formatDate(DateUtil.parse(dto.getTime(), "yyyyMMdd"));
-			String nowDateStr = DateUtil.formatDate(DateUtil.date());
-			if(nowDateStr.equals(queryDateStr))
-			{
-				queryDateStr = DateUtil.formatDate(DateUtil.offsetDay(DateUtil.date(), -1));
-				dto.setTime(queryDateStr);
-			}
-		}
+//		if(TimeType0.equals(dto.getTimeType()))
+//		{
+//			String queryDateStr = DateUtil.formatDate(DateUtil.parse(dto.getTime(), "yyyyMMdd"));
+//			String nowDateStr = DateUtil.formatDate(DateUtil.date());
+//			if(nowDateStr.equals(queryDateStr))
+//			{
+//				queryDateStr = DateUtil.formatDate(DateUtil.offsetDay(DateUtil.date(), -1));
+//				dto.setTime(queryDateStr);
+//			}
+//		}
 
 		JsonResult<List<ResultListDto>> realFee = brainFlowRankService.getRealFee(dto);
 		List<ResultListDto> feeList = realFee.getData();
