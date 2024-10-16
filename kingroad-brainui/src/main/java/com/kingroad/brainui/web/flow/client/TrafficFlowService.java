@@ -80,7 +80,7 @@ public interface TrafficFlowService {
      */
     @Headers({ "Connection:close"})
     @Post(value = "${trafficFlowUrl}/last-bulletin/post_last_bulletin", timeout = 30000)
-    JSONObject getBulletin(@Query("orgCode")String orgCode, @Query("time")String time);
+    JSONObject getBulletin(@Query("orgCode")String orgCode, @Query("startTime")String time, @Query("endTime")String timeEnd);
 
     /**
      * 获取简报数据 -- 大脑、联网收费

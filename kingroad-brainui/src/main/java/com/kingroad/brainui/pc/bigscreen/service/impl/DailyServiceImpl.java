@@ -241,7 +241,7 @@ public class DailyServiceImpl implements IDailyService {
             if(isUpdateFlow)
             {
                 // 查询昨日车流量
-                JSONObject carFlow = trafficFlowService.getBulletin("A01", dateStr);
+                JSONObject carFlow = trafficFlowService.getBulletin("A01", dateStr, dateStr);
                 if(null != carFlow) {
                     dailyInfo.setCarFlow(carFlow.getInteger("totalFlow"));
                     dailyInfo.setCarFlowIn(carFlow.getInteger("totalIn"));
