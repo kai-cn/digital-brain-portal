@@ -28,7 +28,7 @@ public class LocationPlatformCache {
     @RedisCacheField("groupName")
     private String groupName;
 
-    @ApiModelProperty("终端设备类型（1车载设备；2锥桶设备；）")
+    @ApiModelProperty("终端设备类型（1车载设备；18锥桶设备；）")
     @RedisCacheField("zdsbType")
     private String zdsbType;
 

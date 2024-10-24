@@ -23,7 +23,7 @@ public class EquipmentDto {
     @ApiModelProperty("所属设备分组名称")
     private String groupName;
 
-    @ApiModelProperty("终端设备类型（1车载设备；2锥桶设备；）")
+    @ApiModelProperty("终端设备类型（1车载设备；18锥桶设备；）")
     private String zdsbType;
 
     @ApiModelProperty("设备名称")

@@ -231,8 +231,7 @@ public class BriefController {
             paramNew.put("endTime", date);
             // 加入签名
             CameraSignUtils.sign(headerNew, paramNew);
-            JSONObject bulletin = null;
-            JSONObject lastBulletin = null;
+
             //前一天
             TreeMap<String, Object> lastParamNew = new TreeMap<>();
             lastParamNew.put("orgCode", orgCode);
@@ -242,8 +241,9 @@ public class BriefController {
             lastParamNew.put("endTime", lastDate);
             CameraSignUtils.sign(lastHeaderNew, lastParamNew);
 
-            JSONObject resJson = new JSONObject();
-            JSONObject lastJson = new JSONObject();
+            JSONObject bulletin = null;
+            JSONObject lastBulletin = null;
+
             /*
              * 数字大脑数据与联网数据判断
              */
@@ -256,7 +256,8 @@ public class BriefController {
                 }
             }
             else{
-                resJson = trafficFlowService.getBulletinNew(headerNew, paramNew);
+                JSONObject lastJson = new JSONObject();
+                JSONObject resJson = trafficFlowService.getBulletinNew(headerNew, paramNew);
                 if(null != lastDate) {
                     lastJson = trafficFlowService.getBulletinNew(headerNew, lastParamNew);
                 }
@@ -300,9 +301,13 @@ public class BriefController {
                     }else {
                         bulletin.put("updateTimeStr", DateUtil.format(dateParse, "yyyy年MM月dd日"));
                     }
-                }else {
+                }
+                else {
                     int year = dateParse.year();
                     int startYear = startDatePare.year();
+                    if("0".equals(isBrain)){
+                        dateParse = DateUtil.offset(dateParse, DateField.DAY_OF_MONTH, -1);
+                    }
                     if(year != startYear)
                     {
                         bulletin.put("updateTimeStr", DateUtil.format(startDatePare, "yyyy年MM月dd日") + "至" + DateUtil.format(dateParse, "yyyy年MM月dd日"));
@@ -383,42 +388,7 @@ public class BriefController {
              */
             if(date.equals(todayDate) && StrUtil.isEmpty(startDate))
             {
-                JSONObject section = cache.getJsonByHash(ElectromechanicalConstant.SECTION_CACHE);
-                List<FeeListService> list = new ArrayList<>();
-                for (String sectionCode : sectionCodeList) {
-                    String key = "CACHE_ALL_CAR_FLOW" + formatDate + ":CACHE_ALL_CAR_FLOW_" + sectionCode + "_" + formatDate;
-                    JSONObject json = cache.getJsonByHash(key);
-                    JSONObject sectionJson = section.getJSONObject(sectionCode);
-                    if(null != json)
-                    {
-                        FeeListService temp = new FeeListService();
-                        temp.setSectionCode(sectionCode);
-                        BigDecimal fee = json.getBigDecimal("total_fee");
-                        if(null != fee)
-                        {
-                            fee = fee.multiply(new BigDecimal("0.000001")).setScale(2, RoundingMode.HALF_UP);
-                            temp.setFeelReal(fee.toString());
-                        }else {
-                            temp.setFeelReal("0.00");
-                        }
-                        if(null != sectionJson)
-                        {
-                            temp.setSectionName(sectionJson.getString("sectionName") + "路");
-                            temp.setManageName(sectionJson.getString("orgName"));
-                            temp.setRoadCode(sectionJson.getString("roadCode"));
-                            temp.setRoadName(sectionJson.getString("roadName"));
-                        }
-                        list.add(temp);
-                    }
-                }
-                AtomicInteger i = new AtomicInteger(1);
-                list = list.stream()
-                            .sorted(Comparator.comparing(l -> Double.parseDouble(l.getFeelReal()), Comparator.reverseOrder()))
-                            .peek(l -> {
-                                l.setRank(i.get() + "");
-                                i.incrementAndGet();
-                            })
-                            .collect(Collectors.toList());
+                List<FeeListService> list = getRedisList(sectionCodeList, formatDate);
                 if(list.size() > 5)
                 {
                     list = list.subList(0,5);
@@ -445,19 +415,44 @@ public class BriefController {
                     List<FeeListService> list = feeObject.getJSONArray("list").toJavaList(FeeListService.class);
                     if(CollectionUtil.isNotEmpty(list))
                     {
-                        if(list.size() > 5)
+                        Map<String, FeeListService> map = new HashMap<>(1);
+                        if(date.equals(todayDate))
                         {
-                            list = list.subList(0,5);
+                            List<FeeListService> tempList = getRedisList(sectionCodeList, todayDate.replaceAll("-", ""));
+                            map = tempList.stream().collect(Collectors.toMap(FeeListService::getSectionCode, r -> r));
                         }
                         for (FeeListService feeListService : list) {
                             String feelReal = feeListService.getFeelReal();
+                            String sectionCode = feeListService.getSectionCode();
                             if(StrUtil.isNotEmpty(feelReal) && NumberUtil.isNumber(feelReal))
                             {
                                 BigDecimal bigDecimal = new BigDecimal(feelReal);
-                                feelReal = bigDecimal.multiply(new BigDecimal(0.0001d))
-                                        .setScale(2, RoundingMode.HALF_UP).toPlainString();
+
+                                BigDecimal feelRealBig = bigDecimal.multiply(new BigDecimal(0.0001d))
+                                        .setScale(2, RoundingMode.HALF_UP);
+                                FeeListService tempF = map.get(sectionCode);
+                                if(null != tempF)
+                                {
+                                    BigDecimal bigTemp = new BigDecimal(tempF.getFeelReal());
+                                    feelRealBig = feelRealBig.add(bigTemp);
+                                }
+                                feelReal = feelRealBig.toPlainString();
                                 feeListService.setFeelReal(feelReal);
                             }
+                        }
+                        if(date.equals(todayDate)) {
+                            AtomicInteger i = new AtomicInteger(1);
+                            list = list.stream()
+                                    .sorted(Comparator.comparing(l -> Double.parseDouble(l.getFeelReal()), Comparator.reverseOrder()))
+                                    .peek(l -> {
+                                        l.setRank(i.get() + "");
+                                        i.incrementAndGet();
+                                    })
+                                    .collect(Collectors.toList());
+                        }
+                        if(list.size() > 5)
+                        {
+                            list = list.subList(0,5);
                         }
                     }
                     result.setSectionFeeList(list);
@@ -509,5 +504,46 @@ public class BriefController {
         header.put("timestamp", DateFormatUtils.format(new Date(), "yyyyMMddHHmmss"));
         header.put("secretKey", "45d6a321-fcba-4d38-9595-c04ffe90a6c6");
         return header;
+    }
+
+    private List<FeeListService> getRedisList(List<String> sectionCodeList, String formatDate)
+    {
+        JSONObject section = cache.getJsonByHash(ElectromechanicalConstant.SECTION_CACHE);
+        List<FeeListService> list = new ArrayList<>();
+        for (String sectionCode : sectionCodeList) {
+            String key = "CACHE_ALL_CAR_FLOW" + formatDate + ":CACHE_ALL_CAR_FLOW_" + sectionCode + "_" + formatDate;
+            JSONObject json = cache.getJsonByHash(key);
+            JSONObject sectionJson = section.getJSONObject(sectionCode);
+            if(null != json)
+            {
+                FeeListService temp = new FeeListService();
+                temp.setSectionCode(sectionCode);
+                BigDecimal fee = json.getBigDecimal("total_fee");
+                if(null != fee)
+                {
+                    fee = fee.multiply(new BigDecimal("0.000001")).setScale(2, RoundingMode.HALF_UP);
+                    temp.setFeelReal(fee.toString());
+                }else {
+                    temp.setFeelReal("0.00");
+                }
+                if(null != sectionJson)
+                {
+                    temp.setSectionName(sectionJson.getString("sectionName") + "路");
+                    temp.setManageName(sectionJson.getString("orgName"));
+                    temp.setRoadCode(sectionJson.getString("roadCode"));
+                    temp.setRoadName(sectionJson.getString("roadName"));
+                }
+                list.add(temp);
+            }
+        }
+        AtomicInteger i = new AtomicInteger(1);
+        list = list.stream()
+                .sorted(Comparator.comparing(l -> Double.parseDouble(l.getFeelReal()), Comparator.reverseOrder()))
+                .peek(l -> {
+                    l.setRank(i.get() + "");
+                    i.incrementAndGet();
+                })
+                .collect(Collectors.toList());
+        return list;
     }
 }
