@@ -170,7 +170,7 @@ public class NewBigScreenController {
 
         if(StrUtil.isNotEmpty(longitude) && StrUtil.isNotEmpty(latitude))
         {
-            JSONObject rtn = new JSONObject();
+            JSONObject rtn;
             try {
                 rtn = newBigScreenService.getWeatherWx(longitude, latitude);
             }catch (Exception ex)
@@ -182,5 +182,11 @@ public class NewBigScreenController {
         }else {
             return JsonResult.ok("未传入经纬度！");
         }
+    }
+
+    @GetMapping("/getTerTreeList")
+    @ApiOperation("应急单兵、电话")
+    public JsonResult<?> getTerTree() {
+        return JsonResult.ok(newBigScreenService.getTerTree());
     }
 }

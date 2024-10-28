@@ -4,8 +4,11 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.bigscreen.domain.HikUnit;
 import com.kingroad.brainui.pc.bigscreen.service.IDisPatchNewService;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kuiren.common.easyui.RetData;
 import io.swagger.annotations.Api;
@@ -17,6 +20,7 @@ import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * DispatchNewController Description
@@ -32,6 +36,9 @@ public class DispatchNewController {
 
     @Resource
     private IDisPatchNewService disPatchNewService;
+
+    @Resource
+    private PermissionService permissionService;
 
     @GetMapping("/getNearBy")
     @ApiOperation(value = "查询附近应急资源",notes = "查询附近应急资源")
@@ -68,12 +75,23 @@ public class DispatchNewController {
         List<JSONObject> rtn = new ArrayList<>();
         List<JSONObject> vt = disPatchNewService.getRedisList(ElectromechanicalConstant.CACHE_SPDH);
         List<JSONObject> droneList =  disPatchNewService.getRedisList(ElectromechanicalConstant.CACHE_DRONE);
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgLevel = permissionInfo.getOrgLevel();
+        String orgName = permissionInfo.getOrgName();
         if(CollectionUtil.isNotEmpty(vt))
         {
+            if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel))
+            {
+                vt = vt.stream().filter(v -> StrUtil.isNotEmpty(v.getString("groupName")) && v.getString("groupName").contains(orgName)).collect(Collectors.toList());
+            }
             rtn.addAll(vt);
         }
         if(CollectionUtil.isNotEmpty(droneList))
         {
+            if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel))
+            {
+                droneList = droneList.stream().filter(v -> StrUtil.isNotEmpty(v.getString("name")) && v.getString("name").contains(orgName)).collect(Collectors.toList());
+            }
             rtn.addAll(droneList);
         }
         return JsonResult.ok(rtn);

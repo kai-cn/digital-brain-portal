@@ -11,6 +11,7 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.dtflys.forest.utils.Base64Utils;
+import com.kingroad.brainui.api.rescue.client.IEmeApi;
 import com.kingroad.brainui.api.rescue.client.IQqApi;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
@@ -97,6 +98,9 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     @Resource
     private IQqApi qqApi;
+
+    @Resource
+    private IEmeApi emeApi;
 
     @Value("${rescue.wx.apiKey}")
     private String wxApiKey;
@@ -646,6 +650,56 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             }
         }else {
             rtn = new JSONObject();
+        }
+        return rtn;
+    }
+
+    @Override
+    public JSONObject getTerTree() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String token = permissionInfo.getToken();
+        String orgLevel = permissionInfo.getOrgLevel();
+        String orgName = permissionInfo.getOrgName();
+
+        JSONObject jsonObject = emeApi.getTerTreeList(token);
+        JSONArray data = jsonObject.getJSONArray("data");
+        JSONObject rtn = null;
+        if(null != data)
+        {
+            JSONObject firJson = data.getJSONObject(0);
+            if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel))
+            {
+                if(null != firJson)
+                {
+                    JSONArray firChildren = firJson.getJSONArray("children");
+                    JSONObject secJson = null;
+                    for (int i = 0; i < firChildren.size(); i++) {
+                        JSONObject temp = firChildren.getJSONObject(i);
+                        String name = temp.getString("name");
+                        if(name.contains("路网运营"))
+                        {
+                            secJson = temp;
+                        }
+                    }
+
+                    if(null != secJson)
+                    {
+                        JSONArray secChildren = secJson.getJSONArray("children");
+                        for (int i = 0; i < secChildren.size(); i++) {
+                            JSONObject temp = secChildren.getJSONObject(i);
+                            String name = temp.getString("name");
+                            if(name.contains(orgName))
+                            {
+                                rtn = temp;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            else {
+                rtn = firJson;
+            }
         }
         return rtn;
     }

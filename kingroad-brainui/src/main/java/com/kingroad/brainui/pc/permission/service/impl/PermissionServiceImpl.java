@@ -1,6 +1,8 @@
 package com.kingroad.brainui.pc.permission.service.impl;
 
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.exception.BusinessException;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
@@ -43,6 +45,9 @@ public class PermissionServiceImpl implements PermissionService {
     @Value("${brain.org.level}")
     private String defaultLevel;
 
+    @Resource
+    private CacheUtil cache;
+
     @Override
     public PermissionDto getPermissionInfo() {
         User user = AuthContext.getCurrentUser();
@@ -57,6 +62,7 @@ public class PermissionServiceImpl implements PermissionService {
         PermissionDto permissionDto = redis.get("userSelect-" + token, PermissionDto.class);
         if(null != permissionDto)
         {
+            permissionDto.setToken(token);
             return permissionDto;
         }else
         {
@@ -65,6 +71,12 @@ public class PermissionServiceImpl implements PermissionService {
         permissionDto.setOrgCode(user.getSqOrgId());
         permissionDto.setOrgLevel(user.getOrgLevel());
         permissionDto.setSectionCode(user.getSectionCode());
+        permissionDto.setToken(token);
+        JSONObject json = cache.getJsonByHashCache("ORG_SECTION_CACHE", user.getSqOrgId());
+        if(null != json)
+        {
+            permissionDto.setOrgName(json.getString("orgName"));
+        }
         return permissionDto;
     }
 

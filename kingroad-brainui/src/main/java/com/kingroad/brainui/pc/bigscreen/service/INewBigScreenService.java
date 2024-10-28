@@ -130,7 +130,15 @@ public interface INewBigScreenService {
 
     /**
      * 获取指定经纬度天气
+     * @param lon 经度
+     * @param lat 纬度
      * @return json
      */
     JSONObject getWeatherWx(String lon, String lat);
+
+    /**
+     * 应急电话单兵树
+     * @return json
+     */
+    JSONObject getTerTree();
 }

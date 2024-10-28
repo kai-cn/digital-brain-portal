@@ -30,4 +30,6 @@ public class PermissionDto {
     @ApiModelProperty("机构管辖路段，多个用逗号隔开")
     @RedisCacheField("sectionCode")
     private String sectionCode;
+
+    private String token;
 }
