@@ -3,9 +3,11 @@ package com.kingroad.brainui.pc.bigscreen.controller;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.google.gson.JsonObject;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.bigscreen.domain.HikUnit;
+import com.kingroad.brainui.pc.bigscreen.dto.TrDrStatictisDto;
 import com.kingroad.brainui.pc.bigscreen.service.IDisPatchNewService;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
@@ -17,6 +19,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -160,6 +165,48 @@ public class DispatchNewController {
         {
             rtn = disPatchNewService.getRedisDetail(ElectromechanicalConstant.CACHE_DRONE, id);
         }
+        return JsonResult.ok(rtn);
+    }
+
+    @ApiOperation("查询视频终端统计信息")
+    @GetMapping("/tVideoTerminals/Statistics")
+    public JsonResult<?> getVideoTerminalStatistics(TrDrStatictisDto dto) {
+        List<TrDrStatictisDto> rtn = disPatchNewService.getTrStatictis(dto);
+        JSONObject json = new JSONObject();
+        int total = 0;
+        int online = 0;
+        int offline = 0;
+        BigDecimal rate = BigDecimal.ZERO;
+        if(CollectionUtil.isNotEmpty(rtn))
+        {
+            for (TrDrStatictisDto v : rtn) {
+                Integer totalNum = v.getTotalNum();
+                Integer onlineNum = v.getOnlineNum();
+                Integer offLineNum = v.getOffLineNum();
+                total += totalNum;
+                online += onlineNum;
+                offline += offLineNum;
+            };
+            rate = new BigDecimal(online).divide(new BigDecimal(total), 4, RoundingMode.HALF_UP).multiply(new BigDecimal("100")).setScale(2, RoundingMode.HALF_UP);
+        }
+        json.put("total", total);
+        json.put("online", online);
+        json.put("offline", offline);
+        json.put("rate", rate);
+        json.put("list", rtn);
+        return JsonResult.ok(json);
+    }
+
+    @ApiOperation("查询视频终端统计信息")
+    @GetMapping("/tVideoTerminals/downloadStatistics")
+    public void getDownloadVtStatistics(TrDrStatictisDto dto, HttpServletResponse response) {
+        disPatchNewService.downloadTrStatictis(dto, response);
+    }
+
+    @ApiOperation("查询视频终端统计信息")
+    @GetMapping("/tVideoTerminals/orgTree")
+    public JsonResult<?> getVideoTerminalOrgTree() {
+        List<JSONObject> rtn = disPatchNewService.getTrOrgTree();
         return JsonResult.ok(rtn);
     }
 

@@ -5,6 +5,9 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
+import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.support.ExcelTypeEnum;
+import com.alibaba.fastjson.JSON;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
@@ -12,17 +15,25 @@ import com.kingroad.brainui.pc.bigscreen.domain.HikResource;
 import com.kingroad.brainui.pc.bigscreen.domain.HikUnit;
 import com.kingroad.brainui.pc.bigscreen.domain.VBasicData;
 import com.kingroad.brainui.pc.bigscreen.dto.CountDto;
+import com.kingroad.brainui.pc.bigscreen.dto.TrDrStatictisDto;
 import com.kingroad.brainui.pc.bigscreen.mapper.HikResourceMapper;
 import com.kingroad.brainui.pc.bigscreen.mapper.HikUnitMapper;
 import com.kingroad.brainui.pc.bigscreen.mapper.VBasicDataMapper;
 import com.kingroad.brainui.pc.bigscreen.service.IDisPatchNewService;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
+import com.kingroad.brainui.pc.tollAge.excel.Custemhandler;
 import com.kingroad.brainui.tool.cache.util.RedisUtil;
 import com.kuiren.common.ChildrenBuilder;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.net.URLEncoder;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -171,6 +182,284 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
         return rtn;
     }
 
+    @Override
+    public List<TrDrStatictisDto> getTrStatictis() {
+        List<TrDrStatictisDto> rtn = new ArrayList<>();
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgLevel = permissionInfo.getOrgLevel();
+        String orgName = permissionInfo.getOrgName();
+
+        List<com.alibaba.fastjson.JSONObject> vt = this.getRedisList(ElectromechanicalConstant.CACHE_SPDH);
+        List<com.alibaba.fastjson.JSONObject> droneList =  this.getRedisList(ElectromechanicalConstant.CACHE_DRONE);
+        Map<String, List<com.alibaba.fastjson.JSONObject>> droneMap = new HashMap<>(15);
+        Map<String, List<com.alibaba.fastjson.JSONObject>> firOrgNameMap = new HashMap<>(15);
+        List<com.alibaba.fastjson.JSONObject> noGroups = new ArrayList<>();
+        if(CollectionUtil.isNotEmpty(vt))
+        {
+            vt.forEach(v -> {
+                String groupName = v.getString("groupName");
+                if(StrUtil.isEmpty(groupName))
+                {
+                    noGroups.add(v);
+                }
+            });
+            vt = vt.stream()
+                    .filter(v -> StrUtil.isNotEmpty(v.getString("groupName")))
+                    .peek(v -> {
+                        String groupName = v.getString("groupName");
+                        String[] gName = groupName.split("/");
+                        if(gName.length > 1)
+                        {
+                            v.put("secOrgName", gName[1]);
+                        }
+                        else{
+                            v.put("secOrgName", "中心");
+                        }
+                        v.put("firOrgName", gName[0]);
+                    })
+                    .sorted(Comparator.comparing(o -> o.getString("firOrgName")))
+                    .collect(Collectors.toList());
+            firOrgNameMap =
+                    vt.stream().collect(Collectors.groupingBy(o -> o.getString("firOrgName")));
+        }
+
+        if(CollectionUtil.isNotEmpty(vt))
+        {
+            droneMap = droneList.stream()
+                    .filter(v -> StrUtil.isNotEmpty(v.getString("name")) && v.getString("name").contains("中心"))
+                    .peek(v -> {
+                        String groupName = v.getString("name").replace("无人机", "");
+                        v.put("firOrgName", groupName);
+                    })
+                    .sorted(Comparator.comparing(o -> o.getString("firOrgName")))
+                    .collect(Collectors.groupingBy(o -> o.getString("firOrgName")));
+        }
+
+        if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel))
+        {
+            List<com.alibaba.fastjson.JSONObject> orgList = firOrgNameMap.get(orgName);
+            if(CollectionUtil.isNotEmpty(orgList))
+            {
+                Map<String, List<com.alibaba.fastjson.JSONObject>> secMap = orgList.stream().filter(v -> StrUtil.isNotEmpty(v.getString("secOrgName")))
+                        .collect(Collectors.groupingBy(o -> o.getString("secOrgName")));
+                for (Map.Entry<String, List<com.alibaba.fastjson.JSONObject>> entry : secMap.entrySet())
+                {
+                    String key = entry.getKey();
+                    List<com.alibaba.fastjson.JSONObject> vList = entry.getValue();
+                    int totalNum = vList.size();
+
+                    // 单兵
+                    List<com.alibaba.fastjson.JSONObject> dataType = vList.stream().filter(v -> 10 == v.getInteger("dataType")).collect(Collectors.toList());
+                    int size = dataType.size();
+
+                    if(size > 0)
+                    {
+                        TrDrStatictisDto dto = new TrDrStatictisDto();
+                        dto.setFirOrgName(orgName);
+                        dto.setSecOrgName(key);
+                        dto.setEqType("单兵");
+                        dto.setTotalNum(size);
+                        getTrOnline(dataType, dto);
+                        rtn.add(dto);
+
+                        vList.removeAll(dataType);
+                    }
+                    // 应急电话
+                    int yj = totalNum - size;
+                    if(yj > 0)
+                    {
+                        TrDrStatictisDto dto = new TrDrStatictisDto();
+                        dto.setFirOrgName(orgName);
+                        dto.setSecOrgName(key);
+                        dto.setEqType("应急电话");
+                        dto.setTotalNum(yj);
+                        getTrOnline(vList, dto);
+                        rtn.add(dto);
+                    }
+                }
+
+                // 无人机
+                List<com.alibaba.fastjson.JSONObject> jsonObjects = droneMap.get(orgName);
+                if(CollectionUtil.isNotEmpty(jsonObjects))
+                {
+                    int size = jsonObjects.size();
+                    TrDrStatictisDto dto = new TrDrStatictisDto();
+                    dto.setFirOrgName(orgName);
+                    dto.setSecOrgName("中心");
+                    dto.setEqType("无人机");
+                    dto.setTotalNum(size);
+                    getTrOnline(jsonObjects, dto);
+                    rtn.add(dto);
+                }
+
+            }
+            rtn.sort(Comparator.comparing(TrDrStatictisDto::getSecOrgName));
+        }
+        else
+        {
+            for (Map.Entry<String, List<com.alibaba.fastjson.JSONObject>> entry : firOrgNameMap.entrySet()) {
+                String key = entry.getKey();
+                List<com.alibaba.fastjson.JSONObject> vList = entry.getValue();
+                int totalNum = vList.size();
+                // 单兵
+                List<com.alibaba.fastjson.JSONObject> dataType = vList.stream().filter(v -> 10 == v.getInteger("dataType")).collect(Collectors.toList());
+                int size = dataType.size();
+
+                if(size > 0)
+                {
+                    TrDrStatictisDto dto = new TrDrStatictisDto();
+                    dto.setFirOrgName(key);
+                    dto.setEqType("单兵");
+                    dto.setTotalNum(size);
+                    getTrOnline(dataType, dto);
+                    rtn.add(dto);
+
+                    vList.removeAll(dataType);
+                }
+
+                // 应急电话
+                int yj = totalNum - size;
+                if(yj > 0)
+                {
+                    TrDrStatictisDto dto = new TrDrStatictisDto();
+                    dto.setFirOrgName(key);
+                    dto.setEqType("应急电话");
+                    dto.setTotalNum(yj);
+                    getTrOnline(vList, dto);
+                    rtn.add(dto);
+                }
+
+                // 无人机
+                List<com.alibaba.fastjson.JSONObject> jsonObjects = droneMap.get(key);
+                if(CollectionUtil.isNotEmpty(jsonObjects))
+                {
+                    size = jsonObjects.size();
+                    TrDrStatictisDto dto = new TrDrStatictisDto();
+                    dto.setFirOrgName(key);
+                    dto.setEqType("无人机");
+                    dto.setTotalNum(size);
+                    getTrOnline(jsonObjects, dto);
+                    rtn.add(dto);
+                }
+            }
+            rtn.sort(Comparator.comparing(TrDrStatictisDto::getFirOrgName));
+        }
+
+
+        return rtn;
+    }
+
+    @Override
+    public List<TrDrStatictisDto> getTrStatictis(TrDrStatictisDto dto) {
+        List<TrDrStatictisDto> list = getTrStatictis();
+        if(CollectionUtil.isNotEmpty(list))
+        {
+            if(StrUtil.isNotEmpty(dto.getFirOrgName()))
+            {
+                list = list.stream().filter(v -> v.getFirOrgName().contains(dto.getFirOrgName())).collect(Collectors.toList());
+            }
+
+            if(StrUtil.isNotEmpty(dto.getSecOrgName()))
+            {
+                list = list.stream().filter(v -> StrUtil.isNotEmpty(v.getSecOrgName())).filter(v -> v.getSecOrgName().contains(dto.getSecOrgName())).collect(Collectors.toList());
+            }
+
+            if(StrUtil.isNotEmpty(dto.getEqType()))
+            {
+                list = list.stream().filter(v -> v.getEqType().contains(dto.getEqType())).collect(Collectors.toList());
+            }
+        }
+        return list;
+    }
+
+    @Override
+    public void downloadTrStatictis(TrDrStatictisDto dto, HttpServletResponse response) {
+        List<TrDrStatictisDto> list = this.getTrStatictis(dto);
+        try {
+            response.setCharacterEncoding("UTF-8");
+            response.setHeader("content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode("应急设备在线率" + ExcelTypeEnum.XLSX.getValue(), "UTF-8"));
+            EasyExcel.write(response.getOutputStream(), TrDrStatictisDto.class)
+                    .registerWriteHandler(new Custemhandler())
+                    .sheet("在线率")
+                    .doWrite(list);
+        }
+        catch (Exception e) {
+            response.resetBuffer();
+            response.setContentType("application/json");
+            response.setCharacterEncoding("utf-8");
+            Map<String, String> map = new HashMap<String, String>();
+            map.put("status", "failure");
+            map.put("message", "下载文件失败" + e.getMessage());
+            try {
+                response.getWriter().println(JSON.toJSONString(map));
+            } catch (IOException e1) {
+                e1.printStackTrace();
+            }
+        }
+    }
+
+    @Override
+    public List<com.alibaba.fastjson.JSONObject> getTrOrgTree() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgLevel = permissionInfo.getOrgLevel();
+        String orgName = permissionInfo.getOrgName();
+        List<com.alibaba.fastjson.JSONObject> rtn = new ArrayList<>();
+
+        List<com.alibaba.fastjson.JSONObject> vt = this.getRedisList(ElectromechanicalConstant.CACHE_SPDH);
+
+        if(CollectionUtil.isNotEmpty(vt))
+        {
+            vt = vt.stream()
+                    .filter(v -> StrUtil.isNotEmpty(v.getString("groupName")))
+                    .peek(v -> {
+                        String groupName = v.getString("groupName");
+                        String[] gName = groupName.split("/");
+                        if(gName.length > 1)
+                        {
+                            v.put("secOrgName", gName[1]);
+                        }else{
+                            if(groupName.contains("中心"))
+                            {
+                                v.put("secOrgName", "中心");
+                            }
+                            else {
+                                v.put("secOrgName", groupName);
+                            }
+                        }
+                        v.put("firOrgName", gName[0]);
+                    })
+                    .sorted(Comparator.comparing(o -> o.getString("firOrgName")))
+                    .collect(Collectors.toList());
+
+            Map<String, List<com.alibaba.fastjson.JSONObject>> firOrgNameMap =
+                    vt.stream().collect(Collectors.groupingBy(o -> o.getString("firOrgName")));
+            for (Map.Entry<String, List<com.alibaba.fastjson.JSONObject>> entry : firOrgNameMap.entrySet()) {
+                String key = entry.getKey();
+                List<com.alibaba.fastjson.JSONObject> orgList = entry.getValue();
+                com.alibaba.fastjson.JSONObject json = new com.alibaba.fastjson.JSONObject();
+                json.put("name", key);
+
+                Map<String, List<com.alibaba.fastjson.JSONObject>> secMap = orgList.stream().filter(v -> StrUtil.isNotEmpty(v.getString("secOrgName")))
+                        .collect(Collectors.groupingBy(o -> o.getString("secOrgName")));
+                com.alibaba.fastjson.JSONArray child = new com.alibaba.fastjson.JSONArray();
+                for (String name : secMap.keySet()) {
+                    com.alibaba.fastjson.JSONObject sub = new com.alibaba.fastjson.JSONObject();
+                    sub.put("name", name);
+                    child.add(sub);
+                }
+                json.put("children", child);
+                rtn.add(json);
+            }
+            rtn.sort(Comparator.comparing(o -> o.getString("name")));
+            if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel))
+            {
+                rtn = rtn.stream().filter(j -> orgName.equals(j.getString("name"))).collect(Collectors.toList());
+            }
+        }
+        return rtn;
+    }
+
     /**
      * 融合海康视频及视频目录
      * @param children resourceList
@@ -234,5 +523,37 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
             }
         }
         return redisList;
+    }
+
+    /**
+     * 计算在线率
+     * @param list list
+     * @param dto dto
+     */
+    private void getTrOnline(List<com.alibaba.fastjson.JSONObject> list, TrDrStatictisDto dto)
+    {
+        Integer totalNum = dto.getTotalNum();
+        if(totalNum == 0)
+        {
+            dto.setOnlineNum(0);
+            dto.setOffLineNum(0);
+            dto.setOnlineRate(BigDecimal.ZERO);
+            return;
+        }
+        Map<String, List<com.alibaba.fastjson.JSONObject>> onlineMap =
+                list.stream()
+                        .filter(o -> StrUtil.isNotEmpty(o.getString("status")))
+                        .collect(Collectors.groupingBy(o -> o.getString("status")));
+
+        int onlineNum = 0;
+        if(onlineMap.containsKey("online"))
+        {
+            onlineNum = onlineMap.get("online").size();
+        }
+        dto.setOnlineNum(onlineNum);
+        dto.setOffLineNum(totalNum - onlineNum);
+
+        BigDecimal rate = new BigDecimal(onlineNum).divide(new BigDecimal(totalNum), 4, RoundingMode.HALF_UP).multiply(new BigDecimal("100")).setScale(2, RoundingMode.HALF_UP);
+        dto.setOnlineRate(rate);
     }
 }

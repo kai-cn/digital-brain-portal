@@ -4,7 +4,9 @@ import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.bigscreen.domain.HikUnit;
 import com.kingroad.brainui.pc.bigscreen.domain.VBasicData;
 import com.kingroad.brainui.pc.bigscreen.dto.CountDto;
+import com.kingroad.brainui.pc.bigscreen.dto.TrDrStatictisDto;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Map;
 
@@ -72,4 +74,16 @@ public interface IDisPatchNewService {
      * @return list
      */
     List<JSONObject> getYhzList();
+
+    /**
+     * 查询视频终端统计信息
+     * @return
+     */
+    List<TrDrStatictisDto> getTrStatictis();
+
+    List<TrDrStatictisDto> getTrStatictis(TrDrStatictisDto dto);
+
+    void downloadTrStatictis(TrDrStatictisDto dto, HttpServletResponse response);
+
+    List<JSONObject> getTrOrgTree();
 }
