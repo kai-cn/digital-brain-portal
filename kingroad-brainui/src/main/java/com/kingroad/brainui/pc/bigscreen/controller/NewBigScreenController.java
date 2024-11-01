@@ -165,9 +165,8 @@ public class NewBigScreenController {
     }
 
     @GetMapping("wxWeather")
-    @ApiOperation("监控在线率列表导出")
+    @ApiOperation("微信天气")
     public JsonResult<?> getWxWeather(String longitude, String latitude){
-
         if(StrUtil.isNotEmpty(longitude) && StrUtil.isNotEmpty(latitude))
         {
             JSONObject rtn;
@@ -182,6 +181,12 @@ public class NewBigScreenController {
         }else {
             return JsonResult.ok("未传入经纬度！");
         }
+    }
+
+    @GetMapping("getWxWeatherWarning")
+    @ApiOperation("天气预警信息")
+    public JsonResult<?> getWxWeatherWarning(){
+        return JsonResult.ok(newBigScreenService.getWxWeatherWarning());
     }
 
     @GetMapping("/getTerTreeList")

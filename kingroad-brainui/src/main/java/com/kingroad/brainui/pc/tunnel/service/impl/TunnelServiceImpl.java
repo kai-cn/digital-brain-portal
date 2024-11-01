@@ -472,6 +472,9 @@ public class TunnelServiceImpl implements TunnelService {
 
     @Override
     public Map<String, List<Map>> getAlarmChart(String isError) {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgName = permissionInfo.getOrgName();
+        String orgLevel = permissionInfo.getOrgLevel();
         TreeMap<String, Object> body = new TreeMap<>();
         if(StrUtil.isNotBlank(isError))
         {
@@ -494,7 +497,8 @@ public class TunnelServiceImpl implements TunnelService {
         //最终所需格式
         Map<String, List<Map>> alarmMap = new HashMap<>();
 
-        groupedData.forEach((k,v) -> {
+        Map<String, List<Map>> finalAlarmMap = alarmMap;
+        groupedData.forEach((k, v) -> {
             List<Map> tunnelList = new ArrayList<>();
             //隧道map
             Map<String, List> tunnelMap = new HashMap<>();
@@ -516,8 +520,16 @@ public class TunnelServiceImpl implements TunnelService {
             }
 
             tunnelList.add(tunnelMap);
-            alarmMap.put(k, tunnelList);
+            finalAlarmMap.put(k, tunnelList);
         });
+        if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)) {
+            List<Map> maps = alarmMap.get(orgName);
+            alarmMap = new HashMap<>(1);
+            if(null != maps)
+            {
+                alarmMap.put(orgName, maps);
+            }
+        }
         return alarmMap;
     }
 

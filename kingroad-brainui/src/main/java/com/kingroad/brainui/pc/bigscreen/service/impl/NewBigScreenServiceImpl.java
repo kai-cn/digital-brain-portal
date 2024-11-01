@@ -655,6 +655,20 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     }
 
     @Override
+    public JSONArray getWxWeatherWarning() {
+        JSONObject tollCash = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_WARNING_WEATHER_CITY);
+        JSONArray rtn = new JSONArray();
+        if(null != tollCash)
+        {
+            for (Object value : tollCash.values()) {
+                JSONObject json = (JSONObject) value;
+                rtn.add(json);
+            }
+        }
+        return rtn;
+    }
+
+    @Override
     public JSONObject getTerTree() {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String token = permissionInfo.getToken();

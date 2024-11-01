@@ -136,6 +136,8 @@ public interface INewBigScreenService {
      */
     JSONObject getWeatherWx(String lon, String lat);
 
+    JSONArray getWxWeatherWarning();
+
     /**
      * 应急电话单兵树
      * @return json

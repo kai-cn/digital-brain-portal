@@ -458,6 +458,7 @@ public interface ElectromechanicalConstant {
 	 * 行政区划天气
 	 */
 	String CACHE_DISTRICTS_WEATHER = "CACHE_DISTRICTS_WEATHER";
+	String CACHE_WARNING_WEATHER_CITY = "CACHE_WARNING_WEATHER_CITY";
 
 	/**
 	 * 称重车流
