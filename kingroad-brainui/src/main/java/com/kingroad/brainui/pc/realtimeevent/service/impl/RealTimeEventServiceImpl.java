@@ -80,7 +80,7 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
                 ws = CollectionUtil.newArrayList();
                 for (String s : weatherSection.keySet()) {
                     JSONObject js = weatherSection.getJSONObject(s);
-                    String companyName = js.getString("companyName");
+                    String companyName = js.getString("orgName");
                     if (orgName.equals(companyName)) {
                         ws.add(js);
                     }
