@@ -634,23 +634,45 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     @Override
     public JSONObject getWeatherWx(String lon, String lat) {
-        JSONObject rtn;
+        JSONObject rtn = new JSONObject();
+
         long time = DateUtil.date().getTime();
         String str = wxApiKey + "lat=" + lat + "&lon=" + lon + time;
+        String encryptStr = MD5Util.encryptHexStr(str);
 
-        String encryptStr1 = MD5Util.encryptHexStr(str);
-        rtn = qqApi.getWxWeather(String.valueOf(time), encryptStr1, wxAppKey, lat, lon);
-        if(null != rtn && 0 == rtn.getInteger("code"))
-        {
-            String data = rtn.getString("data");
-            if(StrUtil.isNotEmpty(data)) {
-                rtn = JSONObject.parseObject(new String(Base64Utils.decode(data)));
-            }else {
-                rtn = new JSONObject();
+        JSONObject nowDay = new JSONObject();
+        try {
+            nowDay = qqApi.getWxWeather(String.valueOf(time), encryptStr, wxAppKey, lat, lon);
+            if (null != nowDay && 0 == nowDay.getInteger("code")) {
+                String data = nowDay.getString("data");
+                if (StrUtil.isNotEmpty(data)) {
+                    nowDay = JSONObject.parseObject(new String(Base64Utils.decode(data)));
+                } else {
+                    nowDay = new JSONObject();
+                }
+            } else {
+                nowDay = new JSONObject();
             }
-        }else {
-            rtn = new JSONObject();
         }
+        catch (Exception e) {
+            log.error("当日天气情况获取失败", e);
+        }
+        rtn.put("nowDay", nowDay);
+
+        JSONArray sevenDay = new JSONArray();
+        try {
+            JSONObject temp = qqApi.getSevenDayWxWeather(String.valueOf(time), encryptStr, wxAppKey, lat, lon);
+            if (null != temp && 0 == temp.getInteger("code")) {
+                String data = temp.getString("data");
+                if (StrUtil.isNotEmpty(data)) {
+                    sevenDay = JSONObject.parseArray(new String(Base64Utils.decode(data)));
+                }
+            }
+        }
+        catch (Exception e) {
+            log.error("七日天气情况获取失败", e);
+        }
+        rtn.put("sevenDay", sevenDay);
         return rtn;
     }
 
