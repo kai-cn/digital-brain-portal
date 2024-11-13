@@ -306,7 +306,9 @@ public class BriefController {
                     int year = dateParse.year();
                     int startYear = startDatePare.year();
                     if("0".equals(isBrain)){
-                        dateParse = DateUtil.offset(dateParse, DateField.DAY_OF_MONTH, -1);
+                        if(date.equals(todayDate)) {
+                            dateParse = DateUtil.offset(dateParse, DateField.DAY_OF_MONTH, -1);
+                        }
                     }
                     if(year != startYear)
                     {
