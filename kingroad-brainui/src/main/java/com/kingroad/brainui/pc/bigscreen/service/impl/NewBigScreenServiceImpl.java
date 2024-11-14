@@ -647,6 +647,14 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 String data = nowDay.getString("data");
                 if (StrUtil.isNotEmpty(data)) {
                     nowDay = JSONObject.parseObject(new String(Base64Utils.decode(data)));
+                    BigDecimal lat1 = nowDay.getBigDecimal("lat");
+                    BigDecimal lon1 = nowDay.getBigDecimal("lon");
+                    BigDecimal distance = BigDecimal.ZERO;
+                    if(null != lat1 && null != lon1)
+                    {
+                        distance = GisUtil.getDistance(new BigDecimal(lat), new BigDecimal(lon), lat1, lon1);
+                    }
+                    nowDay.put("distance", distance);
                 } else {
                     nowDay = new JSONObject();
                 }
