@@ -21,6 +21,7 @@ import com.kingroad.brainui.pc.safetySupervision.dto.SafetySupervisionDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollFeeDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import com.kingroad.brainui.utils.JSONObjectImpl;
 import com.kingroad.brainui.utils.ReflectBeanUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -125,7 +126,13 @@ public class SafetySupervisionController {
 		if(orgCoverages.size()==0){
 			orgCoverages = list;
 		}
-		result2.setStatistics(cache2.getStatistics());
+		MainStatisticsDto statistics = cache2.getStatistics();
+		if(null == statistics)
+		{
+			statistics = new MainStatisticsDto();
+		}
+		statistics.setDiscoverDisease(countDisease(orgCode, orgLevel) + "");
+		result2.setStatistics(statistics);
 		result2.setOrgCoverages(orgCoverages);
 		result2.setRoad(cache2.getRoad());
 		result2.setBridge(cache2.getBridge());
@@ -315,6 +322,31 @@ public class SafetySupervisionController {
 		result.addAll(list1);
 		result.addAll(list2);
 		return result;
+	}
+
+	private int countDisease(String orgCode, String orgLevel)
+	{
+		int i = 0;
+		JSONObject cacheMaintainDisplayDisease = cacheUtil.getJsonByHash("CACHE_MAINTAIN_DISPLAY_DISEASE");
+		if(cacheMaintainDisplayDisease != null)
+		{
+			if(orgLevel.equals(ElectromechanicalConstantPC.PERMISSION_GLZX))
+			{
+				for (Object value : cacheMaintainDisplayDisease.values()) {
+					JSONObject json = new JSONObjectImpl((Map) value);
+					if(json.getString("ZX_ORG_CODE").equals(orgCode))
+					{
+						i++;
+					}
+				}
+			}else
+			{
+				i = cacheMaintainDisplayDisease.values().size();
+			}
+
+		}
+
+		return i;
 	}
 
 }
