@@ -130,6 +130,7 @@ public class PcVideoCloudController {
                                                  String latitudeKry,String longitudeKey,String orgNameKey){
 
         JSONObject jsonData = cache.getJsonByHash(cacheKey);
+        JSONObject monitor = cache.getJsonByHash(ElectromechanicalConstant.MONITOR_RESOURCE_CACHE);
         List<VideoCloudInfoDto> list = jsonData.keySet().stream().map(key -> {
             JSONObject json = jsonData.getJSONObject(key);
             VideoCloudInfoDto dto = new VideoCloudInfoDto();
@@ -142,7 +143,8 @@ public class PcVideoCloudController {
             dto.setOrgCode(json.getString("orgCode"));
             //新增 监控资源类型 和 监控资源状态
             dto.setCameraType(json.getString("cameraType"));
-            dto.setStatus(json.getString("status"));
+            JSONObject statusJson = monitor.getJSONObject(key);
+            dto.setStatus(statusJson.getString("status"));
             dto.setSectionCode(json.getString("sectionCode"));
             dto.setSectionName(json.getString("sectionName"));
             return dto;
