@@ -293,15 +293,6 @@ public class VideoServiceImpl implements VideoService {
          */
         List<String> array = new ArrayList<>();
         array.add(serviceCode);
-        String substring = serviceCode.substring(0, serviceCode.length() - 1);
-        if(serviceCode.endsWith("0"))
-        {
-            array.add(substring + "1");
-        }
-        else if(serviceCode.endsWith("1"))
-        {
-            array.add(substring + "0");
-        }
 
         for (String service : array) {
             JSONObject hikJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_SERVICE_HIK_RESOURCE, service);

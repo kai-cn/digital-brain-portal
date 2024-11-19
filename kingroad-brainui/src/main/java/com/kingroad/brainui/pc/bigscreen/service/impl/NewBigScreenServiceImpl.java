@@ -501,6 +501,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         body.put("orgCode", dto.getOrgCode());
         body.put("sectionCode", dto.getSectionCode());
         body.put("type", dto.getType());
+        body.put("hikType", dto.getPosition());
 
         String signature = EncryptUtils.createSignatures(header, "ef32734f-4027-11ef-ab98-fa163e5fbed4", body.toJSONString());
         header.put("signature", signature);
@@ -552,6 +553,12 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 body.put("serviceCode", dto.getCode());
                 body.put("serviceDirection", dto.getDirection());
                 body.put("servicePosition", dto.getPosition());
+            }
+            else if("5".equals(type))
+            {
+                body.put("hikSectionCode", dto.getSectionCode());
+                body.remove("sectionCode");
+                body.put("hikType", dto.getPosition());
             }
         }
 
@@ -1809,7 +1816,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         head0.add("排名");
 
         List<String> head1 = new ArrayList<>();
-        if("1".equals(type))
+        if("1".equals(type) || "5".equals(type))
         {
             head1.add("路段");
         }else if("2".equals(type))
@@ -1839,7 +1846,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
         list.add(head0);
         list.add(head1);
-        if(!"1".equals(type)) {
+        if(!"1".equals(type) && !"5".equals(type)) {
             list.add(head2);
         }
         list.add(head3);
@@ -1852,7 +1859,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     }
 
     private String getMonitorRateTitle(String type) {
-        if("1".equals(type))
+        if("1".equals(type) || "5".equals(type))
         {
             return "路段监控统计";
         }else if("2".equals(type))
