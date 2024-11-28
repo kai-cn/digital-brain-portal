@@ -457,7 +457,7 @@ public class BrainFlowRankController {
 		}
 		param.put("type", dto.getType());
 		param.put("timeType", dto.getTimeType());
-		param.put("time", dto.getTime());
+		param.put("time", dto.getTime().replaceAll("-", ""));
 
 		boolean orderBool = dto.getOrder().equals(ASC) || (!dto.getOrder().equals(DESC));
 		switch (dto.getFlowName()) {

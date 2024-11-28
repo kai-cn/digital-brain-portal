@@ -1,6 +1,8 @@
 package com.kingroad.brainui.pc.safetySupervision.controller;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
@@ -32,6 +34,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -99,8 +102,9 @@ public class SafetySupervisionController {
 	private MaintainDto getMaintainDto(String orgCode, String orgLevel){
 		MaintainDto result2 = new MaintainDto();
 		CacheMaintain cache2;
+		JSONObject mainTi = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN_YHZS + "_" + orgCode);
 		try {
-			cache2 = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheMaintain.class),"_"+orgCode);
+			cache2 = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheMaintain.class),"_" + orgCode);
 			/*if(ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) || ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)){
 				cache2 = RedisCacheConvertUtils.getCache(CacheMaintain.class);
 			}else{
@@ -134,10 +138,73 @@ public class SafetySupervisionController {
 		statistics.setDiscoverDisease(countDisease(orgCode, orgLevel) + "");
 		result2.setStatistics(statistics);
 		result2.setOrgCoverages(orgCoverages);
-		result2.setRoad(cache2.getRoad());
-		result2.setBridge(cache2.getBridge());
-		result2.setTunnel(cache2.getTunnel());
+
+		MainRoadDto road = mainTi.getJSONObject("road").toJavaObject(MainRoadDto.class);
+		if(null != road)
+		{
+			road.setPqi(handlerData(road.getPqi()));
+			road.setRqi(handlerData(road.getRqi()));
+			road.setPwi(handlerData(road.getPwi()));
+			road.setPssi(handlerData(road.getPssi()));
+			road.setPbi(handlerData(road.getPbi()));
+			road.setRdi(handlerData(road.getRdi()));
+			road.setPci(handlerData(road.getPci()));
+			road.setSri(handlerData(road.getSri()));
+		}
+		result2.setRoad(road);
+		JSONArray bridge = mainTi.getJSONArray("bridge");
+		MainClassDto briDto = handlerJson(bridge);
+		result2.setBridge(briDto);
+		JSONArray tunnel = mainTi.getJSONArray("tunnel");
+		MainClassDto tunDto = handlerJson(tunnel);
+		result2.setTunnel(tunDto);
 		return result2;
+	}
+
+	private MainClassDto handlerJson(JSONArray bridge) {
+		MainClassDto briDto = new MainClassDto();
+		if(!bridge.isEmpty())
+		{
+			Integer total = 0;
+			for (int i = 0; i < bridge.size(); i++) {
+				JSONObject json = bridge.getJSONObject(i);
+				String name = json.getString("name");
+				Integer value = json.getInteger("value");
+				total += value;
+				if("一类".equals(name))
+				{
+					briDto.setA(value+"");
+				}else if("二类".equals(name))
+				{
+					briDto.setB(value+"");
+				}else if("三类".equals(name))
+				{
+					briDto.setC(value+"");
+				}else if("四类".equals(name))
+				{
+					briDto.setD(value+"");
+				}else if("五类".equals(name))
+				{
+					briDto.setG(value+"");
+				}else if("未检测".equals(name))
+				{
+					briDto.setE(value+"");
+				}
+			}
+			briDto.setF(total+"");
+		}
+		return briDto;
+	}
+
+	private String handlerData(String str)
+	{
+		if(StrUtil.isNotEmpty(str))
+		{
+			BigDecimal big = (new BigDecimal(str)).setScale(2, RoundingMode.HALF_UP);
+			return big.toPlainString();
+		}else {
+			return "0";
+		}
 	}
 
 	//机电统计

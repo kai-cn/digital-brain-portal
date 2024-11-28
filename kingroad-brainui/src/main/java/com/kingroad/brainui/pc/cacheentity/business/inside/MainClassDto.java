@@ -36,4 +36,8 @@ public class MainClassDto {
     @ApiModelProperty("总数")
     @RedisCacheField("F")
     private String f;
+
+    @ApiModelProperty("五类")
+    @RedisCacheField("G")
+    private String g;
 }
