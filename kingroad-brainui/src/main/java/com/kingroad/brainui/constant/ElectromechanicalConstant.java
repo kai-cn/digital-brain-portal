@@ -517,4 +517,9 @@ public interface ElectromechanicalConstant {
 	 * 临时停车——刘胜利
 	 */
 	String CACHE_TEMP_PARKING_WARNING = "CACHE_TEMP_PARKING_WARNING";
+
+	/**
+	 * 应急基地——刘胜利
+	 */
+	String CACHE_EMERGENCY_BASE = "CACHE_EMERGENCY_BASE";
 }

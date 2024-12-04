@@ -194,4 +194,10 @@ public class NewBigScreenController {
     public JsonResult<?> getTerTree() {
         return JsonResult.ok(newBigScreenService.getTerTree());
     }
+
+    @GetMapping("/getEmeBaseMap")
+    @ApiOperation("应急单兵、电话")
+    public JsonResult<?> getEmeBaseMap() {
+        return JsonResult.ok(newBigScreenService.getEmeBaseMap());
+    }
 }

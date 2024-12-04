@@ -755,6 +755,34 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         return rtn;
     }
 
+    @Override
+    public JSONArray getEmeBaseMap() {
+        JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_EMERGENCY_BASE);
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgLevel = permissionInfo.getOrgLevel();
+        String orgName = permissionInfo.getOrgName();
+
+        JSONArray rtn = new JSONArray();
+        if(!json.isEmpty())
+        {
+            for (Object value : json.values()) {
+                if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel))
+                {
+                    JSONObject temp = new JSONObject((Map)value);
+                    String name = temp.getString("companyName");
+                    if(name.equals(orgName))
+                    {
+                        rtn.add(value);
+                    }
+
+                }else {
+                    rtn.add(value);
+                }
+            }
+        }
+        return rtn;
+    }
+
     /**
      * 集团概述
      * @return dto

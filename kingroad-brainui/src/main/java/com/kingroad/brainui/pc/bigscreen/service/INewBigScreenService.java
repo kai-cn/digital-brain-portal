@@ -143,4 +143,6 @@ public interface INewBigScreenService {
      * @return json
      */
     JSONObject getTerTree();
+
+    JSONArray getEmeBaseMap();
 }
