@@ -288,11 +288,14 @@ public class BriefController {
                     String lastTruckFlowNum = lastTotalFlow.multiply(lastTruckFlowRatio).multiply(new BigDecimal("0.0001")).divide(new BigDecimal("100")).setScale(2, BigDecimal.ROUND_HALF_UP).toPlainString();
                     //货车环比增长/减少: (当天货车-前一天)/前一天
                     String truckGrowthRate = new BigDecimal(truckFlowNum).subtract(new BigDecimal(lastTruckFlowNum)).multiply(new BigDecimal("100")).divide(new BigDecimal(lastTruckFlowNum), 2, BigDecimal.ROUND_HALF_UP).toPlainString();
+                    if("1".equals(isBrain)) {
+                        truckGrowthRate = bulletin.getString("truckGrowthRate");
+                    }
                     bulletin.put("truckGrowthRate", truckGrowthRate);
 
-                    /*
-                     * 日期显示处理
+                    /*                     * 日期显示处理
                      */
+
                     if(date.equals(todayDate)) {
                         Date updateTime = bulletin.getDate("updateTime");
                         String dateStr1 = DateUtil.format(updateTime, "yyyy年MM月dd日");

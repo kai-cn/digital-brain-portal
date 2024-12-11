@@ -3,6 +3,9 @@ package com.kingroad.brainui.pc.servicearea.controller;
 import cn.hutool.core.collection.CollectionUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaMainBoardVo;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaRandDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaRightBoardDto;
@@ -20,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -46,6 +50,9 @@ public class ServiceAreaPcController {
     @Autowired
     @Qualifier("resisTemplate")
     private RedisTemplate<String, Object> redisTemplate;
+
+    @Resource
+    private PermissionService permissionService;
 
     @GetMapping("mainBoard")
     @ApiOperation("首页_主页信息板")
@@ -79,16 +86,25 @@ public class ServiceAreaPcController {
     @ResponseBody
     public JsonResult<List<JSONObject>> InformationBoardList()
     {
-
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+        String orgLevel = permissionInfo.getOrgLevel();
         Map<String, Object> jsonObjectMap = cache.getJsonByHash("CACHE_EQUIPMENT_INTELLIGENCE");
 
         List<JSONObject> jsonObjectList = new LinkedList<>();
+        if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel))
+        {
+            List valueList = (List)jsonObjectMap.get(orgCode);
+            jsonObjectList.addAll(valueList);
+        }else {
+            List<Object> valueList = jsonObjectMap.values().stream().collect(Collectors.toList());
 
-        List<Object> valueList = jsonObjectMap.values().stream().collect(Collectors.toList());
-
-        for (Object value : valueList) {
-            jsonObjectList.addAll((Collection<? extends JSONObject>) value);
+            for (Object value : valueList) {
+                jsonObjectList.addAll((Collection<? extends JSONObject>) value);
+            }
         }
+
+
 
         return JsonResult.ok(jsonObjectList);
 
