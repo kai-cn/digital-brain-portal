@@ -278,6 +278,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             Iterator<Object> it = result.values().iterator();
             while (it.hasNext()) {
                 JSONObject next = (JSONObject)it.next();
+                String compName = next.getString("compName");
                 /*
                  * 权限过滤
                  */
@@ -325,6 +326,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 info.put("title", title);
                 // 详情
                 info.put("type", type);
+                info.put("companyName", compName);
                 // 明细
                 info.put("detail", detail);
                 info.put("latitude", next.getString("latitude"));
