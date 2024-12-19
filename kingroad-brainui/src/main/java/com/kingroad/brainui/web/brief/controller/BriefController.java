@@ -412,6 +412,7 @@ public class BriefController {
                     paramMap.put("date", startDate);
                     paramMap.put("enddate", date);
                 }
+                paramMap.put("sectionType", "2");
 
                 // 加入签名
                 CameraSignUtils.sign(header, paramMap);

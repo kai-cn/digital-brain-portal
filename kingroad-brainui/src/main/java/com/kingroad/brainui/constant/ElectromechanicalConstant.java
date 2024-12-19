@@ -83,6 +83,8 @@ public interface ElectromechanicalConstant {
 	/** 路段缓存key 名 */
 	String SECTION_CACHE = "SECTION_CACHE";
 
+	String SECTION_LWSF_CACHE = "CACHE_SECTION_DETAIL_LWSF";
+
 	/**
 	 * 路段设施
 	 */

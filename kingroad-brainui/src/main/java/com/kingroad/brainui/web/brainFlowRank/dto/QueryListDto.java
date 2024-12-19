@@ -22,6 +22,9 @@ public class QueryListDto {
 	@ApiModelProperty("路段编码[不传返回所有,多个以逗号隔开]")
 	private String sectionCode;
 
+	@ApiModelProperty("路段类型[1为收费路段（默认），2为养护路段（原排名），3为管理中心]")
+	private String sectionType;
+
 	@ApiModelProperty("省界门架编码[不传返回所有,多个以逗号隔开]")
 	private String gantryCode;
 
@@ -59,4 +62,7 @@ public class QueryListDto {
 	@NotEmpty
 	@ApiModelProperty(value = "流量名称[1:路段,2:省界,3:收费站,4:服务区,5:实得收费]", required = true)
 	private String flowName;
+
+	@ApiModelProperty("断面流量类型[1为最大断面流量(默认)，2为所辖收费站总流量]")
+	private String flowType;
 }

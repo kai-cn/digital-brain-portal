@@ -457,12 +457,14 @@ public class BrainFlowRankController {
 		}
 		param.put("type", dto.getType());
 		param.put("timeType", dto.getTimeType());
-		param.put("time", dto.getTime().replaceAll("-", ""));
+		param.put("time", dto.getTime());
 
 		boolean orderBool = dto.getOrder().equals(ASC) || (!dto.getOrder().equals(DESC));
 		switch (dto.getFlowName()) {
 			case SECTION:
 				param.put("sectionCode", dto.getSectionCode());
+				param.put("flowType", dto.getFlowType());
+				param.put("sectionType", dto.getSectionType());
 				result = brainFlowRankService.sendPostGetList(param, "getSectionList", "路段流量_列表", orderBool,false);
 				break;
 			case BOUNDARY:
@@ -498,7 +500,7 @@ public class BrainFlowRankController {
 
 		JSONObject pointJson = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_SECTION_PATH, dto.getSectionCode());
 		JSONArray points = new JSONArray();
-		if(!pointJson.isEmpty()) {
+		if(null != pointJson && !pointJson.isEmpty()) {
 			points = pointJson.getJSONArray("paths");
 		}
 		// 路段管辖范围

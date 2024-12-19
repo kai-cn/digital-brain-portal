@@ -133,11 +133,17 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
         TreeMap<String, Object> paramMap = new TreeMap<>();
         paramMap.put("orgCode", orgCode);
         paramMap.put("orgLevel", orgLevel);
-        if(StrUtil.isNotEmpty(dto.getSectionCode()))
+//        if(StrUtil.isNotEmpty(dto.getSectionCode()))
+//        {
+//            paramMap.put("sectionCode", dto.getSectionCode());
+//            sectionCodeList = new ArrayList<>();
+//            sectionCodeList.add(dto.getSectionCode());
+//        }
+        if(StrUtil.isNotEmpty(dto.getSectionType()))
         {
-            paramMap.put("sectionCode", dto.getSectionCode());
-            sectionCodeList = new ArrayList<>();
-            sectionCodeList.add(dto.getSectionCode());
+            paramMap.put("sectionType", dto.getSectionType());
+        }else {
+            paramMap.put("sectionType", "2");
         }
         String format = Time0;
         String timeType = dto.getTimeType();
@@ -202,21 +208,36 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
             }
             if(todayDate.equals(dateStr) || todayDate.equals(endDate))
             {
-                List<ResultListDto> redisList = getRedisList(sectionCodeList, todayDate.replaceAll("-", ""));
+                List<ResultListDto> redisList = getRedisList(sectionCodeList, todayDate.replaceAll("-", ""), dto.getSectionType());
                 if(CollectionUtil.isNotEmpty(rtnList))
                 {
                     if(CollectionUtil.isNotEmpty(redisList))
                     {
-                        Map<String, ResultListDto> collect = redisList.stream().collect(Collectors.toMap(ResultListDto::getSectionCode, r -> r));
-                        for (ResultListDto r : rtnList) {
-                            ResultListDto temp = collect.get(r.getSectionCode());
-                            if(null != temp)
-                            {
-                                r.setFlow(NumberUtil.add(r.getFlow(), temp.getFlow()).toPlainString());
-                                r.setCarFee(NumberUtil.add(r.getCarFee(), temp.getCarFee()).toPlainString());
-                                r.setTruckFee(NumberUtil.add(r.getTruckFee(), temp.getTruckFee()).toPlainString());
+                        if("3".equals(dto.getSectionType()))
+                        {
+                            Map<String, ResultListDto> collect = redisList.stream().collect(Collectors.toMap(ResultListDto::getOrgName, r -> r));
+                            for (ResultListDto r : rtnList) {
+                                ResultListDto temp = collect.get(r.getOrgName());
+                                if(null != temp)
+                                {
+                                    r.setFlow(NumberUtil.add(r.getFlow(), temp.getFlow()).toPlainString());
+                                    r.setCarFee(NumberUtil.add(r.getCarFee(), temp.getCarFee()).toPlainString());
+                                    r.setTruckFee(NumberUtil.add(r.getTruckFee(), temp.getTruckFee()).toPlainString());
+                                }
+                            }
+                        }else {
+                            Map<String, ResultListDto> collect = redisList.stream().collect(Collectors.toMap(ResultListDto::getSectionCode, r -> r));
+                            for (ResultListDto r : rtnList) {
+                                ResultListDto temp = collect.get(r.getSectionCode());
+                                if(null != temp)
+                                {
+                                    r.setFlow(NumberUtil.add(r.getFlow(), temp.getFlow()).toPlainString());
+                                    r.setCarFee(NumberUtil.add(r.getCarFee(), temp.getCarFee()).toPlainString());
+                                    r.setTruckFee(NumberUtil.add(r.getTruckFee(), temp.getTruckFee()).toPlainString());
+                                }
                             }
                         }
+
                     }
                 }else {
                     rtnList = redisList;
@@ -290,35 +311,37 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
         String monitor = "monitor";
 
         JSONObject rtn = new JSONObject();
-        List<Map<String, Object>> briList = handlerDetail(json.getString(bridge + "Details"));
-        rtn.put(bridge + "Details", briList);
-        rtn.put(bridge + "Total", briList.size());
-        rtn.put(bridge + "Mileage", json.getString(bridge + "Mileage"));
+        if(null != json) {
+            List<Map<String, Object>> briList = handlerDetail(json.getString(bridge + "Details"));
+            rtn.put(bridge + "Details", briList);
+            rtn.put(bridge + "Total", briList.size());
+            rtn.put(bridge + "Mileage", json.getString(bridge + "Mileage"));
 
-        List<Map<String, Object>> ganList = handlerDetail(json.getString(gantry + "Details"));
-        rtn.put(gantry + "Details", ganList);
-        rtn.put(gantry + "Total", ganList.size());
+            List<Map<String, Object>> ganList = handlerDetail(json.getString(gantry + "Details"));
+            rtn.put(gantry + "Details", ganList);
+            rtn.put(gantry + "Total", ganList.size());
 
-        List<Map<String, Object>> boaList = handlerDetail(json.getString(board + "Details"));
-        rtn.put(board + "Details", boaList);
-        rtn.put(board + "Total", boaList.size());
+            List<Map<String, Object>> boaList = handlerDetail(json.getString(board + "Details"));
+            rtn.put(board + "Details", boaList);
+            rtn.put(board + "Total", boaList.size());
 
-        List<Map<String, Object>> tunList = handlerDetail(json.getString(tunnel + "Details"));
-        rtn.put(tunnel + "Details", tunList);
-        rtn.put(tunnel + "Total", tunList.size());
-        rtn.put(tunnel + "Mileage", json.getString(tunnel + "Mileage"));
+            List<Map<String, Object>> tunList = handlerDetail(json.getString(tunnel + "Details"));
+            rtn.put(tunnel + "Details", tunList);
+            rtn.put(tunnel + "Total", tunList.size());
+            rtn.put(tunnel + "Mileage", json.getString(tunnel + "Mileage"));
 
-        List<Map<String, Object>> tolList = handlerDetail(json.getString(toll + "Details"));
-        rtn.put(toll + "Details", tolList);
-        rtn.put(toll + "Total", tolList.size());
+            List<Map<String, Object>> tolList = handlerDetail(json.getString(toll + "Details"));
+            rtn.put(toll + "Details", tolList);
+            rtn.put(toll + "Total", tolList.size());
 
-        List<Map<String, Object>> serList = handlerDetail(json.getString(service + "Details"));
-        rtn.put(service + "Details", serList);
-        rtn.put(service + "Total", serList.size());
+            List<Map<String, Object>> serList = handlerDetail(json.getString(service + "Details"));
+            rtn.put(service + "Details", serList);
+            rtn.put(service + "Total", serList.size());
 
-        List<Map<String, Object>> monList = handlerDetail(json.getString(monitor + "Details"));
-        rtn.put(monitor + "Details", monList);
-        rtn.put(monitor + "Total", monList.size());
+            List<Map<String, Object>> monList = handlerDetail(json.getString(monitor + "Details"));
+            rtn.put(monitor + "Details", monList);
+            rtn.put(monitor + "Total", monList.size());
+        }
         return rtn;
     }
 
@@ -404,9 +427,10 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
         return bigDecimal;
     }
 
-    private List<ResultListDto> getRedisList(List<String> sectionCodeList, String formatDate)
+    private List<ResultListDto> getRedisList(List<String> sectionCodeList, String formatDate, String sectionType)
     {
         JSONObject section = cache.getJsonByHash(ElectromechanicalConstant.SECTION_CACHE);
+        JSONObject sectionSf = cache.getJsonByHash(ElectromechanicalConstant.SECTION_LWSF_CACHE);
         List<ResultListDto> list = new ArrayList<>();
         for (String sectionCode : sectionCodeList) {
             String key = "CACHE_ALL_CAR_FLOW" + formatDate + ":CACHE_ALL_CAR_FLOW_" + sectionCode + "_" + formatDate;
@@ -446,10 +470,32 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
                 if(null != sectionJson)
                 {
                     temp.setSectionName(sectionJson.getString("roadCode") + sectionJson.getString("roadName") + sectionJson.getString("sectionName") + "段");
+                    if("1".equals(sectionType))
+                    {
+                        JSONObject tempJson = sectionSf.getJSONObject(sectionCode);
+                        if(null == tempJson)
+                        {
+                            continue;
+                        }
+                        temp.setSectionName(tempJson.getString("sectionNameLwsf"));
+                    }
                     temp.setOrgName(sectionJson.getString("orgName"));
                 }
                 list.add(temp);
             }
+        }
+        if("3".equals(sectionType))
+        {
+            List<ResultListDto> rtn = new ArrayList<>();
+            list.stream().collect(Collectors.groupingBy(ResultListDto::getOrgName)).forEach((k,v)->{
+                ResultListDto temp = new ResultListDto();
+                temp.setOrgName(k);
+                temp.setFlow(v.stream().map(ResultListDto::getFlow).map(BigDecimal::new).reduce(BigDecimal.ZERO, BigDecimal::add).toString());
+                temp.setCarFee(v.stream().map(ResultListDto::getCarFee).map(BigDecimal::new).reduce(BigDecimal.ZERO, BigDecimal::add).toString());
+                temp.setTruckFee(v.stream().map(ResultListDto::getTruckFee).map(BigDecimal::new).reduce(BigDecimal.ZERO, BigDecimal::add).toString());
+                rtn.add(temp);
+            });
+            return rtn;
         }
         return list;
     }
