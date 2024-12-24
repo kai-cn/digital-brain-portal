@@ -806,23 +806,35 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         Map<String, Object> rtn = new HashMap<>(6);
 
         String orgCode = "A01";
+        String orgLevel = ElectromechanicalConstantPC.PERMISSION_JT;
         try {
             PermissionDto permissionInfo = permissionService.getPermissionInfo();
             orgCode = permissionInfo.getOrgCode();
+            orgLevel = permissionInfo.getOrgLevel();
         }
         catch (Exception e) {
             log.error("获取权限信息失败", e);
         }
-        IntroductionDto intro = getIntro(orgCode);
 
         double mileage = 0d;
         double all = 0d;
 
-        if(null != intro && null != intro.getMileage())
+
+        if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel))
         {
-            mileage = Double.parseDouble(intro.getMileage());
-            all = Double.parseDouble(intro.getMileage());
+            JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.MANAGE_CENTER_ORG_CACHE);
+            mileage = json.getJSONObject(orgCode).getDouble("mileage");
+            all = mileage;
         }
+        else{
+            IntroductionDto intro = getIntro(orgCode);
+            if(null != intro && null != intro.getMileage())
+            {
+                mileage = Double.parseDouble(intro.getMileage());
+                all = Double.parseDouble(intro.getMileage());
+            }
+        }
+
         for (Map.Entry<Integer, List<CongestionInfoDto>> entry : collect.entrySet()) {
             Integer key = entry.getKey();
             List<CongestionInfoDto> value = entry.getValue();

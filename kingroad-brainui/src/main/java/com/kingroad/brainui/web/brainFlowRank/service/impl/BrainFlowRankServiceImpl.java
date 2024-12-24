@@ -243,7 +243,8 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
                     rtnList = redisList;
                 }
                 AtomicInteger i = new AtomicInteger(1);
-                rtnList = rtnList.stream().sorted(Comparator.comparing(l -> Double.parseDouble(l.getFlow()), Comparator.reverseOrder()))
+                rtnList = rtnList.stream().filter(e -> new BigDecimal(e.getCarFee()).compareTo(BigDecimal.ZERO) != 0)
+                        .sorted(Comparator.comparing(l -> Double.parseDouble(l.getFlow()), Comparator.reverseOrder()))
                         .peek(l -> {
                             l.setRank(i.get());
                             i.incrementAndGet();
