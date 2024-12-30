@@ -37,6 +37,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @Slf4j
 @Api(tags = "pc底部数据")
@@ -103,6 +104,7 @@ public class SafetySupervisionController {
 		MaintainDto result2 = new MaintainDto();
 		CacheMaintain cache2;
 		JSONObject mainTi = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN_YHZS + "_" + orgCode);
+		JSONObject mainPr = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN_PR + "_" + orgCode);
 		try {
 			cache2 = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheMaintain.class),"_" + orgCode);
 			/*if(ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) || ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)){
@@ -139,6 +141,28 @@ public class SafetySupervisionController {
 		result2.setStatistics(statistics);
 		result2.setOrgCoverages(orgCoverages);
 
+		/*
+		 * 养护公路实时巡查率
+		 */
+		if(null != mainPr)
+		{
+			statistics.setPatrolCoverage(mainPr.getString("patrolCoverage") + "%");
+			JSONArray jsonArray = mainPr.getJSONArray("orgCoverages");
+			orgCoverages = IntStream.range(0, jsonArray.size()).mapToObj(i -> {
+				JSONObject jsonTemp = jsonArray.getJSONObject(i);
+				MainOrgCoverages temp = new MainOrgCoverages();
+				temp.setPatrolCoverage(jsonTemp.getString("inspectionRate") + "%");
+				temp.setOrgCode(jsonTemp.getString("orgCode"));
+				temp.setOrgName(jsonTemp.getString("deptName"));
+				return temp;
+			}).collect(Collectors.toList());
+			result2.setOrgCoverages(orgCoverages);
+		}
+
+
+		/*
+		 * 养护公路技术状况
+		 */
 		MainRoadDto road = mainTi.getJSONObject("road").toJavaObject(MainRoadDto.class);
 		if(null != road)
 		{

@@ -827,6 +827,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             all = mileage;
         }
         else{
+            orgCode = "A01";
             IntroductionDto intro = getIntro(orgCode);
             if(null != intro && null != intro.getMileage())
             {

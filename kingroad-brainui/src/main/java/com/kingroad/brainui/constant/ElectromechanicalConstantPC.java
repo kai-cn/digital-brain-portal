@@ -73,6 +73,7 @@ public interface ElectromechanicalConstantPC {
 	/**养护数据统计*/
 	String CACHE_MAINTAIN = "CACHE_MAINTAIN";
 	String CACHE_MAINTAIN_YHZS = "CACHE_MAINTAIN_YHZS";
+	String CACHE_MAINTAIN_PR = "CACHE_MAINTAIN_PR";
 
 	/**养护详细信息*/
 	String CACHE_MAINTAIN_DETAIL = "CACHE_MAINTAIN_DETAIL";
