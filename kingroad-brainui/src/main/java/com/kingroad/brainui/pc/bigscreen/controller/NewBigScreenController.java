@@ -196,7 +196,7 @@ public class NewBigScreenController {
     }
 
     @GetMapping("/getEmeBaseMap")
-    @ApiOperation("应急单兵、电话")
+    @ApiOperation("应急基地")
     public JsonResult<?> getEmeBaseMap() {
         return JsonResult.ok(newBigScreenService.getEmeBaseMap());
     }

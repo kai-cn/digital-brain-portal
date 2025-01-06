@@ -295,8 +295,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 JSONObject info = new JSONObject();
 
                 // 路线code 路线 路段
-                String title = "{}{}" +
-                        "";
+                String title = "{}{}";
                 String type = next.getString("typename");
                 // 事件 title 公里数 区间 方向 类型 进度
                 String detail = "{}，{}{}公里处（{}间发往{}方向）发生{}，救援进展：{}。";
@@ -1544,30 +1543,68 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     private void getTollFlow(JSONObject rtn, JSONObject scFlowMap) {
         JSONObject tollFlowJson = new JSONObject();
 
-        String tollIn = scFlowMap.getString("toll_in_flow");
-        String tollOut = scFlowMap.getString("toll_out_flow");
-        Object tollAvg = scFlowMap.getString("toll_avg_flow");
-        String tiPer = "0";
-        String toPer = "0";
+        Double tollCar = scFlowMap.getDouble("toll_car_flow");
+        Double tollTruck = scFlowMap.getDouble("toll_truck_flow");
+        Double tollIn = scFlowMap.getDouble("toll_in_flow");
+        Double tollOut = scFlowMap.getDouble("toll_out_flow");
+
+        Double tollAvg = scFlowMap.getDouble("toll_avg_flow");
+        Double tollInAvg = scFlowMap.getDouble("toll_in_avg_flow");
+        Double tollOutAvg = scFlowMap.getDouble("toll_out_avg_flow");
+
+        Double tollInCar = scFlowMap.getDouble("toll_in_car_flow");
+        Double tollInTruck = scFlowMap.getDouble("toll_in_truck_flow");
+        Double tollOutCar = scFlowMap.getDouble("toll_out_car_flow");
+        Double tollOutTruck = scFlowMap.getDouble("toll_out_truck_flow");
+
+        String tcPer = "0";
+        String ttPer = "0";
+        String tcInPer = "0";
+        String ttInPer = "0";
+        String tcOutPer = "0";
+        String ttOutPer = "0";
         Double tTotalFlow = 0D;
-        if(NumberUtil.isNumber(tollIn) && NumberUtil.isNumber(tollOut))
+
+        if(null != tollIn && null != tollOut)
         {
-            double cl = Double.parseDouble(tollIn);
-            double tl = Double.parseDouble(tollOut);
-            tTotalFlow = cl + tl;
-            if(tTotalFlow.compareTo(0D) != 0)
-            {
-                tiPer = NumberUtil.formatPercent(cl / tTotalFlow, 0);
-                toPer = NumberUtil.formatPercent(tl / tTotalFlow, 0);
+            tTotalFlow = tollIn + tollOut;
+            if(tTotalFlow.compareTo(0D) != 0) {
+                tcPer = NumberUtil.formatPercent(tollCar / tTotalFlow, 0);
+                ttPer = NumberUtil.formatPercent(tollTruck / tTotalFlow, 0);
+            }
+            if(tollIn.compareTo(0D) != 0) {
+                tcInPer = NumberUtil.formatPercent(tollInCar / tollIn, 0);
+                ttInPer = NumberUtil.formatPercent(tollInTruck / tollIn, 0);
+            }
+            if(tollOut.compareTo(0D) != 0) {
+                tcOutPer = NumberUtil.formatPercent(tollOutCar / tollOut, 0);
+                ttOutPer = NumberUtil.formatPercent(tollOutTruck / tollOut, 0);
             }
         }
-        // 路网流量——收费站流量
-        tollFlowJson.put("tollIn", tollIn);
-        tollFlowJson.put("tiPer", tiPer);
-        tollFlowJson.put("tollOut", tollOut);
-        tollFlowJson.put("toPer", toPer);
-        tollFlowJson.put("tollAvg", tollAvg);
-        tollFlowJson.put("tTotalFlow", tTotalFlow);
+
+        JSONObject tollJson = new JSONObject();
+        tollJson.put("flow", NumberUtil.decimalFormat("0", tTotalFlow));
+        tollJson.put("avg", NumberUtil.decimalFormat("0", tollAvg));
+        tollJson.put("carPer", tcPer);
+        tollJson.put("truckPer", ttPer);
+        tollJson.put("car", NumberUtil.decimalFormat("0", tollCar));
+        tollJson.put("truck", NumberUtil.decimalFormat("0", tollTruck));
+
+        JSONObject tollInJson = new JSONObject();
+        tollInJson.put("flow", NumberUtil.decimalFormat("0", tollIn));
+        tollInJson.put("avg", NumberUtil.decimalFormat("0", tollInAvg));
+        tollInJson.put("carPer", tcInPer);
+        tollInJson.put("truckPer", ttInPer);
+        tollInJson.put("car", NumberUtil.decimalFormat("0", tollInCar));
+        tollInJson.put("truck", NumberUtil.decimalFormat("0", tollInTruck));
+
+        JSONObject tollOutJson = new JSONObject();
+        tollOutJson.put("flow", NumberUtil.decimalFormat("0", tollOut));
+        tollOutJson.put("avg", NumberUtil.decimalFormat("0", tollOutAvg));
+        tollOutJson.put("carPer", tcOutPer);
+        tollOutJson.put("truckPer", ttOutPer);
+        tollOutJson.put("car", NumberUtil.decimalFormat("0", tollOutCar));
+        tollOutJson.put("truck", NumberUtil.decimalFormat("0", tollOutTruck));
 
         // etc
         String etcFlow = scFlowMap.getString("etc_flow");
@@ -1586,10 +1623,19 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             }
         }
         // 路网流量——收费站ETC流量
-        tollFlowJson.put("etcFlow", etcFlow);
-        tollFlowJson.put("etcPer", etcPer);
-        tollFlowJson.put("mtcFlow", mtcFlow);
-        tollFlowJson.put("mtcPer", mtcPer);
+        JSONObject etcJson = new JSONObject();
+        etcJson.put("flow", NumberUtil.decimalFormat("0", emtcTotalFlow));
+        etcJson.put("avg", NumberUtil.decimalFormat("0", tollAvg));
+        etcJson.put("etcPer", etcPer);
+        etcJson.put("mtcPer", mtcPer);
+        etcJson.put("etcFlow", etcFlow);
+        etcJson.put("mtcFlow", mtcFlow);
+
+
+        tollFlowJson.put("toll", tollJson);
+        tollFlowJson.put("tollIn", tollInJson);
+        tollFlowJson.put("tollOut", tollOutJson);
+        tollFlowJson.put("etcJson", etcJson);
         rtn.put("tollFlow", tollFlowJson);
     }
 
@@ -1601,30 +1647,68 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     private void getProvincialFlow(JSONObject rtn, JSONObject scFlowMap) {
         JSONObject jxFlowJson = new JSONObject();
 
-        String jxIn = scFlowMap.getString("in_jx_flow");
-        String jxOut = scFlowMap.getString("out_jx_flow");
-        Object jxAvg = scFlowMap.getString("boundary_avg_flow");
-        String jiPer = "0";
-        String joPer = "0";
+        Double jxIn = scFlowMap.getDouble("in_jx_flow");
+        Double jxOut = scFlowMap.getDouble("out_jx_flow");
+        Double jxAvg = scFlowMap.getDouble("boundary_avg_flow");
+        Double inJxAvg = scFlowMap.getDouble("boundary_in_avg_flow");
+        Double outJxAvg = scFlowMap.getDouble("boundary_out_avg_flow");
+        Double jxCarFlow = scFlowMap.getDouble("jx_car_flow");
+        Double jxTruckFlow = scFlowMap.getDouble("jx_truck_flow");
+        Double inJxCarFlow = scFlowMap.getDouble("in_jx_car_flow");
+        Double inJxTruckFlow = scFlowMap.getDouble("in_jx_truck_flow");
+        Double outJxCarFlow = scFlowMap.getDouble("out_jx_car_flow");
+        Double outJxTruckFlow = scFlowMap.getDouble("out_jx_truck_flow");
+
+        String carPer = "0";
+        String truckPer = "0";
+        String carInPer = "0";
+        String truckInPer = "0";
+        String carOutPer = "0";
+        String truckOutPer = "0";
         Double jxTotalFlow = 0D;
-        if(NumberUtil.isNumber(jxIn) && NumberUtil.isNumber(jxOut))
+        if(null != jxIn && null != jxOut)
         {
-            double cl = Double.parseDouble(jxIn);
-            double tl = Double.parseDouble(jxOut);
-            jxTotalFlow = cl + tl;
+            jxTotalFlow = jxIn + jxOut;
             if(jxTotalFlow.compareTo(0D) != 0) {
-                jiPer = NumberUtil.formatPercent(cl / jxTotalFlow, 0);
-                joPer = NumberUtil.formatPercent(tl / jxTotalFlow, 0);
+                carPer = NumberUtil.formatPercent(jxCarFlow / jxTotalFlow, 0);
+                truckPer = NumberUtil.formatPercent(jxTruckFlow / jxTotalFlow, 0);
+            }
+            if(jxIn.compareTo(0D) != 0) {
+                carInPer = NumberUtil.formatPercent(inJxCarFlow / jxIn, 0);
+                truckInPer = NumberUtil.formatPercent(inJxTruckFlow / jxIn, 0);
+            }
+            if(jxOut.compareTo(0D) != 0) {
+                carOutPer = NumberUtil.formatPercent(outJxCarFlow / jxOut, 0);
+                truckOutPer = NumberUtil.formatPercent(outJxTruckFlow / jxOut, 0);
             }
         }
+        JSONObject jxJson = new JSONObject();
+        jxJson.put("flow", NumberUtil.decimalFormat("0", jxTotalFlow));
+        jxJson.put("avg", NumberUtil.decimalFormat("0", jxAvg));
+        jxJson.put("carPer", carPer);
+        jxJson.put("truckPer", truckPer);
+        jxJson.put("car", NumberUtil.decimalFormat("0", jxCarFlow));
+        jxJson.put("truck", NumberUtil.decimalFormat("0", jxTruckFlow));
 
-        // 路网流量——省级流量
-        jxFlowJson.put("jxIn", jxIn);
-        jxFlowJson.put("jiPer", jiPer);
-        jxFlowJson.put("jxOut", jxOut);
-        jxFlowJson.put("joPer", joPer);
-        jxFlowJson.put("jxAvg", jxAvg);
-        jxFlowJson.put("jxTotalFlow", jxTotalFlow);
+        JSONObject inJxJson = new JSONObject();
+        inJxJson.put("flow", NumberUtil.decimalFormat("0", jxIn));
+        inJxJson.put("avg", NumberUtil.decimalFormat("0", inJxAvg));
+        inJxJson.put("carPer", carInPer);
+        inJxJson.put("truckPer", truckInPer);
+        inJxJson.put("car", NumberUtil.decimalFormat("0", inJxCarFlow));
+        inJxJson.put("truck", NumberUtil.decimalFormat("0", inJxTruckFlow));
+
+        JSONObject outJxJson = new JSONObject();
+        outJxJson.put("flow", NumberUtil.decimalFormat("0", jxOut));
+        outJxJson.put("avg", NumberUtil.decimalFormat("0", outJxAvg));
+        outJxJson.put("carPer", carOutPer);
+        outJxJson.put("truckPer", truckOutPer);
+        outJxJson.put("car", NumberUtil.decimalFormat("0", outJxCarFlow));
+        outJxJson.put("truck", NumberUtil.decimalFormat("0", outJxTruckFlow));
+
+        jxFlowJson.put("inAndOut", jxJson);
+        jxFlowJson.put("in", inJxJson);
+        jxFlowJson.put("out", outJxJson);
         rtn.put("jxFlow", jxFlowJson);
     }
 
