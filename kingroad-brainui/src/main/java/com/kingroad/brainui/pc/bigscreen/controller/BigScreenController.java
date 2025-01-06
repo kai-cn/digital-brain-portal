@@ -254,39 +254,27 @@ public class BigScreenController {
                 RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCacheListToMap(CacheHolDayFlow.class), "_" + orgCode);
 
         if(CollectionUtil.isNotEmpty(cacheToMap)){
-            String holDayKey;
+            Set<String> set = cacheToMap.keySet();
+            String holDayKey = "";
             int dayCount = 0;
-            switch(key){
-                case 0:
-                    //取接口总流量数据
+            if(0 == key)
+            {
+                //取接口总流量数据
 //                    TrafficFlowDto lastYearDto = querySpringFestivalTravelData(permissionInfo,"2022-01-17","2022-02-25");
-                    TrafficFlowDto lastYearDto = querySpringFestivalTravelData(permissionInfo,"2023-01-07","2023-02-15");
-                    TrafficFlowDto currentYearDto = querySpringFestivalTravelData(permissionInfo,"2024-01-26","2024-03-05");
-                    resultList = handleSpringFestivalTravelData(lastYearDto, currentYearDto);
-                    return JsonResult.ok(resultList);
-                case 1:
-                    holDayKey = "中秋_5";
-                    dayCount = cacheToMap.get(holDayKey).size()-2; break;
-                case 2:
-                    holDayKey = "清明_2";
-                    dayCount = cacheToMap.get(holDayKey).size()-2; break;
-                case 3:
-                    holDayKey = "五一_3";
-                    dayCount = cacheToMap.get(holDayKey).size()-2; break;
-                case 4:
-                    holDayKey = "春节_1";
-                    dayCount = cacheToMap.get(holDayKey).size()-2; break;
-                case 5:
-                    holDayKey = "国庆_6";
-                    dayCount = cacheToMap.get(holDayKey).size()-2; break;
-                case 6:
-                    holDayKey = "端午_4";
-                    dayCount = cacheToMap.get(holDayKey).size()-2; break;
-                case 7:
-                    holDayKey = "元旦_0";
-                    dayCount = cacheToMap.get(holDayKey).size()-2; break;
-                default:
-                    holDayKey = "";
+                TrafficFlowDto lastYearDto = querySpringFestivalTravelData(permissionInfo,"2023-01-07","2023-02-15");
+                TrafficFlowDto currentYearDto = querySpringFestivalTravelData(permissionInfo,"2024-01-26","2024-03-05");
+                resultList = handleSpringFestivalTravelData(lastYearDto, currentYearDto);
+                return JsonResult.ok(resultList);
+            }else {
+                String nameByCode = HolidayEnum.getNameByCode(key + "");
+                assert nameByCode != null;
+                for (String s : set) {
+                    if(s.contains(nameByCode))
+                    {
+                        holDayKey = s;
+                        dayCount = cacheToMap.get(s).size()-2; break;
+                    }
+                }
             }
             //节日名称
             String finalHolDayKey = holDayKey;
@@ -299,30 +287,16 @@ public class BigScreenController {
                     for (int i = 0; i < list.size(); i++) {
                         // 替换字段(前一天,第一天...,后一天)
                         String day;
-                        switch (i){
-                            case 0:
-                                day = "前一天";
-                                list.get(i).setDate(day); break;
-                            case 1:
-                                day = "第"+ arabicNumToChineseNum(i) +"天";
-                                list.get(i).setDate(day); break;
-                            case 2:
-                            case 3:
-                            case 4:
-                            case 5:
-                            case 6:
-                            case 7:
-                            case 8:
-                            case 9:
-                                if(finalDayCount-i<0){
-                                    day = "后一天";
-                                }else{
-                                    day = "第"+ arabicNumToChineseNum(i) +"天";
-                                }
-                                list.get(i).setDate(day); break;
-                            default:
-                                log.error("假期天数超出限制"); break;
+                        if(i == 0)
+                        {
+                            day = "前一天";
+                        } else if (finalDayCount - i < 0)
+                        {
+                            day = "后一天";
+                        }else {
+                            day = "第"+ arabicNumToChineseNum(i) +"天";
                         }
+                        list.get(i).setDate(day);
                     }
                     finalResultList.addAll(list);
                 }
