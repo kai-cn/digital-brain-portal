@@ -80,6 +80,12 @@ public class PcVideoCloudController {
                         ElectromechanicalConstant.VIDEO_SERVICE,
                         "latitude","longitude","orgName");
                 break;
+            case ElectromechanicalConstant.VIDEO_PRIMARY_ASSURANCE:
+                result = getVideoRoadInfo(ElectromechanicalConstant.CACHE_PRIMARY_ASSURANCE_HIK_RESOURCE,
+                        "name",
+                        ElectromechanicalConstant.VIDEO_PRIMARY_ASSURANCE,
+                        "latitude","longitude","installPlace");
+                break;
             default:
                 result = new ArrayList<>();
                 break;
@@ -89,7 +95,12 @@ public class PcVideoCloudController {
                 ElectromechanicalConstantPC.PERMISSION_GLZX.equals(permissionInfo.getOrgLevel()))
         {
             String orgCode = permissionInfo.getOrgCode();
-            result = result.stream().filter(v -> orgCode.equals(v.getOrgCode())).collect(Collectors.toList());
+            List<VideoCloudInfoDto> tietaList = result.stream().filter(v -> "4".equals(v.getCameraType())).collect(Collectors.toList());
+            result = result.stream().filter(v -> !"4".equals(v.getCameraType())).filter(v -> orgCode.equals(v.getOrgCode())).collect(Collectors.toList());
+            result.addAll(tietaList);
+        }
+        else if(ElectromechanicalConstant.VIDEO_PRIMARY_ASSURANCE.equals(dto.getType())) {
+            return JsonResult.ok(result);
         }
         else {
             // 所管辖路段编号

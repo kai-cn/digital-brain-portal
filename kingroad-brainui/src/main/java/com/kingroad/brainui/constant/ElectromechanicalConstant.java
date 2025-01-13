@@ -121,6 +121,7 @@ public interface ElectromechanicalConstant {
 	String SERVICE_AREA_DAY_NEW_FLOW = "SERVICE_AREA_DAY_NEW_FLOW";
 	/** 道路监控数据缓存key名 */
 	String MONITOR_RESOURCE_LANE_CACHE = "MONITOR_RESOURCE_LANE";
+	String CACHE_PRIMARY_ASSURANCE_HIK_RESOURCE = "CACHE_PRIMARY_ASSURANCE_HIK_RESOURCE";
 	/** 隧道监控数据缓存key名 */
 	String CACHE_TUNNEL_CACHE = "CACHE_TUNNEL";
 	String CACHE_SJZT_TUNNEL = "CACHE_SJZT_TUNNEL";
@@ -410,6 +411,8 @@ public interface ElectromechanicalConstant {
 	String VIDEO_SERVICE = "4";
 
 	String VIDEO_DOUBLE_TUNNEL = "5";
+	// 重点保障监控资源
+	String VIDEO_PRIMARY_ASSURANCE = "6";
 
 	/** 机构 */
 	String MANAGE_CENTER_ORG_CACHE = "MANAGE_CENTER_ORG_CACHE";

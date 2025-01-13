@@ -1422,6 +1422,16 @@ public class CrossCacheController {
 			JSONObject temp = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_SERVICE_SUBSIDIARY, code);
 			getExpDto(serviceAreaInfoDto, expDto, temp);
 		}
+		if(null != expDto.getUpRestroomNum() && null != expDto.getDownRestroomNum())
+		{
+			expDto.setTotalRestroomNum(Integer.parseInt(expDto.getUpRestroomNum()) + Integer.parseInt(expDto.getDownRestroomNum()) + "");
+		}else if(null != expDto.getDownRestroomNum())
+		{
+			expDto.setTotalRestroomNum(expDto.getDownRestroomNum());
+		}else if(null != expDto.getUpRestroomNum())
+		{
+			expDto.setTotalRestroomNum(expDto.getUpRestroomNum());
+		}
 
 		if(null != expDto.getUpChargPiles() && null != expDto.getDownChargPiles())
 		{
