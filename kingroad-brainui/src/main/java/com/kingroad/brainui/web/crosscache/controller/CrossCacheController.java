@@ -1320,26 +1320,6 @@ public class CrossCacheController {
 				}else {
                     jsonObject = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_SERVICE_HIK_RESOURCE, serviceAreaInfoDto.getCode());
                 }
-//				String camarStrs;
-//				if (source.name().equals("inOutMonitorResource")){
-//					String inMonitorResource = jsonObject.getString("gateInResource");
-//					String outMonitorResource = jsonObject.getString("gateOutResource");
-//					if (inMonitorResource==null && outMonitorResource==null){
-//						camarStrs = "";
-//					}else {
-//						camarStrs = inMonitorResource==null?outMonitorResource:inMonitorResource+","+outMonitorResource;
-//					}
-//				}else if(source.name().equals("internalResource"))
-//				{
-//					camarStrs = jsonObject.getString("innerPassageResource");
-//					if(StrUtil.isBlank(camarStrs))
-//					{
-//						camarStrs = "";
-//					}
-//				}
-//				else {
-//					camarStrs = jsonObject.getString(source.name());
-//				}
 				String camarStrs = jsonObject.getString(source.name());
 				switch (serviceAreaInfoDto.getType()) {
 					case "1":
@@ -1372,15 +1352,8 @@ public class CrossCacheController {
 					int index1 = name.indexOf("内场");
 					int index2 = name.indexOf("外场");
 					dto.setStatus(jsonObject.getString("status"));
-//					dto.setName(name.substring(index1!=-1?index1+2:index2!=-1?index2+2:0));
 					dto.setName(name);
 				}
-//			}else {
-//				dto.setName("监控" + ((i + 1)<10?"0"+(i + 1):(i + 1)));
-//				if (jsonObject != null){
-//					dto.setStatus(jsonObject.getString("status"));
-//				}
-//			}
 			result.add(dto);
 		}
 		result.sort(Comparator.comparing(CameraResultDto::getName));
@@ -1427,6 +1400,8 @@ public class CrossCacheController {
 		ServiceExpandDto expDto = new ServiceExpandDto();
 		getServices(infos, expDto);
 		dto.setServiceExpand(expDto);
+		JSONObject serviceFlow = getServiceFlow(infos);
+		dto.setServiceFlow(serviceFlow);
 	}
 
 	/**
@@ -1439,73 +1414,179 @@ public class CrossCacheController {
 		String code = serviceAreaInfoDto.getCode();
 		//找到对用的服务区信息
 		JSONObject tempJson =  cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_SERVICE_SUBSIDIARY, code);
+		getExpDto(serviceAreaInfoDto, expDto, tempJson);
 
-		String destination = tempJson.getString("destination");
-		int parkingTotal = tempJson.getInteger("parkingTotal") == null ? 0 : tempJson.getInteger("parkingTotal");
-		int chargeNum = tempJson.getInteger("chargeNum") == null ? 0 : tempJson.getInteger("chargeNum");
-
-		if("1".equals(serviceAreaInfoDto.getType()))
-		{
-			expDto.setUpDestination(destination);
-			expDto.setUpParkSpace(parkingTotal + "");
-			expDto.setUpChargPiles(chargeNum + "");
-		}else {
-
-			expDto.setDownDestination(destination);
-			expDto.setDownParkSpace(parkingTotal + "");
-			expDto.setDownChargPiles(chargeNum + "");
-		}
-		expDto.setDirector(tempJson.getString("director"));
-		expDto.setTelephone(tempJson.getString("telephone"));
-		expDto.setHotline(tempJson.getString("hotline"));
-		expDto.setType(tempJson.getString("type"));
-		expDto.setMonitorCharacter(tempJson.getString("monitorCharacter"));
-
-		expDto.setSupermarketService(tempJson.getString("supermarketService"));
-		expDto.setFoodService(tempJson.getString("foodService"));
-		expDto.setStayService(tempJson.getString("stayService"));
-		expDto.setDriverHomeService(tempJson.getString("driverHomeService"));
-		expDto.setGasService(tempJson.getString("gasService"));
-
-		expDto.setSwapService(tempJson.getString("swapService"));
-		expDto.setGasGunService(tempJson.getString("gasGunService"));
-		expDto.setAutomobileService(tempJson.getString("automobileService"));
-		expDto.setEtcCustomerService(tempJson.getString("etcCustomerService"));
-
-		if(serviceAreaInfos.size() > 1)
-		{
+		if (serviceAreaInfos.size() > 1) {
 			serviceAreaInfoDto = serviceAreaInfos.get(1);
 			code = serviceAreaInfoDto.getCode();
 			JSONObject temp = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_SERVICE_SUBSIDIARY, code);
-			destination = temp.getString("destination");
-			parkingTotal = temp.getInteger("parkingTotal") == null ? 0 : temp.getInteger("parkingTotal");
-			chargeNum = temp.getInteger("chargeNum") == null ? 0 : temp.getInteger("chargeNum");
+			getExpDto(serviceAreaInfoDto, expDto, temp);
+		}
+
+		if(null != expDto.getUpChargPiles() && null != expDto.getDownChargPiles())
+		{
+			expDto.setTotalChargPiles(Integer.parseInt(expDto.getUpChargPiles()) + Integer.parseInt(expDto.getDownChargPiles()) + "");
+		}else if(null != expDto.getDownChargPiles())
+		{
+			expDto.setTotalChargPiles(expDto.getDownChargPiles());
+		}else if(null != expDto.getUpChargPiles())
+		{
+			expDto.setTotalChargPiles(expDto.getUpChargPiles());
+		}
+
+		if(null != expDto.getUpParkSpace() && null != expDto.getDownParkSpace())
+		{
+			expDto.setTotalParkSpace(Integer.parseInt(expDto.getUpParkSpace()) + Integer.parseInt(expDto.getDownParkSpace()) + "");
+		}else if(null != expDto.getUpParkSpace())
+		{
+			expDto.setTotalParkSpace(expDto.getUpParkSpace());
+		}else if(null != expDto.getDownParkSpace())
+		{
+			expDto.setTotalParkSpace(expDto.getDownParkSpace());
+		}
+	}
+
+	private void getExpDto(ServiceAreaInfoDto serviceAreaInfoDto, ServiceExpandDto expDto, JSONObject tempJson)
+	{
+		if(null != tempJson) {
+			String destination = tempJson.getString("destination");
+			int parkingTotal = tempJson.getInteger("parkingTotal") == null ? 0 : tempJson.getInteger("parkingTotal");
+			int chargeNum = tempJson.getInteger("chargeNum") == null ? 0 : tempJson.getInteger("chargeNum");
+			int maleUrinalNum = tempJson.getInteger("maleUrinalNum") == null ? 0 : tempJson.getInteger("maleUrinalNum");
+			int maleToiletNum = tempJson.getInteger("maleToiletNum") == null ? 0 : tempJson.getInteger("maleToiletNum");
+			int femaleToiletNum = tempJson.getInteger("femaleToiletNum") == null ? 0 : tempJson.getInteger("femaleToiletNum");
 
 			if ("1".equals(serviceAreaInfoDto.getType())) {
 				expDto.setUpDestination(destination);
 				expDto.setUpParkSpace(parkingTotal + "");
 				expDto.setUpChargPiles(chargeNum + "");
+				expDto.setUpManRestroomNum(maleUrinalNum + maleToiletNum + "");
+				expDto.setUpWomRestroomNum(femaleToiletNum + "");
+				expDto.setUpRestroomNum(maleUrinalNum + maleToiletNum + femaleToiletNum + "");
 			} else {
 
 				expDto.setDownDestination(destination);
 				expDto.setDownParkSpace(parkingTotal + "");
 				expDto.setDownChargPiles(chargeNum + "");
+				expDto.setDownManRestroomNum(maleUrinalNum + maleToiletNum + "");
+				expDto.setDownWomRestroomNum(femaleToiletNum + "");
+				expDto.setDownRestroomNum(maleUrinalNum + maleToiletNum + femaleToiletNum + "");
 			}
 
-			expDto.setSupermarketService(judgeExpVal(expDto.getSupermarketService(), temp.getString("supermarketService")));
-			expDto.setFoodService(judgeExpVal(expDto.getFoodService(), temp.getString("foodService")));
-			expDto.setStayService(judgeExpVal(expDto.getStayService(), temp.getString("stayService")));
-			expDto.setDriverHomeService(judgeExpVal(expDto.getDriverHomeService(), temp.getString("driverHomeService")));
-			expDto.setGasService(judgeExpVal(expDto.getGasService(), temp.getString("gasService")));
+			expDto.setSupermarketService(judgeExpVal(expDto.getSupermarketService(), tempJson.getString("supermarketService")));
+			expDto.setFoodService(judgeExpVal(expDto.getFoodService(), tempJson.getString("foodService")));
+			expDto.setStayService(judgeExpVal(expDto.getStayService(), tempJson.getString("stayService")));
+			expDto.setDriverHomeService(judgeExpVal(expDto.getDriverHomeService(), tempJson.getString("driverHomeService")));
+			expDto.setGasService(judgeExpVal(expDto.getGasService(), tempJson.getString("gasService")));
 
-			expDto.setSwapService(judgeExpVal(expDto.getSwapService(), temp.getString("swapService")));
-			expDto.setGasGunService(judgeExpVal(expDto.getGasGunService(), temp.getString("gasGunService")));
-			expDto.setAutomobileService(judgeExpVal(expDto.getAutomobileService(), temp.getString("automobileService")));
-			expDto.setEtcCustomerService(judgeExpVal(expDto.getEtcCustomerService(), temp.getString("etcCustomerService")));
+			expDto.setSwapService(judgeExpVal(expDto.getSwapService(), tempJson.getString("swapService")));
+			expDto.setGasGunService(judgeExpVal(expDto.getGasGunService(), tempJson.getString("gasGunService")));
+			expDto.setAutomobileService(judgeExpVal(expDto.getAutomobileService(), tempJson.getString("automobileService")));
+			expDto.setEtcCustomerService(judgeExpVal(expDto.getEtcCustomerService(), tempJson.getString("etcCustomerService")));
+
+			expDto.setDirector(tempJson.getString("director"));
+			expDto.setTelephone(tempJson.getString("telephone"));
+			expDto.setHotline(tempJson.getString("hotline"));
+			expDto.setType(tempJson.getString("type"));
+			expDto.setMonitorCharacter(tempJson.getString("monitorCharacter"));
+		}
+	}
+
+	private JSONObject getServiceFlow(List<ServiceAreaInfoDto> serviceAreaInfos)
+	{
+		ServiceAreaInfoDto serviceAreaInfoDto = serviceAreaInfos.get(0);
+		String code = serviceAreaInfoDto.getCode();
+		JSONObject rtn = new JSONObject();
+		//找到对用的服务区信息
+		JSONObject tempJson =  cache.getJsonByHashCache(ElectromechanicalConstant.SERVICE_AREA_NEW_FLOW, code);
+		JSONObject t = cache.getJsonByHashCache(ElectromechanicalConstant.SERVICE_AREA_DAY_NEW_FLOW, code);
+		if(null != tempJson)
+		{
+			if(null != t)
+			{
+				tempJson.put("danTotal", t.getLongValue("dangerTotalFlow"));
+				tempJson.put("peoTotal", t.getLongValue("passengerFlow"));
+				tempJson.put("total", t.getLongValue("totalFlow"));
+				tempJson.put("freight", t.getLongValue("truckFlow"));
+				tempJson.put("passenger", t.getLongValue("carFlow"));
+			}
+			if ("1".equals(serviceAreaInfoDto.getType())) {
+				rtn.put("1", tempJson);
+			}else {
+				rtn.put("2", tempJson);
+			}
 		}
 
-		expDto.setTotalChargPiles(Integer.parseInt(expDto.getUpChargPiles()) + Integer.parseInt(expDto.getDownChargPiles()) + "");
-		expDto.setTotalParkSpace(Integer.parseInt(expDto.getUpParkSpace()) + Integer.parseInt(expDto.getDownParkSpace()) + "");
+
+		if(serviceAreaInfos.size() > 1)
+		{
+			serviceAreaInfoDto = serviceAreaInfos.get(1);
+			code = serviceAreaInfoDto.getCode();
+			tempJson =  cache.getJsonByHashCache(ElectromechanicalConstant.SERVICE_AREA_NEW_FLOW, code);
+			t = cache.getJsonByHashCache(ElectromechanicalConstant.SERVICE_AREA_DAY_NEW_FLOW, code);
+			if(null != tempJson)
+			{
+				if(null != t)
+				{
+					tempJson.put("danTotal", t.getLongValue("dangerTotalFlow"));
+					tempJson.put("peoTotal", t.getLongValue("passengerFlow"));
+					tempJson.put("total", t.getLongValue("totalFlow"));
+					tempJson.put("freight", t.getLongValue("truckFlow"));
+					tempJson.put("passenger", t.getLongValue("carFlow"));
+				}
+				if ("1".equals(serviceAreaInfoDto.getType())) {
+					rtn.put("1", tempJson);
+				}else {
+					rtn.put("2", tempJson);
+				}
+			}
+		}
+
+		if(rtn.size() > 1)
+		{
+			JSONObject temp1 = rtn.getJSONObject("1");
+			JSONObject temp2 = rtn.getJSONObject("2");
+			long yearDanTotal = temp1.getLongValue("yearDanTotal") + temp2.getLongValue("yearDanTotal");
+			long yesterdayDanTotal = temp1.getLongValue("yesterdayDanTotal") + temp2.getLongValue("yesterdayDanTotal");
+			long yearPeoTotal = temp1.getLongValue("yearPeoTotal") + temp2.getLongValue("yearPeoTotal");
+			long yesterdayPeoTotal = temp1.getLongValue("yesterdayPeoTotal") + temp2.getLongValue("yesterdayPeoTotal");
+			long yearTotal = temp1.getLongValue("yearTotal") + temp2.getLongValue("yearTotal");
+			long yearFreight = temp1.getLongValue("yearFreight") + temp2.getLongValue("yearFreight");
+			long yearPassenger = temp1.getLongValue("yearPassenger") + temp2.getLongValue("yearPassenger");
+			long yesterdayTotal = temp1.getLongValue("yesterdayTotal") + temp2.getLongValue("yesterdayTotal");
+			long yesterdayPassenger = temp1.getLongValue("yesterdayPassenger") + temp2.getLongValue("yesterdayPassenger");
+			long yesterdayFreight = temp1.getLongValue("yesterdayFreight") + temp2.getLongValue("yesterdayFreight");
+
+			long danTotal = temp1.getLongValue("danTotal") + temp2.getLongValue("danTotal");
+			long peoTotal = temp1.getLongValue("peoTotal") + temp2.getLongValue("peoTotal");
+			long total = temp1.getLongValue("total") + temp2.getLongValue("total");
+			long freight = temp1.getLongValue("freight") + temp2.getLongValue("freight");
+			long passenger = temp1.getLongValue("passenger") + temp2.getLongValue("passenger");
+
+			JSONObject all = new JSONObject();
+			all.put("yearDanTotal", yearDanTotal);
+			all.put("yesterdayDanTotal", yesterdayDanTotal);
+			all.put("yearPeoTotal", yearPeoTotal);
+			all.put("yesterdayPeoTotal", yesterdayPeoTotal);
+			all.put("yearTotal", yearTotal);
+			all.put("yearFreight", yearFreight);
+			all.put("yearPassenger", yearPassenger);
+			all.put("yesterdayTotal", yesterdayTotal);
+			all.put("yesterdayPassenger", yesterdayPassenger);
+			all.put("yesterdayFreight", yesterdayFreight);
+			all.put("danTotal", danTotal);
+			all.put("peoTotal", peoTotal);
+			all.put("total", total);
+			all.put("freight", freight);
+			all.put("passenger", passenger);
+
+			rtn.put("all", all);
+		}
+		else if(rtn.size() == 1)
+		{
+			rtn.put("all", rtn.values().iterator().next());
+		}
+		return rtn;
 	}
 
 	/**

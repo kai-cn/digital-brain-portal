@@ -1,5 +1,6 @@
 package com.kingroad.brainui.web.crosscache.dto;
 
+import com.alibaba.fastjson.JSONObject;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -46,4 +47,7 @@ public class CrossDetailInfoDto  {
 
 	@ApiModelProperty("收费站扩展信息")
 	private ServiceExpandDto serviceExpand;
+
+	@ApiModelProperty("收费站车流信息")
+	private JSONObject serviceFlow;
 }

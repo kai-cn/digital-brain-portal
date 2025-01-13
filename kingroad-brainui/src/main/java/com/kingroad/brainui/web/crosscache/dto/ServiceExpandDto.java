@@ -37,6 +37,20 @@ public class ServiceExpandDto {
 
     private String totalChargPiles;
 
+    /*
+     * 厕所服务
+     */
+    private String upRestroomNum;
+    private String upManRestroomNum;
+    private String upWomRestroomNum;
+
+    private String downRestroomNum;
+    private String downManRestroomNum;
+    private String downWomRestroomNum;
+
+    private String totalRestroomNum;
+
+
     /**
      * 便利店
      */

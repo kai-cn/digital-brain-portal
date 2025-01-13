@@ -12,7 +12,8 @@ public enum ServerMonitorSourceEnum {
 	outFieldResource("前场", 1),
 	gasStationResource("加油站", 2),
 	chargePileResource("充电桩", 3),
-	inFieldResource("内场", 4)
+	inFieldResource("内场", 4),
+	spareResource("备用", 5)
 //	inOutMonitorResource("出入口监控", 3),
 
 //	internalResource("内部通道", 5)
