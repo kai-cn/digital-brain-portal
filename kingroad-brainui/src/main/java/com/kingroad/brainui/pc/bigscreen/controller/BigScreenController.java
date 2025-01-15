@@ -260,9 +260,10 @@ public class BigScreenController {
             if(0 == key)
             {
                 //取接口总流量数据
-//                    TrafficFlowDto lastYearDto = querySpringFestivalTravelData(permissionInfo,"2022-01-17","2022-02-25");
-                TrafficFlowDto lastYearDto = querySpringFestivalTravelData(permissionInfo,"2023-01-07","2023-02-15");
-                TrafficFlowDto currentYearDto = querySpringFestivalTravelData(permissionInfo,"2024-01-26","2024-03-05");
+//                TrafficFlowDto lastYearDto = querySpringFestivalTravelData(permissionInfo,"2022-01-17","2022-02-25");
+//                TrafficFlowDto lastYearDto = querySpringFestivalTravelData(permissionInfo,"2023-01-07","2023-02-15");
+                TrafficFlowDto lastYearDto = querySpringFestivalTravelData(permissionInfo,"2024-01-26","2024-03-05");
+                TrafficFlowDto currentYearDto = querySpringFestivalTravelData(permissionInfo,"2025-01-14","2025-02-22");
                 resultList = handleSpringFestivalTravelData(lastYearDto, currentYearDto);
                 return JsonResult.ok(resultList);
             }else {
@@ -314,10 +315,13 @@ public class BigScreenController {
     private List<CacheHolDayFlow> handleSpringFestivalTravelData(TrafficFlowDto lastYearDto, TrafficFlowDto currentYearDto){
         List<CacheHolDayFlow> resultList = new ArrayList<>();
         if(lastYearDto != null){
-            int size = lastYearDto.getZps().size();
+            List<String> zpsLast = lastYearDto.getZps();
+            List<String> zpsCurrent = currentYearDto.getZps();
+            List<String> lastYearDates = lastYearDto.getStatisticsDate();
+            List<String> thisYearDates = currentYearDto.getStatisticsDate();
+            int size = zpsLast.size();
+            int j = 0;
             for (int i = 0; i < size; i++) {
-                List<String> zpsLast = lastYearDto.getZps();
-                List<String> zpsCurrent = currentYearDto.getZps();
                 CacheHolDayFlow flow = new CacheHolDayFlow();
                 String lastTotal = zpsLast.get(i);
                 String total = zpsCurrent.get(i);
@@ -334,9 +338,21 @@ public class BigScreenController {
                         sub.divide(new BigDecimal(lastTotal), 5, RoundingMode.HALF_UP)
                                 .multiply(new BigDecimal("100"))
                                 .setScale(3, RoundingMode.HALF_UP).toPlainString();
+                String day = "第" + arabicNumToChineseNum(i+1) + "天";
+                if(i >= 14 && i <= 21)
+                {
+                    day = cnFes[j];
+                    j++;
+                }
+                else if(i == 29)
+                {
+                    day = "元宵节";
+                }
+                flow.setDate(day);
+                flow.setLastYearDate(lastYearDates.get(i));
+                flow.setThisYearDate(thisYearDates.get(i));
                 flow.setLastTotal(lastTotal);
                 flow.setTotal(total);
-                flow.setDate(currentYearDto.getStatisticsDate().get(i));
                 flow.setGrowthRate(growthRate);
                 resultList.add(flow);
             }
@@ -386,31 +402,30 @@ public class BigScreenController {
                 dateList.add(DateUtil.formatDate(start));
             }
             statisticsDate = dateList;
-
+            Map<String, JSONObject> map = new LinkedHashMap<>();
             if(CollectionUtil.isNotEmpty(list)){
-                Map<String, JSONObject> map = new LinkedHashMap<>();
                 for (int i = 0; i < list.size(); i++) {
                     JSONObject jsonObject = list.getJSONObject(i);
                     String date = jsonObject.getString("statisticsDate");
                     map.put(date, jsonObject);
                 }
-                //判断选定日期是否缺失数据
-                for (int i = 0; i < dateList.size(); i++) {
-                    JSONObject jsonObject = map.get(dateList.get(i));
-                    if(jsonObject != null){
-                        BigDecimal cf1 = jsonObject.getBigDecimal("cf");
-                        cf1 = cf1==null ? BigDecimal.ZERO : cf1;
-                        positiveRange.add(cf1.compareTo(BigDecimal.ZERO) < 0 ? null : cf1.toString());
-                        negativeRange.add(cf1.compareTo(BigDecimal.ZERO) > 0 ? null : cf1.toString());
-                        zps.add(jsonObject.getString("zps")==null ? "":jsonObject.getString("zps"));
-                        lss.add(jsonObject.getString("lss")==null ? "":jsonObject.getString("lss"));
-                        ce.add(String.valueOf(Integer.parseInt(zps.get(i)) - Integer.parseInt(lss.get(i))));
-                    }else{
-                        positiveRange.add(null);
-                        negativeRange.add(null);
-                        zps.add("");
-                        lss.add("");
-                    }
+            }
+            //判断选定日期是否缺失数据
+            for (int i = 0; i < dateList.size(); i++) {
+                JSONObject jsonObject = map.get(dateList.get(i));
+                if(jsonObject != null){
+                    BigDecimal cf1 = jsonObject.getBigDecimal("cf");
+                    cf1 = cf1==null ? BigDecimal.ZERO : cf1;
+                    positiveRange.add(cf1.compareTo(BigDecimal.ZERO) < 0 ? null : cf1.toString());
+                    negativeRange.add(cf1.compareTo(BigDecimal.ZERO) > 0 ? null : cf1.toString());
+                    zps.add(jsonObject.getString("zps")==null ? "":jsonObject.getString("zps"));
+                    lss.add(jsonObject.getString("lss")==null ? "":jsonObject.getString("lss"));
+                    ce.add(String.valueOf(Integer.parseInt(zps.get(i)) - Integer.parseInt(lss.get(i))));
+                }else{
+                    positiveRange.add(null);
+                    negativeRange.add(null);
+                    zps.add("");
+                    lss.add("");
                 }
             }
 
@@ -485,6 +500,7 @@ public class BigScreenController {
     }
 
     private char[] cnArr = new char[]{'一', '二', '三', '四', '五', '六', '七', '八', '九'};
+    private String[] cnFes = new String[]{ "除夕", "初一", "初二", "初三", "初四", "初五", "初六", "初七"};
     public String arabicNumToChineseNum(int arabicNum) {
         String si = String.valueOf(arabicNum);
         String sd = "";

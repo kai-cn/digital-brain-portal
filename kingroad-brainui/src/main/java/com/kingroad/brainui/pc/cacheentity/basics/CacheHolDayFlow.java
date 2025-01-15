@@ -22,9 +22,17 @@ public class CacheHolDayFlow {
     @RedisCacheField("total")
     private String total;
 
+    @ApiModelProperty("上一年总车流量")
+    @RedisCacheField("lastTotal")
+    private String lastTotal;
+
     @ApiModelProperty("入口车流量")
     @RedisCacheField("in")
     private String in;
+
+    @ApiModelProperty("出口车流量")
+    @RedisCacheField("out")
+    private String out;
 
     @ApiModelProperty("增长率%")
     @RedisCacheField("growthRate")
@@ -34,11 +42,11 @@ public class CacheHolDayFlow {
     @RedisCacheField("growth")
     private String growth;
 
-    @ApiModelProperty("出口车流量")
-    @RedisCacheField("out")
-    private String out;
+    @ApiModelProperty("去年日期")
+    private String lastYearDate;
 
-    @ApiModelProperty("上一年总车流量")
-    @RedisCacheField("lastTotal")
-    private String lastTotal;
+    @ApiModelProperty("本年日期")
+    @RedisCacheField("date")
+    private String thisYearDate;
+
 }
