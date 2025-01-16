@@ -262,9 +262,12 @@ public class BigScreenController {
                 //取接口总流量数据
 //                TrafficFlowDto lastYearDto = querySpringFestivalTravelData(permissionInfo,"2022-01-17","2022-02-25");
 //                TrafficFlowDto lastYearDto = querySpringFestivalTravelData(permissionInfo,"2023-01-07","2023-02-15");
-                TrafficFlowDto lastYearDto = querySpringFestivalTravelData(permissionInfo,"2024-01-26","2024-03-05");
+//                TrafficFlowDto lastYearDto = querySpringFestivalTravelData(permissionInfo,"2024-01-26","2024-03-05");
+                JSONObject cyFLow = cacheUtil.getJsonByHash("CACHE_CUNYUN_FLOW");
                 TrafficFlowDto currentYearDto = querySpringFestivalTravelData(permissionInfo,"2025-01-14","2025-02-22");
-                resultList = handleSpringFestivalTravelData(lastYearDto, currentYearDto);
+
+//                resultList = handleSpringFestivalTravelData(lastYearDto, currentYearDto);
+                resultList = handlerSFTData(cyFLow, currentYearDto);
                 return JsonResult.ok(resultList);
             }else {
                 String nameByCode = HolidayEnum.getNameByCode(key + "");
@@ -304,6 +307,85 @@ public class BigScreenController {
             });
         }
         return JsonResult.ok(resultList);
+    }
+
+    private List<CacheHolDayFlow> handlerSFTData(JSONObject cyFLow, TrafficFlowDto currentYearDto)
+    {
+        List<CacheHolDayFlow> result = new ArrayList<>();
+        List<String> zps = currentYearDto.getZps();
+        List<String> lss = currentYearDto.getLss();
+        List<String> thisYearDates = currentYearDto.getStatisticsDate();
+        JSONObject data2022 = cyFLow.getJSONObject("2022");
+        JSONObject data2023 = cyFLow.getJSONObject("2023");
+        JSONObject data2024 = cyFLow.getJSONObject("2024");
+
+        JSONArray day2022Json = new JSONArray();
+        JSONArray day2023Json = new JSONArray();
+        JSONArray day2024Json = new JSONArray();
+
+        JSONArray data2022Json = new JSONArray();
+        JSONArray data2023Json = new JSONArray();
+        JSONArray data2024Json = new JSONArray();
+
+        handlerDataToJsonArray(data2022, day2022Json, data2022Json);
+        handlerDataToJsonArray(data2023, day2023Json, data2023Json);
+        handlerDataToJsonArray(data2024, day2024Json, data2024Json);
+
+        int j = 0;
+        for (int i = 0; i < 40; i++) {
+            CacheHolDayFlow t = new CacheHolDayFlow();
+            String day = "第" + arabicNumToChineseNum(i+1) + "天";
+            if(i >= 14 && i <= 21)
+            {
+                day = cnFes[j];
+                j++;
+            }
+            else if(i == 29)
+            {
+                day = "元宵节";
+            }
+            t.setDate(day);
+            t.setThisYearDate(thisYearDates.get(i));
+            t.setLastYearDate(day2024Json.getString(i));
+            t.setLastTwoYearDate(day2023Json.getString(i));
+            t.setLastThirdYearDate(day2022Json.getString(i));
+
+            String zpss = zps.get(i);
+            String lws = lss.get(i);
+            BigDecimal lastS = data2024Json.getBigDecimal(i);
+
+            BigDecimal bigTotal = BigDecimal.ZERO;
+            if(!"".equals(lws))
+            {
+                bigTotal = new BigDecimal(lws);
+            }
+            BigDecimal sub = bigTotal.subtract(lastS);
+            boolean isZero = BigDecimal.ZERO.compareTo(lastS) == 0 || BigDecimal.ZERO.compareTo(sub) == 0;
+            //（本年-去年）/去年 * 100%
+            String growthRate = isZero ? "0" :
+                    sub.divide(lastS, 5, RoundingMode.HALF_UP)
+                            .multiply(new BigDecimal("100"))
+                            .setScale(3, RoundingMode.HALF_UP).toPlainString();
+            t.setGrowthRate(growthRate);
+
+            t.setTotal(lws);
+            t.setTotalS(zpss);
+            t.setLastTotal(data2024Json.getString(i));
+            t.setLastTwoTotal(data2023Json.getString(i));
+            t.setLastThirdTotal(data2022Json.getString(i));
+            result.add(t);
+        }
+        return result;
+    }
+
+    private void handlerDataToJsonArray(JSONObject data2022, JSONArray day2022Json, JSONArray data2022Json)
+    {
+        for (Map.Entry<String, Object> entry : data2022.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+            day2022Json.add(key);
+            data2022Json.add(value);
+        }
     }
 
     /**
@@ -466,7 +548,7 @@ public class BigScreenController {
                         .filter(s -> null != s.getValue() && s.getValue() instanceof Map)
                         .map(v -> (Map) v.getValue())
                         .filter(m -> null != m.get("holiday") && null != m.get("holidayName"))
-                        .filter(m -> DateUtil.parseDate(m.get("holiday").toString()).compareTo(dateTime) < 0)
+//                        .filter(m -> DateUtil.parseDate(m.get("holiday").toString()).compareTo(dateTime) < 0)
                         .min(Comparator.comparingLong(m -> {
                             Object holiday = m.get("holiday");
                             DateTime dateTime1 = DateUtil.parseDate(holiday.toString());
