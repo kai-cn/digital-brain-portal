@@ -117,11 +117,25 @@ public interface ElectromechanicalConstant {
 	 * 服务区附属信息缓存
 	 */
 	String CACHE_SERVICE_SUBSIDIARY = "CACHE_SERVICE_SUBSIDIARY";
+
+	/**
+	 * 服务区当日车流量缓存key名——db-serviceareaflow
+	 */
 	String SERVICE_AREA_NEW_FLOW = "SERVICE_AREA_NEW_FLOW";
+
+	/**
+	 * 服务区当日车流量缓存key名——刘胜利
+	 */
 	String SERVICE_AREA_DAY_NEW_FLOW = "SERVICE_AREA_DAY_NEW_FLOW";
+
 	/** 道路监控数据缓存key名 */
 	String MONITOR_RESOURCE_LANE_CACHE = "MONITOR_RESOURCE_LANE";
+
+	/**
+	 * 重要保障监控数据缓存key名————程荣
+	 */
 	String CACHE_PRIMARY_ASSURANCE_HIK_RESOURCE = "CACHE_PRIMARY_ASSURANCE_HIK_RESOURCE";
+
 	/** 隧道监控数据缓存key名 */
 	String CACHE_TUNNEL_CACHE = "CACHE_TUNNEL";
 	String CACHE_SJZT_TUNNEL = "CACHE_SJZT_TUNNEL";
@@ -529,4 +543,15 @@ public interface ElectromechanicalConstant {
 	 * 应急基地——刘胜利
 	 */
 	String CACHE_EMERGENCY_BASE = "CACHE_EMERGENCY_BASE";
+
+	/**
+	 * 服务区拥堵——刘胜利
+	 */
+	String CACHE_SERVICE_CONGESTION = "CACHE_SERVICE_CONGESTION";
+
+	/**
+	 * 服务区拥堵趋势分析——刘胜利
+	 */
+	String CACHE_SERVICE_CONGESTION_TREND = "CACHE_SERVICE_CONGESTION_TREND";
+
 }

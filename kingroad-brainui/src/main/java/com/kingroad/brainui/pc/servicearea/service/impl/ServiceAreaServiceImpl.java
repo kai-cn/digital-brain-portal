@@ -8,6 +8,7 @@ import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.enums.ServiceAreaEvaluateTypeEnum;
 import com.kingroad.brainui.pc.cacheentity.servicearea.ServiceAreaEvaluate;
@@ -36,6 +37,7 @@ import java.math.BigDecimal;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * @author yf
@@ -111,12 +113,17 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         // 获取服务器预警状态数据
         JSONObject cacheJsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_STATUS);
         // 服务区当日车流量排名
-        JSONObject rankingObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_DAY_CAR_FLOW_RANK_SECTION);
+//        JSONObject rankingObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_DAY_CAR_FLOW_RANK_SECTION);
+        // 当日流量
+        JSONObject cacheFlow = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstant.SERVICE_AREA_DAY_NEW_FLOW);
         // 查询服务区基础信息
         Map<String, ServiceAreaInfo> serviceAreaInfoMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
         if (MapUtil.isEmpty(serviceAreaInfoMap)) {
             return serviceAreaMainBoardVo;
         }
+        Map<String, List<String>> codeWithService = getCodeWithService(serviceAreaInfoMap);
+        Map<String, Integer> flowRankMap = getFlowRank(codeWithService, cacheFlow);
+
         JSONObject cacheRealTimeEvent = RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT");
         List<String> closeSer = new ArrayList<>();
         if(null != cacheRealTimeEvent)
@@ -147,18 +154,19 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             // 转成营收实体类
             ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.size() == 0 ? null : serviceAreaRevenueMap.get(value.getServiceCode());
             // 当日车流量排名
-            JSONObject rankObject = rankingObject.getJSONObject(value.getServiceCode());
-            Integer rankOfCarFlow = 0;
-            if (orgLevel.equals("LW")) {
-                rankOfCarFlow = rankObject.getInteger("flowRank_JT");
-            } else if (orgLevel.equals("JT")) {
-                rankOfCarFlow = rankObject.getInteger("flowRank_JT");
-            } else if (orgLevel.equals("GY")) {
-                rankOfCarFlow = rankObject.getInteger("flowRank_GY");
-            } else if (orgLevel.equals("GLZX")) {
-                rankOfCarFlow = rankObject.getInteger("flowRank_ZX");
-            }
-            rankOfCarFlow = rankOfCarFlow == null ? -1 : rankOfCarFlow.intValue();
+            Integer flowRank = flowRankMap.get(value.getServiceCode());
+//            JSONObject rankObject = rankingObject.getJSONObject(value.getServiceCode());
+//            Integer rankOfCarFlow = 0;
+//            if (orgLevel.equals("LW")) {
+//                rankOfCarFlow = rankObject.getInteger("flowRank_JT");
+//            } else if (orgLevel.equals("JT")) {
+//                rankOfCarFlow = rankObject.getInteger("flowRank_JT");
+//            } else if (orgLevel.equals("GY")) {
+//                rankOfCarFlow = rankObject.getInteger("flowRank_GY");
+//            } else if (orgLevel.equals("GLZX")) {
+//                rankOfCarFlow = rankObject.getInteger("flowRank_ZX");
+//            }
+            Integer rankOfCarFlow = flowRank == null ? -1 : flowRank;
 
             // 满意度对象
             ServiceAreaEvaluate serviceAreaEvaluate = null;
@@ -447,4 +455,55 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         return serviceAreaMainBoardDtos;
     }
 
+    private Map<String, List<String>> getCodeWithService(Map<String, ServiceAreaInfo> serviceAreaInfoMap)
+    {
+        Map<String, List<String>> map = new HashMap<>(100);
+        for (ServiceAreaInfo info : serviceAreaInfoMap.values()) {
+            String serviceCode = info.getServiceCode();
+            String idCard = info.getIdCard();
+            List<String> list = map.get(serviceCode);
+            if(null == list)
+            {
+                list = new ArrayList<>();
+            }
+            list.add(idCard);
+            map.put(serviceCode, list);
+        }
+        return map;
+    }
+
+    private Map<String, Integer> getFlowRank(Map<String, List<String>> codeWithSer, JSONObject cacheFlow) {
+        Map<String, Integer> map = new HashMap<>(1);
+        JSONArray array = new JSONArray();
+        for (Map.Entry<String, List<String>> entry : codeWithSer.entrySet()) {
+            String code = entry.getKey();
+            List<String> list = entry.getValue();
+            Integer total = 0;
+            JSONObject json = new JSONObject();
+            for (String idCard : list) {
+                JSONObject jsonObject = cacheFlow.getJSONObject(idCard);
+                if(null != jsonObject)
+                {
+                    Integer flow = jsonObject.getInteger("totalFlow");
+                    total += flow;
+                }
+
+            }
+            if(0 == total)
+            {
+                continue;
+            }
+            json.put("code", code);
+            json.put("total", total);
+            array.add(json);
+        }
+        List<JSONObject> totalList = IntStream.range(0, array.size()).mapToObj(index -> array.getJSONObject(index))
+                .sorted(Comparator.comparing(total -> total.getIntValue("total"), Comparator.reverseOrder()))
+                .collect(Collectors.toList());
+        for (int i = 0; i < totalList.size(); i++) {
+            map.put(totalList.get(i).getString("code"), i + 1);
+        }
+
+        return map;
+    }
 }
