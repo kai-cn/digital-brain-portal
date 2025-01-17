@@ -38,11 +38,6 @@ public interface INewBigScreenService {
     JSONObject getYg();
 
     /**
-     * 地图
-     */
-    void getMap();
-
-    /**
      * 通过名称查询地图设备
      * @param name name
      * @return list

@@ -205,11 +205,6 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     }
 
     @Override
-    public void getMap() {
-
-    }
-
-    @Override
     public List<BaseDataDto> getFilterMap(String name) {
         List<BaseDataDto> list = baseInfoMapper.selectDataByName(name, "");
         /*
