@@ -172,12 +172,12 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         getTotalFlow(rtn, cuFlowMap, scFlowMap);
 
         // 路网流量——客货分类
-        getCarTruckFlow(rtn, cuFlowMap);
+        getCarTruckFlow(rtn, scFlowMap);
 
         // 收费站&ETC流量
         getTollFlow(rtn, scFlowMap);
 
-        // 路网流量——省级流量
+        // 路网流量——省界流量
         getProvincialFlow(rtn, scFlowMap);
 
         // 路网流量——服务区
@@ -1502,31 +1502,67 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
      * @param cuFlowMap 车流量
      */
     private void getCarTruckFlow(JSONObject rtn, JSONObject cuFlowMap) {
-        JSONObject carFlowJson = new JSONObject();
+        Double tollCar = cuFlowMap.getDouble("toll_car_flow");
+        Double tollTruck = cuFlowMap.getDouble("toll_truck_flow");
+        Double tollInCar = cuFlowMap.getDouble("toll_in_car_flow");
+        Double tollInTruck = cuFlowMap.getDouble("toll_in_truck_flow");
+        Double tollOutCar = cuFlowMap.getDouble("toll_out_car_flow");
+        Double tollOutTruck = cuFlowMap.getDouble("toll_out_truck_flow");
 
-        // 货车
-        String truckFlow = cuFlowMap.getString("day_pass_truck_flow");
-        // 客车
-        String carFlow = cuFlowMap.getString("day_pass_car_flow");
+        Double jxCarFlow = cuFlowMap.getDouble("jx_car_flow");
+        Double jxTruckFlow = cuFlowMap.getDouble("jx_truck_flow");
+        Double inJxCarFlow = cuFlowMap.getDouble("in_jx_car_flow");
+        Double inJxTruckFlow = cuFlowMap.getDouble("in_jx_truck_flow");
+        Double outJxCarFlow = cuFlowMap.getDouble("out_jx_car_flow");
+        Double outJxTruckFlow = cuFlowMap.getDouble("out_jx_truck_flow");
+        JSONObject cfJson = new JSONObject();
+
+        double carTotal = tollCar + jxCarFlow;
+        double truckTotal = tollTruck + jxTruckFlow;
+        double total = carTotal + truckTotal;
+
         String cPer = "0";
         String tPer = "0";
-        Double cTotalFlow = 0D;
-        if(NumberUtil.isNumber(carFlow) && NumberUtil.isNumber(truckFlow))
-        {
-            double cl = Double.parseDouble(carFlow);
-            double tl = Double.parseDouble(truckFlow);
-            cTotalFlow = cl + tl;
-            if(cTotalFlow.compareTo(0D) != 0) {
-                cPer = NumberUtil.formatPercent(cl / cTotalFlow, 0);
-                tPer = NumberUtil.formatPercent(tl / cTotalFlow, 0);
-            }
+        if(Double.compare(total, 0D) != 0) {
+            cPer = NumberUtil.formatPercent(carTotal / total, 0);
+            tPer = NumberUtil.formatPercent(truckTotal / total, 0);
         }
-        // 路网流量——客货分类
-        carFlowJson.put("carFlow", carFlow);
+        JSONObject carFlowJson = new JSONObject();
+        carFlowJson.put("carFlow", carTotal);
         carFlowJson.put("cPer", cPer);
-        carFlowJson.put("truckFlow", truckFlow);
+        carFlowJson.put("truckFlow", truckTotal);
         carFlowJson.put("tPer", tPer);
-        rtn.put("carFlow", carFlowJson);
+
+        JSONObject inJxJson = new JSONObject();
+        carTotal = tollInCar + inJxCarFlow;
+        truckTotal = tollInTruck + inJxTruckFlow;
+        total = carTotal + truckTotal;
+        if(Double.compare(total, 0D) != 0) {
+            cPer = NumberUtil.formatPercent(carTotal / total, 0);
+            tPer = NumberUtil.formatPercent(truckTotal / total, 0);
+        }
+        inJxJson.put("carFlow", carTotal);
+        inJxJson.put("cPer", cPer);
+        inJxJson.put("truckFlow", truckTotal);
+        inJxJson.put("tPer", tPer);
+
+        JSONObject outJxJson = new JSONObject();
+        carTotal = tollOutCar + outJxCarFlow;
+        truckTotal = tollOutTruck + outJxTruckFlow;
+        total = carTotal + truckTotal;
+        if(Double.compare(total, 0D) != 0) {
+            cPer = NumberUtil.formatPercent(carTotal / total, 0);
+            tPer = NumberUtil.formatPercent(truckTotal / total, 0);
+        }
+        outJxJson.put("carFlow", carTotal);
+        outJxJson.put("cPer", cPer);
+        outJxJson.put("truckFlow", truckTotal);
+        outJxJson.put("tPer", tPer);
+
+        cfJson.put("carTotalFlow", carFlowJson);
+        cfJson.put("carInFlow", inJxJson);
+        cfJson.put("carOutFlow", outJxJson);
+        rtn.put("carFlow", cfJson);
 
     }
 
