@@ -1514,11 +1514,11 @@ public class CrossCacheController {
 		{
 			if(null != t)
 			{
-				tempJson.put("danTotal", t.getLongValue("dangerTotalFlow"));
-				tempJson.put("peoTotal", t.getLongValue("passengerFlow"));
-				tempJson.put("total", t.getLongValue("totalFlow"));
-				tempJson.put("freight", t.getLongValue("truckFlow"));
-				tempJson.put("passenger", t.getLongValue("carFlow"));
+				tempJson.put("danTotal", t.getLong("dangerTotalFlow"));
+				tempJson.put("peoTotal", t.getLong("passengerFlow"));
+				tempJson.put("total", t.getLong("totalFlow"));
+				tempJson.put("freight", t.getLong("truckFlow"));
+				tempJson.put("passenger", t.getLong("carFlow"));
 			}
 			if ("1".equals(serviceAreaInfoDto.getType())) {
 				rtn.put("1", tempJson);
@@ -1538,11 +1538,11 @@ public class CrossCacheController {
 			{
 				if(null != t)
 				{
-					tempJson.put("danTotal", t.getLongValue("dangerTotalFlow"));
-					tempJson.put("peoTotal", t.getLongValue("passengerFlow"));
-					tempJson.put("total", t.getLongValue("totalFlow"));
-					tempJson.put("freight", t.getLongValue("truckFlow"));
-					tempJson.put("passenger", t.getLongValue("carFlow"));
+					tempJson.put("danTotal", t.getLong("dangerTotalFlow"));
+					tempJson.put("peoTotal", t.getLong("passengerFlow"));
+					tempJson.put("total", t.getLong("totalFlow"));
+					tempJson.put("freight", t.getLong("truckFlow"));
+					tempJson.put("passenger", t.getLong("carFlow"));
 				}
 				if ("1".equals(serviceAreaInfoDto.getType())) {
 					rtn.put("1", tempJson);
@@ -1556,22 +1556,37 @@ public class CrossCacheController {
 		{
 			JSONObject temp1 = rtn.getJSONObject("1");
 			JSONObject temp2 = rtn.getJSONObject("2");
-			long yearDanTotal = temp1.getLongValue("yearDanTotal") + temp2.getLongValue("yearDanTotal");
-			long yesterdayDanTotal = temp1.getLongValue("yesterdayDanTotal") + temp2.getLongValue("yesterdayDanTotal");
-			long yearPeoTotal = temp1.getLongValue("yearPeoTotal") + temp2.getLongValue("yearPeoTotal");
-			long yesterdayPeoTotal = temp1.getLongValue("yesterdayPeoTotal") + temp2.getLongValue("yesterdayPeoTotal");
-			long yearTotal = temp1.getLongValue("yearTotal") + temp2.getLongValue("yearTotal");
-			long yearFreight = temp1.getLongValue("yearFreight") + temp2.getLongValue("yearFreight");
-			long yearPassenger = temp1.getLongValue("yearPassenger") + temp2.getLongValue("yearPassenger");
-			long yesterdayTotal = temp1.getLongValue("yesterdayTotal") + temp2.getLongValue("yesterdayTotal");
-			long yesterdayPassenger = temp1.getLongValue("yesterdayPassenger") + temp2.getLongValue("yesterdayPassenger");
-			long yesterdayFreight = temp1.getLongValue("yesterdayFreight") + temp2.getLongValue("yesterdayFreight");
+			Long yearDanTotal = temp1.getLongValue("yearDanTotal") + temp2.getLongValue("yearDanTotal");
+			yearDanTotal = yearDanTotal == 0 ? null : yearDanTotal;
+			Long yesterdayDanTotal = temp1.getLongValue("yesterdayDanTotal") + temp2.getLongValue("yesterdayDanTotal");
+			yesterdayDanTotal = yesterdayDanTotal == 0 ? null : yesterdayDanTotal;
+			Long yearPeoTotal = temp1.getLongValue("yearPeoTotal") + temp2.getLongValue("yearPeoTotal");
+			yearPeoTotal = yearPeoTotal == 0 ? null : yearPeoTotal;
+			Long yesterdayPeoTotal = temp1.getLongValue("yesterdayPeoTotal") + temp2.getLongValue("yesterdayPeoTotal");
+			yesterdayPeoTotal = yesterdayPeoTotal == 0 ? null : yesterdayPeoTotal;
+			Long yearTotal = temp1.getLongValue("yearTotal") + temp2.getLongValue("yearTotal");
+			yearTotal = yearTotal == 0 ? null : yearTotal;
+			Long yearFreight = temp1.getLongValue("yearFreight") + temp2.getLongValue("yearFreight");
+			yearFreight = yearFreight == 0 ? null : yearFreight;
+			Long yearPassenger = temp1.getLongValue("yearPassenger") + temp2.getLongValue("yearPassenger");
+			yearPassenger = yearPassenger == 0 ? null : yearPassenger;
+			Long yesterdayTotal = temp1.getLongValue("yesterdayTotal") + temp2.getLongValue("yesterdayTotal");
+			yesterdayTotal = yesterdayTotal == 0 ? null : yesterdayTotal;
+			Long yesterdayPassenger = temp1.getLongValue("yesterdayPassenger") + temp2.getLongValue("yesterdayPassenger");
+			yesterdayPassenger = yesterdayPassenger == 0 ? null : yesterdayPassenger;
+			Long yesterdayFreight = temp1.getLongValue("yesterdayFreight") + temp2.getLongValue("yesterdayFreight");
+			yesterdayFreight = yesterdayFreight == 0 ? null : yesterdayFreight;
 
-			long danTotal = temp1.getLongValue("danTotal") + temp2.getLongValue("danTotal");
-			long peoTotal = temp1.getLongValue("peoTotal") + temp2.getLongValue("peoTotal");
-			long total = temp1.getLongValue("total") + temp2.getLongValue("total");
-			long freight = temp1.getLongValue("freight") + temp2.getLongValue("freight");
-			long passenger = temp1.getLongValue("passenger") + temp2.getLongValue("passenger");
+			Long danTotal = temp1.getLongValue("danTotal") + temp2.getLongValue("danTotal");
+			danTotal = danTotal == 0 ? null : danTotal;
+			Long peoTotal = temp1.getLongValue("peoTotal") + temp2.getLongValue("peoTotal");
+			peoTotal = peoTotal == 0 ? null : peoTotal;
+			Long total = temp1.getLongValue("total") + temp2.getLongValue("total");
+			total = total == 0 ? null : total;
+			Long freight = temp1.getLongValue("freight") + temp2.getLongValue("freight");
+			freight = freight == 0 ? null : freight;
+			Long passenger = temp1.getLongValue("passenger") + temp2.getLongValue("passenger");
+			passenger = passenger == 0 ? null : passenger;
 
 			JSONObject all = new JSONObject();
 			all.put("yearDanTotal", yearDanTotal);
@@ -1589,7 +1604,7 @@ public class CrossCacheController {
 			all.put("total", total);
 			all.put("freight", freight);
 			all.put("passenger", passenger);
-
+			all.put("source", temp1.getString("source"));
 			rtn.put("all", all);
 		}
 		else if(rtn.size() == 1)

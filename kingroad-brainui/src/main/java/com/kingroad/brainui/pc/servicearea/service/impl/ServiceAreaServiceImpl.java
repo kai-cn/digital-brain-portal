@@ -421,6 +421,15 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
      */
     private List<ServiceAreaMainBoardDto> getServiceAreaMainBoard(Map<String, List<ServiceAreaMainBoardDto>> map, AtomicReference<Integer> warnAtomic, AtomicReference<Integer> vehicleAtomic) {
         List<ServiceAreaMainBoardDto> serviceAreaMainBoardDtos = new ArrayList<>();
+        JSONObject event = RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT");
+        JSONArray close = event.getJSONArray("closeService");
+        Set<String> closeSet = new HashSet<>();
+        if (null != close) {
+            for (int i = 0; i < close.size(); i++) {
+                JSONObject temp = close.getJSONObject(i);
+                closeSet.add(temp.getString("name"));
+            }
+        }
         map.keySet().stream().map(map::get).forEach(serviceAreaMainBoardList -> {
             ServiceAreaMainBoardDto serviceAreaMainBoardDto = new ServiceAreaMainBoardDto();
             serviceAreaMainBoardList.forEach(v -> {
@@ -441,6 +450,10 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
                     }
                 }
             });
+            Integer warnStatus = serviceAreaMainBoardDto.getWarnStatus();
+            if (warnStatus != 1 && closeSet.contains(serviceAreaMainBoardDto.getServiceName())) {
+                serviceAreaMainBoardDto.setWarnStatus(1);
+            }
 
             if (!BeanUtil.isEmpty(serviceAreaMainBoardDto) && ServiceAreaConstant.PARAM_1.equals(serviceAreaMainBoardDto.getDirection())) {
                 serviceAreaMainBoardDtos.add(serviceAreaMainBoardDto);
@@ -482,7 +495,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             JSONObject json = new JSONObject();
             for (String idCard : list) {
                 JSONObject jsonObject = cacheFlow.getJSONObject(idCard);
-                if(null != jsonObject)
+                if(null != jsonObject && null != jsonObject.getInteger("totalFlow"))
                 {
                     Integer flow = jsonObject.getInteger("totalFlow");
                     total += flow;
