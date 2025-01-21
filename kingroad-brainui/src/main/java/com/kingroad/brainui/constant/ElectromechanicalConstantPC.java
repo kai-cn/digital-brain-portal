@@ -287,4 +287,9 @@ public interface ElectromechanicalConstantPC {
 	 * 李帆
 	 */
 	String CACHE_SJZT_MAINTAIN_MILEAGE = "CACHE_SJZT_MAINTAIN_MILEAGE";
+
+	/**
+	 * CACHE_INFRASTRUCTURE_WARN 边坡预警信息 刘胜利
+	 */
+	String CACHE_INFRASTRUCTURE_WARN = "CACHE_INFRASTRUCTURE_WARN";
 }

@@ -16,6 +16,7 @@ import com.kingroad.brainui.pc.cacheentity.basics.*;
 import com.kingroad.brainui.pc.cacheentity.basics.inside.*;
 import com.kingroad.brainui.pc.cacheentity.business.CacheElectromechanicalDetail;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalPointDto;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.ReflectBeanUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -918,6 +919,22 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
         rtn.put("orgType", list);
         rtn.put("total", total);
         return rtn;
+    }
+
+    @Override
+    public Collection<?> getInfrastructureWarn(PermissionDto dto) {
+        JSONObject jl = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_INFRASTRUCTURE_WARN);
+        String orgLevel = dto.getOrgLevel();
+        String orgCode = dto.getOrgCode();
+        Collection<Object> values = jl.values();
+        if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel))
+        {
+            values = values.stream()
+                    .map(o -> (HashMap)o)
+                    .filter(m -> orgCode.equals(m.get("orgCode").toString()))
+                    .collect(Collectors.toList());
+        }
+        return values;
     }
 
     /**

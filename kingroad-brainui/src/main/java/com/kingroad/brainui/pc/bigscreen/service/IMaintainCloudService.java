@@ -10,7 +10,9 @@ import com.kingroad.brainui.pc.cacheentity.basics.inside.ConsDataDto;
 import com.kingroad.brainui.pc.cacheentity.basics.inside.EnergyDto;
 import com.kingroad.brainui.pc.cacheentity.basics.inside.SpecialProjectDto;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalPointDto;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -261,5 +263,11 @@ public interface IMaintainCloudService {
     CacheSjMaintain getMaintainStatistics(String orgCode);
 
     JSONObject getPlan(String orgCode);
+
+    /**
+     * 监测预警
+     * @return json
+     */
+    Collection<?> getInfrastructureWarn(PermissionDto dto);
 
 }

@@ -539,4 +539,12 @@ public class MaintainCloudController {
         return JsonResult.ok(cacheList);
     }
 
+    @GetMapping("/getInfrastructureWarn")
+    @ApiOperation("监测预警")
+    public JsonResult<Collection<?>> getInfrastructureWarn() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        Collection<?> cacheList = maintainCloudService.getInfrastructureWarn(permissionInfo);
+        return JsonResult.ok(cacheList);
+    }
+
 }
