@@ -1,8 +1,10 @@
 package com.kingroad.brainui.web.brainFlowRank.controller;
 
 import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.support.ExcelTypeEnum;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
@@ -12,6 +14,7 @@ import com.kingroad.brainui.pc.cacheentity.servicearea.ServiceAreaFlowRankDetail
 import com.kingroad.brainui.pc.cacheentity.servicearea.ServiceAreaInfo;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
+import com.kingroad.brainui.pc.tollAge.excel.Custemhandler;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.AuthFilterUtil;
@@ -35,8 +38,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.net.URLEncoder;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
@@ -492,6 +498,141 @@ public class BrainFlowRankController {
 		return result;
 	}
 
+	@GetMapping("/export")
+	@ApiOperation("数据_流量列表导出")
+	public void exportList(@Validated QueryListDto dto, HttpServletResponse response){
+		List<ResultListDto> result = this.getList(dto).getData();
+		List<List<String>> rtnList = new ArrayList<>();
+		String flowName = dto.getFlowName();
+
+		String on = dto.getOrgName();
+		if(StrUtil.isNotEmpty(on)) {
+			result = result.stream().filter(o -> o.getOrgName().contains(on)).collect(Collectors.toList());
+		}
+		String name = dto.getName();
+		if(StrUtil.isNotEmpty(name))
+		{
+			if("1".equals(flowName) || "5".equals(flowName)) {
+				result = result.stream().filter(o -> o.getSectionName().contains(name)).collect(Collectors.toList());
+
+			}else if("2".equals(flowName))
+			{
+				result = result.stream().filter(o -> o.getBoundaryName().contains(name)).collect(Collectors.toList());
+			}else if("3".equals(flowName))
+			{
+				result = result.stream().filter(o -> o.getTollName().contains(name)).collect(Collectors.toList());
+			}
+		}
+		if(CollectionUtil.isNotEmpty(result)) {
+
+			String sectionType = dto.getSectionType();
+			String type = dto.getType();
+			String flowType = dto.getFlowType();
+			int i = 1;
+			for (ResultListDto r : result) {
+				// 路段
+				String sectionName = r.getSectionName();
+				// 管理中心
+				String orgName = r.getOrgName();
+				// 省界
+				String boundaryName = r.getBoundaryName();
+				// 断面
+				String gantryName = r.getGantryName();
+				// 收费站
+				String tollName = r.getTollName();
+
+				String flow = r.getFlow();
+				String carFlow = r.getCarFlow();
+				String truckFlow = r.getTruckFlow();
+
+				List<String> temp = new ArrayList<>();
+				temp.add(i + "");
+
+				if("1".equals(flowName) || "5".equals(flowName))
+				{
+					temp.add(sectionName);
+				}else if("2".equals(flowName))
+				{
+					temp.add(boundaryName);
+				}else if("3".equals(flowName))
+				{
+					temp.add(tollName);
+				}
+
+				if("1".equals(flowName) && "1".equals(flowType))
+				{
+					temp.add(gantryName);
+				}else {
+					temp.add(sectionName);
+				}
+
+				if("1".equals(flowName) && "3".equals(sectionType))
+				{
+					temp.remove(2);
+					temp.remove(1);
+				}
+
+				if("1".equals(flowName) && "2".equals(flowType) && !"3".equals(sectionType))
+				{
+					temp.remove(2);
+				}
+
+				if("5".equals(flowName)) {
+					temp.remove(2);
+
+					if("3".equals(sectionType))
+					{
+						temp.remove(1);
+					}
+				}
+				temp.add(orgName);
+				temp.add(flow);
+				if("0".equals(type) && !"5".equals(flowName))
+				{
+					temp.add(carFlow);
+					temp.add(truckFlow);
+					String rate = "";
+					if(StrUtil.isNotEmpty(truckFlow) && StrUtil.isNotEmpty(flow))
+					{
+						BigDecimal f = new BigDecimal(flow);
+						if(f.compareTo(BigDecimal.ZERO) != 0)
+						{
+							BigDecimal tr = new BigDecimal(truckFlow);
+							BigDecimal divide = tr.multiply(new BigDecimal("100")).divide(f, 2, RoundingMode.HALF_UP);
+							rate = divide + "%";
+						}
+					}
+					temp.add(rate);
+				}
+				i++;
+				rtnList.add(temp);
+			}
+		}
+		try {
+ 			response.setCharacterEncoding("UTF-8");
+			response.setHeader("content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+			response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(getMonitorRateTitle(dto.getFlowName()) + ExcelTypeEnum.XLSX.getValue(), "UTF-8"));
+			EasyExcel.write(response.getOutputStream())
+					.sheet(getMonitorRateTitle(dto.getFlowName()))
+					.head(getMonitorRateHead(dto))
+					.registerWriteHandler(new Custemhandler())
+					.doWrite(rtnList);
+		}
+		catch (Exception e) {
+			response.resetBuffer();
+			response.setContentType("application/json");
+			response.setCharacterEncoding("utf-8");
+			Map<String, String> map = new HashMap<>(2);
+			map.put("status", "failure");
+			map.put("message", "下载文件失败" + e.getMessage());
+			try {
+				response.getWriter().println(JSON.toJSONString(map));
+			} catch (IOException e1) {
+				log.error("导出监控流量文件失败", e1);
+			}
+		}
+	}
+
 	@GetMapping("/getSectionDetail")
 	@ApiOperation("数据_路段详情")
 	public JsonResult<JSONObject> getSectionDetail(@Validated QueryListDto dto) {
@@ -806,6 +947,116 @@ public class BrainFlowRankController {
 		header.put("timestamp", DateFormatUtils.format(new Date(), "yyyyMMddHHmmss"));
 		header.put("secretKey", "45d6a321-fcba-4d38-9595-c04ffe90a6c6");
 		return header;
+	}
+
+	private String getMonitorRateTitle(String type) {
+		if("1".equals(type))
+		{
+			return "路段流量排名";
+		}
+		else if("2".equals(type))
+		{
+			return "省界流量排名";
+		}
+		else if("3".equals(type))
+		{
+			return "收费站流量排名";
+		}
+		else if("5".equals(type))
+		{
+			return "路段通行费排名";
+		}
+		return "";
+	}
+
+	private List<List<String>> getMonitorRateHead(QueryListDto dto) {
+		List<List<String>> list = new ArrayList<>();
+		String flowName = dto.getFlowName();
+		String sectionType = dto.getSectionType();
+		String type = dto.getType();
+		String flowType = dto.getFlowType();
+
+		List<String> head0 = new ArrayList<>();
+		head0.add("排名");
+
+		List<String> head1 = new ArrayList<>();
+		if("1".equals(flowName) || "5".equals(flowName))
+		{
+			head1.add("路段");
+		}else if("2".equals(flowName))
+		{
+			head1.add("省界");
+		}else if("3".equals(flowName))
+		{
+			head1.add("收费站");
+		}
+
+		List<String> head2 = new ArrayList<>();
+		if("1".equals(flowName) && "1".equals(flowType))
+		{
+			head2.add("断面");
+		}else {
+			head2.add("路段");
+		}
+
+		List<String> head3 = new ArrayList<>();
+		head3.add("管理中心");
+
+		List<String> head4 = new ArrayList<>();
+		if("5".equals(flowName))
+		{
+			head4.add("收费额");
+		}else {
+			head4.add("车流量");
+		}
+
+		list.add(head0);
+
+		list.add(head1);
+
+		list.add(head2);
+
+		if("1".equals(flowName) && "3".equals(sectionType))
+		{
+			list.remove(head1);
+			list.remove(head2);
+		}
+
+		if("1".equals(flowName) && "2".equals(flowType))
+		{
+			list.remove(head2);
+		}
+
+		if("5".equals(flowName)) {
+			list.remove(head2);
+
+			if("3".equals(sectionType))
+			{
+				list.remove(head1);
+			}
+		}
+
+
+
+		list.add(head3);
+		list.add(head4);
+
+		if("0".equals(type) && !"5".equals(flowName))
+		{
+			List<String> head5 = new ArrayList<>();
+			head5.add("客车流量");
+
+			List<String> head6 = new ArrayList<>();
+			head6.add("货车流量");
+
+			List<String> head7 = new ArrayList<>();
+			head7.add("货车占比");
+
+			list.add(head5);
+			list.add(head6);
+			list.add(head7);
+		}
+		return list;
 	}
 
 }

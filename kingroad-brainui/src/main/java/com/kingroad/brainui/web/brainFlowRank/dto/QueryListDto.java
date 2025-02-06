@@ -65,4 +65,10 @@ public class QueryListDto {
 
 	@ApiModelProperty("断面流量类型[1为最大断面流量(默认)，2为所辖收费站总流量]")
 	private String flowType;
+
+	@ApiModelProperty("管理中心名称")
+	private String orgName;
+
+	@ApiModelProperty("查询名称")
+	private String name;
 }

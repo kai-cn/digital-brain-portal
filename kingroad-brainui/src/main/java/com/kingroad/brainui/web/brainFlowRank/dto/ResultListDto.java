@@ -49,6 +49,12 @@ public class ResultListDto {
 	@ApiModelProperty("流量|实的金额")
 	private String flow;
 
+	@ApiModelProperty("客车流量")
+	private String carFlow;
+
+	@ApiModelProperty("货车流量")
+	private String truckFlow;
+
 	@ApiModelProperty("客车金额")
 	private String carFee;
 
