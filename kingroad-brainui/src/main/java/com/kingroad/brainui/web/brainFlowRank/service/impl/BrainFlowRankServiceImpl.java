@@ -29,6 +29,7 @@ import java.math.RoundingMode;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * BrainFlowRankServiceImpl Description
@@ -499,5 +500,70 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
             return rtn;
         }
         return list;
+    }
+
+    @Override
+    public List<JSONObject> getOdFlow(TreeMap<String, Object> param, boolean isTop) {
+        TreeMap<String, String> header = getSignHeader();
+        String type = param.get("type").toString();
+        // 加入签名
+        CameraSignUtils.sign(header, param);
+
+        JSONObject odFlow = brainFlowRankClient.getOdFlow(header, param);
+        JSONArray res = odFlow.getJSONArray("obj");
+        if(CollectionUtil.isNotEmpty(res))
+        {
+            BigDecimal hun = new BigDecimal("100");
+            List<JSONObject> collect = IntStream.range(0, res.size())
+                    .mapToObj(i -> {
+                        JSONObject js = res.getJSONObject(i);
+                        js.put("name", js.getString("oadcodeName") + "-" + js.getString("dadcodeName"));
+                        BigDecimal vehicleFlowRatio = js.getBigDecimal("vehicleFlowRatio").multiply(hun).setScale(2, RoundingMode.HALF_UP);
+                        js.put("vehicleFlowRatio", vehicleFlowRatio.toString() + "%");
+
+
+                        BigDecimal vehicleFlow = js.getBigDecimal("vehicleFlow");
+                        BigDecimal carFlow = js.getBigDecimal("carFlow");
+                        BigDecimal trunkFlow = js.getBigDecimal("trunkFlow");
+
+                        BigDecimal trunkFlowRatio = BigDecimal.ZERO;
+                        BigDecimal carFlowRatio = BigDecimal.ZERO;
+                        if(vehicleFlow.compareTo(BigDecimal.ZERO) != 0) {
+                            trunkFlowRatio = trunkFlow.multiply(hun).divide(vehicleFlow, 2, RoundingMode.HALF_UP);
+                            carFlowRatio=carFlow.multiply(hun).divide(vehicleFlow, 2, RoundingMode.HALF_UP);
+                        }
+
+                        vehicleFlow = vehicleFlow.divide(new BigDecimal(10000), 2, RoundingMode.HALF_UP);
+                        carFlow = carFlow.divide(new BigDecimal(10000), 2, RoundingMode.HALF_UP);
+                        trunkFlow = trunkFlow.divide(new BigDecimal(10000), 2, RoundingMode.HALF_UP);
+                        js.put("vehicleFlowStr", vehicleFlow.toString());
+                        js.put("carFlowStr", carFlow.toString());
+                        js.put("trunkFlowStr", trunkFlow.toString());
+
+
+                        js.put("trunkFlowRatio", trunkFlowRatio.toString() + "%");
+                        js.put("carFlowRatio", carFlowRatio.toString() + "%");
+
+                        String vehicleTravelTime = js.getBigDecimal("vehicleTravelTime").divide(new BigDecimal(3600), 2, RoundingMode.HALF_UP).toString();
+                        String vehicleRouteDistance = js.getBigDecimal("vehicleRouteDistance").divide(new BigDecimal(1000), 2, RoundingMode.HALF_UP).toString();
+                        js.put("vehicleTravelTime", vehicleTravelTime);
+                        js.put("vehicleRouteDistance", vehicleRouteDistance);
+                        return js;
+                    })
+                    .collect(Collectors.toList());
+            if(type.equals("1"))
+            {
+                collect = collect.stream().filter(j -> !"江西省".equals(j.getString(("oadcodeName")))).collect(Collectors.toList());
+            }else if(type.equals("2"))
+            {
+                collect = collect.stream().filter(j -> !"江西省".equals(j.getString(("dadcodeName")))).collect(Collectors.toList());
+            }
+            if(isTop && collect.size() > 5)
+            {
+                return collect.subList(0, 5);
+            }
+            return collect;
+        }
+        return Collections.emptyList();
     }
 }

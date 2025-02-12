@@ -165,4 +165,14 @@ public interface BrainFlowRankClient {
 	@Headers({ "Connection:close"})
 	@Post("${brainFlowRankUrl}/service/getServiceChange")
 	public JSONObject getServiceChange(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
+
+	/**
+	 * 高德od接口
+	 * @param header map
+	 * @param param  map
+	 * @return json
+	 */
+	@Headers({ "Connection:close"})
+	@Post("http://36.200.20.12:8086/gd/od/odAreaRank")
+	JSONObject getOdFlow(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 }

@@ -39,4 +39,12 @@ public interface IBrainFlowRankService {
      * @return
      */
     JSONObject getSectionRange(JSONObject json);
+
+    /**
+     * 高德OD溯源
+     * @param param body参数
+     * @param isTop 是否前五
+     * @return list
+     */
+    List<JSONObject> getOdFlow(TreeMap<String, Object> param, boolean isTop);
 }

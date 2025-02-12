@@ -31,6 +31,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -44,7 +45,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URLEncoder;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -72,6 +74,12 @@ public class BrainFlowRankController {
 
 	@Resource
 	private CacheUtil cache;
+
+	/**
+	 * 线程池
+	 */
+	@Resource
+	private ThreadPoolTaskExecutor taskExecutor;
 
 	static final String BULLETIN = "bulletin";
 	static final String SECTIONFLOWLIST = "sectionFlowList";
@@ -496,6 +504,143 @@ public class BrainFlowRankController {
 				return JsonResult.error("参数错误");
 		}
 		return result;
+	}
+
+	@GetMapping("/getOdFlow")
+	public JsonResult<JSONObject> getOdFlow(String startDate, String endDate) throws ExecutionException, InterruptedException {
+		TreeMap<String, Object> param = new TreeMap<>();
+		param.put("startDate", startDate);
+		param.put("endDate", endDate);
+		// 省内
+		param.put("type", "0");
+		// 异步调用
+		Future<List<JSONObject>> odFlowSn = taskExecutor.submit(() -> brainFlowRankService.getOdFlow(param, true));
+
+		TreeMap<String, Object> param1 = new TreeMap<>();
+		param1.put("startDate", startDate);
+		param1.put("endDate", endDate);
+
+		// 入省
+		param1.put("type", "1");
+		Future<List<JSONObject>> odFlowIP = taskExecutor.submit(() -> brainFlowRankService.getOdFlow(param1, true));
+
+		TreeMap<String, Object> param2 = new TreeMap<>();
+		param2.put("startDate", startDate);
+		param2.put("endDate", endDate);
+		// 出省
+		param2.put("type", "2");
+		Future<List<JSONObject>> odFlowOP = taskExecutor.submit(() -> brainFlowRankService.getOdFlow(param2, true));
+		JSONObject rtn = new JSONObject();
+
+		// 省内
+		rtn.put("prov", odFlowSn.get());
+		// 入省
+		rtn.put("iprov", odFlowIP.get());
+		// 出省
+		rtn.put("oprov", odFlowOP.get());
+
+		return JsonResult.ok(rtn);
+	}
+
+	@GetMapping("/getOdFlowDetail")
+	public JsonResult<JSONObject> getOdFlowDetail(String type, String order, String startDate, String endDate)
+	{
+		JSONObject rtn = new JSONObject();
+		TreeMap<String, Object> param = new TreeMap<>();
+		param.put("type", type);
+		param.put("startDate", startDate);
+		param.put("endDate", endDate);
+		List<JSONObject> odFlow = brainFlowRankService.getOdFlow(param, false);
+		if(CollectionUtil.isNotEmpty(odFlow))
+		{
+			BigDecimal tVehicleFlow = BigDecimal.ZERO;
+			BigDecimal tCarFlow = BigDecimal.ZERO;
+			BigDecimal tTrunkFlow = BigDecimal.ZERO;
+			for (JSONObject js : odFlow) {
+				BigDecimal vehicleFlow = js.getBigDecimal("vehicleFlow");
+				BigDecimal carFlow = js.getBigDecimal("carFlow");
+				BigDecimal trunkFlow = js.getBigDecimal("trunkFlow");
+
+				tVehicleFlow = tVehicleFlow.add(vehicleFlow);
+				tCarFlow = tCarFlow.add(carFlow);
+				tTrunkFlow = tTrunkFlow.add(trunkFlow);
+			}
+
+			BigDecimal carRatio = tCarFlow.multiply(new BigDecimal(100)).divide(tVehicleFlow, 2, RoundingMode.HALF_UP);
+			BigDecimal truckRatio = tTrunkFlow.multiply(new BigDecimal(100)).divide(tVehicleFlow, 2, RoundingMode.HALF_UP);
+			tVehicleFlow = tVehicleFlow.divide(new BigDecimal(10000), 2, RoundingMode.HALF_UP);
+			tCarFlow = tCarFlow.divide(new BigDecimal(10000), 2, RoundingMode.HALF_UP);
+			tTrunkFlow = tTrunkFlow.divide(new BigDecimal(10000), 2, RoundingMode.HALF_UP);
+			rtn.put("vehicleFlow", tVehicleFlow);
+			rtn.put("carFlow", tCarFlow);
+			rtn.put("trunkFlow", tTrunkFlow);
+			rtn.put("carRatio", carRatio + "%");
+			rtn.put("trunkRatio", truckRatio + "%");
+
+			if("asc".equals(order))
+			{
+				Collections.reverse(odFlow);
+			}
+
+			rtn.put("list", odFlow);
+		}
+		return JsonResult.ok(rtn);
+	}
+
+	@GetMapping("/exportOdFlowDetail")
+	public void exportOdFlowDetail(String type, String order, String startDate, String endDate, HttpServletResponse response)
+	{
+		TreeMap<String, Object> param = new TreeMap<>();
+		param.put("type", type);
+		param.put("startDate", startDate);
+		param.put("endDate", endDate);
+		List<JSONObject> odFlow = brainFlowRankService.getOdFlow(param, false);
+		List<List<String>> rtnList = new ArrayList<>();
+		if(CollectionUtil.isNotEmpty(odFlow))
+		{
+			if("asc".equals(order))
+			{
+				Collections.reverse(odFlow);
+			}
+			AtomicInteger i = new AtomicInteger(1);
+			rtnList = odFlow.stream().map(js -> {
+				List<String> rtn = new ArrayList<>();
+				rtn.add(i.get() + "");
+				i.incrementAndGet();
+
+				rtn.add(js.getString("name"));
+				rtn.add(js.getString("vehicleFlowRatio"));
+				rtn.add(js.getString("vehicleFlowStr"));
+				rtn.add(js.getString("trunkFlowStr") + "(占比" + js.getString("trunkFlowRatio") + ")");
+				rtn.add(js.getString("carFlowStr") + "(占比" + js.getString("carFlowRatio") + ")");
+				rtn.add(js.getString("vehicleRouteDistance"));
+				rtn.add(js.getString("vehicleTravelTime"));
+				return rtn;
+			}).collect(Collectors.toList());
+		}
+		try {
+			response.setCharacterEncoding("UTF-8");
+			response.setHeader("content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+			response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(getOdTitle(type) + ExcelTypeEnum.XLSX.getValue(), "UTF-8"));
+			EasyExcel.write(response.getOutputStream())
+					.sheet(getOdTitle(type))
+					.head(getOdHead())
+					.registerWriteHandler(new Custemhandler())
+					.doWrite(rtnList);
+		}
+		catch (Exception e) {
+			response.resetBuffer();
+			response.setContentType("application/json");
+			response.setCharacterEncoding("utf-8");
+			Map<String, String> map = new HashMap<>(2);
+			map.put("status", "failure");
+			map.put("message", "下载文件失败" + e.getMessage());
+			try {
+				response.getWriter().println(JSON.toJSONString(map));
+			} catch (IOException e1) {
+				log.error("导出文件失败", e1);
+			}
+		}
 	}
 
 	@GetMapping("/export")
@@ -1056,6 +1201,54 @@ public class BrainFlowRankController {
 			list.add(head6);
 			list.add(head7);
 		}
+		return list;
+	}
+
+	private String getOdTitle(String type) {
+		if("1".equals(type))
+		{
+			return "入省段流量路线";
+		}
+		else if("2".equals(type))
+		{
+			return "出省流量路线";
+		}
+		else if("0".equals(type))
+		{
+			return "省内流量路线";
+		}
+		return "";
+	}
+
+	private List<List<String>> getOdHead() {
+		List<List<String>> list = new ArrayList<>();
+
+		List<String> head0 = new ArrayList<>();
+		head0.add("排名");
+		List<String> head1 = new ArrayList<>();
+		head1.add("路线起点—路线终点");
+		List<String> head2 = new ArrayList<>();
+		head2.add("出行占比");
+		List<String> head3 = new ArrayList<>();
+		head3.add("总流量(万次)");
+		List<String> head4 = new ArrayList<>();
+		head4.add("货车流量(万次)");
+		List<String> head5 = new ArrayList<>();
+		head5.add("客车流量(万次)");
+		List<String> head6 = new ArrayList<>();
+		head6.add("车平均出行距离(km)");
+		List<String> head7 = new ArrayList<>();
+		head7.add("车平均出行时长(h)");
+
+		list.add(head0);
+		list.add(head1);
+		list.add(head2);
+		list.add(head3);
+		list.add(head4);
+		list.add(head5);
+		list.add(head6);
+		list.add(head7);
+
 		return list;
 	}
 
