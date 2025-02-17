@@ -28,6 +28,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -187,7 +188,7 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
                 jsonObject.put("orgName", jsonObject.getString("manageName"));
                 jsonObject.put("sectionCode", jsonObject.getString("sectionCode"));
                 String sectionName = jsonObject.getString("sectionName");
-                if (!sectionName.contains("段")) {
+                if (!sectionName.contains("段") && "2".equals(dto.getSectionType())) {
                     sectionName += "段";
                 }
                 jsonObject.put("sectionName", jsonObject.getString("roadCode") + jsonObject.getString("roadName") + sectionName);
@@ -514,6 +515,7 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
         if(CollectionUtil.isNotEmpty(res))
         {
             BigDecimal hun = new BigDecimal("100");
+            AtomicReference<BigDecimal> total = new AtomicReference<>(BigDecimal.ZERO);
             List<JSONObject> collect = IntStream.range(0, res.size())
                     .mapToObj(i -> {
                         JSONObject js = res.getJSONObject(i);
@@ -523,6 +525,7 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
 
 
                         BigDecimal vehicleFlow = js.getBigDecimal("vehicleFlow");
+                        BigDecimal oriVehicleFlow = js.getBigDecimal("vehicleFlow");
                         BigDecimal carFlow = js.getBigDecimal("carFlow");
                         BigDecimal trunkFlow = js.getBigDecimal("trunkFlow");
 
@@ -548,15 +551,25 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
                         String vehicleRouteDistance = js.getBigDecimal("vehicleRouteDistance").divide(new BigDecimal(1000), 2, RoundingMode.HALF_UP).toString();
                         js.put("vehicleTravelTime", vehicleTravelTime);
                         js.put("vehicleRouteDistance", vehicleRouteDistance);
+
+                        if(type.equals("1") && !"江西省".equals(js.getString(("oadcodeName"))))
+                        {
+                            total.set(total.get().add(oriVehicleFlow));
+                        }else if(type.equals("2") && !"江西省".equals(js.getString(("dadcodeName"))))
+                        {
+                            total.set(total.get().add(oriVehicleFlow));
+                        }
                         return js;
                     })
                     .collect(Collectors.toList());
             if(type.equals("1"))
             {
                 collect = collect.stream().filter(j -> !"江西省".equals(j.getString(("oadcodeName")))).collect(Collectors.toList());
+                calcVehicleFlowRatio(collect, total.get());
             }else if(type.equals("2"))
             {
                 collect = collect.stream().filter(j -> !"江西省".equals(j.getString(("dadcodeName")))).collect(Collectors.toList());
+                calcVehicleFlowRatio(collect, total.get());
             }
             if(isTop && collect.size() > 5)
             {
@@ -565,5 +578,15 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
             return collect;
         }
         return Collections.emptyList();
+    }
+
+    private void calcVehicleFlowRatio(List<JSONObject> collect, BigDecimal total)
+    {
+        BigDecimal hun = new BigDecimal("100");
+        collect.stream().forEach(js -> {
+            BigDecimal vehicleFlow = js.getBigDecimal("vehicleFlow");
+            BigDecimal ratio = vehicleFlow.multiply(hun).divide(total, 2, RoundingMode.HALF_UP);
+            js.put("vehicleFlowRatio", ratio.toString() + "%");
+        });
     }
 }

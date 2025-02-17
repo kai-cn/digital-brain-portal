@@ -1150,7 +1150,7 @@ public class BrainFlowRankController {
 		List<String> head4 = new ArrayList<>();
 		if("5".equals(flowName))
 		{
-			head4.add("收费额");
+			head4.add("收费额(万元)");
 		}else {
 			head4.add("车流量");
 		}
