@@ -34,6 +34,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URLEncoder;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 /**
@@ -480,15 +481,37 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
                 {
                     thisHasMonitor = true;
                     hasMonitor = true;
+                    AtomicInteger onlineCount = new AtomicInteger();
+                    AtomicInteger count = new AtomicInteger();
+                    subs.forEach(s -> {
+                        int c = s.getCount() != null ? s.getCount() : 0;
+                        int oc = s.getOnlineCount() != null ? s.getOnlineCount() : 0;
+                        count.addAndGet(c);
+                        onlineCount.addAndGet(oc);
+                    });
+                    hikUnit.setCount(count.get());
+                    hikUnit.setOnlineCount(onlineCount.get());
                 }
-            }else {
+            }
+            else {
                 subs = new ArrayList<>();
             }
 
             List<HikResource> hikResources = collect.get(indexCode);
             if(CollectionUtil.isNotEmpty(hikResources))
             {
+                int count = hikResources.size();
+                AtomicInteger onlineCount = new AtomicInteger();
+                hikResources.forEach(r -> {
+                    String status = r.getStatus();
+                    if("1".equals(status))
+                    {
+                        onlineCount.getAndIncrement();
+                    }
+                });
                 subs.addAll(hikResources);
+                hikUnit.setCount(count);
+                hikUnit.setOnlineCount(onlineCount.get());
                 thisHasMonitor = true;
             }
             hikUnit.setHasMonitor(thisHasMonitor);

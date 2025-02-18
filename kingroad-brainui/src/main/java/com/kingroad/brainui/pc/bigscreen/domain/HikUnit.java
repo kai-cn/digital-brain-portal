@@ -38,6 +38,10 @@ public class HikUnit {
     @ApiModelProperty("是否有监控子集")
     private boolean hasMonitor = false;
 
+    private Integer count;
+
+    private Integer onlineCount;
+
     @Transient
     private List<HikUnit> children = new ArrayList<>();
 }
