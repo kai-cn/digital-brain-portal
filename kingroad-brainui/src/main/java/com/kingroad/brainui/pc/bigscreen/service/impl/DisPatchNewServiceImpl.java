@@ -2,6 +2,7 @@ package com.kingroad.brainui.pc.bigscreen.service.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.date.TimeInterval;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
@@ -25,6 +26,7 @@ import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.tollAge.excel.Custemhandler;
 import com.kingroad.brainui.tool.cache.util.RedisUtil;
 import com.kuiren.common.ChildrenBuilder;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -43,6 +45,7 @@ import java.util.stream.Collectors;
  * @author Alec
  * @date 2023-09-19 11:20
  */
+@Slf4j
 @Service
 public class DisPatchNewServiceImpl implements IDisPatchNewService {
 
@@ -66,9 +69,17 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
 
     @Override
     public List<HikUnit> getHikUnitTree() {
+        TimeInterval t = DateUtil.timer();
+        t.start();
         List<HikUnit> allHikUnit = hikUnitMapper.getAllHikUnit();
+        log.info("查询监控目录耗时：{}", t.intervalMs());
+        t.restart();
         List<HikResource> allHikResources = hikResourceMapper.getAllHikResources();
+        log.info("查询监控资源耗时：{}", t.intervalMs());
+        t.restart();
         Map<String, Object> monitorResources = redisUtil.hmget("MONITOR_RESOURCE");
+        log.info("查询监控资源（缓存）状态耗时：{}", t.intervalMs());
+        t.restart();
 
         List<HikUnit> build = new ArrayList<>();
         if(CollectionUtil.isNotEmpty(allHikUnit) && CollectionUtil.isNotEmpty(allHikResources))
@@ -87,11 +98,16 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
                             }
                         }
                     }).collect(Collectors.groupingBy(HikResource::getIndexCode));
+            log.info("资源处理耗时：{}", t.intervalMs());
+            t.restart();
             build = new ChildrenBuilder().build(allHikUnit, "indexCode",
                     "parentIndexCode", "children", "-1");
-
+            log.info("构建树耗时：{}", t.intervalMs());
+            t.restart();
             handleChild(build, collect);
+            log.info("树处理耗时：{}", t.intervalMs());
         }
+
         return build;
     }
 
