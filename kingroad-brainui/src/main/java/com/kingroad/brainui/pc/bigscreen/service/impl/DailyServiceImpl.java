@@ -30,10 +30,7 @@ import javax.annotation.Resource;
 import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.RandomAccessFile;
+import java.io.*;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
@@ -70,77 +67,76 @@ public class DailyServiceImpl implements IDailyService {
 
     @Override
     public void download(HttpServletRequest request, HttpServletResponse response, String date) {
-        File file = new File("/home/deployment/digital-brain/res/江西高速路网运行监测日报.docx");
-        if(file.isFile() && file.exists())
-        {
-            // 读取文件
-            RandomAccessFile randomFile = null;
-            File outFile = null;
-            try {
-                ServletOutputStream ops = response.getOutputStream();
-                HashMap<String, Object> changes = new HashMap<>(10);
-                String dateStr = DateUtil.format(DateUtil.parseDate(date), "yyyy年MM月dd日");
+        InputStream inputStream = null;
+        try {
+            inputStream = resourceLoader.getResource("classpath:江西高速路网运行监测日报.docx").getInputStream();
+        } catch (IOException e) {
+            throw new BusinessException("文件读取失败!");
+        }
+        // 读取文件
+        RandomAccessFile randomFile = null;
+        File outFile = null;
+        try {
+            ServletOutputStream ops = response.getOutputStream();
+            HashMap<String, Object> changes = new HashMap<>(10);
+            String dateStr = DateUtil.format(DateUtil.parseDate(date), "yyyy年MM月dd日");
 
-                DailyInfo dailyInfo = this.getDailyInfo(date);
-                changes.put("dateStr", dateStr);
-                changes.put("carFlow", changeWan(dailyInfo.getCarFlow().toString()));
-                changes.put("carFlowIn", changeWan(dailyInfo.getCarFlowIn().toString()));
-                changes.put("carFlowOut", changeWan(dailyInfo.getCarFlowOut().toString()));
-                changes.put("carFlowRate", pdZf(dailyInfo.getCarFlowRate()));
-                changes.put("tollCongestionDesc", pdNull(dailyInfo.getTollCongestionDesc(), true));
-                changes.put("tollCongestionJson", zh(pdNull(dailyInfo.getTollCongestionJson(), false)));
-                changes.put("tollDesc", pdNull(dailyInfo.getTollDesc(), true));
-                changes.put("tollJson", zh(pdNull(dailyInfo.getTollJson(), false)));
-                changes.put("roadCongestionDesc", pdNull(dailyInfo.getRoadCongestionDesc(), true));
-                changes.put("roadCongestionJson", zhRoad(pdNull(dailyInfo.getRoadCongestionJson(), false)));
-                changes.put("trafficDesc", pdNull(dailyInfo.getTrafficDesc(), true));
+            DailyInfo dailyInfo = this.getDailyInfo(date);
+            changes.put("dateStr", dateStr);
+            changes.put("carFlow", changeWan(dailyInfo.getCarFlow().toString()));
+            changes.put("carFlowIn", changeWan(dailyInfo.getCarFlowIn().toString()));
+            changes.put("carFlowOut", changeWan(dailyInfo.getCarFlowOut().toString()));
+            changes.put("carFlowRate", pdZf(dailyInfo.getCarFlowRate()));
+            changes.put("tollCongestionDesc", pdNull(dailyInfo.getTollCongestionDesc(), true));
+            changes.put("tollCongestionJson", zh(pdNull(dailyInfo.getTollCongestionJson(), false)));
+            changes.put("tollDesc", pdNull(dailyInfo.getTollDesc(), true));
+            changes.put("tollJson", zh(pdNull(dailyInfo.getTollJson(), false)));
+            changes.put("roadCongestionDesc", pdNull(dailyInfo.getRoadCongestionDesc(), true));
+            changes.put("roadCongestionJson", zhRoad(pdNull(dailyInfo.getRoadCongestionJson(), false)));
+            changes.put("trafficDesc", pdNull(dailyInfo.getTrafficDesc(), true));
 
-                XWPFTemplate render = XWPFTemplate.compile(file).render(changes);
+            XWPFTemplate render = XWPFTemplate.compile(inputStream).render(changes);
 
-                outFile = new File(".//" + UUID.fastUUID() + ".docx");
-                render.writeToFile(outFile.getAbsolutePath());
+            outFile = new File(".//" + UUID.fastUUID() + ".docx");
+            render.writeToFile(outFile.getAbsolutePath());
 
-                // 设置下载文件展示名称
-                String fileName = "江西高速路网运行监测日报(" + dateStr + ")";
-                fileName = new String(fileName.getBytes(StandardCharsets.UTF_8), StandardCharsets.ISO_8859_1);
-                response.addHeader("Content-Disposition", "attachment; filename=" + fileName);
-                response.setContentType("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+            // 设置下载文件展示名称
+            String fileName = "江西高速路网运行监测日报(" + dateStr + ")";
+            fileName = new String(fileName.getBytes(StandardCharsets.UTF_8), StandardCharsets.ISO_8859_1);
+            response.addHeader("Content-Disposition", "attachment; filename=" + fileName);
+            response.setContentType("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
 
-                long requestSize = outFile.length();
-                // 写出文件
-                randomFile = new RandomAccessFile(outFile, "r");
-                byte[] bytes = new byte[8192];
-                while (requestSize > 0) {
-                    int len = randomFile.read(bytes);
-                    if (requestSize < bytes.length) {
-                        ops.write(bytes, 0, (int) requestSize);
-                    } else {
-                        ops.write(bytes, 0, len);
-                    }
-                    requestSize -= bytes.length;
+            long requestSize = outFile.length();
+            // 写出文件
+            randomFile = new RandomAccessFile(outFile, "r");
+            byte[] bytes = new byte[8192];
+            while (requestSize > 0) {
+                int len = randomFile.read(bytes);
+                if (requestSize < bytes.length) {
+                    ops.write(bytes, 0, (int) requestSize);
+                } else {
+                    ops.write(bytes, 0, len);
                 }
-            } catch (FileNotFoundException e) {
-                throw new BusinessException("文件已丢失！");
-            } catch (IOException e) {
-                throw new BusinessException("文件读取失败!");
-            } finally {
-                if(null != randomFile)
-                {
-                    try {
-                        randomFile.close();
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-                }
-
-                if(null != outFile)
-                {
-                    outFile.delete();
+                requestSize -= bytes.length;
+            }
+        } catch (FileNotFoundException e) {
+            throw new BusinessException("文件已丢失！");
+        } catch (IOException e) {
+            throw new BusinessException("文件读取失败!");
+        } finally {
+            if(null != randomFile)
+            {
+                try {
+                    randomFile.close();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
                 }
             }
-        }else
-        {
-            throw new BusinessException("文件读取失败!");
+
+            if(null != outFile)
+            {
+                outFile.delete();
+            }
         }
     }
 
