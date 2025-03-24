@@ -386,8 +386,8 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                                     v.remove(dtoTemp);
                                     rtn.add(dtoTemp);
                                     rtn.addAll(v);
-                                    rtn.addAll(baseList);
                                 }
+                                rtn.addAll(baseList);
                             }else{
                                 rtn.addAll(v);
                             }
@@ -401,8 +401,8 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                                     v.remove(dtoTemp);
                                     rtn.add(dtoTemp);
                                     rtn.addAll(v);
-                                    rtn.addAll(baseList);
                                 }
+                                rtn.addAll(baseList);
                             }else{
                                 rtn.addAll(v);
                             }
