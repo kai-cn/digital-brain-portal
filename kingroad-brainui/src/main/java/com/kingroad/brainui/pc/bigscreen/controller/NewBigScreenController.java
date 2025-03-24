@@ -1,7 +1,11 @@
 package com.kingroad.brainui.pc.bigscreen.controller;
 
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.pc.bigscreen.domain.TunnelEvent;
+import com.kingroad.brainui.pc.bigscreen.dto.CongVideoDataDto;
 import com.kingroad.brainui.pc.bigscreen.dto.DutyDto;
 import com.kingroad.brainui.pc.bigscreen.dto.MonitorQueryDto;
 import com.kingroad.brainui.pc.bigscreen.service.INewBigScreenService;
@@ -9,16 +13,19 @@ import com.kingroad.brainui.pc.servicearea.service.ServiceAreaPopupService;
 import com.kingroad.brainui.phone.nearby.dto.BaseDataDto;
 import com.kingroad.brainui.phone.nearby.dto.QueryDistanceDto;
 import com.kingroad.brainui.resultutils.JsonResult;
+import com.kuiren.common.page.Page;
+import com.kuiren.common.util.JdbcUtil;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
+import java.util.Map;
 
 /**
  * NewBigScreenController Description
@@ -90,6 +97,28 @@ public class NewBigScreenController {
         }
         List<BaseDataDto> result = newBigScreenService.getFilterMap(queryDistanceDto);
         return JsonResult.ok(result);
+    }
+
+    @PostMapping("selectListByGeo")
+    @ApiOperation("根据缓冲区查询附件道路监控")
+    public JsonResult<?> selectListByGeo(@RequestBody JSONArray poly, String distance, String direction){
+        if(null != poly && !poly.isEmpty())
+        {
+            List<CongVideoDataDto> hikListByGeo = newBigScreenService.getHikListByGeo(poly, distance, direction);
+            return JsonResult.ok(hikListByGeo);
+        }
+        return JsonResult.ok();
+    }
+
+    @PostMapping("selectGeoList")
+    @ApiOperation("根据缓冲区查询附件道路区域")
+    public JsonResult<?> selectGeoList(@RequestBody JSONArray poly, String distance){
+        if(null != poly && !poly.isEmpty())
+        {
+            List<JSONArray> hikListByGeo = newBigScreenService.getGeoList(poly, distance);
+            return JsonResult.ok(hikListByGeo);
+        }
+        return JsonResult.ok();
     }
 
     @GetMapping("/getCongestion")

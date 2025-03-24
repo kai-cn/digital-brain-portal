@@ -2,11 +2,15 @@ package com.kingroad.brainui.pc.bigscreen.service;
 
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.pc.bigscreen.domain.TunnelEvent;
+import com.kingroad.brainui.pc.bigscreen.dto.CongVideoDataDto;
 import com.kingroad.brainui.pc.bigscreen.dto.MonitorQueryDto;
 import com.kingroad.brainui.phone.nearby.dto.BaseDataDto;
 import com.kingroad.brainui.phone.nearby.dto.QueryDistanceDto;
+import com.kuiren.common.page.Page;
 
 import javax.servlet.http.HttpServletResponse;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -50,6 +54,16 @@ public interface INewBigScreenService {
      * @return list
      */
     List<BaseDataDto> getFilterMap(QueryDistanceDto queryDistanceDto);
+
+    /**
+     * 根据缓存区查询监控
+     * @param poly 缓存区
+     * @param distance 距离
+     * @return list
+     */
+    List<CongVideoDataDto> getHikListByGeo(JSONArray poly, String distance, String direction);
+
+    List<JSONArray> getGeoList(JSONArray poly, String distance);
 
     /**
      * 清障救援列表

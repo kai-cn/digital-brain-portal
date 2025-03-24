@@ -87,6 +87,9 @@ public class CongestionInfoDto {
 
 	private BigDecimal impRate;
 
+	@ApiModelProperty("拥堵方向 0-上行；1-下行 ")
+	private String direction;
+
 	@ApiModelProperty("拥堵趋势分析")
 	private List trendList;
 }

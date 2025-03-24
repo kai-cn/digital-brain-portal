@@ -1,9 +1,7 @@
 package com.kingroad.brainui.utils;
 
 import cn.hutool.core.util.StrUtil;
-import com.kingroad.brainui.enums.KaChangeEnum;
-import com.kingroad.brainui.enums.TunChangeEnum;
-import com.kingroad.brainui.enums.VideoChangeEnum;
+import com.kingroad.brainui.enums.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -60,6 +58,32 @@ public class VideoUrlChangeUtil {
             if(split.length > 2)
             {
                 TunChangeEnum enumByOriginal = TunChangeEnum.getEnumByOriginal(split[2]);
+                if(null != enumByOriginal)
+                {
+                    url = url.replace(enumByOriginal.getOriginalUrl(), enumByOriginal.getChangeUrl());
+                }
+            }
+        }
+        return url;
+    }
+
+    public String changeUrlAi(String url) {
+        if(StrUtil.isNotBlank(url))
+        {
+            String[] split = url.split("/");
+            if(split.length > 2)
+            {
+                if((null != httpsUsed && httpsUsed))
+                {
+                    AiUrlhttpsChangeEnum enumByOriginal = AiUrlhttpsChangeEnum.getEnumByOriginal(split[2]);
+                    if(null != enumByOriginal)
+                    {
+                        url = url.replace(enumByOriginal.getOriginalUrl(), enumByOriginal.getChangeUrl());
+                    }
+                    return url;
+                }
+
+                AiUrlChangeEnum enumByOriginal = AiUrlChangeEnum.getEnumByOriginal(split[2]);
                 if(null != enumByOriginal)
                 {
                     url = url.replace(enumByOriginal.getOriginalUrl(), enumByOriginal.getChangeUrl());

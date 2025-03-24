@@ -130,6 +130,10 @@ public interface ElectromechanicalConstant {
 
 	/** 道路监控数据缓存key名 */
 	String MONITOR_RESOURCE_LANE_CACHE = "MONITOR_RESOURCE_LANE";
+	/**
+	 * 拥堵视频缓存key名（db-hik）
+	 */
+	String CACHE_SECTION_CONGESTION_VIDEO = "CACHE_SECTION_CONGESTION_VIDEO";
 
 	/**
 	 * 重要保障监控数据缓存key名————程荣

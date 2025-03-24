@@ -18,7 +18,10 @@ import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.enums.CameraFaultEnum;
 import com.kingroad.brainui.pc.bigscreen.client.IHikvisionApi;
+import com.kingroad.brainui.pc.bigscreen.domain.TunnelEvent;
+import com.kingroad.brainui.pc.bigscreen.dto.CongVideoDataDto;
 import com.kingroad.brainui.pc.bigscreen.dto.MonitorQueryDto;
+import com.kingroad.brainui.pc.bigscreen.mapper.TunnelEventMapper;
 import com.kingroad.brainui.pc.bigscreen.service.INewBigScreenService;
 import com.kingroad.brainui.pc.cacheentity.basics.ManageCenterOrgCache;
 import com.kingroad.brainui.pc.cacheentity.basics.TollCongestionCache;
@@ -37,6 +40,7 @@ import com.kingroad.brainui.pc.tollAge.dto.TollLaneDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollScreenDataDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollScreenInfoDto;
 import com.kingroad.brainui.pc.tollAge.excel.Custemhandler;
+import com.kingroad.brainui.pc.tollAge.excel.CustomCellWriteWeightConfig;
 import com.kingroad.brainui.phone.gantry.dto.CameraDeviceDto;
 import com.kingroad.brainui.phone.gantry.dto.FlowDto;
 import com.kingroad.brainui.phone.gantry.dto.GantryDto;
@@ -46,9 +50,8 @@ import com.kingroad.brainui.phone.nearby.mapper.BaseInfoMapper;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.tool.cache.util.RedisUtil;
-import com.kingroad.brainui.utils.EncryptUtils;
-import com.kingroad.brainui.utils.GisUtil;
-import com.kingroad.brainui.utils.MD5Util;
+import com.kingroad.brainui.utils.*;
+import com.kuiren.common.page.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -60,6 +63,7 @@ import shz.ToList;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+import java.awt.geom.GeneralPath;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -107,6 +111,12 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     @Value("${rescue.wx.appKey}")
     private String wxAppKey;
+
+    @Resource
+    private TunnelEventMapper tunnelEventMapper;
+
+    @Resource
+    private VideoUrlChangeUtil videoUrlChangeUtil;
 
     @Override
     public JSONObject getWeathers() {
@@ -267,6 +277,177 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     }
 
     @Override
+    public List<CongVideoDataDto> getHikListByGeo(JSONArray poly, String distance, String direction) {
+        List<GeneralPath> paths = new ArrayList<>();
+        List<GeneralPath> basePaths = new ArrayList<>();
+        List<CongVideoDataDto> rtn = new ArrayList<>();
+        List<CongVideoDataDto> baseList = new ArrayList<>();
+        if(null != poly && !poly.isEmpty()) {
+            JSONObject hik = cacheUtil.getJsonByHash(ElectromechanicalConstant.MONITOR_RESOURCE_LANE_CACHE);
+            JSONObject hikInfo = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_SECTION_CONGESTION_VIDEO);
+            JSONObject ais = cacheUtil.getJsonByHash("CACHE_HIK_FOR_AI_REVERSE");
+            JSONObject getAis = cacheUtil.getJsonByHash("CACHE_HIK_FOR_AI");
+            for (int i = 0; i < poly.size(); i++) {
+                JSONArray p = poly.getJSONArray(i);
+                StringBuilder sb = new StringBuilder();
+                for (int j = 0; j < p.size(); j++) {
+                    if (j > 0) {
+                        sb.append(";");
+                    }
+                    JSONObject js = p.getJSONObject(j);
+                    sb.append(js.getString("longitude")).append(",").append(js.getString("latitude"));
+                }
+                GeneralPath polygon = GeoBufferChecker.getPolygon(GeoBufferChecker.getGeometry(new Double(distance), sb.toString()));
+                GeneralPath polygon1 = GeoBufferChecker.getPolygon(GeoBufferChecker.getGeometry(new Double(50), sb.toString()));
+                paths.add(polygon);
+                basePaths.add(polygon1);
+            }
+            if (null != hik) {
+                List<CongVideoDataDto> finalRtn = rtn;
+                hik.values().forEach(o -> {
+                    HashMap js = (HashMap) o;
+                    String zb = js.get("longitude").toString() + "," + js.get("latitude").toString();
+
+                    boolean inPolygon = false;
+                    boolean inBasePolygon = false;
+                    for (GeneralPath path : paths) {
+                        inPolygon = GeoBufferChecker.check(zb, path);
+                        if (inPolygon) {
+                            break;
+                        }
+                    }
+                    for (GeneralPath path : basePaths) {
+                        inBasePolygon = GeoBufferChecker.check(zb, path);
+                        if (inBasePolygon) {
+                            break;
+                        }
+                    }
+                    if (inPolygon) {
+                        CongVideoDataDto dto = new CongVideoDataDto();
+                        String cameraIndexCode = js.get("cameraIndexCode").toString();
+                        dto.setId(cameraIndexCode);
+                        dto.setName(js.get("name").toString());
+                        dto.setLongitude(js.get("longitude").toString());
+                        dto.setLatitude(js.get("latitude").toString());
+                        dto.setType("jk");
+                        dto.setOnlineStatus(js.get("status").toString());
+                        JSONObject video = hikInfo.getJSONObject(cameraIndexCode);
+                        if (null != video) {
+                            dto.setPicUrl(videoUrlChangeUtil.changeUrlAi(video.getString("pic")));
+                            dto.setVehicleNum(video.getString("vehicleN"));
+                            dto.setAvgSpeed(video.getString("avgspeed"));
+                            dto.setCongestedStatus(video.getString("congestedStatus"));
+                            int videoId = video.getIntValue("videoId");
+                            dto.setVideoId(videoId);
+                            JSONObject ai = ais.getJSONObject(videoId + ":2");
+                            if (ai != null) {
+                                dto.setDirection(ai.getString("direction"));
+                            }
+                        }else {
+                            int videoId = getAis.getIntValue(cameraIndexCode);
+                            JSONObject ai = ais.getJSONObject(videoId + ":2");
+                            if (ai != null) {
+                                dto.setDirection(ai.getString("direction"));
+                            }
+                        }
+                        finalRtn.add(dto);
+                        if(inBasePolygon)
+                        {
+                            if("0".equals(direction) && "1".equals(dto.getDirection()))
+                            {
+                                baseList.add(dto);
+                            }else if("1".equals(direction) && "2".equals(dto.getDirection()))
+                            {
+                                baseList.add(dto);
+                            }
+                        }
+                    }
+                });
+                if (!rtn.isEmpty()) {
+                    Map<String, List<CongVideoDataDto>> collect = rtn.stream().filter(v -> v.getDirection() != null).collect(Collectors.groupingBy(CongVideoDataDto::getDirection));
+                    rtn = new ArrayList<>();
+                    if(!baseList.isEmpty())
+                    {
+                        if("0".equals(direction)) {
+                            baseList.sort(Comparator.comparing(CongVideoDataDto::getVideoId).reversed());
+                        } else if ("1".equals(direction)) {
+                            baseList.sort(Comparator.comparing(CongVideoDataDto::getVideoId));
+                        }
+                    }
+                    for (String k : collect.keySet()) {
+                        List<CongVideoDataDto> v = collect.get(k);
+                        if ("1".equals(k)) {
+                            v.sort(Comparator.comparing(CongVideoDataDto::getVideoId).reversed());
+                            if("0".equals(direction)) {
+                                v.removeAll(baseList);
+                                if(!v.isEmpty())
+                                {
+                                    CongVideoDataDto dtoTemp = v.get(v.size() - 1);
+                                    v.remove(dtoTemp);
+                                    rtn.add(dtoTemp);
+                                    rtn.addAll(v);
+                                    rtn.addAll(baseList);
+                                }
+                            }else{
+                                rtn.addAll(v);
+                            }
+                        } else if ("2".equals(k)) {
+                            v.sort(Comparator.comparing(CongVideoDataDto::getVideoId));
+                            if("1".equals(direction)) {
+                                v.removeAll(baseList);
+                                if(!v.isEmpty())
+                                {
+                                    CongVideoDataDto dtoTemp = v.get(v.size() - 1);
+                                    v.remove(dtoTemp);
+                                    rtn.add(dtoTemp);
+                                    rtn.addAll(v);
+                                    rtn.addAll(baseList);
+                                }
+                            }else{
+                                rtn.addAll(v);
+                            }
+                        }
+                    }
+
+                }
+            }
+        }
+        return rtn;
+    }
+
+    @Override
+    public List<JSONArray> getGeoList(JSONArray poly, String distance) {
+        List<JSONArray> paths = new ArrayList<>();
+        if(null != poly && !poly.isEmpty()) {
+            for (int i = 0; i < poly.size(); i++) {
+                JSONArray p = poly.getJSONArray(i);
+                StringBuilder sb = new StringBuilder();
+                for (int j = 0; j < p.size(); j++) {
+                    if (j > 0) {
+                        sb.append(";");
+                    }
+                    JSONObject js = p.getJSONObject(j);
+                    sb.append(js.getString("longitude")).append(",").append(js.getString("latitude"));
+                }
+                String geometry = GeoBufferChecker.getGeometry(new Double(distance), sb.toString());
+                if(StrUtil.isNotEmpty(geometry))
+                {
+                    JSONArray ja = new JSONArray();
+                    for (String s : geometry.split(";")) {
+                        String[] split = s.split(",");
+                        JSONObject js = new JSONObject();
+                        js.put("longitude", split[0]);
+                        js.put("latitude", split[1]);
+                        ja.add(js);
+                    }
+                    paths.add(ja);
+                }
+            }
+        }
+        return paths;
+    }
+
+    @Override
     public JSONObject getRescueList() {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
@@ -300,7 +481,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 String title = "{}{}";
                 String type = next.getString("typename");
                 // 事件 title 公里数 区间 方向 类型 进度
-                String detail = "{}，{}{}公里处（{}间发往{}方向）发生{}，救援进展：{}。";
+                String detail = "{}，{}{}公里处（{}区间往{}方向）发生{}，救援进展：{}。";
 
                 String timeStr = "";
                 String mileStr = "";

@@ -95,9 +95,7 @@ public class PcVideoCloudController {
                 ElectromechanicalConstantPC.PERMISSION_GLZX.equals(permissionInfo.getOrgLevel()))
         {
             String orgCode = permissionInfo.getOrgCode();
-            List<VideoCloudInfoDto> tietaList = result.stream().filter(v -> "4".equals(v.getCameraType())).collect(Collectors.toList());
-            result = result.stream().filter(v -> !"4".equals(v.getCameraType())).filter(v -> orgCode.equals(v.getOrgCode())).collect(Collectors.toList());
-            result.addAll(tietaList);
+            result = result.stream().filter(v -> orgCode.equals(v.getOrgCode())).collect(Collectors.toList());
         }
         else if(ElectromechanicalConstant.VIDEO_PRIMARY_ASSURANCE.equals(dto.getType())) {
             return JsonResult.ok(result);
