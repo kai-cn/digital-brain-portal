@@ -345,9 +345,11 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                             }
                         }else {
                             int videoId = getAis.getIntValue(cameraIndexCode);
+                            dto.setVideoId(videoId);
                             JSONObject ai = ais.getJSONObject(videoId + ":2");
                             if (ai != null) {
                                 dto.setDirection(ai.getString("direction"));
+                                dto.setCongestedStatus("9");
                             }
                         }
                         finalRtn.add(dto);
@@ -356,7 +358,8 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                             if("0".equals(direction) && "1".equals(dto.getDirection()))
                             {
                                 baseList.add(dto);
-                            }else if("1".equals(direction) && "2".equals(dto.getDirection()))
+                            }
+                            else if("1".equals(direction) && "2".equals(dto.getDirection()))
                             {
                                 baseList.add(dto);
                             }
@@ -374,41 +377,98 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                             baseList.sort(Comparator.comparing(CongVideoDataDto::getVideoId));
                         }
                     }
-                    for (String k : collect.keySet()) {
-                        List<CongVideoDataDto> v = collect.get(k);
-                        if ("1".equals(k)) {
+                    // 上行
+                    if("0".equals(direction)) {
+                        List<CongVideoDataDto> v = collect.get("1");
+                        if(!v.isEmpty()) {
                             v.sort(Comparator.comparing(CongVideoDataDto::getVideoId).reversed());
-                            if("0".equals(direction)) {
-                                v.removeAll(baseList);
-                                if(!v.isEmpty())
-                                {
-                                    CongVideoDataDto dtoTemp = v.get(v.size() - 1);
-                                    v.remove(dtoTemp);
-                                    rtn.add(dtoTemp);
-                                    rtn.addAll(v);
-                                }
-                                rtn.addAll(baseList);
-                            }else{
-                                rtn.addAll(v);
+                            v.removeAll(baseList);
+
+                            /*
+                             * 选出A-B中id大于B中最大的第一个,没有则取B中最大的一个
+                             */
+                            Integer tempVid = null;
+                            if (!baseList.isEmpty()) {
+                                tempVid = baseList.get(0).getVideoId();
                             }
-                        } else if ("2".equals(k)) {
-                            v.sort(Comparator.comparing(CongVideoDataDto::getVideoId));
-                            if("1".equals(direction)) {
-                                v.removeAll(baseList);
-                                if(!v.isEmpty())
-                                {
-                                    CongVideoDataDto dtoTemp = v.get(v.size() - 1);
-                                    v.remove(dtoTemp);
-                                    rtn.add(dtoTemp);
-                                    rtn.addAll(v);
+                            if (!v.isEmpty() && null != tempVid) {
+                                CongVideoDataDto dtoTemp = null;
+                                for (int i = v.size() - 1; i > 0; i++) {
+                                    CongVideoDataDto dto = v.get(i);
+                                    if (dto.getVideoId() > tempVid) {
+                                        dtoTemp = dto;
+                                        break;
+                                    }
                                 }
-                                rtn.addAll(baseList);
-                            }else{
-                                rtn.addAll(v);
+                                if (null != dtoTemp) {
+                                    rtn.add(dtoTemp);
+                                    v.remove(dtoTemp);
+                                }
+                                else {
+                                    dtoTemp = (baseList.get(0));
+                                    rtn.add(dtoTemp);
+                                    baseList.remove(dtoTemp);
+                                }
                             }
+                            if (!baseList.isEmpty()) {
+                                baseList.sort(Comparator.comparing(c -> Integer.parseInt(c.getCongestedStatus())));
+                                rtn.addAll(baseList);
+                            }
+                            rtn.addAll(v);
+                        }
+                        List<CongVideoDataDto> l = collect.get("2");
+                        if(!l.isEmpty())
+                        {
+                            l.sort(Comparator.comparing(CongVideoDataDto::getVideoId));
+                            rtn.addAll(l);
                         }
                     }
+                    // 下行
+                    else if("1".equals(direction)) {
+                        List<CongVideoDataDto> v = collect.get("2");
+                        if(!v.isEmpty()) {
+                            v.sort(Comparator.comparing(CongVideoDataDto::getVideoId));
+                            v.removeAll(baseList);
 
+                            /*
+                             * 选出A-B中id小于B中最小的第一个,没有则取B中最小的一个
+                             */
+                            Integer tempVid = null;
+                            if (!baseList.isEmpty()) {
+                                tempVid = baseList.get(0).getVideoId();
+                            }
+                            if (!v.isEmpty() && null != tempVid) {
+                                CongVideoDataDto dtoTemp = null;
+                                for (int i = 0; i < v.size(); i++) {
+                                    CongVideoDataDto dto = v.get(i);
+                                    if (dto.getVideoId() < tempVid) {
+                                        dtoTemp = dto;
+                                        break;
+                                    }
+                                }
+                                if (null != dtoTemp) {
+                                    rtn.add(dtoTemp);
+                                    v.remove(dtoTemp);
+                                }
+                                else {
+                                    dtoTemp = (baseList.get(0));
+                                    rtn.add(dtoTemp);
+                                    baseList.remove(dtoTemp);
+                                }
+                            }
+                            if (!baseList.isEmpty()) {
+                                baseList.sort(Comparator.comparing(c -> Integer.parseInt(c.getCongestedStatus())));
+                                rtn.addAll(baseList);
+                            }
+                            rtn.addAll(v);
+                        }
+                        List<CongVideoDataDto> l = collect.get("1");
+                        if(!l.isEmpty())
+                        {
+                            l.sort(Comparator.comparing(CongVideoDataDto::getVideoId).reversed());
+                            rtn.addAll(l);
+                        }
+                    }
                 }
             }
         }
