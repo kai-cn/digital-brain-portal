@@ -18,9 +18,13 @@ import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.enums.CameraFaultEnum;
 import com.kingroad.brainui.pc.bigscreen.client.IHikvisionApi;
+import com.kingroad.brainui.pc.bigscreen.domain.TBrainCongestRoad;
+import com.kingroad.brainui.pc.bigscreen.domain.TBrainCongestToll;
 import com.kingroad.brainui.pc.bigscreen.domain.TunnelEvent;
 import com.kingroad.brainui.pc.bigscreen.dto.CongVideoDataDto;
 import com.kingroad.brainui.pc.bigscreen.dto.MonitorQueryDto;
+import com.kingroad.brainui.pc.bigscreen.mapper.TBrainCongestRoadMapper;
+import com.kingroad.brainui.pc.bigscreen.mapper.TBrainCongestTollMapper;
 import com.kingroad.brainui.pc.bigscreen.mapper.TunnelEventMapper;
 import com.kingroad.brainui.pc.bigscreen.service.INewBigScreenService;
 import com.kingroad.brainui.pc.cacheentity.basics.ManageCenterOrgCache;
@@ -118,6 +122,12 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     @Resource
     private VideoUrlChangeUtil videoUrlChangeUtil;
 
+    @Resource
+    private TBrainCongestRoadMapper roadMapper;
+
+    @Resource
+    private TBrainCongestTollMapper tollMapper;
+
     @Override
     public JSONObject getWeathers() {
         JSONObject rtn = new JSONObject();
@@ -179,6 +189,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             // 收费站&ETC流量
             getTollFlowGlzx(rtn, scFlowMap);
 
+            getFees(rtn, cuFlowMap, feeMap);
         } else {
             // 路网流量——客货分类
             getCarTruckFlow(rtn, scFlowMap);
@@ -580,6 +591,64 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     @Override
     public JSONObject getCongestionList() {
         return getCongestionList(true);
+    }
+
+    @Override
+    public int updateCongestion(TBrainCongestRoad road) {
+        TBrainCongestRoad congestRoad = roadMapper.selectByEventId(road.getEventId());
+        int i = 0;
+        if(null != congestRoad)
+        {
+            PermissionDto permissionInfo = permissionService.getPermissionInfo();
+            String orgCode = permissionInfo.getOrgCode();
+            Date date = new Date();
+            congestRoad.setIsAccurate(road.getIsAccurate());
+            congestRoad.setReasonType(road.getReasonType());
+            congestRoad.setReason(road.getReason());
+            congestRoad.setFillTime(date);
+            congestRoad.setFillOrg(orgCode);
+            congestRoad.setFillStatus("1");
+            congestRoad.setRemark(road.getRemark());
+            congestRoad.setUpdateTime(date);
+
+            i = roadMapper.updateByEventId(congestRoad);
+        }
+        return i;
+    }
+
+    @Override
+    public TBrainCongestRoad getCongestionByEventId(String eventId) {
+        TBrainCongestRoad congestRoad = roadMapper.selectByEventId(eventId);
+        return congestRoad;
+    }
+
+    @Override
+    public int updateTollCongestion(TBrainCongestToll road) {
+        TBrainCongestToll congestRoad = tollMapper.selectByEventId(road.getEventId());
+        int i = 0;
+        if(null != congestRoad)
+        {
+            PermissionDto permissionInfo = permissionService.getPermissionInfo();
+            String orgCode = permissionInfo.getOrgCode();
+            Date date = new Date();
+            congestRoad.setIsAccurate(road.getIsAccurate());
+            congestRoad.setReasonType(road.getReasonType());
+            congestRoad.setReason(road.getReason());
+            congestRoad.setFillTime(date);
+            congestRoad.setFillOrg(orgCode);
+            congestRoad.setFillStatus("1");
+            congestRoad.setRemark(road.getRemark());
+            congestRoad.setUpdateTime(date);
+
+            i = tollMapper.updateByEventId(congestRoad);
+        }
+        return i;
+    }
+
+    @Override
+    public TBrainCongestToll getTollCongestionByEventId(String eventId) {
+        TBrainCongestToll congestToll = tollMapper.selectByEventId(eventId);
+        return congestToll;
     }
 
     @Override

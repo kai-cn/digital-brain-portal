@@ -1,10 +1,12 @@
 package com.kingroad.brainui.pc.realtimetraffic.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 
 @Data
@@ -46,4 +48,10 @@ public class TrafficRoadTollDto {
 	@ApiModelProperty("广场监控")
 	private String squareMonitorResource;
 	private List trendList;
+	private String fillStatus;
+	private String isAccurate;
+	private String reasonType;
+	private String reason;
+	@JsonFormat(pattern="yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
+	private Date updateTime;
 }

@@ -2,6 +2,8 @@ package com.kingroad.brainui.pc.bigscreen.service;
 
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.pc.bigscreen.domain.TBrainCongestRoad;
+import com.kingroad.brainui.pc.bigscreen.domain.TBrainCongestToll;
 import com.kingroad.brainui.pc.bigscreen.domain.TunnelEvent;
 import com.kingroad.brainui.pc.bigscreen.dto.CongVideoDataDto;
 import com.kingroad.brainui.pc.bigscreen.dto.MonitorQueryDto;
@@ -80,6 +82,14 @@ public interface INewBigScreenService {
      * 拥堵路段和收费站统计
      */
     JSONObject getCongestionList();
+
+    int updateCongestion(TBrainCongestRoad road);
+
+    TBrainCongestRoad getCongestionByEventId(String eventId);
+
+    int updateTollCongestion(TBrainCongestToll road);
+
+    TBrainCongestToll getTollCongestionByEventId(String eventId);
 
     JSONObject getCongestionList(boolean isAuthorized);
 
