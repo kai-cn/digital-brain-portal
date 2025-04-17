@@ -266,56 +266,56 @@ public class NewBigScreenController {
         return JsonResult.ok(newBigScreenService.getEmeBaseMap());
     }
 
-    @GetMapping("/getServiceCongestionList")
-    @ApiOperation("服务区拥堵列表")
-    public JsonResult<?> getServiceCongestionList() {
-        return JsonResult.ok(newBigScreenService.getServiceCongestionList());
-    }
+//    @GetMapping("/getServiceCongestionList")
+//    @ApiOperation("服务区拥堵列表")
+//    public JsonResult<?> getServiceCongestionList() {
+//        return JsonResult.ok(newBigScreenService.getServiceCongestionList());
+//    }
 
-    @GetMapping("/getServiceCongestion")
-    @ApiOperation("服务区拥堵详情")
-    public JsonResult<?> getServiceCongestion(String id) {
-        return JsonResult.ok(newBigScreenService.getServiceCongestionById(id));
-    }
+//    @GetMapping("/getServiceCongestion")
+//    @ApiOperation("服务区拥堵详情")
+//    public JsonResult<?> getServiceCongestion(String id) {
+//        return JsonResult.ok(newBigScreenService.getServiceCongestionById(id));
+//    }
 
-    @ApiOperation(value = "根据类型id及pageSize和pageNum进行分页查询 ")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "pageSize", value = "分页大小", defaultValue = "10", paramType = "query", dataType = "int", required = false),
-            @ApiImplicitParam(name = "pageNumber", value = "页数", defaultValue = "1", paramType = "query", dataType = "int", required = false),
-            @ApiImplicitParam(name = "name", value = "名称", defaultValue = "", paramType = "query", dataType = "string", required = false),
-    })
-    @RequestMapping(method = {RequestMethod.GET}, value = "pageDataList")
-    @ResponseBody
-    public JsonResult<Page<TunnelEvent>> pageDataList(Integer pageSize, Integer pageNumber, String isPc, TunnelEvent tBrainPage) {
-        Page<TunnelEvent> up = new Page<>();
-        try {
-            Page<TunnelEvent> page = new Page<>(pageSize);
-            page.setPageNo(pageNumber);
-            if(null != tBrainPage.getEndDate())
-            {
-                tBrainPage.setEndDate(DateUtil.endOfDay(tBrainPage.getEndDate()));
-            }
-            Map<String, Object> distill = JdbcUtil.distill(tBrainPage);
-            distill.put("isPc", isPc);
-            page.setMeta(distill);
-            page = newBigScreenService.findTunnelEventByPage(page);
-            up = page;
-        } catch (Exception e) {
-            log.error("tBrain 中的 pageDataList ERROR", e);
-        }
-        return JsonResult.ok(up);
-    }
+//    @ApiOperation(value = "根据类型id及pageSize和pageNum进行分页查询 ")
+//    @ApiImplicitParams({
+//            @ApiImplicitParam(name = "pageSize", value = "分页大小", defaultValue = "10", paramType = "query", dataType = "int", required = false),
+//            @ApiImplicitParam(name = "pageNumber", value = "页数", defaultValue = "1", paramType = "query", dataType = "int", required = false),
+//            @ApiImplicitParam(name = "name", value = "名称", defaultValue = "", paramType = "query", dataType = "string", required = false),
+//    })
+//    @RequestMapping(method = {RequestMethod.GET}, value = "pageDataList")
+//    @ResponseBody
+//    public JsonResult<Page<TunnelEvent>> pageDataList(Integer pageSize, Integer pageNumber, String isPc, TunnelEvent tBrainPage) {
+//        Page<TunnelEvent> up = new Page<>();
+//        try {
+//            Page<TunnelEvent> page = new Page<>(pageSize);
+//            page.setPageNo(pageNumber);
+//            if(null != tBrainPage.getEndDate())
+//            {
+//                tBrainPage.setEndDate(DateUtil.endOfDay(tBrainPage.getEndDate()));
+//            }
+//            Map<String, Object> distill = JdbcUtil.distill(tBrainPage);
+//            distill.put("isPc", isPc);
+//            page.setMeta(distill);
+//            page = newBigScreenService.findTunnelEventByPage(page);
+//            up = page;
+//        } catch (Exception e) {
+//            log.error("tBrain 中的 pageDataList ERROR", e);
+//        }
+//        return JsonResult.ok(up);
+//    }
 
-    @GetMapping("exportTunnelEvent")
-    @ApiOperation("监控在线率列表导出")
-    public void exportTunnelEvent(TunnelEvent tBrainPage, HttpServletResponse response){
-        Page<TunnelEvent> page = new Page<>();
-        page.setNeedPage(false);
-        if(null != tBrainPage.getEndDate())
-        {
-            tBrainPage.setEndDate(DateUtil.endOfDay(tBrainPage.getEndDate()));
-        }
-        page.setMeta(JdbcUtil.distill(tBrainPage));
-        newBigScreenService.exportTunnelEvent(page, response);
-    }
+//    @GetMapping("exportTunnelEvent")
+//    @ApiOperation("监控在线率列表导出")
+//    public void exportTunnelEvent(TunnelEvent tBrainPage, HttpServletResponse response){
+//        Page<TunnelEvent> page = new Page<>();
+//        page.setNeedPage(false);
+//        if(null != tBrainPage.getEndDate())
+//        {
+//            tBrainPage.setEndDate(DateUtil.endOfDay(tBrainPage.getEndDate()));
+//        }
+//        page.setMeta(JdbcUtil.distill(tBrainPage));
+//        newBigScreenService.exportTunnelEvent(page, response);
+//    }
 }
