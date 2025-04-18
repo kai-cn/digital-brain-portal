@@ -746,6 +746,12 @@ public class PcRealTimeTrafficController {
 						// 获取摄像头集合
 						info.setCameraList(Collections.emptyList());
 						info.setCategory(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
+
+						info.setFillStatus(jsonObject.getString("fillStatus"));
+						info.setIsAccurate(jsonObject.getString("isAccurate"));
+						info.setReasonType(jsonObject.getString("reasonType"));
+						info.setReason(jsonObject.getString("reason"));
+						info.setUpdateTime(jsonObject.getDate("updateTime"));
 						result.add(info);
 					}
 				}
