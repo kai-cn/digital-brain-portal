@@ -329,6 +329,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                         dto.setLatitude(js.get("latitude").toString());
                         dto.setType("jk");
                         dto.setOnlineStatus(js.get("status").toString());
+                        dto.setCongestedStatus("9");
                         JSONObject video = hikInfo.getJSONObject(cameraIndexCode);
                         if (null != video) {
                             dto.setPicUrl(videoUrlChangeUtil.changeUrlAi(video.getString("pic")));
@@ -347,7 +348,6 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                             JSONObject ai = ais.getJSONObject(videoId + ":2");
                             if (ai != null) {
                                 dto.setDirection(ai.getString("direction"));
-                                dto.setCongestedStatus("9");
                             }
                         }
                         finalRtn.add(dto);
@@ -2568,6 +2568,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 dto.setLatitude(js.get("latitude").toString());
                 dto.setType("jk");
                 dto.setOnlineStatus(js.get("status").toString());
+                dto.setCongestedStatus("9");
                 JSONObject video = hikInfo.getJSONObject(cameraIndexCode);
                 if (null != video) {
                     dto.setPicUrl(videoUrlChangeUtil.changeUrlAi(video.getString("pic")));
@@ -2586,7 +2587,6 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                     JSONObject ai = ais.getJSONObject(videoId + ":2");
                     if (ai != null) {
                         dto.setDirection(ai.getString("direction"));
-                        dto.setCongestedStatus("9");
                     }
                 }
                 finalRtn.add(dto);
