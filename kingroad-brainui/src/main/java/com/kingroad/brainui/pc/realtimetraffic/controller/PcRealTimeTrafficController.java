@@ -910,6 +910,12 @@ public class PcRealTimeTrafficController {
 						alarmDataDto.setBrief(brief);
 						alarmDataDto.setDirection(jsonObject.getString("direction"));
 						alarmDataDto.setBelongSection(roadCode + jsonObject.getString("roadName") + sectionName);
+
+						alarmDataDto.setFillStatus(jsonObject.getString("fillStatus"));
+						alarmDataDto.setIsAccurate(jsonObject.getString("isAccurate"));
+						alarmDataDto.setReasonType(jsonObject.getString("reasonType"));
+						alarmDataDto.setReason(jsonObject.getString("reason"));
+						alarmDataDto.setUpdateTime(jsonObject.getDate("updateTime"));
 						return alarmDataDto;
 					}));
 		return collect;

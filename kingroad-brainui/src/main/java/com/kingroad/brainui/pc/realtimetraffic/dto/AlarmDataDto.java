@@ -1,11 +1,13 @@
 package com.kingroad.brainui.pc.realtimetraffic.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.kingroad.brainui.web.crosscache.dto.LngLatStateDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 
 @Data
@@ -88,4 +90,12 @@ public class AlarmDataDto {
 	//以下字段为救援详情冗余字段
 	@ApiModelProperty("救援状态")
 	private String helpStatus;
+
+
+	private String fillStatus;
+	private String isAccurate;
+	private String reasonType;
+	private String reason;
+	@JsonFormat(pattern="yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
+	private Date updateTime;
 }
