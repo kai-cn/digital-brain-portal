@@ -1330,7 +1330,7 @@ public class CrossCacheController {
 				}
 			}
 		}
-		list.sort(Comparator.comparingInt(MonitorAreaInfoDto::getSort));
+//		list.sort(Comparator.comparingInt(MonitorAreaInfoDto::getSort));
 	}
 
 	private List<CameraResultDto> initServiceCamars(String camarStrs, JSONObject monitorJson, int sort) {
@@ -1356,7 +1356,7 @@ public class CrossCacheController {
 				}
 			result.add(dto);
 		}
-		result.sort(Comparator.comparing(CameraResultDto::getName));
+//		result.sort(Comparator.comparing(CameraResultDto::getName));
 		return result;
 	}
 
