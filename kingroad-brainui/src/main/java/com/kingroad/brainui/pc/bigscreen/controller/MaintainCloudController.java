@@ -405,7 +405,7 @@ public class MaintainCloudController {
     @ApiOperation("安全普查地图")
     public JsonResult<?> getDisasterCensuses() {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        List<JSONObject> disasterCensuses = maintainCloudService.getDisasterCensuses(permissionInfo.getSectionCode());
+        List<JSONObject> disasterCensuses = maintainCloudService.getDisasterCensuses(permissionInfo);
         return JsonResult.ok(disasterCensuses);
     }
 

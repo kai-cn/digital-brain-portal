@@ -692,15 +692,24 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
     }
 
     @Override
-    public List<JSONObject> getDisasterCensuses(String param) {
+    public List<JSONObject> getDisasterCensuses(PermissionDto permissionInfo) {
         List<JSONObject> rtn  = new ArrayList<>();
         JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_DISASTER_SURVEY);
         if(null!= json && !json.isEmpty())
         {
+            String orgLevel = permissionInfo.getOrgLevel();
+            String orgName = permissionInfo.getOrgName();
             json.keySet().forEach(k -> {
                 JSONObject temp = json.getJSONObject(k);
                 temp.put("id", k);
-                rtn.add(temp);
+                if (ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)) {
+                    if(orgName.equals(temp.getString("org_name")))
+                    {
+                        rtn.add(temp);
+                    }
+                }else {
+                    rtn.add(temp);
+                }
             });
         }
 

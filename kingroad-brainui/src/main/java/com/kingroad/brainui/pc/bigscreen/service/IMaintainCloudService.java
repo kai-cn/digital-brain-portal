@@ -217,7 +217,7 @@ public interface IMaintainCloudService {
      * @param param 管理中心名称
      * @return list
      */
-    List<JSONObject> getDisasterCensuses(String param);
+    List<JSONObject> getDisasterCensuses(PermissionDto permissionInfo);
 
     /**
      * 安全普查详情
