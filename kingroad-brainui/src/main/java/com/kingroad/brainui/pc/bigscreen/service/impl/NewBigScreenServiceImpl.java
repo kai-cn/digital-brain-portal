@@ -595,7 +595,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     @Override
     public int updateCongestion(TBrainCongestRoad road) {
-        TBrainCongestRoad congestRoad = roadMapper.selectByEventId(road.getEventId());
+        TBrainCongestRoad congestRoad = roadMapper.selectById(road.getId());
         int i = 0;
         if(null != congestRoad)
         {
@@ -611,14 +611,14 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             congestRoad.setRemark(road.getRemark());
             congestRoad.setUpdateTime(date);
 
-            i = roadMapper.updateByEventId(congestRoad);
+            i = roadMapper.updateById(congestRoad);
         }
         return i;
     }
 
     @Override
     public TBrainCongestRoad getCongestionByEventId(String eventId) {
-        TBrainCongestRoad congestRoad = roadMapper.selectByEventId(eventId);
+        TBrainCongestRoad congestRoad = roadMapper.selectById(Integer.parseInt(eventId));
         return congestRoad;
     }
 
@@ -978,6 +978,29 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             for (Object value : tollCash.values()) {
                 JSONObject json = (JSONObject) value;
                 rtn.add(json);
+            }
+        }
+        return rtn;
+    }
+
+    @Override
+    public JSONArray getWxPreWarning() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+        String orgLevel = permissionInfo.getOrgLevel();
+        JSONObject tollCash = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_WEATHER_PRE_WARN);
+        JSONArray rtn = new JSONArray();
+
+        if (ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)) {
+            for (Object value : tollCash.values()) {
+                JSONObject temp = (JSONObject) value;
+                if (orgCode.equals(temp.getString("orgCode"))) {
+                    rtn.add(temp);
+                }
+            }
+        }else {
+            for (Object value : tollCash.values()) {
+                rtn.add(value);
             }
         }
         return rtn;

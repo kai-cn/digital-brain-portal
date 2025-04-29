@@ -36,6 +36,9 @@ public interface TBrainCongestRoadMapper {
     @Select({"<script>","select * from ", TABLE_NAME, " where event_id = #{eventId}","</script>"})
     TBrainCongestRoad selectByEventId(@Param("eventId")String eventId);
 
+    @Select({"<script>","select * from ", TABLE_NAME, " where id = #{id}","</script>"})
+    TBrainCongestRoad selectById(@Param("id")Integer id);
+
     /**
      * 更新表
      * @param record 实体
@@ -43,4 +46,7 @@ public interface TBrainCongestRoadMapper {
      */
     @Update({"<script>", "update ", TABLE_NAME, " set ", UPDATE_STR, " where event_id = #{eventId}", "</script>"})
     int updateByEventId(TBrainCongestRoad record);
+
+    @Update({"<script>", "update ", TABLE_NAME, " set ", UPDATE_STR, " where id = #{id}", "</script>"})
+    int updateById(TBrainCongestRoad record);
 }

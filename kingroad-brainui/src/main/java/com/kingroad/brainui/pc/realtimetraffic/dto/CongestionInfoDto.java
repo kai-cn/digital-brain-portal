@@ -101,4 +101,6 @@ public class CongestionInfoDto {
 	private String reason;
 	@JsonFormat(pattern="yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
 	private Date updateTime;
+
+	private Integer id;
 }

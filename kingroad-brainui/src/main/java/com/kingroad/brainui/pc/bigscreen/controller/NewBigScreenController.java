@@ -1,12 +1,10 @@
 package com.kingroad.brainui.pc.bigscreen.controller;
 
-import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.bigscreen.domain.TBrainCongestRoad;
 import com.kingroad.brainui.pc.bigscreen.domain.TBrainCongestToll;
-import com.kingroad.brainui.pc.bigscreen.domain.TunnelEvent;
 import com.kingroad.brainui.pc.bigscreen.dto.CongVideoDataDto;
 import com.kingroad.brainui.pc.bigscreen.dto.DutyDto;
 import com.kingroad.brainui.pc.bigscreen.dto.MonitorQueryDto;
@@ -15,11 +13,7 @@ import com.kingroad.brainui.pc.servicearea.service.ServiceAreaPopupService;
 import com.kingroad.brainui.phone.nearby.dto.BaseDataDto;
 import com.kingroad.brainui.phone.nearby.dto.QueryDistanceDto;
 import com.kingroad.brainui.resultutils.JsonResult;
-import com.kuiren.common.page.Page;
-import com.kuiren.common.util.JdbcUtil;
 import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -27,7 +21,6 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
-import java.util.Map;
 
 /**
  * NewBigScreenController Description
@@ -264,6 +257,12 @@ public class NewBigScreenController {
     @ApiOperation("应急基地")
     public JsonResult<?> getEmeBaseMap() {
         return JsonResult.ok(newBigScreenService.getEmeBaseMap());
+    }
+
+    @GetMapping("getWxPreWarning")
+    @ApiOperation("天气降雨量预警信息")
+    public JsonResult<?> getWxPreWarning(){
+        return JsonResult.ok(newBigScreenService.getWxPreWarning());
     }
 
 //    @GetMapping("/getServiceCongestionList")
