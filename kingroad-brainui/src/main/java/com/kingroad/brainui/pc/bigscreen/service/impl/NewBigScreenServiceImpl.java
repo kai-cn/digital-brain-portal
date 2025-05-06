@@ -22,7 +22,9 @@ import com.kingroad.brainui.pc.bigscreen.domain.TBrainCongestRoad;
 import com.kingroad.brainui.pc.bigscreen.domain.TBrainCongestToll;
 import com.kingroad.brainui.pc.bigscreen.domain.TunnelEvent;
 import com.kingroad.brainui.pc.bigscreen.dto.CongVideoDataDto;
+import com.kingroad.brainui.pc.bigscreen.dto.CongestEventVideoDto;
 import com.kingroad.brainui.pc.bigscreen.dto.MonitorQueryDto;
+import com.kingroad.brainui.pc.bigscreen.mapper.CongestEventVideoMapper;
 import com.kingroad.brainui.pc.bigscreen.mapper.TBrainCongestRoadMapper;
 import com.kingroad.brainui.pc.bigscreen.mapper.TBrainCongestTollMapper;
 import com.kingroad.brainui.pc.bigscreen.mapper.TunnelEventMapper;
@@ -127,6 +129,9 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     @Resource
     private TBrainCongestTollMapper tollMapper;
+
+    @Resource
+    private CongestEventVideoMapper congestEventVideoMapper;
 
     @Override
     public JSONObject getWeathers() {
@@ -713,6 +718,41 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     }
 
     @Override
+    public JSONObject getCongestWithVideo() {
+        JSONObject bdYdJson = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_SECTION_CONGESTION);
+        JSONObject cVdJson = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_SECTION_CONGESTION_VIDEO);
+//        List<CongestionInfoDto> list = getBdRoadCongestionNumNew(bdYdJson, true);
+        List<String> l = bdYdJson.keySet().stream().collect(Collectors.toList());
+        JSONObject rtn = new JSONObject();
+        if(CollectionUtil.isNotEmpty(l) && CollectionUtil.isNotEmpty(cVdJson))
+        {
+            List<CongestEventVideoDto> evDto = congestEventVideoMapper.selectEventWithVideo(l);
+            if(CollectionUtil.isNotEmpty(evDto))
+            {
+                log.info("找到待拥堵检验的摄像头数量:{}！", evDto.size());
+                Set<String> set = cVdJson.keySet();
+                for (CongestEventVideoDto dto : evDto) {
+                    String eventId = dto.getEventId();
+                    String cameraIndexCode = dto.getCameraIndexCode();
+                    if(set.contains(cameraIndexCode))
+                    {
+                        JSONArray temp = rtn.getJSONArray(eventId);
+                        if(null == temp)
+                        {
+                            temp = new JSONArray();
+                        }
+                        temp.add(cameraIndexCode);
+                        rtn.put(eventId, temp);
+                    }
+                }
+                log.info("已匹配拥堵摄像头事件数量:{}！", rtn.size());
+            }
+        }
+
+        return rtn;
+    }
+
+    @Override
     public JSONObject getTollCongestion(String id) {
         JSONObject tollCash = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_CONGESTION);
         JSONObject rtn = new JSONObject();
@@ -1074,106 +1114,106 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         return rtn;
     }
 
-//    @Override
-//    public Collection<?> getServiceCongestionList() {
-//        PermissionDto permissionInfo = permissionService.getPermissionInfo();
-//        String orgCode = permissionInfo.getOrgCode();
-//        String orgLevel = permissionInfo.getOrgLevel();
-//        JSONObject rtn = cache.getJsonByHash(ElectromechanicalConstant.CACHE_SERVICE_CONGESTION);
-//        JSONObject server = cache.getJsonByHash(ElectromechanicalConstant.SERVER_AREA_HASH_CACHE_KEY);
-//        Collection<?> rtnList = new ArrayList<>();
-//        if (null != rtn) {
-//            for (Map.Entry<String, Object> entry : rtn.entrySet()) {
-//                Map value = (Map) entry.getValue();
-//                JSONObject json = server.getJSONObject(value.get("idCard").toString());
-//                if (null != json) {
-//                    value.put("longitude", json.get("longitude"));
-//                    value.put("latitude", json.get("latitude"));
-//                }
-//            }
-//            if (ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)) {
-//                rtnList = rtn.values().stream()
-//                        .map(o -> (Map) o)
-//                        .filter(j -> j.get("orgCode").toString().equals(orgCode))
-//                        .collect(Collectors.toList());
-//            } else {
-//                rtnList = rtn.values();
-//            }
-//        }
-//        return rtnList;
-//    }
-//
-//    @Override
-//    public JSONObject getServiceCongestionById(String id) {
-//        JSONObject rtn = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_SERVICE_CONGESTION, id);
-//        JSONObject server = cache.getJsonByHash(ElectromechanicalConstant.SERVER_AREA_HASH_CACHE_KEY);
-//        if (null != rtn) {
-//            String idCard = rtn.getString("idCard");
-//            JSONObject json = server.getJSONObject(idCard);
-//            if (null != json) {
-//                rtn.put("longitude", json.get("longitude"));
-//                rtn.put("latitude", json.get("latitude"));
-//            }
-//            JSONArray trend = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_SERVICE_CONGESTION_TREND, id);
-//            rtn.put("trendList", trend);
-//        }
-//        return rtn;
-//    }
+    @Override
+    public Collection<?> getServiceCongestionList() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+        String orgLevel = permissionInfo.getOrgLevel();
+        JSONObject rtn = cache.getJsonByHash(ElectromechanicalConstant.CACHE_SERVICE_CONGESTION);
+        JSONObject server = cache.getJsonByHash(ElectromechanicalConstant.SERVER_AREA_HASH_CACHE_KEY);
+        Collection<?> rtnList = new ArrayList<>();
+        if (null != rtn) {
+            for (Map.Entry<String, Object> entry : rtn.entrySet()) {
+                Map value = (Map) entry.getValue();
+                JSONObject json = server.getJSONObject(value.get("idCard").toString());
+                if (null != json) {
+                    value.put("longitude", json.get("longitude"));
+                    value.put("latitude", json.get("latitude"));
+                }
+            }
+            if (ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)) {
+                rtnList = rtn.values().stream()
+                        .map(o -> (Map) o)
+                        .filter(j -> j.get("orgCode").toString().equals(orgCode))
+                        .collect(Collectors.toList());
+            } else {
+                rtnList = rtn.values();
+            }
+        }
+        return rtnList;
+    }
 
-//    @Override
-//    public Page<TunnelEvent> findTunnelEventByPage(Page<TunnelEvent> page) {
-//        if (page == null) {
-//            page = new Page<>();
-//        }
-//        PermissionDto permissionInfo = permissionService.getPermissionInfo();
-//        String orgName = permissionInfo.getOrgName();
-//        String orgLevel = permissionInfo.getOrgLevel();
-//
-//        if (!ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) &&
-//                !ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)) {
-//            page.getMeta().put("orgName", orgName);
-//        }
-//        List<TunnelEvent> list = tunnelEventMapper.findByPage(page);
-//        Object pc = page.getMeta().get("isPc");
-//        if (CollectionUtil.isNotEmpty(list) && null != pc) {
-//            list.forEach(item -> {
-//                item.setEventImg(videoUrlChangeUtil.changeUrlTun(item.getEventImg()));
-//                item.setEventVideo(videoUrlChangeUtil.changeUrlTun(item.getEventVideo()));
-//            });
-//        }
-//        page.setResult(list);
-//        int count = tunnelEventMapper.countByPage(page);
-//        page.setTotalCount(count);
-//        return page;
-//    }
-//
-//    @Override
-//    public void exportTunnelEvent(Page<TunnelEvent> page, HttpServletResponse response) {
-//        page = this.findTunnelEventByPage(page);
-//        List<TunnelEvent> result = page.getResult();
-//        try {
-//            response.setCharacterEncoding("UTF-8");
-//            response.setHeader("content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-//            response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode("隧道事件" + ExcelTypeEnum.XLSX.getValue(), "UTF-8"));
-//            EasyExcel.write(response.getOutputStream())
-//                    .sheet("隧道事件")
-//                    .head(TunnelEvent.class)
-//                    .registerWriteHandler(new CustomCellWriteWeightConfig())
-//                    .doWrite(result);
-//        } catch (Exception e) {
-//            response.resetBuffer();
-//            response.setContentType("application/json");
-//            response.setCharacterEncoding("utf-8");
-//            Map<String, String> map = new HashMap<String, String>();
-//            map.put("status", "failure");
-//            map.put("message", "下载文件失败" + e.getMessage());
-//            try {
-//                response.getWriter().println(JSON.toJSONString(map));
-//            } catch (IOException e1) {
-//                e1.printStackTrace();
-//            }
-//        }
-//    }
+    @Override
+    public JSONObject getServiceCongestionById(String id) {
+        JSONObject rtn = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_SERVICE_CONGESTION, id);
+        JSONObject server = cache.getJsonByHash(ElectromechanicalConstant.SERVER_AREA_HASH_CACHE_KEY);
+        if (null != rtn) {
+            String idCard = rtn.getString("idCard");
+            JSONObject json = server.getJSONObject(idCard);
+            if (null != json) {
+                rtn.put("longitude", json.get("longitude"));
+                rtn.put("latitude", json.get("latitude"));
+            }
+            JSONArray trend = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_SERVICE_CONGESTION_TREND, id);
+            rtn.put("trendList", trend);
+        }
+        return rtn;
+    }
+
+    @Override
+    public Page<TunnelEvent> findTunnelEventByPage(Page<TunnelEvent> page) {
+        if (page == null) {
+            page = new Page<>();
+        }
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgName = permissionInfo.getOrgName();
+        String orgLevel = permissionInfo.getOrgLevel();
+
+        if (!ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) &&
+                !ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)) {
+            page.getMeta().put("orgName", orgName);
+        }
+        List<TunnelEvent> list = tunnelEventMapper.findByPage(page);
+        Object pc = page.getMeta().get("isPc");
+        if (CollectionUtil.isNotEmpty(list) && null != pc) {
+            list.forEach(item -> {
+                item.setEventImg(videoUrlChangeUtil.changeUrlTun(item.getEventImg()));
+                item.setEventVideo(videoUrlChangeUtil.changeUrlTun(item.getEventVideo()));
+            });
+        }
+        page.setResult(list);
+        int count = tunnelEventMapper.countByPage(page);
+        page.setTotalCount(count);
+        return page;
+    }
+
+    @Override
+    public void exportTunnelEvent(Page<TunnelEvent> page, HttpServletResponse response) {
+        page = this.findTunnelEventByPage(page);
+        List<TunnelEvent> result = page.getResult();
+        try {
+            response.setCharacterEncoding("UTF-8");
+            response.setHeader("content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode("隧道事件" + ExcelTypeEnum.XLSX.getValue(), "UTF-8"));
+            EasyExcel.write(response.getOutputStream())
+                    .sheet("隧道事件")
+                    .head(TunnelEvent.class)
+                    .registerWriteHandler(new CustomCellWriteWeightConfig())
+                    .doWrite(result);
+        } catch (Exception e) {
+            response.resetBuffer();
+            response.setContentType("application/json");
+            response.setCharacterEncoding("utf-8");
+            Map<String, String> map = new HashMap<String, String>();
+            map.put("status", "failure");
+            map.put("message", "下载文件失败" + e.getMessage());
+            try {
+                response.getWriter().println(JSON.toJSONString(map));
+            } catch (IOException e1) {
+                e1.printStackTrace();
+            }
+        }
+    }
 
     /**
      * 集团概述

@@ -156,6 +156,13 @@ public class NewBigScreenController {
         return JsonResult.ok(newBigScreenService.getCongestion(id));
     }
 
+    @GetMapping("/getCongestWithVideo")
+    @ApiOperation("路段拥堵监控详情")
+    public JsonResult<?> getCongestWithVideo()
+    {
+        return JsonResult.ok(newBigScreenService.getCongestWithVideo());
+    }
+
     @GetMapping("/getTollCongestion")
     @ApiOperation("收费站拥堵详情")
     public JsonResult<?> getTollCongestion(String id) {

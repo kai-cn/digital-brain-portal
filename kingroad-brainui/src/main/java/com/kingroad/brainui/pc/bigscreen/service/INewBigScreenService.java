@@ -100,6 +100,8 @@ public interface INewBigScreenService {
      */
     JSONObject getCongestion(String id);
 
+    JSONObject getCongestWithVideo();
+
     /**
      * 收费站拥堵详情
      * @param id code
