@@ -6,16 +6,20 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.pc.bigscreen.service.INewBigScreenService;
 import com.kingroad.brainui.pc.cacheentity.basics.ManageCenterOrgCache;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.realtimeevent.service.RealTimeEventService;
+import com.kingroad.brainui.phone.nearby.dto.BaseDataDto;
+import com.kingroad.brainui.phone.nearby.dto.QueryDistanceDto;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author zzj
@@ -32,6 +36,9 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
 
     @Resource
     private CacheUtil cacheUtil;
+
+    @Resource
+    private INewBigScreenService newBigScreenService;
 
     @Override
     public JSONObject getRealTimeEvent() {
@@ -190,6 +197,59 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
             rtn.put(name,list);
             rtn.put(name + "Num", list.size());
         }
+    }
+
+    @Override
+    public JSONObject getAccidentVideo() {
+        JSONObject json = RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT");
+        JSONObject rtn = new JSONObject();
+        String orgLevel = ElectromechanicalConstantPC.PERMISSION_JT;
+        String orgCode = "A01";
+
+        try {
+            PermissionDto permissionInfo = permissionService.getPermissionInfo();
+            orgLevel = permissionInfo.getOrgLevel();
+            orgCode = permissionInfo.getOrgCode();
+        }
+        catch (Exception e) {
+            log.error("获取权限信息失败", e);
+        }
+
+        if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)) {
+            Map<String, ManageCenterOrgCache> orgMap = RedisCacheConvertUtils.getCacheToMap(ManageCenterOrgCache.class);
+            ManageCenterOrgCache mc = orgMap.get(orgCode);
+            String orgName = mc.getOrgName();
+            handlerPermission(json, rtn, "accident", orgName);
+            rtn = new JSONObject();
+        }
+
+
+        JSONArray array = json.getJSONArray("accident");
+        if(array != null && !array.isEmpty())
+        {
+            for (int i = 0; i < array.size(); i++) {
+                JSONObject temp = array.getJSONObject(i);
+                String id = temp.getString("id");
+
+                QueryDistanceDto dto = new QueryDistanceDto();
+                dto.setDistance("10");
+                dto.setLatitude(temp.getString("latitude"));
+                dto.setLongitude(temp.getString("longitude"));
+
+                List<BaseDataDto> filterMap = newBigScreenService.getFilterMap(dto);
+                if(CollectionUtil.isNotEmpty(filterMap))
+                {
+                    filterMap = filterMap.stream().filter(o -> o.getType().equals("jk")).collect(Collectors.toList());
+                    if(filterMap.size() > 4)
+                    {
+                        filterMap = filterMap.subList(0, 4);
+                    }
+
+                    rtn.put(id, filterMap);
+                }
+            }
+        }
+        return rtn;
     }
 
     private JSONArray getLocation(String geometry) {

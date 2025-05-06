@@ -54,4 +54,10 @@ public class RealTimeEventController {
         JSONObject result = realTimeEventService.getWeatherChartDetail(id);
         return JsonResult.ok(result);
     }
+
+    @GetMapping("/getAccidentVideo")
+    @ApiOperation("获取事故相关监控")
+    public JsonResult<JSONObject> getAccidentVideo() {
+        return JsonResult.ok(realTimeEventService.getAccidentVideo());
+    }
 }

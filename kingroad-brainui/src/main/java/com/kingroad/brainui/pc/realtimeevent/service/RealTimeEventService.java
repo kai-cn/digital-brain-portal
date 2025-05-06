@@ -36,4 +36,10 @@ public interface RealTimeEventService {
      * @return json
      */
     JSONObject getWeatherChartDetail(String regionId);
+
+    /**
+     * 事故视频
+     * @return json
+     */
+    JSONObject getAccidentVideo();
 }
