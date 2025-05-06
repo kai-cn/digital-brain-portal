@@ -1,10 +1,12 @@
 package com.kingroad.brainui.pc.bigscreen.controller;
 
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.bigscreen.domain.TBrainCongestRoad;
 import com.kingroad.brainui.pc.bigscreen.domain.TBrainCongestToll;
+import com.kingroad.brainui.pc.bigscreen.domain.TunnelEvent;
 import com.kingroad.brainui.pc.bigscreen.dto.CongVideoDataDto;
 import com.kingroad.brainui.pc.bigscreen.dto.DutyDto;
 import com.kingroad.brainui.pc.bigscreen.dto.MonitorQueryDto;
@@ -13,7 +15,11 @@ import com.kingroad.brainui.pc.servicearea.service.ServiceAreaPopupService;
 import com.kingroad.brainui.phone.nearby.dto.BaseDataDto;
 import com.kingroad.brainui.phone.nearby.dto.QueryDistanceDto;
 import com.kingroad.brainui.resultutils.JsonResult;
+import com.kuiren.common.page.Page;
+import com.kuiren.common.util.JdbcUtil;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -21,6 +27,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
+import java.util.Map;
 
 /**
  * NewBigScreenController Description
@@ -272,6 +279,47 @@ public class NewBigScreenController {
         return JsonResult.ok(newBigScreenService.getWxPreWarning());
     }
 
+    @ApiOperation(value = "根据类型id及pageSize和pageNum进行分页查询 ")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "pageSize", value = "分页大小", defaultValue = "10", paramType = "query", dataType = "int", required = false),
+            @ApiImplicitParam(name = "pageNumber", value = "页数", defaultValue = "1", paramType = "query", dataType = "int", required = false),
+            @ApiImplicitParam(name = "name", value = "名称", defaultValue = "", paramType = "query", dataType = "string", required = false),
+    })
+    @RequestMapping(method = {RequestMethod.GET}, value = "pageDataList")
+    @ResponseBody
+    public JsonResult<Page<TunnelEvent>> pageDataList(Integer pageSize, Integer pageNumber, String isPc, TunnelEvent tBrainPage) {
+        Page<TunnelEvent> up = new Page<>();
+        try {
+            Page<TunnelEvent> page = new Page<>(pageSize);
+            page.setPageNo(pageNumber);
+            if(null != tBrainPage.getEndDate())
+            {
+                tBrainPage.setEndDate(DateUtil.endOfDay(tBrainPage.getEndDate()));
+            }
+            Map<String, Object> distill = JdbcUtil.distill(tBrainPage);
+            distill.put("isPc", isPc);
+            page.setMeta(distill);
+            page = newBigScreenService.findTunnelEventByPage(page);
+            up = page;
+        } catch (Exception e) {
+            log.error("tBrain 中的 pageDataList ERROR", e);
+        }
+        return JsonResult.ok(up);
+    }
+
+    @GetMapping("exportTunnelEvent")
+    @ApiOperation("监控在线率列表导出")
+    public void exportTunnelEvent(TunnelEvent tBrainPage, HttpServletResponse response){
+        Page<TunnelEvent> page = new Page<>();
+        page.setNeedPage(false);
+        if(null != tBrainPage.getEndDate())
+        {
+            tBrainPage.setEndDate(DateUtil.endOfDay(tBrainPage.getEndDate()));
+        }
+        page.setMeta(JdbcUtil.distill(tBrainPage));
+        newBigScreenService.exportTunnelEvent(page, response);
+    }
+
 //    @GetMapping("/getServiceCongestionList")
 //    @ApiOperation("服务区拥堵列表")
 //    public JsonResult<?> getServiceCongestionList() {
@@ -282,46 +330,5 @@ public class NewBigScreenController {
 //    @ApiOperation("服务区拥堵详情")
 //    public JsonResult<?> getServiceCongestion(String id) {
 //        return JsonResult.ok(newBigScreenService.getServiceCongestionById(id));
-//    }
-
-//    @ApiOperation(value = "根据类型id及pageSize和pageNum进行分页查询 ")
-//    @ApiImplicitParams({
-//            @ApiImplicitParam(name = "pageSize", value = "分页大小", defaultValue = "10", paramType = "query", dataType = "int", required = false),
-//            @ApiImplicitParam(name = "pageNumber", value = "页数", defaultValue = "1", paramType = "query", dataType = "int", required = false),
-//            @ApiImplicitParam(name = "name", value = "名称", defaultValue = "", paramType = "query", dataType = "string", required = false),
-//    })
-//    @RequestMapping(method = {RequestMethod.GET}, value = "pageDataList")
-//    @ResponseBody
-//    public JsonResult<Page<TunnelEvent>> pageDataList(Integer pageSize, Integer pageNumber, String isPc, TunnelEvent tBrainPage) {
-//        Page<TunnelEvent> up = new Page<>();
-//        try {
-//            Page<TunnelEvent> page = new Page<>(pageSize);
-//            page.setPageNo(pageNumber);
-//            if(null != tBrainPage.getEndDate())
-//            {
-//                tBrainPage.setEndDate(DateUtil.endOfDay(tBrainPage.getEndDate()));
-//            }
-//            Map<String, Object> distill = JdbcUtil.distill(tBrainPage);
-//            distill.put("isPc", isPc);
-//            page.setMeta(distill);
-//            page = newBigScreenService.findTunnelEventByPage(page);
-//            up = page;
-//        } catch (Exception e) {
-//            log.error("tBrain 中的 pageDataList ERROR", e);
-//        }
-//        return JsonResult.ok(up);
-//    }
-
-//    @GetMapping("exportTunnelEvent")
-//    @ApiOperation("监控在线率列表导出")
-//    public void exportTunnelEvent(TunnelEvent tBrainPage, HttpServletResponse response){
-//        Page<TunnelEvent> page = new Page<>();
-//        page.setNeedPage(false);
-//        if(null != tBrainPage.getEndDate())
-//        {
-//            tBrainPage.setEndDate(DateUtil.endOfDay(tBrainPage.getEndDate()));
-//        }
-//        page.setMeta(JdbcUtil.distill(tBrainPage));
-//        newBigScreenService.exportTunnelEvent(page, response);
 //    }
 }

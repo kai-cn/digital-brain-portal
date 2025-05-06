@@ -167,4 +167,13 @@ public interface INewBigScreenService {
     JSONObject getTerTree();
 
     JSONArray getEmeBaseMap();
+
+    /**
+     * 隧道事件分页查询
+     * @param page
+     * @return Page<TunnelEvent>
+     */
+    Page<TunnelEvent> findTunnelEventByPage(Page<TunnelEvent> page);
+
+    void exportTunnelEvent(Page<TunnelEvent> page, HttpServletResponse response);
 }
