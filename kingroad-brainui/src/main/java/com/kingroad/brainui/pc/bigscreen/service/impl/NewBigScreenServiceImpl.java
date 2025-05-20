@@ -1012,12 +1012,22 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     @Override
     public JSONArray getWxWeatherWarning() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+        String orgLevel = permissionInfo.getOrgLevel();
         JSONObject tollCash = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_WARNING_WEATHER_CITY);
+
         JSONArray rtn = new JSONArray();
         if (null != tollCash) {
-            for (Object value : tollCash.values()) {
-                JSONObject json = (JSONObject) value;
-                rtn.add(json);
+            if (ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)) {
+                for (Object value : tollCash.values()) {
+                    JSONObject temp = (JSONObject) value;
+                    if (orgCode.equals(temp.getString("orgCode"))) {
+                        rtn.add(temp);
+                    }
+                }
+            }else {
+                rtn.addAll(tollCash.values());
             }
         }
         return rtn;
@@ -1039,9 +1049,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 }
             }
         }else {
-            for (Object value : tollCash.values()) {
-                rtn.add(value);
-            }
+            rtn.addAll(tollCash.values());
         }
         return rtn;
     }
