@@ -6,6 +6,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.pc.bigscreen.dto.MaintainBridgeInfo;
 import com.kingroad.brainui.pc.bridge.dto.*;
 import com.kingroad.brainui.pc.bridge.service.IBridgeService;
 import com.kingroad.brainui.pc.cacheentity.basics.CacheBridgeInfo;
@@ -187,10 +188,10 @@ public class BridgeServiceImpl implements IBridgeService {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         List<String> sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
 
-        List<CacheBridgeInfo> bridgeInfoList = new ArrayList<>();
-        Map<String, CacheBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheBridgeInfo.class);
+        List<MaintainBridgeInfo> bridgeInfoList = new ArrayList<>();
+        Map<String, MaintainBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(MaintainBridgeInfo.class);
         cacheToMap.forEach((k,v) -> {
-            CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
+            MaintainBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
             cacheBridgeInfo.setKeyCode(k);
             if(sectionCodes.contains(cacheBridgeInfo.getSectionCode())){
                 bridgeInfoList.add(cacheBridgeInfo);

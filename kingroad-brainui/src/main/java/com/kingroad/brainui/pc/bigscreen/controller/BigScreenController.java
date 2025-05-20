@@ -120,10 +120,10 @@ public class BigScreenController {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         List<String> sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
 
-        List<CacheBridgeInfo> bridgeInfoList = new ArrayList<>();
-        Map<String, CacheBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheBridgeInfo.class);
+        List<MaintainBridgeInfo> bridgeInfoList = new ArrayList<>();
+        Map<String, MaintainBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(MaintainBridgeInfo.class);
         cacheToMap.forEach((k,v) -> {
-            CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
+            MaintainBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
             cacheBridgeInfo.setKeyCode(k);
             cacheBridgeInfo.setBridgeType(v.getBridgeType());
             if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgePicString())){
@@ -145,15 +145,15 @@ public class BigScreenController {
 
     @GetMapping("/getHighwayAssets/info/{keyCode}")
     @ApiOperation("公路资产-桥梁基础信息(详情)")
-    public JsonResult<CacheBridgeInfo> getHighwayAssetsDetail(@ApiParam(value = "桥梁编号", required = true) @PathVariable String keyCode) {
+    public JsonResult<MaintainBridgeInfo> getHighwayAssetsDetail(@ApiParam(value = "桥梁编号", required = true) @PathVariable String keyCode) {
         if(StringUtils.isEmpty(keyCode)){
             return JsonResult.error("桥梁编号不能为空");
         }
-        CacheBridgeInfo result = new CacheBridgeInfo();
-        Map<String, CacheBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheBridgeInfo.class);
+        MaintainBridgeInfo result = new MaintainBridgeInfo();
+        Map<String, MaintainBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(MaintainBridgeInfo.class);
         cacheToMap.forEach((k,v) -> {
             if(keyCode.equals(k)){
-                CacheBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
+                MaintainBridgeInfo cacheBridgeInfo = cacheToMap.get(k);
                 if(StringUtils.isNotBlank(cacheBridgeInfo.getBridgePicString())){
                     String[] split = cacheBridgeInfo.getBridgePicString().replace("[", "").replace("]", "").split(",");
                     for (int i = 0; i < split.length; i++) {

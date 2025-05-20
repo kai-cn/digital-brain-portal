@@ -63,8 +63,8 @@ public class MaintainBridgeInfo {
     @RedisCacheField("span_type")
     private String spanType;
 
-    @ApiModelProperty("桥梁评定等级 1：一类、2：二类、3：三类、4：四类、5：五类")
-    @RedisCacheField("bridge_grade")
+    @ApiModelProperty("桥梁分类 1：一类、2：二类、3：三类、4：四类、5：五类")
+    @RedisCacheField("level")
     private String bridgeType;
 
     @ApiModelProperty("桥梁分类 1：一类、2：二类、3：三类、4：四类、5：五类")
@@ -92,7 +92,7 @@ public class MaintainBridgeInfo {
     private String checkCycle;
 
     @ApiModelProperty("全桥评定等级")
-    @RedisCacheField("rating")
+    @RedisCacheField("bridge_grade")
     private String rating;
 
     @ApiModelProperty("桥面系等级")
