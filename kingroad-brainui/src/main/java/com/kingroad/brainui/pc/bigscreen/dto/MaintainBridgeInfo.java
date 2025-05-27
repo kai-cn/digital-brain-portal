@@ -110,6 +110,9 @@ public class MaintainBridgeInfo {
     @RedisCacheField("frontal_pic")
     private String bridgePicString;
 
+    @RedisCacheField("left_facade_pic")
+    private String rightPicString;
+
     @ApiModelProperty("桥梁图片，数组")
     private String[] bridgePic;
 }

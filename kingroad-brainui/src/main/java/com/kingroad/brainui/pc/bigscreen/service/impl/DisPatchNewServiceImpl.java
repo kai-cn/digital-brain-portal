@@ -244,7 +244,8 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
             droneMap = droneList.stream()
                     .filter(v -> StrUtil.isNotEmpty(v.getString("name")) && v.getString("name").contains("中心"))
                     .peek(v -> {
-                        String groupName = v.getString("name").replace("无人机", "");
+                        String name = v.getString("name");
+                        String groupName = name.substring(0, (name.indexOf("心") + 1));
                         v.put("firOrgName", groupName);
                     })
                     .sorted(Comparator.comparing(o -> o.getString("firOrgName")))
