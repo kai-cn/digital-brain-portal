@@ -1029,6 +1029,33 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             }else {
                 rtn.addAll(tollCash.values());
             }
+            if(!rtn.isEmpty()) {
+                DateTime nowDate = DateUtil.date();
+                JSONArray rtnT = new JSONArray();
+                for (int i = 0; i < rtn.size(); i++) {
+                    JSONObject temp = rtn.getJSONObject(i);
+                    JSONArray array = temp.getJSONArray("list");
+                    JSONArray arrayT = new JSONArray();
+                    for (int j = 0; j < array.size(); j++) {
+                        JSONObject temp1 = array.getJSONObject(j);
+                        Date startDate = temp1.getDate("sfbTime");
+                        Date endDate =  temp1.getDate("scxtime");
+                        if(null == endDate)
+                        {
+                            endDate = DateUtil.offsetDay(startDate, 1);
+                        }
+                        if(nowDate.isAfterOrEquals(startDate) && nowDate.isBeforeOrEquals(endDate))
+                        {
+                            arrayT.add(temp1);
+                        }
+                    }
+                    if(!arrayT.isEmpty())
+                    {
+                        rtnT.add(temp);
+                    }
+                }
+                return rtnT;
+            }
         }
         return rtn;
     }
