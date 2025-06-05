@@ -1,5 +1,6 @@
 package com.kingroad.brainui.pc.bridge.service;
 
+import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.bridge.dto.*;
 import com.kingroad.brainui.pc.cacheentity.basics.CacheWeighPoint;
 
@@ -19,6 +20,8 @@ public interface IBridgeService {
 
     List<CacheWeighDataList> getDataList(String bridgeCode);
 
+    JSONObject getDataList(String bridgeCode, String type);
+
     List<RealtimeMonitoringDto> getRealtimeMonitoring();
 
     WeighDto getWeigh();
@@ -30,4 +33,16 @@ public interface IBridgeService {
     List<CacheWeighPoint> getWeighPointList();
 
     List<RealtimeMonitoringDto> getRealtimeMonitoringNew();
+
+    /**
+     * 称重检测分页查询
+     * @param bridgeCode 桥梁|省界 名称
+     * @param type 类型1桥梁，2省界
+     * @param checkTime 时间范围 2025-04-01 00:00:00~2025-04-25 23:59:59
+     * @param limit 每页数量
+     * @param offset 偏移数量
+     * @return json
+     */
+    JSONObject getBorderWeightWithImages(String bridgeCode, String type, String checkTime, Integer limit, Integer offset);
+
 }

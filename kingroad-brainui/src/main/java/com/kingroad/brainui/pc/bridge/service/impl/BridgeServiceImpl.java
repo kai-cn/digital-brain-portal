@@ -2,10 +2,12 @@ package com.kingroad.brainui.pc.bridge.service.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.pc.bigscreen.client.IWeightApi;
 import com.kingroad.brainui.pc.bigscreen.dto.MaintainBridgeInfo;
 import com.kingroad.brainui.pc.bridge.dto.*;
 import com.kingroad.brainui.pc.bridge.service.IBridgeService;
@@ -18,8 +20,10 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * BridgeServiceImpl Description
@@ -34,6 +38,9 @@ public class BridgeServiceImpl implements IBridgeService {
     private PermissionService permissionService;
     @Resource
     private CacheUtil cacheUtil;
+
+    @Resource
+    private IWeightApi weightApi;
 
     @Override
     public CacheWeighTrafficFlow getTrafficFlow(String bridgeCode) {
@@ -299,6 +306,158 @@ public class BridgeServiceImpl implements IBridgeService {
         //时间倒序取前十
         rtnList.sort((e1,e2) -> DateUtil.parse(e2.getTime()).compareTo(DateUtil.parse(e1.getTime())));
         return rtnList.stream().limit(10).collect(Collectors.toList());
+    }
+
+    @Override
+    public JSONObject getDataList(String bridgeCode, String type) {
+        JSONObject rtn = new JSONObject();
+        String dateStart = DateUtil.formatDateTime(DateUtil.beginOfDay(DateUtil.date()));
+        String dateEnd = DateUtil.formatDateTime(DateUtil.endOfDay(DateUtil.date()));
+
+        String checkTime= dateStart + "~" + dateEnd;
+        JSONObject json = this.getBorderWeightWithImages(bridgeCode, type, checkTime, 20, null);
+        if(null != json)
+        {
+            Integer total = json.getInteger("totalCount");
+            if(total > 20)
+            {
+                json = this.getBorderWeightWithImages(bridgeCode, type, checkTime, total, null);
+            }
+            BigDecimal hun = new BigDecimal(100);
+            JSONArray array = json.getJSONArray("data");
+
+            List<JSONObject> list = IntStream.range(0, array.size()).mapToObj(array::getJSONObject).collect(Collectors.toList());
+            Map<String, List<JSONObject>> axiNumTempMap = list.stream().collect(Collectors.groupingBy(j -> j.getString("axleNum")));
+            LinkedHashMap<String, List<JSONObject>> overWeightMap = list.stream().collect(Collectors.groupingBy(j -> j.getString("isOverweight"), LinkedHashMap::new, Collectors.toList()));
+            List<String> collect = axiNumTempMap.keySet().stream().sorted().collect(Collectors.toList());
+            LinkedHashMap<String, List<JSONObject>> axiNumMap = new LinkedHashMap<>();
+            for (String s : collect) {
+                axiNumMap.put(s, axiNumTempMap.get(s));
+            }
+
+            // 轴数统计
+            CacheWeighDataRatio ratio = new CacheWeighDataRatio();
+            ratio.setAxleNumRatio(axiNumMap.entrySet().stream().map(e -> {
+                NameValueDto dto = new NameValueDto();
+                dto.setName(e.getKey());
+                dto.setValue(e.getValue().size());
+                return dto;
+            }).collect(Collectors.toList()));
+
+            BigDecimal overWeightNum = BigDecimal.ZERO;
+            ratio.setOverloadFlow(overWeightMap.entrySet().stream().map(e -> {
+                NameValueDto dto = new NameValueDto();
+                if("0".equals(e.getKey()))
+                {
+                    dto.setName("未超重");
+                }
+                else{
+                    dto.setName("已超重");
+                }
+                dto.setValue(e.getValue().size());
+                return dto;
+            }).collect(Collectors.toList()));
+
+            /*
+             * 图表展示实体类处理
+             */
+            List<AxleTableDto> axleNumTable = new ArrayList<>();
+            List<String> axleNumList = new ArrayList<>();
+            List<Integer> totalNumList = new ArrayList<>();
+            List<Integer> overloadNumList = new ArrayList<>();
+            List<String> overloadRadioList = new ArrayList<>();
+            List<String> maxLoadRateList = new ArrayList<>();
+            List<Integer> loadRate50UpList = new ArrayList<>();
+            int overloadNum = 0;
+            for (Map.Entry<String, List<JSONObject>> entry : axiNumMap.entrySet()) {
+                AxleTableDto dto = new AxleTableDto();
+                String key = entry.getKey();
+                List<JSONObject> tempList = entry.getValue();
+                dto.setTotalNum(tempList.size());
+                List<JSONObject> overWeightList = tempList.stream().filter(j -> "1".equals(j.getString("isOverweight"))).collect(Collectors.toList());
+                int isOverWeight = overWeightList.size();
+                Optional<JSONObject> max = overWeightList.stream().max(Comparator.comparing(i -> i.getBigDecimal("loadRate")));
+                dto.setAxleNum(Integer.parseInt(key));
+                dto.setTotalNum(tempList.size());
+                dto.setOverloadNum(isOverWeight);
+                overloadNum += isOverWeight;
+                if(max.isPresent())
+                {
+                    dto.setMaxLoadRate(max.get().getBigDecimal("loadRate").multiply(hun).setScale(2, RoundingMode.HALF_UP).toPlainString() + "%");
+                }else {
+                    dto.setMaxLoadRate("0%");
+                }
+                BigDecimal fifBig =  new BigDecimal("0.5");
+                long loadRate50Up = overWeightList.stream()
+                                        .filter(j -> "1".equals(j.getString("isOverweight")))
+                                        .filter(j -> j.getBigDecimal("loadRate").compareTo(fifBig) > 0)
+                                        .count();
+                dto.setLoadRate50Up((int)loadRate50Up);
+
+                BigDecimal totalBig = BigDecimal.ZERO;
+                for (int i = 0; i < overWeightList.size(); i++) {
+                    totalBig = totalBig.add(overWeightList.get(i).getBigDecimal("loadRate"));
+                }
+                dto.setAverageLoadRate(totalBig.multiply(hun).divide(new BigDecimal(tempList.size()), 2, RoundingMode.HALF_UP).toPlainString() + "%");
+                axleNumTable.add(dto);
+
+                dto.setOverloadRadio(new BigDecimal(dto.getOverloadNum()).multiply(hun).divide(new BigDecimal(tempList.size()), 2, RoundingMode.HALF_UP).toPlainString() + "%");
+
+                axleNumList.add(dto.getAxleNum() + "轴");
+                totalNumList.add(dto.getTotalNum());
+                overloadNumList.add(dto.getOverloadNum());
+                overloadRadioList.add(dto.getOverloadRadio().replace("%", ""));
+                maxLoadRateList.add(dto.getMaxLoadRate().replace("%", ""));
+                loadRate50UpList.add(dto.getLoadRate50Up());
+            }
+            ratio.setAxleNumTable(axleNumTable);
+
+            List<Object> yList = new ArrayList<>();
+            yList.add(totalNumList);
+            yList.add(overloadNumList);
+            yList.add(overloadRadioList);
+            yList.add(maxLoadRateList);
+            yList.add(loadRate50UpList);
+
+            JSONObject lineObj = new JSONObject();
+            lineObj.put("xAxis", axleNumList);
+            lineObj.put("yAxis", yList);
+
+            ratio.setLineJson(lineObj);
+            rtn.put("dataRatio", JSONObject.parseObject(JSONObject.toJSONString(ratio)));
+
+            /*
+             * 基础数量统计
+             */
+            JSONObject trafficFlow = new JSONObject();
+            trafficFlow.put("carFlow", list.size());
+            trafficFlow.put("overloadFlow", overloadNum);
+            rtn.put("trafficFlow", trafficFlow);
+            List<JSONObject> overWeightList = overWeightMap.get("1");
+            if(CollectionUtil.isNotEmpty(overWeightList)) {
+                for (int i = 0; i < overWeightList.size(); i++) {
+                    JSONObject temp = overWeightList.get(i);
+                    temp.put("loadRate", temp.getBigDecimal("loadRate").multiply(hun).setScale(2, RoundingMode.HALF_UP).toPlainString() + "%");
+                    overWeightNum = overWeightNum.add(temp.getBigDecimal("overWeight"));
+                }
+                rtn.put("dataList", overWeightList.subList(0,10));
+            }
+            trafficFlow.put("overloadWeight", overWeightNum);
+        }
+        return rtn;
+    }
+
+    @Override
+    public JSONObject getBorderWeightWithImages(String bridgeCode, String type, String checkTime, Integer limit, Integer offset) {
+        JSONObject json = null;
+        if("2".equals(type))
+        {
+            json = weightApi.getBorderWeightWithImages(null, bridgeCode, checkTime, limit, offset);
+        }else if("1".equals(type))
+        {
+            json = weightApi.getBorderWeightWithImages(bridgeCode, null, checkTime, limit, offset);
+        }
+        return json;
     }
 
 }
