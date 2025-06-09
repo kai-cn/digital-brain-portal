@@ -2,6 +2,8 @@ package com.kingroad.brainui.pc.monitor.service;
 
 import com.kingroad.brainui.pc.monitor.dto.MonitorOnlineDto;
 
+import java.util.List;
+
 /**
  * @author yf
  * @date 2022/3/30
@@ -14,5 +16,17 @@ public interface MonitorService {
      * @return 对象
      */
     MonitorOnlineDto getMonitorOnlineStatistic();
+
+    /**
+     * 根据用户信息获取自定义监控终端信息
+     * @return List
+     */
+    List<String> getCustomizeVtByUser();
+
+    /**
+     * 保存用户自定义终端信息
+     * @param list List
+     */
+    void saveVtByUser(List<String> list);
 
 }
