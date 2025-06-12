@@ -36,12 +36,12 @@ public interface VideoTerminalRecordsMapper extends BaseMapper<VideoTerminalReco
     /**
      * 所有的列名
      */
-    String allColumnName = " id, user_id, video_id, create_user, create_time";
+    String allColumnName = " id, user_id, video_id, create_user, create_time, sorted";
 
     /**
      * 实体关联的所有属性名
      */
-    String allFieldsNameWithEntity = "#{e.id}, #{e.userId}, #{e.videoId}, #{e.createUser}, #{e.createTime}";
+    String allFieldsNameWithEntity = "#{e.id}, #{e.userId}, #{e.videoId}, #{e.createUser}, #{e.createTime}, #{e.sorted}";
 
     /**
      * 所有列名属性名关联对
@@ -65,6 +65,9 @@ public interface VideoTerminalRecordsMapper extends BaseMapper<VideoTerminalReco
 
     @Select({"select * from ", tableName, " where id=#{id}"})
     VideoTerminalRecords findById(String pageId);
+
+    @Select({"select  *  from ", tableName, " where  ${colName} = #{val} order by ${orderName}"})
+    List<VideoTerminalRecords> findListByP( @Param("colName") String colName, @Param("val") Object val, @Param("orderName") String orderName);
 
 }
 

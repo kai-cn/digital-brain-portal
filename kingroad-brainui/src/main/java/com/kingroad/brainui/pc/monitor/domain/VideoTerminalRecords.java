@@ -45,6 +45,9 @@ public class VideoTerminalRecords {
     @ApiModelProperty(value = "创建时间")
     private Date createTime;
 
+    @ApiModelProperty(value = "排序")
+    private Integer sorted;
+
     public static class Fields {
 
         public static final String tableName = "t_video_terminal_records";
@@ -56,6 +59,7 @@ public class VideoTerminalRecords {
         public static String videoIdName = "videoId";
         public static String createUserName = "createUser";
         public static String createTimeName = "createTime";
+        public static String sortedName = "sorted";
 
         public static Map<String, String> propColsMap = new HashMap<String, String>() {
             {
@@ -64,6 +68,7 @@ public class VideoTerminalRecords {
                 put(videoIdName, "video_id");
                 put(createUserName, "create_user");
                 put(createTimeName, "create_time");
+                put(sortedName, "sorted");
             }
         };
 

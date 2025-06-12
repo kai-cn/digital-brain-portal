@@ -1,6 +1,7 @@
 package com.kingroad.brainui.pc.monitor.service;
 
 import com.kingroad.brainui.pc.monitor.dto.MonitorOnlineDto;
+import com.kingroad.brainui.phone.nearby.dto.BaseDataDto;
 
 import java.util.List;
 
@@ -29,4 +30,15 @@ public interface MonitorService {
      */
     void saveVtByUser(List<String> list);
 
+    /**
+     * 查询拥堵监控信息
+     * @return list
+     */
+    List<BaseDataDto> getCongVtInfo();
+
+    /**
+     * 查询交通事故监控信息
+     * @return list
+     */
+    List<BaseDataDto> getAccidentVtInfo();
 }

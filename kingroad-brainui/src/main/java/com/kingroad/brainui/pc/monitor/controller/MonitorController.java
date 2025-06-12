@@ -74,6 +74,17 @@ public class MonitorController {
         }
     }
 
+    @GetMapping("/getAccidentVtInfo")
+    @ApiOperation("查询事故监控")
+    public JsonResult<?> getAccidentVtInfo() {
+        return JsonResult.ok(service.getAccidentVtInfo());
+    }
+
+    @GetMapping("/getCongVtInfo")
+    @ApiOperation("查询拥堵监控")
+    public JsonResult<?> getCongVtInfo() {
+        return JsonResult.ok(service.getCongVtInfo());
+    }
 
     @GetMapping("/getCustomizeVtByUser")
     @ApiOperation("查询用户自定义监控")

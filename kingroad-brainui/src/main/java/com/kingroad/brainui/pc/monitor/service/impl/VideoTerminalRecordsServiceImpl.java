@@ -32,6 +32,6 @@ public class VideoTerminalRecordsServiceImpl implements IVideoTerminalRecordsSer
 
     @Override
     public List<VideoTerminalRecords> findByProperty(String propertyName, String propertyValue) {
-        return videoTerminalRecordsMapper.findListByProp(VideoTerminalRecords.Fields.tableName, propertyName, propertyValue);
+        return videoTerminalRecordsMapper.findListByP(propertyName, propertyValue, "sorted");
     }
 }
