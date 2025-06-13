@@ -154,6 +154,11 @@ public class MonitorServiceImpl implements MonitorService {
         }
         else {
             rtn = json.getJSONArray("accident");
+            JSONArray array = json.getJSONArray("fault");
+            if(!array.isEmpty())
+            {
+                rtn.addAll(array);
+            }
         }
 
         if(!rtn.isEmpty())
