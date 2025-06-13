@@ -151,6 +151,7 @@ public class MonitorServiceImpl implements MonitorService {
 
         if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)) {
             handlerPermission(json, rtn, "accident", orgName);
+            handlerPermission(json, rtn, "fault", orgName);
         }
         else {
             rtn = json.getJSONArray("accident");
