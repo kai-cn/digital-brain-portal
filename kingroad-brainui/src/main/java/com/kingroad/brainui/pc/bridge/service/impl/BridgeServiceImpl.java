@@ -335,6 +335,15 @@ public class BridgeServiceImpl implements IBridgeService {
                 axiNumMap.put(s, axiNumTempMap.get(s));
             }
 
+            /*
+             * 过载重量，即list中vehicleWeight合计
+             */
+            BigDecimal vehicleWeightTotal = list.stream()
+                                                .filter(j -> null != j.getString("vehicleWeight"))
+                                                .map(j -> new BigDecimal(j.getString("vehicleWeight")))
+                                                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            rtn.put("totalWeight", vehicleWeightTotal);
+
             // 轴数统计
             CacheWeighDataRatio ratio = new CacheWeighDataRatio();
             ratio.setAxleNumRatio(axiNumMap.entrySet().stream().map(e -> {
