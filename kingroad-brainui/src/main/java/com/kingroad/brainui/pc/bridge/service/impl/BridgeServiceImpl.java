@@ -449,11 +449,7 @@ public class BridgeServiceImpl implements IBridgeService {
                     temp.put("loadRate", temp.getBigDecimal("loadRate").multiply(hun).setScale(2, RoundingMode.HALF_UP).toPlainString() + "%");
                     overWeightNum = overWeightNum.add(temp.getBigDecimal("overWeight"));
                 }
-                if(overWeightList.size() > 10) {
-                    rtn.put("dataList", overWeightList.subList(0, 10));
-                }else {
-                    rtn.put("dataList", overWeightList);
-                }
+                rtn.put("dataList", overWeightList);
             }
             trafficFlow.put("overloadWeight", overWeightNum);
         }
