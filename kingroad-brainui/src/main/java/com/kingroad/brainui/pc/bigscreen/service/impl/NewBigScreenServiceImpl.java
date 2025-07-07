@@ -1596,8 +1596,9 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 dto.setLenght(bdJsonObject.getBigDecimal("congestLength").setScale(0, BigDecimal.ROUND_DOWN).intValue());
                 dto.setName(bdJsonObject.getString("tollName"));
 
+                // 拥堵趋势:" + trendStr 去除 没有相关字段
                 dto.setEventDesc(bdJsonObject.getString("directionDesc") + "  拥堵长度:"
-                        + bdJsonObject.getDouble("congestLength") + "米  拥堵趋势:" + trendStr);
+                        + bdJsonObject.getDouble("congestLength") + "米");
                 List hget = (List) redisUtil.hget("CACHE_TOLL_CONGESTION_TREND", key);
                 dto.setTrendList(hget);
 

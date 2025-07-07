@@ -52,6 +52,10 @@ public class TrafficRoadTollDto {
 	private String isAccurate;
 	private String reasonType;
 	private String reason;
+	/**
+	 * 道路拥堵状态(1-轻微，3-严重，4-特别严重，5-重大)'
+	 */
+	private String state;
 	@JsonFormat(pattern="yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
 	private Date updateTime;
 }
