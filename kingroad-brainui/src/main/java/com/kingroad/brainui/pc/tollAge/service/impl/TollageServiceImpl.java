@@ -287,6 +287,7 @@ public class TollageServiceImpl implements TollageService {
         flowType = StrUtil.isEmpty(flowType) ? "0" : flowType;
         flowType = "1".equals(flowType) ? "1" : ("2".equals(flowType) ? "2":"0");
         param.put("type", flowType);
+        param.put("exType", dto.getExType() == null ? "0" : dto.getExType());
 
         JSONObject jsonObject = new JSONObject();
         PageInfo<TrafficFlowFormDto> pageInfo = new PageInfo<>();
@@ -323,12 +324,15 @@ public class TollageServiceImpl implements TollageService {
                     formDto.setDiffRate(json.getString("cf"));
                     formDto.setPreDiffRate(json.getString("precf"));
                     formDto.setHbzf(json.getString("prece"));
+                    formDto.setDateStr(json.getString("statistics_date"));
+                    formDto.setInout(json.getString("in_out"));
                     return formDto;
                 }).collect(Collectors.toList());
 
                 pageInfo = this.startPage(tempList, pageNum, pageSize);
                 jsonObject = JSONObject.parseObject(JSON.toJSONString(pageInfo));
-            }else{
+            }
+            else{
                 List<TrafficFlowFormDto> dtos = new ArrayList<>();
                 pageInfo = this.startPage(dtos, pageNum, pageSize);
                 jsonObject = JSONObject.parseObject(JSON.toJSONString(pageInfo));
@@ -361,8 +365,9 @@ public class TollageServiceImpl implements TollageService {
         flowType = StrUtil.isEmpty(flowType) ? "0" : flowType;
         flowType = "1".equals(flowType) ? "1" : ("2".equals(flowType) ? "2":"0");
         param.put("type", flowType);
+        param.put("exType", dto.getExType() == null ? "0" : dto.getExType());
 
-        List<TrafficFlowFormDto> rtnList = new ArrayList<>();
+        List<List<String>> rtnList = new ArrayList<>();
         // 加入签名
         CameraSignUtils.sign(header, param);
         try {
@@ -384,34 +389,75 @@ public class TollageServiceImpl implements TollageService {
             };
             JSONObject obj = resource.getJSONObject("obj");
             // 合计数据
-            TrafficFlowFormDto countDto = new TrafficFlowFormDto();
-            countDto.setZps(obj.getString("brainCount"));
-            countDto.setLss(obj.getString("lwsfCount"));
-            countDto.setDiffVal(obj.getString("zce"));
-            countDto.setDiffRate(obj.getString("zcf"));
-            countDto.setPreDiffRate(obj.getString("prezcf"));
-            countDto.setHbzf(obj.getString("hbzf"));
+            List<String> countDto = new ArrayList<>();
+//            TrafficFlowFormDto countDto = new TrafficFlowFormDto();
+//            countDto.setZps(obj.getString("brainCount"));
+//            countDto.setLss(obj.getString("lwsfCount"));
+//            countDto.setDiffVal(obj.getString("zce"));
+//            countDto.setDiffRate(obj.getString("zcf"));
+//            countDto.setPreDiffRate(obj.getString("prezcf"));
+//            countDto.setHbzf(obj.getString("hbzf"));
+
+            countDto.add("");
+            countDto.add("");
+            countDto.add("");
+            countDto.add(obj.getString("brainCount"));
+            countDto.add(obj.getString("lwsfCount"));
+            countDto.add(obj.getString("zce"));
+            countDto.add(obj.getString("zcf"));
+            if("0".equals(dto.getExType())) {
+                countDto.add(obj.getString("prezcf"));
+                countDto.add(obj.getString("hbzf"));
+            }else{
+                countDto.add("");
+                countDto.add("");
+            }
 
             JSONArray list = obj.getJSONArray("list");
 
             if(CollectionUtil.isNotEmpty(list)){
-                List<TrafficFlowFormDto> tempList = list.stream().map(item -> {
-                    TrafficFlowFormDto formDto = new TrafficFlowFormDto();
+                List<List<String>> tempList = list.stream().map(item -> {
                     JSONObject json = JSONObject.parseObject(String.valueOf(item));
-                    formDto.setOrgName(json.getString("org_name"));
-                    formDto.setSectionName(json.getString("section_name"));
-                    formDto.setCrossName(json.getString("crossName"));
-                    formDto.setZps(json.getString("zps"));
-                    formDto.setLss(json.getString("lss"));
-                    formDto.setDiffVal(json.getString("ce"));
-                    formDto.setDiffRate(json.getString("cf"));
-                    formDto.setPreDiffRate(json.getString("precf"));
-                    formDto.setHbzf(json.getString("prece"));
-                    return formDto;
+                    List<String> map = new ArrayList<>();
+//                    TrafficFlowFormDto formDto = new TrafficFlowFormDto();
+//                    formDto.setOrgName(json.getString("org_name"));
+//                    formDto.setSectionName(json.getString("section_name"));
+//                    formDto.setCrossName(json.getString("crossName"));
+//                    formDto.setZps(json.getString("zps"));
+//                    formDto.setLss(json.getString("lss"));
+//                    formDto.setDiffVal(json.getString("ce"));
+//                    formDto.setDiffRate(json.getString("cf"));
+//                    formDto.setPreDiffRate(json.getString("precf"));
+//                    formDto.setHbzf(json.getString("prece"));
+
+                    map.add(json.getString("org_name"));
+                    map.add(json.getString("section_name"));
+                    map.add(json.getString("crossName"));
+                    map.add(json.getString("zps"));
+                    map.add(json.getString("lss"));
+                    map.add(json.getString("ce"));
+                    map.add(json.getString("cf"));
+                    if("0".equals(dto.getExType())) {
+                        map.add(json.getString("precf"));
+                        map.add(json.getString("prece"));
+                    }else{
+                        map.add(json.getString("statistics_date"));
+                        if("1".equals(dto.getIsGantry()))
+                        {
+                            map.add(json.getString("in_out").equals("0") ? "入省" : "出省");
+                        }else if("3".equals(dto.getIsGantry()))
+                        {
+                            map.add(json.getString("in_out").equals("0") ? "上行" : "下行");
+                        }else{
+                            map.add(json.getString("in_out").equals("0") ? "入口" : "出口");
+                        }
+                    }
+                    return map;
                 }).collect(Collectors.toList());
                 rtnList = tempList;
                 rtnList.add(0, countDto);
-            }else{
+            }
+            else{
                 rtnList = new ArrayList<>();
             }
         } catch (ForestRuntimeException e) {
@@ -448,7 +494,7 @@ public class TollageServiceImpl implements TollageService {
             response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode("flowData" + ExcelTypeEnum.XLSX.getValue(), "UTF-8"));
             EasyExcel.write(response.getOutputStream())
                     .sheet("flowData")
-                    .head(head(crossName, preDiffRate))
+                    .head(head(crossName, preDiffRate, dto.getExType(), dto.getIsGantry()))
                     .registerWriteHandler(new Custemhandler())
                     .doWrite(rtnList);
         } catch (Exception e) {
@@ -1511,7 +1557,7 @@ public class TollageServiceImpl implements TollageService {
         return JsonResult.ok(result);
     }
 
-    private List<List<String>> head(String crossName, String preDiffRate){
+    private List<List<String>> head(String crossName, String preDiffRate, String exType, String isGantry){
         List<List<String>> list = new ArrayList<List<String>>();
         List<String> head0 = new ArrayList<String>();
         head0.add("中心");
@@ -1528,9 +1574,26 @@ public class TollageServiceImpl implements TollageService {
         List<String> head6 = new ArrayList<String>();
         head6.add("车流量偏差率");
         List<String> head7 = new ArrayList<String>();
-        head7.add(preDiffRate);
+        if("0".equals(exType)) {
+            head7.add(preDiffRate);
+        }else{
+            head7.add("日期");
+        }
         List<String> head8 = new ArrayList<String>();
-        head8.add("环比增幅");
+        if("0".equals(exType)) {
+            head8.add("环比增幅");
+        }else{
+            if("1".equals(isGantry)){
+                head8.add("出/入省");
+            }
+            else if("3".equals(isGantry)){
+                head8.add("上/下行");
+            }
+            else{
+                head8.add("出/入口");;
+            }
+
+        }
         list.add(head0);
         list.add(head1);
         list.add(head2);

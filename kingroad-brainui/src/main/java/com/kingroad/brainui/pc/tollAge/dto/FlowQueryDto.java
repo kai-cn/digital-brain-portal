@@ -37,4 +37,7 @@ public class FlowQueryDto {
 
     @ApiModelProperty("管理中心差额差幅查询过滤参数,多个以逗号分隔")
     private String[] values;
+
+    @ApiModelProperty("车流类型 [0：汇总数据 1：按日数据]")
+    private String exType;
 }

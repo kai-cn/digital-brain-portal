@@ -34,4 +34,10 @@ public class TrafficFlowFormDto {
 
     @ApiModelProperty("环比增幅")
     private String hbzf;
+
+    @ApiModelProperty("日期")
+    private String dateStr;
+
+    @ApiModelProperty("出入口标识 [0入口/上行,1出口/下行,2,出入口/上下行]")
+    private String inout;
 }
