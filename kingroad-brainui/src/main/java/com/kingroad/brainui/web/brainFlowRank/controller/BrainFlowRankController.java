@@ -1317,7 +1317,7 @@ public class BrainFlowRankController {
 	private String getCongestTitle(String type) {
 		if("1".equals(type))
 		{
-			return "主线拥堵明细";
+			return "收费站拥堵明细";
 		}
 		else if("0".equals(type))
 		{
