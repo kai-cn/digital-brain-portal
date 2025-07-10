@@ -41,6 +41,7 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URLEncoder;
@@ -530,14 +531,33 @@ public class BrainFlowRankController {
 		// 出省
 		param2.put("type", "2");
 		Future<List<JSONObject>> odFlowOP = taskExecutor.submit(() -> brainFlowRankService.getOdFlow(param2, true));
-		JSONObject rtn = new JSONObject();
 
+		/*
+		 * 拥堵收费站
+		 */
+		PermissionDto permissionInfo = permissionService.getPermissionInfo();
+		param1.put("sort", "2");
+		param1.put("sortOrder", "1");
+		Future<List<JSONObject>> congestService = taskExecutor.submit(() -> brainFlowRankService.getCongestFlow(param1, true, permissionInfo));
+
+		/*
+		 * 拥堵道路
+		 */
+		param.put("sort", "2");
+		param.put("sortOrder", "1");
+		Future<List<JSONObject>> congestRoad = taskExecutor.submit(() -> brainFlowRankService.getCongestFlow(param, true, permissionInfo));
+
+		JSONObject rtn = new JSONObject();
 		// 省内
 		rtn.put("prov", odFlowSn.get());
 		// 入省
 		rtn.put("iprov", odFlowIP.get());
 		// 出省
 		rtn.put("oprov", odFlowOP.get());
+		// 收费站
+		rtn.put("toll", congestService.get());
+		// 道路
+		rtn.put("road", congestRoad.get());
 
 		return JsonResult.ok(rtn);
 	}
@@ -585,6 +605,28 @@ public class BrainFlowRankController {
 			rtn.put("list", odFlow);
 		}
 		return JsonResult.ok(rtn);
+	}
+
+	@GetMapping("/getCongestFlowDetail")
+	public JsonResult<List<JSONObject>> getCongestFlowDetail(CongestFlowQueryDto dto)
+	{
+		TreeMap<String, Object> param = new TreeMap<>();
+		for (Field field : dto.getClass().getDeclaredFields()) {
+			String name = field.getName();
+            try {
+				field.setAccessible(true);
+				Object o = field.get(dto);
+				if(o != null)
+				{
+					param.put(name, o.toString());
+				}
+			} catch (IllegalAccessException e) {
+				log.error("获取参数异常", e);
+            }
+        }
+		List<JSONObject> congestFlow = brainFlowRankService.getCongestFlow(param, false, permissionService.getPermissionInfo());
+
+		return JsonResult.ok(congestFlow);
 	}
 
 	@GetMapping("/exportOdFlowDetail")
@@ -641,6 +683,58 @@ public class BrainFlowRankController {
 				log.error("导出文件失败", e1);
 			}
 		}
+	}
+
+	@GetMapping("/exportCongestFlowDetail")
+	public void exportCongestFlowDetail(CongestFlowQueryDto dto, HttpServletResponse response)
+	{
+		JsonResult<List<JSONObject>> res = this.getCongestFlowDetail(dto);
+		List<JSONObject> data = res.getData();
+		if(CollectionUtil.isNotEmpty(data))
+		{
+			String title = getCongestTitle(dto.getType());
+			List<List<String>> rtnList = data.stream().map(js -> {
+				List<String> rtn = new ArrayList<>();
+				rtn.add(js.getString("orgName"));
+				if("0".equals(dto.getType())) {
+					rtn.add(js.getString("sectionLongName"));
+				}else if("1".equals(dto.getType())) {
+					rtn.add(js.getString("tollName"));
+				}
+				rtn.add(js.getString("direction"));
+				rtn.add(js.getString("startTime"));
+				rtn.add(js.getString("endTime"));
+				rtn.add(js.getString("congestDuration"));
+				rtn.add(js.getString("level"));
+				rtn.add(js.getString("reason"));
+				rtn.add(js.getString("remark"));
+				return rtn;
+			}).collect(Collectors.toList());
+			try {
+				response.setCharacterEncoding("UTF-8");
+				response.setHeader("content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+				response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(title + ExcelTypeEnum.XLSX.getValue(), "UTF-8"));
+				EasyExcel.write(response.getOutputStream())
+						.sheet(title)
+						.head(getCongestHead(dto.getType()))
+						.registerWriteHandler(new Custemhandler())
+						.doWrite(rtnList);
+			}
+			catch (Exception e) {
+				response.resetBuffer();
+				response.setContentType("application/json");
+				response.setCharacterEncoding("utf-8");
+				Map<String, String> map = new HashMap<>(2);
+				map.put("status", "failure");
+				map.put("message", "下载文件失败" + e.getMessage());
+				try {
+					response.getWriter().println(JSON.toJSONString(map));
+				} catch (IOException e1) {
+					log.error("导出文件失败", e1);
+				}
+			}
+		}
+
 	}
 
 	@GetMapping("/export")
@@ -1220,6 +1314,18 @@ public class BrainFlowRankController {
 		return "";
 	}
 
+	private String getCongestTitle(String type) {
+		if("1".equals(type))
+		{
+			return "主线拥堵明细";
+		}
+		else if("0".equals(type))
+		{
+			return "道路拥堵明细";
+		}
+		return "";
+	}
+
 	private List<List<String>> getOdHead() {
 		List<List<String>> list = new ArrayList<>();
 
@@ -1248,6 +1354,50 @@ public class BrainFlowRankController {
 		list.add(head5);
 		list.add(head6);
 		list.add(head7);
+
+		return list;
+	}
+
+	private List<List<String>> getCongestHead(String type) {
+		List<List<String>> list = new ArrayList<>();
+
+		List<String> head0 = new ArrayList<>();
+		head0.add("管养单位");
+		List<String> head1 = new ArrayList<>();
+		if("0".equals(type)) {
+			head1.add("路段");
+		}else{
+			head1.add("收费站");
+		}
+		List<String> head2 = new ArrayList<>();
+		if("0".equals(type))
+		{
+			head2.add("方向");
+		}else{
+			head2.add("出入口");
+		}
+		List<String> head4 = new ArrayList<>();
+		head4.add("拥堵开始时间");
+		List<String> head5 = new ArrayList<>();
+		head5.add("拥堵结束时间");
+		List<String> head6 = new ArrayList<>();
+		head6.add("累计拥堵时长(分钟)");
+		List<String> head7 = new ArrayList<>();
+		head7.add("拥堵等级");
+		List<String> head8 = new ArrayList<>();
+		head8.add("原因分类");
+		List<String> head9 = new ArrayList<>();
+		head9.add("填报内容");
+
+		list.add(head0);
+		list.add(head1);
+		list.add(head2);
+		list.add(head4);
+		list.add(head5);
+		list.add(head6);
+		list.add(head7);
+		list.add(head8);
+		list.add(head9);
 
 		return list;
 	}

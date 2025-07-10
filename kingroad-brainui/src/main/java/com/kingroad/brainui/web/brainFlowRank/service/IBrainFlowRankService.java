@@ -1,6 +1,7 @@
 package com.kingroad.brainui.web.brainFlowRank.service;
 
 import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.web.brainFlowRank.dto.QueryListDto;
 import com.kingroad.brainui.web.brainFlowRank.dto.ResultListDto;
@@ -47,4 +48,12 @@ public interface IBrainFlowRankService {
      * @return list
      */
     List<JSONObject> getOdFlow(TreeMap<String, Object> param, boolean isTop);
+
+    /**
+     * 高德OD拥堵
+     * @param param body参数
+     * @param isTop 是否前五
+     * @return list
+     */
+    List<JSONObject> getCongestFlow(TreeMap<String, Object> param, boolean isTop, PermissionDto permissionInfo);
 }

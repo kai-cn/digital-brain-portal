@@ -175,4 +175,14 @@ public interface BrainFlowRankClient {
 	@Headers({ "Connection:close"})
 	@Post("http://36.200.20.12:8086/gd/od/odAreaRank")
 	JSONObject getOdFlow(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
+
+	/**
+	 * 高德od拥堵排名接口
+	 * @param header map
+	 * @param param map
+	 * @return json
+	 */
+	@Headers({ "Connection:close"})
+	@Post("http://36.200.20.12:8086/gd/congest/congestRank")
+	JSONObject getOdCongestRank(@Header Map<String, String> header, @JSONBody Map<String, Object> param);
 }

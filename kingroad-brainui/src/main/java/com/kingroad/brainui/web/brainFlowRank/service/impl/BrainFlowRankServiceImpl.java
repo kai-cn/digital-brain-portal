@@ -9,6 +9,7 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.resultutils.JsonResult;
@@ -577,6 +578,39 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
             }
             return collect;
         }
+        return Collections.emptyList();
+    }
+
+    @Override
+    public List<JSONObject> getCongestFlow(TreeMap<String, Object> param, boolean isTop, PermissionDto permissionInfo) {
+        String orgCode = permissionInfo.getOrgCode();
+        String orgLevel = permissionInfo.getOrgLevel();
+        if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel))
+        {
+            param.put("orgCode", orgCode);
+        }
+        TreeMap<String, String> header = getSignHeader();
+        // 加入签名
+        CameraSignUtils.sign(header, param);
+
+        JSONObject odCongestRank = brainFlowRankClient.getOdCongestRank(header, param);
+        JSONArray res = odCongestRank.getJSONArray("obj");
+        if(CollectionUtil.isNotEmpty(res))
+        {
+            List<JSONObject> collect = IntStream.range(0, res.size())
+                    .mapToObj(i -> {
+                        JSONObject js = res.getJSONObject(i);
+                        return js;
+                    })
+                    .collect(Collectors.toList());
+
+            if(isTop && collect.size() > 5)
+            {
+                return collect.subList(0, 5);
+            }
+            return collect;
+        }
+
         return Collections.emptyList();
     }
 

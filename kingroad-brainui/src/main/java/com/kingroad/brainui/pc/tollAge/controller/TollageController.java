@@ -618,7 +618,10 @@ public class TollageController {
         return JsonResult.ok(array);
     }
 
-    // 获取签名用头部
+    /**
+     * 获取签名用头部
+     * @return
+     */
     private TreeMap<String, String> getSignHeader() {
         TreeMap<String, String> header = new TreeMap<>();
         header.put("appID", "APL");

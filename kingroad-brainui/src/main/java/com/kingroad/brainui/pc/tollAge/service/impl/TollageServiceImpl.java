@@ -119,19 +119,10 @@ public class TollageServiceImpl implements TollageService {
         CacheTollInAndOutFlowRank carFlowRankCache = this.getTollInAndOutFlowRank(permissionInfo.getOrgLevel(), cache);
 
         //获取收费站拥堵信息
-//        Map<String, TollYdBdCache> ydBdCacheMap = RedisCacheConvertUtils.getCacheToMap(TollYdBdCache.class);
         Map<String, TollCongestionCache> ydBdCacheMap = RedisCacheConvertUtils.getCacheToMap(TollCongestionCache.class);
         //获取收费站当日出入口车流量
         JSONObject dayFlow = cacheUtil.getJsonByHash("CACHE_TOLL_ACTUAL_INANDOUT_FLOW" + new SimpleDateFormat("yyyyMMdd").format(new Date()) + ":CACHE_TOLL_ACTUAL_INANDOUT_FLOW_" + tollCode);
         TollDayFlowDto tollDayFlowDto = dayFlow.toJavaObject(TollDayFlowDto.class);
-
-        //缓存中土建车道为的车道状态为-1，但是土建车道的封闭状态默认为开启，用-1前端无法判断，我们需要手动给状态赋值
-//        String[] arr = {"0", "1"};
-//        for (TollLaneDto t : fixLanes) {
-//            if (!Arrays.asList(arr).contains(t.getLaneStatus())) {
-//                t.setLaneStatus("0");
-//            }
-//        }
 
         int ETCNumber = 0;
         int mixNumber = 0;
@@ -198,29 +189,9 @@ public class TollageServiceImpl implements TollageService {
         if (ydBdCacheMap.size() != 0) {
             for (String key : ydBdCacheMap.keySet()) {
                 if (ydBdCacheMap.get(key).getTollCode().equals(tollCode)) {
-                    /*double congestIndex = Double.parseDouble(ydBdCacheMap.get(key).getCongestIndex());
-                    if (congestIndex < 1.5) {
-                        tollOftenFlushDataDto.setYdType("1");
-                    } else if (congestIndex >= 1.5 && congestIndex < 2) {
-                        tollOftenFlushDataDto.setYdType("2");
-                    } else if (congestIndex >= 2 && congestIndex < 3) {
-                        tollOftenFlushDataDto.setYdType("3");
-                    } else {
-                        tollOftenFlushDataDto.setYdType("4");
-                    }*/
-//                    if("1".equals(ydBdCacheMap.get(key).getState())){
-//                        tollOftenFlushDataDto.setYdType("1");
-//                    }else if("2".equals(ydBdCacheMap.get(key).getState())){
-//                        tollOftenFlushDataDto.setYdType("2");
-//                    }else if("3".equals(ydBdCacheMap.get(key).getState())) {
-//                        tollOftenFlushDataDto.setYdType("3");
-//                    }else if("4".equals(ydBdCacheMap.get(key).getState()) || "5".equals(ydBdCacheMap.get(key).getState())) {
-//                        tollOftenFlushDataDto.setYdType("4");
-//                    }
+
                     tollOftenFlushDataDto.setYdType(ydBdCacheMap.get(key).getState());
-//                    tollOftenFlushDataDto.setDirection(ydBdCacheMap.get(key).getDirectionName());
                     tollOftenFlushDataDto.setDirection(ydBdCacheMap.get(key).getInOut());
-//                    tollOftenFlushDataDto.setDuration(ydBdCacheMap.get(key).getDuration());
                     tollOftenFlushDataDto.setDuration(ydBdCacheMap.get(key).getCongestDuration());
                     tollOftenFlushDataDto.setLength(ydBdCacheMap.get(key).getCongestLength());
                     break;
@@ -390,14 +361,6 @@ public class TollageServiceImpl implements TollageService {
             JSONObject obj = resource.getJSONObject("obj");
             // 合计数据
             List<String> countDto = new ArrayList<>();
-//            TrafficFlowFormDto countDto = new TrafficFlowFormDto();
-//            countDto.setZps(obj.getString("brainCount"));
-//            countDto.setLss(obj.getString("lwsfCount"));
-//            countDto.setDiffVal(obj.getString("zce"));
-//            countDto.setDiffRate(obj.getString("zcf"));
-//            countDto.setPreDiffRate(obj.getString("prezcf"));
-//            countDto.setHbzf(obj.getString("hbzf"));
-
             countDto.add("");
             countDto.add("");
             countDto.add("");
@@ -419,17 +382,6 @@ public class TollageServiceImpl implements TollageService {
                 List<List<String>> tempList = list.stream().map(item -> {
                     JSONObject json = JSONObject.parseObject(String.valueOf(item));
                     List<String> map = new ArrayList<>();
-//                    TrafficFlowFormDto formDto = new TrafficFlowFormDto();
-//                    formDto.setOrgName(json.getString("org_name"));
-//                    formDto.setSectionName(json.getString("section_name"));
-//                    formDto.setCrossName(json.getString("crossName"));
-//                    formDto.setZps(json.getString("zps"));
-//                    formDto.setLss(json.getString("lss"));
-//                    formDto.setDiffVal(json.getString("ce"));
-//                    formDto.setDiffRate(json.getString("cf"));
-//                    formDto.setPreDiffRate(json.getString("precf"));
-//                    formDto.setHbzf(json.getString("prece"));
-
                     map.add(json.getString("org_name"));
                     map.add(json.getString("section_name"));
                     map.add(json.getString("crossName"));
