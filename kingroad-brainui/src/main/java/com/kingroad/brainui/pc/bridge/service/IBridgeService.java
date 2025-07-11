@@ -43,6 +43,6 @@ public interface IBridgeService {
      * @param offset 偏移数量
      * @return json
      */
-    JSONObject getBorderWeightWithImages(String bridgeCode, String type, String checkTime, Integer limit, Integer offset);
+    JSONObject getBorderWeightWithImages(String bridgeCode, String type, String checkTime, String checkTimeEnd, Integer limit, Integer offset);
 
 }

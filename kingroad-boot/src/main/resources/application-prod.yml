@@ -99,7 +99,9 @@ forest:
     communicateUrl: http://36.200.20.65:8081
     tunnelAlarmUrl: http://36.200.20.41:8090
     hikvisionUrl: http://36.200.20.12:7091
-    weightUrl: http://36.200.31.10:18085/weightLApi
+    digitalUrl: http://36.200.30.25:8310
+    digitalUserId: ab1b2725f4784abea8894abdd0b62163
+    digitalPassword: 7ki3iuN!
 
 tunnel:
   flag: false

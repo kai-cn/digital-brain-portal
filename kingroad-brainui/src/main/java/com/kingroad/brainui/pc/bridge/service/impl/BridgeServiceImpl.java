@@ -16,12 +16,16 @@ import com.kingroad.brainui.pc.cacheentity.basics.CacheWeighPoint;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import com.kingroad.brainui.tool.cache.util.RedisUtil;
+import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -36,8 +40,12 @@ public class BridgeServiceImpl implements IBridgeService {
 
     @Resource
     private PermissionService permissionService;
+
     @Resource
     private CacheUtil cacheUtil;
+
+    @Resource
+    private RedisUtil redisUtil;
 
     @Resource
     private IWeightApi weightApi;
@@ -314,18 +322,21 @@ public class BridgeServiceImpl implements IBridgeService {
         String dateStart = DateUtil.formatDateTime(DateUtil.beginOfDay(DateUtil.date()));
         String dateEnd = DateUtil.formatDateTime(DateUtil.endOfDay(DateUtil.date()));
 
-        String checkTime= dateStart + "~" + dateEnd;
-        JSONObject json = this.getBorderWeightWithImages(bridgeCode, type, checkTime, 20, null);
+        int page = 1;
+        int pageSize = 1000;
+        JSONObject json = this.getBorderWeightWithImages(bridgeCode, type, dateStart, dateEnd, page, pageSize);
         if(null != json)
         {
-            Integer total = json.getInteger("totalCount");
-            if(total > 20)
+            Integer total = json.getInteger("totalRows");
+            JSONArray array = json.getJSONArray("result");
+            while(total > pageSize * page)
             {
-                json = this.getBorderWeightWithImages(bridgeCode, type, checkTime, total, null);
+                json = this.getBorderWeightWithImages(bridgeCode, type, dateStart, dateEnd, ++page, pageSize);
+                array.addAll(json.getJSONArray("result"));
+                total = json.getInteger("totalRows");
             }
-            BigDecimal hun = new BigDecimal(100);
-            JSONArray array = json.getJSONArray("data");
 
+            BigDecimal hun = new BigDecimal(100);
             List<JSONObject> list = IntStream.range(0, array.size()).mapToObj(array::getJSONObject).collect(Collectors.toList());
             Map<String, List<JSONObject>> axiNumTempMap = list.stream().collect(Collectors.groupingBy(j -> j.getString("axleNum")));
             LinkedHashMap<String, List<JSONObject>> overWeightMap = list.stream().collect(Collectors.groupingBy(j -> j.getString("isOverweight"), LinkedHashMap::new, Collectors.toList()));
@@ -457,16 +468,30 @@ public class BridgeServiceImpl implements IBridgeService {
     }
 
     @Override
-    public JSONObject getBorderWeightWithImages(String bridgeCode, String type, String checkTime, Integer limit, Integer offset) {
+    public JSONObject getBorderWeightWithImages(String bridgeCode, String type, String checkTime, String checkTimeEnd, Integer limit, Integer offset) {
         JSONObject json = null;
-        if("2".equals(type))
-        {
-            json = weightApi.getBorderWeightWithImages(null, bridgeCode, checkTime, limit, offset);
-        }else if("1".equals(type))
-        {
-            json = weightApi.getBorderWeightWithImages(bridgeCode, null, checkTime, limit, offset);
-        }
+        String token = this.getToken();
+        json = weightApi.getBorderWeightWithImages(token, bridgeCode, checkTime, checkTimeEnd, limit, offset);
         return json;
+    }
+
+    private String getToken() {
+        Object tokenObject = redisUtil.get("WEIGHT_TOKEN");
+        if (ObjectUtils.isEmpty(tokenObject)) {
+            JSONObject apiToken = weightApi.getToken();
+            if (apiToken != null && StringUtils.isNotEmpty(apiToken.getString("access_token"))) {
+                String token = apiToken.getString("access_token");
+                int expires = apiToken.getIntValue("expires_in") - 10;
+                if (expires <= 0) {
+                    expires = 290;
+                }
+                redisUtil.set("WEIGHT_TOKEN", token, expires);
+                return token;
+            }
+            return "";
+        } else {
+            return tokenObject.toString();
+        }
     }
 
 }

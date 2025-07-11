@@ -49,6 +49,7 @@ public class WeighController {
     @ApiOperation("称重数据列表")
     public JsonResult<?> getDataList(String bridgeCode, @RequestParam(required = false) String type){
         if(null != type) {
+            bridgeCode = bridgeCode.replace("寻龙省界", "寻龙高速赣粤界");
             JSONObject dataList = iBridgeService.getDataList(bridgeCode, type);
             return JsonResult.ok(dataList);
         }else
