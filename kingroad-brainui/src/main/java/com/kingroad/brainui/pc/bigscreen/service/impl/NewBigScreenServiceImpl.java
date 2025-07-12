@@ -1150,52 +1150,6 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     }
 
     @Override
-    public Collection<?> getServiceCongestionList() {
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        String orgCode = permissionInfo.getOrgCode();
-        String orgLevel = permissionInfo.getOrgLevel();
-        JSONObject rtn = cache.getJsonByHash(ElectromechanicalConstant.CACHE_SERVICE_CONGESTION);
-        JSONObject server = cache.getJsonByHash(ElectromechanicalConstant.SERVER_AREA_HASH_CACHE_KEY);
-        Collection<?> rtnList = new ArrayList<>();
-        if (null != rtn) {
-            for (Map.Entry<String, Object> entry : rtn.entrySet()) {
-                Map value = (Map) entry.getValue();
-                JSONObject json = server.getJSONObject(value.get("idCard").toString());
-                if (null != json) {
-                    value.put("longitude", json.get("longitude"));
-                    value.put("latitude", json.get("latitude"));
-                }
-            }
-            if (ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)) {
-                rtnList = rtn.values().stream()
-                        .map(o -> (Map) o)
-                        .filter(j -> j.get("orgCode").toString().equals(orgCode))
-                        .collect(Collectors.toList());
-            } else {
-                rtnList = rtn.values();
-            }
-        }
-        return rtnList;
-    }
-
-    @Override
-    public JSONObject getServiceCongestionById(String id) {
-        JSONObject rtn = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_SERVICE_CONGESTION, id);
-        JSONObject server = cache.getJsonByHash(ElectromechanicalConstant.SERVER_AREA_HASH_CACHE_KEY);
-        if (null != rtn) {
-            String idCard = rtn.getString("idCard");
-            JSONObject json = server.getJSONObject(idCard);
-            if (null != json) {
-                rtn.put("longitude", json.get("longitude"));
-                rtn.put("latitude", json.get("latitude"));
-            }
-            JSONArray trend = cache.getJsonArrByHashCache(ElectromechanicalConstant.CACHE_SERVICE_CONGESTION_TREND, id);
-            rtn.put("trendList", trend);
-        }
-        return rtn;
-    }
-
-    @Override
     public Page<TunnelEvent> findTunnelEventByPage(Page<TunnelEvent> page) {
         if (page == null) {
             page = new Page<>();
