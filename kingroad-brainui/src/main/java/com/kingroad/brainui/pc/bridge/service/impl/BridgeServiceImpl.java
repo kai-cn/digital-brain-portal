@@ -2,13 +2,15 @@ package com.kingroad.brainui.pc.bridge.service.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
-import com.kingroad.brainui.pc.bigscreen.client.IWeightApi;
+import com.kingroad.brainui.pc.bigscreen.client.IDigitalApi;
 import com.kingroad.brainui.pc.bigscreen.dto.MaintainBridgeInfo;
+import com.kingroad.brainui.pc.bigscreen.service.IDigitalService;
 import com.kingroad.brainui.pc.bridge.dto.*;
 import com.kingroad.brainui.pc.bridge.service.IBridgeService;
 import com.kingroad.brainui.pc.cacheentity.basics.CacheBridgeInfo;
@@ -16,16 +18,12 @@ import com.kingroad.brainui.pc.cacheentity.basics.CacheWeighPoint;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
-import com.kingroad.brainui.tool.cache.util.RedisUtil;
-import org.apache.commons.lang3.ObjectUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -45,10 +43,10 @@ public class BridgeServiceImpl implements IBridgeService {
     private CacheUtil cacheUtil;
 
     @Resource
-    private RedisUtil redisUtil;
+    private IDigitalService directService;
 
     @Resource
-    private IWeightApi weightApi;
+    private IDigitalApi digitalApi;
 
     @Override
     public CacheWeighTrafficFlow getTrafficFlow(String bridgeCode) {
@@ -470,28 +468,12 @@ public class BridgeServiceImpl implements IBridgeService {
     @Override
     public JSONObject getBorderWeightWithImages(String bridgeCode, String type, String checkTime, String checkTimeEnd, Integer limit, Integer offset) {
         JSONObject json = null;
-        String token = this.getToken();
-        json = weightApi.getBorderWeightWithImages(token, bridgeCode, checkTime, checkTimeEnd, limit, offset);
-        return json;
-    }
-
-    private String getToken() {
-        Object tokenObject = redisUtil.get("WEIGHT_TOKEN");
-        if (ObjectUtils.isEmpty(tokenObject)) {
-            JSONObject apiToken = weightApi.getToken();
-            if (apiToken != null && StringUtils.isNotEmpty(apiToken.getString("access_token"))) {
-                String token = apiToken.getString("access_token");
-                int expires = apiToken.getIntValue("expires_in") - 10;
-                if (expires <= 0) {
-                    expires = 290;
-                }
-                redisUtil.set("WEIGHT_TOKEN", token, expires);
-                return token;
-            }
-            return "";
-        } else {
-            return tokenObject.toString();
+        String token = directService.getDigitalToken();
+        if(StrUtil.isNotBlank(token))
+        {
+            json = digitalApi.getBorderWeightWithImages(token, bridgeCode, checkTime, checkTimeEnd, limit, offset);
         }
+        return json;
     }
 
 }
