@@ -1,6 +1,6 @@
-package com.kingroad.brainui.pc.newEnergy.service;
+package com.kingroad.brainui.pc.newenergy.service;
 
-import com.kingroad.brainui.pc.newEnergy.dto.*;
+import com.kingroad.brainui.pc.newenergy.dto.*;
 
 import java.util.List;
 

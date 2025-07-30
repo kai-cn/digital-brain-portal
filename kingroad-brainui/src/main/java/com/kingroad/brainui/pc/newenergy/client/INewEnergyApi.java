@@ -1,4 +1,4 @@
-package com.kingroad.brainui.pc.newEnergy.client;
+package com.kingroad.brainui.pc.newenergy.client;
 
 import com.alibaba.fastjson.JSONObject;
 import com.dtflys.forest.annotation.BaseRequest;
