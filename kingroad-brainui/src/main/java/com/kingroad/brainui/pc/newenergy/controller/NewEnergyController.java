@@ -83,6 +83,7 @@ public class NewEnergyController {
                 }
                 rtn.add(item.getOrgName());
                 rtn.add(item.getFlow());
+                rtn.add(queryDto.getTime());
                 return rtn;
             }).collect(Collectors.toList());
         }
@@ -155,6 +156,9 @@ public class NewEnergyController {
         List<String> head4 = new ArrayList<>();
         head4.add("新能源车流量");
 
+        List<String> head5 = new ArrayList<>();
+        head5.add("月份");
+
         list.add(head0);
         list.add(head1);
         if("1".equals(type)) {
@@ -162,6 +166,7 @@ public class NewEnergyController {
         }
         list.add(head3);
         list.add(head4);
+        list.add(head5);
 
         return list;
     }
