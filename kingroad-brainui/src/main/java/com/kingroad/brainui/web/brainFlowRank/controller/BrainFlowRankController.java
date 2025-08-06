@@ -706,6 +706,12 @@ public class BrainFlowRankController {
 				rtn.add(js.getString("endTime"));
 				rtn.add(js.getString("congestDuration"));
 				rtn.add(js.getString("level"));
+				String isAccurate = js.getString("isAccurate");
+				if(StrUtil.isNotBlank(isAccurate))
+				{
+					isAccurate = "1".equals(isAccurate) ? "是" : "否";
+				}
+				rtn.add(isAccurate);
 				rtn.add(js.getString("reason"));
 				rtn.add(js.getString("remark"));
 				return rtn;
@@ -1384,6 +1390,8 @@ public class BrainFlowRankController {
 		head6.add("累计拥堵时长(分钟)");
 		List<String> head7 = new ArrayList<>();
 		head7.add("拥堵等级");
+		List<String> head3 = new ArrayList<>();
+		head3.add("信息准确");
 		List<String> head8 = new ArrayList<>();
 		head8.add("原因分类");
 		List<String> head9 = new ArrayList<>();
@@ -1396,6 +1404,7 @@ public class BrainFlowRankController {
 		list.add(head5);
 		list.add(head6);
 		list.add(head7);
+		list.add(head3);
 		list.add(head8);
 		list.add(head9);
 

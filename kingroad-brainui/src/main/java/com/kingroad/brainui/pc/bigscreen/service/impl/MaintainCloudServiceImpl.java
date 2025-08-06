@@ -7,6 +7,7 @@ import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.bigscreen.dto.CacheSjMaintain;
 import com.kingroad.brainui.pc.bigscreen.dto.MaintainBridgeInfo;
@@ -22,6 +23,7 @@ import com.kingroad.brainui.utils.ReflectBeanUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -46,6 +48,9 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
 
     @Resource
     private CacheUtil cacheUtil;
+
+    @Value("${https.used}")
+    private Boolean httpsUsed;
 
     private String diseaseMainTypeKey = "隧道、路基路面、交安、桥涵、其他";
 
@@ -694,16 +699,15 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
     @Override
     public List<JSONObject> getDisasterCensuses(PermissionDto permissionInfo) {
         List<JSONObject> rtn  = new ArrayList<>();
-        JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_DISASTER_SURVEY);
+        JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_DISASTER_SURVEY_NEW);
         if(null!= json && !json.isEmpty())
         {
             String orgLevel = permissionInfo.getOrgLevel();
-            String orgName = permissionInfo.getOrgName();
+            String orgCode = permissionInfo.getOrgCode();
             json.keySet().forEach(k -> {
                 JSONObject temp = json.getJSONObject(k);
-                temp.put("id", k);
                 if (ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)) {
-                    if(orgName.equals(temp.getString("org_name")))
+                    if(orgCode.equals(temp.getString("orgCode")))
                     {
                         rtn.add(temp);
                     }
@@ -718,7 +722,7 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
 
     @Override
     public JSONObject getDisasterCensus(String id) {
-        JSONObject rtn = cacheUtil.getJsonByHashCache(ElectromechanicalConstantPC.CACHE_DISASTER_SURVEY, id);
+        JSONObject rtn = cacheUtil.getJsonByHashCache(ElectromechanicalConstantPC.CACHE_DISASTER_SURVEY_NEW, id);
         return rtn;
     }
 
@@ -932,16 +936,42 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
 
     @Override
     public Collection<?> getInfrastructureWarn(PermissionDto dto) {
-        JSONObject jl = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_INFRASTRUCTURE_WARN);
+        JSONObject jl = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_INFRASTRUCTURE_WARN_NEW);
+        JSONObject monitor = cacheUtil.getJsonByHash(ElectromechanicalConstant.MONITOR_RESOURCE_CACHE);
         String orgLevel = dto.getOrgLevel();
-        String orgCode = dto.getOrgCode();
+        String orgName = dto.getOrgName();
         Collection<Object> values = jl.values();
         if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel))
         {
             values = values.stream()
-                    .map(o -> (HashMap)o)
-                    .filter(m -> orgCode.equals(m.get("orgCode").toString()))
+                    .map(o -> (JSONObject)o)
+                    .filter(m -> orgName.equals(m.getString("situation")))
                     .collect(Collectors.toList());
+        }
+        if(!values.isEmpty()) {
+            Map<String, String> monitorMap = new HashMap<>(monitor.size());
+            for (String s : monitor.keySet()) {
+                JSONObject temp = monitor.getJSONObject(s);
+                String name = temp.getString("name");
+                String cameraIndexCode = temp.getString("cameraIndexCode");
+                monitorMap.put(name, cameraIndexCode);
+            }
+            values.forEach(o -> {
+                JSONObject temp = (JSONObject) o;
+                String localMonitor = temp.getString("localMonitor");
+                if (null != localMonitor) {
+                    List<String> cameraIndex = new ArrayList<>();
+                    for (String s : localMonitor.split("\n")) {
+                        String ci = monitorMap.get(s);
+                        if (null != ci) {
+                            cameraIndex.add(ci);
+                        }
+                    }
+                    if (!cameraIndex.isEmpty()) {
+                        temp.put("localMonitors", cameraIndex);
+                    }
+                }
+            });
         }
         return values;
     }

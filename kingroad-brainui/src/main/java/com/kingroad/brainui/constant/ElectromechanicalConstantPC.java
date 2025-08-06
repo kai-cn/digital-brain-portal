@@ -250,6 +250,7 @@ public interface ElectromechanicalConstantPC {
 	 * 李帆
 	 */
 	String CACHE_DISASTER_SURVEY = "CACHE_DISASTER_SURVEY";
+	String CACHE_DISASTER_SURVEY_NEW = "CACHE_DISASTER_SURVEY_NEW";
 
 	/**
 	 * jxgs.dasikj——Authorization
@@ -292,4 +293,5 @@ public interface ElectromechanicalConstantPC {
 	 * CACHE_INFRASTRUCTURE_WARN 边坡预警信息 刘胜利
 	 */
 	String CACHE_INFRASTRUCTURE_WARN = "CACHE_INFRASTRUCTURE_WARN";
+	String CACHE_INFRASTRUCTURE_WARN_NEW = "CACHE_INFRASTRUCTURE_WARN_NEW";
 }

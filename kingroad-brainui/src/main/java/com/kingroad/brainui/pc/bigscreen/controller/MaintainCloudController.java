@@ -464,7 +464,7 @@ public class MaintainCloudController {
     }
 
     @GetMapping({"/getSmoJobMap"})
-    @ApiOperation("pc养护地图")
+    @ApiOperation("pc养护智慧作业地图")
     public JsonResult<?> getSmoJobMap() {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         return JsonResult.ok(this.maintainCloudService.getSmoJobMap(permissionInfo.getSectionCode()));

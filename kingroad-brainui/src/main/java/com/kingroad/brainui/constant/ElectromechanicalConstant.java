@@ -559,4 +559,13 @@ public interface ElectromechanicalConstant {
 	 */
 	String CACHE_SERVICE_CONGESTION_TREND = "CACHE_SERVICE_CONGESTION_TREND";
 
+	/**
+	 * 信息中台token cache
+	 */
+	String CACHE_DIGITAL_TOKEN = "CACHE_DIGITAL_TOKEN";
+
+	String ACCESS_TOKEN = "access_token";
+
+	String EXPIRES_IN = "expires_in";
+
 }

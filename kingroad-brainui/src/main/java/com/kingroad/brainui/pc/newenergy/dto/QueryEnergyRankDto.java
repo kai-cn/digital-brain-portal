@@ -1,4 +1,4 @@
-package com.kingroad.brainui.pc.newEnergy.dto;
+package com.kingroad.brainui.pc.newenergy.dto;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
