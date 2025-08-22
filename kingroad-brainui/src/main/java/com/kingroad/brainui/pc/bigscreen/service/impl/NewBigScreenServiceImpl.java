@@ -1948,12 +1948,12 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
      * @param cuFlowMap 车流量
      */
     private void getCarTruckFlow(JSONObject rtn, JSONObject cuFlowMap) {
-        Double tollCar = cuFlowMap.getDouble("toll_car_flow");
-        Double tollTruck = cuFlowMap.getDouble("toll_truck_flow");
-        Double tollInCar = cuFlowMap.getDouble("toll_in_car_flow");
-        Double tollInTruck = cuFlowMap.getDouble("toll_in_truck_flow");
-        Double tollOutCar = cuFlowMap.getDouble("toll_out_car_flow");
-        Double tollOutTruck = cuFlowMap.getDouble("toll_out_truck_flow");
+        Double tollCar = cuFlowMap.getDouble("toll_car_flow") == null ? 0D : cuFlowMap.getDouble("toll_car_flow");
+        Double tollTruck = cuFlowMap.getDouble("toll_truck_flow") == null ? 0D : cuFlowMap.getDouble("toll_truck_flow");
+        Double tollInCar = cuFlowMap.getDouble("toll_in_car_flow") == null ? 0D : cuFlowMap.getDouble("toll_in_car_flow");
+        Double tollInTruck = cuFlowMap.getDouble("toll_in_truck_flow") == null ? 0D : cuFlowMap.getDouble("toll_in_truck_flow");
+        Double tollOutCar = cuFlowMap.getDouble("toll_out_car_flow") == null ? 0D : cuFlowMap.getDouble("toll_out_car_flow");
+        Double tollOutTruck = cuFlowMap.getDouble("toll_out_truck_flow") == null ? 0D : cuFlowMap.getDouble("toll_out_truck_flow");
 
         Double jxCarFlow = cuFlowMap.getDouble("jx_car_flow");
         Double jxTruckFlow = cuFlowMap.getDouble("jx_truck_flow");
@@ -2021,19 +2021,19 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     private void getTollFlow(JSONObject rtn, JSONObject scFlowMap) {
         JSONObject tollFlowJson = new JSONObject();
 
-        Double tollCar = scFlowMap.getDouble("toll_car_flow");
-        Double tollTruck = scFlowMap.getDouble("toll_truck_flow");
-        Double tollIn = scFlowMap.getDouble("toll_in_flow");
-        Double tollOut = scFlowMap.getDouble("toll_out_flow");
+        Double tollCar = scFlowMap.getDouble("toll_car_flow") == null ? 0D : scFlowMap.getDouble("toll_car_flow");
+        Double tollTruck = scFlowMap.getDouble("toll_truck_flow") == null ? 0D : scFlowMap.getDouble("toll_truck_flow");
+        Double tollIn = scFlowMap.getDouble("toll_in_flow") == null ? 0D : scFlowMap.getDouble("toll_in_flow");
+        Double tollOut = scFlowMap.getDouble("toll_out_flow") == null ? 0D : scFlowMap.getDouble("toll_out_flow");
 
-        Double tollAvg = scFlowMap.getDouble("toll_avg_flow");
-        Double tollInAvg = scFlowMap.getDouble("toll_in_avg_flow");
-        Double tollOutAvg = scFlowMap.getDouble("toll_out_avg_flow");
+        Double tollAvg = scFlowMap.getDouble("toll_avg_flow") == null ? 0D : scFlowMap.getDouble("toll_avg_flow");
+        Double tollInAvg = scFlowMap.getDouble("toll_in_avg_flow") == null ? 0D : scFlowMap.getDouble("toll_in_avg_flow");
+        Double tollOutAvg = scFlowMap.getDouble("toll_out_avg_flow") == null ? 0D : scFlowMap.getDouble("toll_out_avg_flow");
 
-        Double tollInCar = scFlowMap.getDouble("toll_in_car_flow");
-        Double tollInTruck = scFlowMap.getDouble("toll_in_truck_flow");
-        Double tollOutCar = scFlowMap.getDouble("toll_out_car_flow");
-        Double tollOutTruck = scFlowMap.getDouble("toll_out_truck_flow");
+        Double tollInCar = scFlowMap.getDouble("toll_in_car_flow") == null ? 0D : scFlowMap.getDouble("toll_in_car_flow");
+        Double tollInTruck = scFlowMap.getDouble("toll_in_truck_flow") == null ? 0D : scFlowMap.getDouble("toll_in_truck_flow");
+        Double tollOutCar = scFlowMap.getDouble("toll_out_car_flow") == null ? 0D : scFlowMap.getDouble("toll_out_car_flow");
+        Double tollOutTruck = scFlowMap.getDouble("toll_out_truck_flow") == null ? 0D : scFlowMap.getDouble("toll_out_truck_flow");
 
         String tcPer = "0";
         String ttPer = "0";
