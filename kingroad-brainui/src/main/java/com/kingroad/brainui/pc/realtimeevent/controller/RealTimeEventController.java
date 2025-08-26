@@ -1,6 +1,8 @@
 package com.kingroad.brainui.pc.realtimeevent.controller;
 
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.enums.DirectionEnum;
 import com.kingroad.brainui.pc.realtimeevent.service.RealTimeEventService;
 import com.kingroad.brainui.resultutils.JsonResult;
 import io.swagger.annotations.Api;
@@ -12,6 +14,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.math.BigDecimal;
 
 /**
  * @author zzj
@@ -59,5 +63,38 @@ public class RealTimeEventController {
     @ApiOperation("获取事故相关监控")
     public JsonResult<JSONObject> getAccidentVideo() {
         return JsonResult.ok(realTimeEventService.getAccidentVideo());
+    }
+
+    @GetMapping("/getPileLocationEvent")
+    public JsonResult<JSONObject> getPileLocationEvent(String roadCode, String pile, String direction, @RequestParam(required = false)String distance) {
+        BigDecimal disBig = new BigDecimal(5);
+        BigDecimal longitude = BigDecimal.ZERO;
+        BigDecimal latitude = BigDecimal.ZERO;
+
+        try {
+            DirectionEnum directionEnum = DirectionEnum.getEnumByValue(direction);
+            if(directionEnum == null)
+            {
+                return JsonResult.error("方向错误");
+            }
+            JSONObject lonLat = realTimeEventService.getPileToLonLat(roadCode, pile.replace("K", ""), directionEnum.getCode());
+            longitude = new BigDecimal(lonLat.getString("longitude"));
+            latitude = new BigDecimal(lonLat.getString("latitude"));
+
+            if(StrUtil.isNotBlank(distance))
+            {
+                disBig = new BigDecimal(distance);
+            }
+        } catch (Exception e) {
+            log.error("获取桩点经纬度失败", e);
+        }
+
+        if(longitude.compareTo(BigDecimal.ZERO) != 0)
+        {
+            JSONObject locationEvent = realTimeEventService.getLocationEvent(latitude, longitude, disBig);
+            return JsonResult.ok(locationEvent);
+        }
+
+        return JsonResult.ok();
     }
 }

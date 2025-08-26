@@ -11,8 +11,10 @@ import java.math.RoundingMode;
  */
 public class GisUtil {
 
-    // 地球半径，单位为公里
-    private static final double EARTH_RADIUS = 6371;
+    /**
+     * 地球半径，单位为公里
+     */
+    private static final double EARTH_RADIUS = 6371.393;
 
     public static BigDecimal getDistance(BigDecimal lat1, BigDecimal lon1, BigDecimal lat2, BigDecimal lon2) {
         /*

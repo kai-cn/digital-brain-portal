@@ -4,20 +4,36 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.pc.bigscreen.dto.AccidentEventWithVehicleDetailDto;
+import com.kingroad.brainui.pc.bigscreen.service.IDisPatchService;
 import com.kingroad.brainui.pc.bigscreen.service.INewBigScreenService;
 import com.kingroad.brainui.pc.cacheentity.basics.ManageCenterOrgCache;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.realtimeevent.service.RealTimeEventService;
+import com.kingroad.brainui.pc.realtimetraffic.dto.CongestionInfoDto;
+import com.kingroad.brainui.pc.realtimetraffic.dto.LngLatDto;
+import com.kingroad.brainui.phone.help.client.IHenDaService;
 import com.kingroad.brainui.phone.nearby.dto.BaseDataDto;
 import com.kingroad.brainui.phone.nearby.dto.QueryDistanceDto;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import com.kingroad.brainui.utils.EncryptUtils;
+import com.kingroad.brainui.utils.GisUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.io.UnsupportedEncodingException;
+import java.math.BigDecimal;
+import java.net.URLEncoder;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -40,10 +56,23 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
     @Resource
     private INewBigScreenService newBigScreenService;
 
+    @Autowired
+    private IHenDaService henDaService;
+
+    @Value("${hengda.appid}")
+    private String appid;
+
+    @Value("${hengda.secret}")
+    private String secretKey;
+
+    @Resource
+    private IDisPatchService disPatchService;
+
+
     @Override
     public JSONObject getRealTimeEvent() {
         // 缓存来源：db-roaddiagramdataaccess
-        JSONObject json = RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT");
+        JSONObject json = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstant.CACHE_REAL_TIME_EVENT);
         JSONObject rtn = new JSONObject();
         String orgLevel = ElectromechanicalConstantPC.PERMISSION_JT;
         String orgCode = "A01";
@@ -201,7 +230,7 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
 
     @Override
     public JSONObject getAccidentVideo() {
-        JSONObject json = RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT");
+        JSONObject json = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstant.CACHE_REAL_TIME_EVENT);
         JSONObject rtn = new JSONObject();
         String orgLevel = ElectromechanicalConstantPC.PERMISSION_JT;
         String orgCode = "A01";
@@ -249,6 +278,155 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
                 }
             }
         }
+        return rtn;
+    }
+
+    @Override
+    public JSONObject getPileToLonLat(String roadCode, String pile, String direction) {
+        Map<String, String> map = new HashMap<>(3);
+        map.put("layerName", "rdlinelong");
+        map.put("filter", "lxbh='" + roadCode + "'  and gxfx = '" + direction + "'");
+        map.put("m", pile);
+
+        Calendar calendar = Calendar.getInstance();
+        SimpleDateFormat format = new SimpleDateFormat("yyyyMMddHHmmss");
+        String timestamp = format.format(new Date());
+
+        //随机字符串
+        String nonce = String.valueOf(calendar.getTimeInMillis());
+
+        String signature = EncryptUtils.getCiphertext(appid, secretKey, nonce, timestamp);
+        ObjectMapper mapper = new ObjectMapper();
+        String mapStr = "";
+        try {
+            mapStr = URLEncoder.encode(mapper.writeValueAsString(map), "utf8");
+        } catch (UnsupportedEncodingException e) {
+            throw new RuntimeException(e);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+        JSONObject lonLatByPos = henDaService.getLonLatByPos(mapStr, appid, nonce, signature, timestamp);
+        JSONObject jsonObject = lonLatByPos.getJSONObject("data");
+
+        JSONObject rtn = new JSONObject();
+        rtn.put("longitude", jsonObject.getString("x"));
+        rtn.put("latitude", jsonObject.getString("y"));
+        return rtn;
+    }
+
+    @Override
+    public JSONObject getLocationEvent(BigDecimal lat, BigDecimal lon, BigDecimal distance) {
+        /*
+         * 并找出附近5Km主线拥堵、事故、故障和救援，
+         * 默认打开最近的一个，地图点击其他事件左边信息和右边监控跟随变化，
+         * 布局为左边信息中心地图右边6路监控，可根据图例筛选对应事件，
+         * 事件点击放大一倍醒目效果。
+         */
+        JSONObject nearest = new JSONObject();
+        BigDecimal minDis = BigDecimal.ZERO;
+
+        // 主线拥堵 lonlats
+        JSONObject congestion = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstant.CACHE_SECTION_CONGESTION);
+        List<CongestionInfoDto> congestionList = newBigScreenService.getBdRoadCongestionNumNew(congestion, true);
+        JSONArray cong = new JSONArray();
+        for (CongestionInfoDto dto : congestionList) {
+            List<LngLatDto> points = dto.getPointsList().get(0);
+            if(!points.isEmpty())
+            {
+                LngLatDto lngLatDto = points.get(0);
+                BigDecimal disTemp = GisUtil.getDistance(new BigDecimal(lngLatDto.getLatitude()), new BigDecimal(lngLatDto.getLongitude()), lat, lon);
+                if(disTemp.compareTo(distance) < 0) {
+                    cong.add(dto);
+                    BigDecimal subtract = distance.subtract(disTemp);
+                    if(minDis.compareTo(BigDecimal.ZERO) == 0)
+                    {
+                        minDis = subtract;
+                    }
+                    if(minDis.compareTo(subtract) >= 0) {
+                        minDis = subtract;
+                        nearest.put("type", "congestion");
+                        nearest.put("obj", dto);
+                    }
+                }
+            }
+        }
+
+        // 事故 accident longitude latitude
+        // 故障 fault
+        JSONObject event = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstant.CACHE_REAL_TIME_EVENT);
+        JSONArray accident = event.getJSONArray("accident");
+        JSONArray accidentNew = new JSONArray();
+        for (int i = 0; i < accident.size(); i++) {
+            JSONObject temp = accident.getJSONObject(i);
+            BigDecimal disTemp = GisUtil.getDistance(new BigDecimal(temp.getString("latitude")), new BigDecimal(temp.getString("longitude")), lat, lon);
+            if(disTemp.compareTo(distance) < 0) {
+                accidentNew.add(temp);
+                BigDecimal subtract = distance.subtract(disTemp);
+                if(minDis.compareTo(BigDecimal.ZERO) == 0)
+                {
+                    minDis = subtract;
+                }
+                if(minDis.compareTo(subtract) >= 0) {
+                    minDis = subtract;
+                    nearest.put("type", "accident");
+                    nearest.put("obj", temp);
+                }
+            }
+        }
+        JSONArray fault = event.getJSONArray("fault");
+        JSONArray faultNew = new JSONArray();
+        for (int i = 0; i < fault.size(); i++) {
+            JSONObject temp = fault.getJSONObject(i);
+            BigDecimal disTemp = GisUtil.getDistance(new BigDecimal(temp.getString("latitude")), new BigDecimal(temp.getString("longitude")), lat, lon);
+            if(disTemp.compareTo(distance) < 0) {
+                faultNew.add(temp);
+                BigDecimal subtract = distance.subtract(disTemp);
+                if(minDis.compareTo(BigDecimal.ZERO) == 0)
+                {
+                    minDis = subtract;
+                }
+                if(minDis.compareTo(subtract) >= 0) {
+                    minDis = subtract;
+                    nearest.put("type", "fault");
+                    nearest.put("obj", temp);
+                }
+            }
+        }
+
+        // 救援 latitude longitude
+        JSONObject resOrder = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL);
+        JSONArray res = new JSONArray();
+        for (String s : resOrder.keySet()) {
+            JSONObject temp = resOrder.getJSONObject(s);
+            BigDecimal disTemp = GisUtil.getDistance(new BigDecimal(temp.getString("latitude")), new BigDecimal(temp.getString("longitude")), lat, lon);
+            if(disTemp.compareTo(distance) < 0) {
+                AccidentEventWithVehicleDetailDto javaObject = temp.toJavaObject(AccidentEventWithVehicleDetailDto.class);
+                if(null != javaObject)
+                {
+                    String typename = javaObject.getTypename();
+                    if ("事故".equals(typename)) {
+                        javaObject.setTypeCode("1");
+                    } else if ("故障".equals(typename)) {
+                        javaObject.setTypeCode("2");
+                    }
+                    disPatchService.handleDetails(javaObject);
+                }
+                res.add(javaObject);
+                BigDecimal subtract = distance.subtract(disTemp);
+                if(minDis.compareTo(subtract) > 0) {
+                    minDis = subtract;
+                    nearest.put("type", "rescue");
+                    nearest.put("obj", javaObject);
+                }
+            }
+        }
+
+        JSONObject rtn = new JSONObject();
+        rtn.put("congestion", cong);
+        rtn.put("accident", accidentNew);
+        rtn.put("fault", faultNew);
+        rtn.put("rescue", res);
+        rtn.put("nearest", nearest);
         return rtn;
     }
 

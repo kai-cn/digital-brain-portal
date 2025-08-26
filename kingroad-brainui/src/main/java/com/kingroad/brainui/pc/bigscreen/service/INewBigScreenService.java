@@ -7,12 +7,12 @@ import com.kingroad.brainui.pc.bigscreen.domain.TBrainCongestToll;
 import com.kingroad.brainui.pc.bigscreen.domain.TunnelEvent;
 import com.kingroad.brainui.pc.bigscreen.dto.CongVideoDataDto;
 import com.kingroad.brainui.pc.bigscreen.dto.MonitorQueryDto;
+import com.kingroad.brainui.pc.realtimetraffic.dto.CongestionInfoDto;
 import com.kingroad.brainui.phone.nearby.dto.BaseDataDto;
 import com.kingroad.brainui.phone.nearby.dto.QueryDistanceDto;
 import com.kuiren.common.page.Page;
 
 import javax.servlet.http.HttpServletResponse;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -176,4 +176,6 @@ public interface INewBigScreenService {
     Page<TunnelEvent> findTunnelEventByPage(Page<TunnelEvent> page);
 
     void exportTunnelEvent(Page<TunnelEvent> page, HttpServletResponse response);
+
+    public List<CongestionInfoDto> getBdRoadCongestionNumNew(JSONObject bdYdJson, boolean isAuthorized);
 }

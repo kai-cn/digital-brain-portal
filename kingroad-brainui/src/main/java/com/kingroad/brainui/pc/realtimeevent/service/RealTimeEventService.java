@@ -2,6 +2,8 @@ package com.kingroad.brainui.pc.realtimeevent.service;
 
 import com.alibaba.fastjson.JSONObject;
 
+import java.math.BigDecimal;
+
 /**
  * @author zzj
  * @className RealTimeEventService
@@ -42,4 +44,22 @@ public interface RealTimeEventService {
      * @return json
      */
     JSONObject getAccidentVideo();
+
+    /**
+     * 桩号计算经纬度
+     * @param roadCode 路段编号
+     * @param pile 桩号
+     * @param direction 方向
+     * @return json
+     */
+    JSONObject getPileToLonLat(String roadCode, String pile, String direction);
+
+    /**
+     * 根据经纬度获取附近事件
+     * @param lat 纬度
+     * @param lon 经度
+     * @param distance 距离
+     * @return json
+     */
+    JSONObject getLocationEvent(BigDecimal lat, BigDecimal lon, BigDecimal distance);
 }

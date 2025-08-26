@@ -15,11 +15,15 @@ public interface IHenDaService {
 	/**
 	 * "&appid=" + appid + "&nonce=" + nonce + "&signature=" + signature + "&timestamp=" + timestamp;
 	 * 桩号转经纬度
-	 * @param param 参数
-	 * @return
+	 * @param params 参数
+	 * @param appid 参数
+	 * @param nonce 参数
+	 * @param signature 参数
+	 * @param timestamp 参数
+	 * @return JSONObject
 	 */
 	@Headers({ "Connection:close"})
-	@Get(url = "${hendaUrl}/getLonLatByPos")
+	@Get(url = "${hendaUrl}/getLonLatByPos", connectTimeout = 30000)
 	public JSONObject getLonLatByPos(@Query("params") String params, @Query("appid") String appid, @Query("nonce") String nonce,
 								@Query("signature") String signature, @Query("timestamp") String timestamp);
 }
