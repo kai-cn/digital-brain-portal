@@ -1278,7 +1278,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
      *
      * @return list
      */
-    private List<CongestionInfoDto> getBdRoadCongestionNumNew(JSONObject bdYdJson, boolean isAuthorized) {
+    public List<CongestionInfoDto> getBdRoadCongestionNumNew(JSONObject bdYdJson, boolean isAuthorized) {
         List<String> sectionCodes = new ArrayList<>();
         try {
             //获取用户权限

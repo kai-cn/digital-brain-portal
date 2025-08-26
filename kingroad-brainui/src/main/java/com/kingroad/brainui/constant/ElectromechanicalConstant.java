@@ -453,6 +453,12 @@ public interface ElectromechanicalConstant {
 	/** 百度拥堵路段-新 */
 	String CACHE_SECTION_CONGESTION = "CACHE_SECTION_CONGESTION";
 
+	/**
+	 * 实时事件缓存
+	 * db-roaddiagramdataaccess
+	 */
+	String CACHE_REAL_TIME_EVENT = "CACHE_REAL_TIME_EVENT";
+
 	/** 百度拥堵收费站*/
 	String CACHE_TOLL_YD_BD = "CACHE_TOLL_YD_BD";
 	/** 百度拥堵收费站-新 */
