@@ -358,6 +358,10 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
         JSONArray accidentNew = new JSONArray();
         for (int i = 0; i < accident.size(); i++) {
             JSONObject temp = accident.getJSONObject(i);
+            if(StrUtil.isBlank(temp.getString("latitude")) || StrUtil.isBlank(temp.getString("longitude")))
+            {
+                continue;
+            }
             BigDecimal disTemp = GisUtil.getDistance(new BigDecimal(temp.getString("latitude")), new BigDecimal(temp.getString("longitude")), lat, lon);
             if(disTemp.compareTo(distance) < 0) {
                 accidentNew.add(temp);
@@ -377,6 +381,10 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
         JSONArray faultNew = new JSONArray();
         for (int i = 0; i < fault.size(); i++) {
             JSONObject temp = fault.getJSONObject(i);
+            if(StrUtil.isBlank(temp.getString("latitude")) || StrUtil.isBlank(temp.getString("longitude")))
+            {
+                continue;
+            }
             BigDecimal disTemp = GisUtil.getDistance(new BigDecimal(temp.getString("latitude")), new BigDecimal(temp.getString("longitude")), lat, lon);
             if(disTemp.compareTo(distance) < 0) {
                 faultNew.add(temp);
@@ -398,6 +406,10 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
         JSONArray res = new JSONArray();
         for (String s : resOrder.keySet()) {
             JSONObject temp = resOrder.getJSONObject(s);
+            if(StrUtil.isBlank(temp.getString("latitude")) || StrUtil.isBlank(temp.getString("longitude")))
+            {
+                continue;
+            }
             BigDecimal disTemp = GisUtil.getDistance(new BigDecimal(temp.getString("latitude")), new BigDecimal(temp.getString("longitude")), lat, lon);
             if(disTemp.compareTo(distance) < 0) {
                 AccidentEventWithVehicleDetailDto javaObject = temp.toJavaObject(AccidentEventWithVehicleDetailDto.class);

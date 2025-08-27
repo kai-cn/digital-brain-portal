@@ -68,7 +68,7 @@ public class RealTimeEventController {
     @GetMapping("/getPileLocationEvent")
     public JsonResult<JSONObject> getPileLocationEvent(String roadCode, String pile, @RequestParam(required = false) String direction,
                                                        @RequestParam(required = false)String distance) {
-        BigDecimal disBig = new BigDecimal(5);
+        BigDecimal disBig = new BigDecimal(10);
         BigDecimal longitude = BigDecimal.ZERO;
         BigDecimal latitude = BigDecimal.ZERO;
 
@@ -78,7 +78,9 @@ public class RealTimeEventController {
             {
                 directionEnum = DirectionEnum.UP;
             }
-            JSONObject lonLat = realTimeEventService.getPileToLonLat(roadCode, pile.replace("K", ""), directionEnum.getCode());
+            JSONObject lonLat = realTimeEventService.getPileToLonLat(roadCode,
+                    pile.replace("K", "").replaceAll(" ", ".").replace("+", "."),
+                    directionEnum.getCode());
             longitude = new BigDecimal(lonLat.getString("longitude"));
             latitude = new BigDecimal(lonLat.getString("latitude"));
 
