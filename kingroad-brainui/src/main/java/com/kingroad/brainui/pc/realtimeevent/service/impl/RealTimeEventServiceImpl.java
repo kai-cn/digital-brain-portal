@@ -425,7 +425,11 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
                 }
                 res.add(javaObject);
                 BigDecimal subtract = distance.subtract(disTemp);
-                if(minDis.compareTo(subtract) > 0) {
+                if(minDis.compareTo(BigDecimal.ZERO) == 0)
+                {
+                    minDis = subtract;
+                }
+                if(minDis.compareTo(subtract) >= 0) {
                     minDis = subtract;
                     nearest.put("type", "rescue");
                     nearest.put("obj", javaObject);
@@ -439,6 +443,8 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
         rtn.put("fault", faultNew);
         rtn.put("rescue", res);
         rtn.put("nearest", nearest);
+        rtn.put("latitude", lat);
+        rtn.put("longitude", lon);
         return rtn;
     }
 
