@@ -42,7 +42,6 @@ import com.kingroad.brainui.pc.realtimetraffic.dto.AlarmDataDto;
 import com.kingroad.brainui.pc.realtimetraffic.dto.CongestionInfoDto;
 import com.kingroad.brainui.pc.realtimetraffic.dto.LngLatDto;
 import com.kingroad.brainui.pc.realtimetraffic.dto.TrafficRoadTollDto;
-import com.kingroad.brainui.pc.tollAge.dto.TollLaneDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollScreenDataDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollScreenInfoDto;
 import com.kingroad.brainui.pc.tollAge.excel.Custemhandler;
@@ -301,14 +300,14 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                     sb.append(js.getString("longitude")).append(",").append(js.getString("latitude"));
                 }
                 GeneralPath polygon = GeoBufferChecker.getPolygon(GeoBufferChecker.getGeometry(new Double(distance), sb.toString()));
-                GeneralPath polygon1 = GeoBufferChecker.getPolygon(GeoBufferChecker.getGeometry(new Double(50), sb.toString()));
+                GeneralPath polygon1 = GeoBufferChecker.getPolygon(GeoBufferChecker.getGeometry(50D, sb.toString()));
                 paths.add(polygon);
                 basePaths.add(polygon1);
             }
             if (null != hik) {
                 List<CongVideoDataDto> finalRtn = rtn;
-                hik.values().forEach(o -> {
-                    HashMap js = (HashMap) o;
+                hik.keySet().forEach(o -> {
+                    JSONObject js = hik.getJSONObject(o);
                     String zb = js.get("longitude").toString() + "," + js.get("latitude").toString();
 
                     boolean inPolygon = false;
@@ -362,10 +361,10 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                     }
                 });
                 if (!rtn.isEmpty()) {
-                    if ("0".equals(direction)) {
+                    if (ElectromechanicalConstant.ZERO.equals(direction)) {
                         log.info("拥堵方向:{}", "上行");
                         rtn.sort(Comparator.comparing(CongVideoDataDto::getVideoId).reversed());
-                    } else if ("1".equals(direction)) {
+                    } else if (ElectromechanicalConstant.ONE.equals(direction)) {
                         log.info("拥堵方向:{}", "下行");
                         rtn.sort(Comparator.comparing(CongVideoDataDto::getVideoId));
                     }
@@ -378,9 +377,9 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                     rtn = new ArrayList<>();
 
                     if (!baseList.isEmpty()) {
-                        if ("0".equals(direction)) {
+                        if (ElectromechanicalConstant.ZERO.equals(direction)) {
                             baseList.sort(Comparator.comparing(CongVideoDataDto::getVideoId).reversed());
-                        } else if ("1".equals(direction)) {
+                        } else if (ElectromechanicalConstant.ONE.equals(direction)) {
                             baseList.sort(Comparator.comparing(CongVideoDataDto::getVideoId));
                         }
                         sb = new StringBuilder();
@@ -408,7 +407,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                     }
                     if (!v.isEmpty() && null != tempVid) {
                         CongVideoDataDto dtoTemp = null;
-                        if ("0".equals(direction)) {
+                        if (ElectromechanicalConstant.ZERO.equals(direction)) {
                             for (int i = v.size() - 1; i >= 0; i--) {
                                 CongVideoDataDto dto = v.get(i);
                                 if (dto.getVideoId() > tempVid) {
@@ -441,12 +440,11 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                                 }
                             }
                         }
-                        else if ("1".equals(direction)) {
-                            for (int i = 0; i < v.size(); i++) {
-                                CongVideoDataDto dto = v.get(i);
+                        else if (ElectromechanicalConstant.ONE.equals(direction)) {
+                            for (CongVideoDataDto dto : v) {
                                 if (dto.getVideoId() < tempVid) {
                                     dtoTemp = dto;
-                                }else {
+                                } else {
                                     break;
                                 }
                             }
@@ -457,11 +455,10 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                             else {
                                 v = calcThreeKmHik(poly, direction, hik, hikInfo, ais, getAis);
                                 v.removeAll(baseList);
-                                for (int i = 0; i < v.size(); i++) {
-                                    CongVideoDataDto dto = v.get(i);
+                                for (CongVideoDataDto dto : v) {
                                     if (dto.getVideoId() < tempVid) {
                                         dtoTemp = dto;
-                                    }else {
+                                    } else {
                                         break;
                                     }
                                 }
@@ -533,9 +530,8 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         JSONObject rtn = new JSONObject();
         if (CollectionUtil.isNotEmpty(result)) {
             JSONArray list = new JSONArray();
-            Iterator<Object> it = result.values().iterator();
-            while (it.hasNext()) {
-                JSONObject next = (JSONObject) it.next();
+            for (Object o : result.values()) {
+                JSONObject next = (JSONObject) o;
                 String compName = next.getString("compName");
                 /*
                  * 权限过滤
@@ -623,8 +619,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     @Override
     public TBrainCongestRoad getCongestionByEventId(String eventId) {
-        TBrainCongestRoad congestRoad = roadMapper.selectById(Integer.parseInt(eventId));
-        return congestRoad;
+        return roadMapper.selectById(Integer.parseInt(eventId));
     }
 
     @Override
@@ -652,16 +647,15 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     @Override
     public TBrainCongestToll getTollCongestionByEventId(String eventId) {
-        TBrainCongestToll congestToll = tollMapper.selectByEventId(eventId);
-        return congestToll;
+        return tollMapper.selectByEventId(eventId);
     }
 
     @Override
     public JSONObject getCongestionList(boolean isAuthorized) {
         // 拥堵路段路线列表(经纬度画线点)
-        List<CongestionInfoDto> roadCongestionList = null;
+        List<CongestionInfoDto> roadCongestionList;
         // 拥堵路段信息列表
-        List<AlarmDataDto> roadCongestingAlarmList = null;
+        List<AlarmDataDto> roadCongestingAlarmList;
 
         JSONObject tollCash = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_CONGESTION);
         // 拥堵收费站列表
@@ -722,7 +716,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         JSONObject bdYdJson = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_SECTION_CONGESTION);
         JSONObject cVdJson = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_SECTION_CONGESTION_VIDEO);
 //        List<CongestionInfoDto> list = getBdRoadCongestionNumNew(bdYdJson, true);
-        List<String> l = bdYdJson.keySet().stream().collect(Collectors.toList());
+        List<String> l = new ArrayList<>(bdYdJson.keySet());
         JSONObject rtn = new JSONObject();
         if(CollectionUtil.isNotEmpty(l) && CollectionUtil.isNotEmpty(cVdJson))
         {
@@ -757,11 +751,10 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         JSONObject tollCash = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_CONGESTION);
         JSONObject rtn = new JSONObject();
 
-        for (Map.Entry<String, Object> entry : tollCash.entrySet()) {
-            String key = entry.getKey();
-            Map m = (Map) entry.getValue();
-            Object o = m.get("eventId");
-            if (null != o && o.toString().equals(id)) {
+        for (String key : tollCash.keySet()) {
+            JSONObject m = tollCash.getJSONObject(key);
+            String o = m.getString("eventId");
+            if (null != o && o.equals(id)) {
                 JSONObject json = new JSONObject();
                 json.put(key, m);
                 List<TrafficRoadTollDto> res = getBdTollStationsCongestionNum(json, true);
@@ -804,25 +797,23 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TEMP_PARKING_WARNING);
         JSONArray rtn = new JSONArray();
         if (CollectionUtil.isNotEmpty(json)) {
-            for (Object value : json.values()) {
-                if (value instanceof HashMap) {
-                    JSONObject temp = new JSONObject((HashMap) value);
-                    String roadname = temp.getString("roadname");
-                    String pilevalue = temp.getString("pilevalue");
-                    String updown = temp.getString("updown");
-                    if (StrUtil.isNotBlank(updown)) {
-                        if ("1".equalsIgnoreCase(updown)) {
-                            roadname += " 上行";
-                        } else if ("2".equals(updown)) {
-                            roadname += " 下行";
-                        }
+            for (String s : json.keySet()) {
+                JSONObject temp = json.getJSONObject(s);
+                String roadName = temp.getString("roadname");
+                String pileValue = temp.getString("pilevalue");
+                String upDown = temp.getString("updown");
+                if (StrUtil.isNotBlank(upDown)) {
+                    if ("1".equalsIgnoreCase(upDown)) {
+                        roadName += " 上行";
+                    } else if ("2".equals(upDown)) {
+                        roadName += " 下行";
                     }
-                    if (StrUtil.isNotBlank(pilevalue)) {
-                        roadname += " K" + pilevalue;
-                    }
-                    temp.put("roadname", roadname);
                 }
-                rtn.add(value);
+                if (StrUtil.isNotBlank(pileValue)) {
+                    roadName += " K" + pileValue;
+                }
+                temp.put("roadname", roadName);
+                rtn.add(temp);
             }
         }
         return rtn;
@@ -848,7 +839,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
         JSONObject dropdownList = hikvisionApi.getDropdownList(header, body);
 
-        if (JsonResult.STATUS_CODE_OK == dropdownList.getInteger("code")) {
+        if (JsonResult.STATUS_CODE_OK == dropdownList.getInteger(ElectromechanicalConstant.CODE)) {
             JSONArray jsonArray = dropdownList.getJSONArray("data");
             if (CollectionUtil.isNotEmpty(jsonArray)) {
                 return jsonArray;
@@ -874,18 +865,18 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         body.put("sort", dto.getSort());
         body.put("orderBy", dto.getOrderBy());
         if (StrUtil.isNotEmpty(type)) {
-            if ("2".equals(type)) {
+            if (ElectromechanicalConstant.TWO.equals(type)) {
                 body.put("tollCode", dto.getCode());
                 body.put("tollPosition", dto.getPosition());
-            } else if ("3".equals(type)) {
+            } else if (ElectromechanicalConstant.THREE.equals(type)) {
                 body.put("tunnelCode", dto.getCode());
                 body.put("tunnelDirection", dto.getDirection());
                 body.put("tunnelPosition", dto.getPosition());
-            } else if ("4".equals(type)) {
+            } else if (ElectromechanicalConstant.FOUR.equals(type)) {
                 body.put("serviceCode", dto.getCode());
                 body.put("serviceDirection", dto.getDirection());
                 body.put("servicePosition", dto.getPosition());
-            } else if ("5".equals(type)) {
+            } else if (ElectromechanicalConstant.FIVE.equals(type)) {
                 body.put("hikSectionCode", dto.getSectionCode());
                 body.remove("sectionCode");
                 body.put("hikType", dto.getPosition());
@@ -897,7 +888,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
         JSONObject dropdownList = hikvisionApi.getInfoList(header, body);
 
-        if (JsonResult.STATUS_CODE_OK == dropdownList.getInteger("code")) {
+        if (JsonResult.STATUS_CODE_OK == dropdownList.getInteger(ElectromechanicalConstant.CODE)) {
             JSONArray jsonArray = dropdownList.getJSONArray("data");
             if (CollectionUtil.isNotEmpty(jsonArray)) {
                 return jsonArray;
@@ -916,11 +907,11 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 JSONObject json = monitorRateList.getJSONObject(i);
                 List<String> rtn = new ArrayList<>();
                 rtn.add((i + 1) + "");
-                if ("2".equals(type)) {
+                if (ElectromechanicalConstant.TWO.equals(type)) {
                     rtn.add(json.getString("tollName"));
-                } else if ("3".equals(type)) {
+                } else if (ElectromechanicalConstant.THREE.equals(type)) {
                     rtn.add(json.getString("tunnelName"));
-                } else if ("4".equals(type)) {
+                } else if (ElectromechanicalConstant.FOUR.equals(type)) {
                     rtn.add(json.getString("serviceName"));
                 }
                 rtn.add(json.getString("sectionName"));
@@ -972,7 +963,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         JSONObject nowDay = new JSONObject();
         try {
             nowDay = qqApi.getWxWeather(String.valueOf(time), encryptStr, wxAppKey, lat, lon);
-            if (null != nowDay && 0 == nowDay.getInteger("code")) {
+            if (null != nowDay && 0 == nowDay.getInteger(ElectromechanicalConstant.CODE)) {
                 String data = nowDay.getString("data");
                 if (StrUtil.isNotEmpty(data)) {
                     nowDay = JSONObject.parseObject(new String(Base64Utils.decode(data)));
@@ -997,7 +988,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         JSONArray sevenDay = new JSONArray();
         try {
             JSONObject temp = qqApi.getSevenDayWxWeather(String.valueOf(time), encryptStr, wxAppKey, lat, lon);
-            if (null != temp && 0 == temp.getInteger("code")) {
+            if (null != temp && 0 == temp.getInteger(ElectromechanicalConstant.CODE)) {
                 String data = temp.getString("data");
                 if (StrUtil.isNotEmpty(data)) {
                     sevenDay = JSONObject.parseArray(new String(Base64Utils.decode(data)));
@@ -1133,16 +1124,15 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
         JSONArray rtn = new JSONArray();
         if (!json.isEmpty()) {
-            for (Object value : json.values()) {
+            for (String s : json.keySet()) {
+                JSONObject temp = json.getJSONObject(s);
                 if (ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)) {
-                    JSONObject temp = new JSONObject((Map) value);
                     String name = temp.getString("companyName");
                     if (name.equals(orgName)) {
-                        rtn.add(value);
+                        rtn.add(temp);
                     }
-
                 } else {
-                    rtn.add(value);
+                    rtn.add(temp);
                 }
             }
         }
@@ -1193,13 +1183,13 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             response.resetBuffer();
             response.setContentType("application/json");
             response.setCharacterEncoding("utf-8");
-            Map<String, String> map = new HashMap<String, String>();
+            Map<String, String> map = new HashMap<>(2);
             map.put("status", "failure");
             map.put("message", "下载文件失败" + e.getMessage());
             try {
                 response.getWriter().println(JSON.toJSONString(map));
             } catch (IOException e1) {
-                e1.printStackTrace();
+                log.error("导出文件失败", e);
             }
         }
     }
@@ -1278,6 +1268,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
      *
      * @return list
      */
+    @Override
     public List<CongestionInfoDto> getBdRoadCongestionNumNew(JSONObject bdYdJson, boolean isAuthorized) {
         List<String> sectionCodes = new ArrayList<>();
         try {
@@ -1287,7 +1278,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
             }
         } catch (Exception e) {
-
+            log.error("获取权限信息失败", e);
         }
 
         if (!isAuthorized) {
@@ -1341,7 +1332,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                         jsonObject.getString("endAddress").replace(t, "");
                 info.setContent(content);
                 // 拥堵趋势分析
-                List hget = (List) redisUtil.hget("CACHE_SECTION_CONGESTION_TREND", key);
+                List<?> hget = (List<?>) redisUtil.hget("CACHE_SECTION_CONGESTION_TREND", key);
                 info.setTrendList(hget);
 
                 /*
@@ -1394,7 +1385,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
             }
         } catch (Exception e) {
-
+            log.error("获取权限信息失败", e);
         }
 
         if (!isAuthorized) {
@@ -1423,7 +1414,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                         .map(key -> {
                             JSONObject jsonObject = bdYdJson.getJSONObject(key);
                             // 拥堵长度单位m
-                            BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).setScale(2, BigDecimal.ROUND_HALF_UP);
+                            BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).setScale(2, RoundingMode.HALF_UP);
                             // 拥堵趋势,百度文档：额外状态信息
                             //			String trendStr = jsonObject.getString("extraEventStatus");
                             String trend = jsonObject.getString("trend");
@@ -1432,40 +1423,36 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                             AlarmDataDto alarmDataDto = new AlarmDataDto();
                             alarmDataDto.setCode(key);
                             alarmDataDto.setAlarmType(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
-                            //			String state = jsonObject.getJSONObject("linkStates").keySet().stream().max(String::compareTo).get();
                             String state = jsonObject.getString("state");
                             String stateName = "2".equals(state) ? "缓行" : "3".equals(state) ? "拥堵" : "严重拥堵";
                             alarmDataDto.setType("20" + state);
                             alarmDataDto.setAlarmName(stateName);
-                            String content = jsonObject.getString("roadName") + "  拥堵长度:" + distance.toString() + "米  拥堵趋势:" + trendStr;
+                            String content = jsonObject.getString("roadName") + "  拥堵长度:" + distance + "米  拥堵趋势:" + trendStr;
                             alarmDataDto.setAlarmContent(content);
                             alarmDataDto.setCategory(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
                             alarmDataDto.setName(stateName);
                             // 时间戳 单位秒
                             String startTime = jsonObject.getString("startTime");
                             alarmDataDto.setStartTime(startTime);
-                            //			Long aLong = Long.valueOf(startTime) * 1000;
-                            //			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");// 这个是你要转成后的时间的格式
-                            //			String sd = sdf.format(new Date(aLong)); // 时间戳转换成时间
-                            //			alarmDataDto.setStartTime(sd);
                             alarmDataDto.setRoadName(jsonObject.getString("roadName"));
                             // 起点，百度文档：拥堵事件位置语义化描述
-                            //			alarmDataDto.setStartAddress(getAddress(jsonObject.getString("semantic")));
                             alarmDataDto.setStartAddress(jsonObject.getString("startAddress"));
-                            // 终点，百度文档：拥堵末端描述
-                            //			alarmDataDto.setEndAddress(getAddress(jsonObject.getString("congestTailDesc")));
+
                             // app端描述
                             DateTime parse = DateUtil.parse(startTime, "yyyy-MM-dd HH:mm:ss");
                             String format = DateUtil.format(parse, "yyyy年MM月dd日 HH:mm");
                             String roadCode = jsonObject.getString("roadCode");
                             roadCode = roadCode == null ? "" : roadCode;
-                            String appContent = roadCode + jsonObject.getString("roadName") + "，" + format + "开始拥堵，拥堵长度" + distance.setScale(0, BigDecimal.ROUND_DOWN).toString() + "米";
+                            String appContent = roadCode + jsonObject.getString("roadName") + "，" + format + "开始拥堵，拥堵长度" + distance.setScale(0, RoundingMode.DOWN) + "米";
+
                             // app端弹窗标题
                             String brief = roadCode + jsonObject.getString("roadName") + "拥堵";
+
                             String sectionName = StrUtil.trimToEmpty(jsonObject.getString("sectionName"));
                             sectionName = StringUtils.isEmpty(sectionName) ? "" : "-" + sectionName;
-
+                            // 终点，百度文档：拥堵末端描述
                             alarmDataDto.setEndAddress(jsonObject.getString("endAddress"));
+
                             alarmDataDto.setDistance(distance.toString());
                             alarmDataDto.setTrend(trendStr);
                             alarmDataDto.setDurationMin(jsonObject.getString("congestDuration"));
@@ -1493,6 +1480,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
             }
         } catch (Exception e) {
+            log.error("获取权限信息失败！", e);
         }
 
         if (!isAuthorized) {
@@ -1545,15 +1533,13 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 dto = bdJsonObject.toJavaObject(TrafficRoadTollDto.class);
                 dto.setCode(bdJsonObject.getString("tollCode"));
                 dto.setId(bdJsonObject.getString("eventId"));
-                String trend = bdJsonObject.getString("trend");
-                String trendStr = "1".equals(trend) ? "拥堵" : "2".equals(trend) ? "趋向严重" : "趋向疏通";
-                dto.setLenght(bdJsonObject.getBigDecimal("congestLength").setScale(0, BigDecimal.ROUND_DOWN).intValue());
+                dto.setLenght(bdJsonObject.getBigDecimal("congestLength").setScale(0, RoundingMode.DOWN).intValue());
                 dto.setName(bdJsonObject.getString("tollName"));
 
                 // 拥堵趋势:" + trendStr 去除 没有相关字段
                 dto.setEventDesc(bdJsonObject.getString("directionDesc") + "  拥堵长度:"
                         + bdJsonObject.getDouble("congestLength") + "米");
-                List hget = (List) redisUtil.hget("CACHE_TOLL_CONGESTION_TREND", key);
+                List<?> hget = (List<?>) redisUtil.hget("CACHE_TOLL_CONGESTION_TREND", key);
                 dto.setTrendList(hget);
 
             }
@@ -1589,7 +1575,6 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         JSONObject json = cache.getJsonByHashCache("ORG_SECTION_CACHE", "A01");
         // 所管辖路段编号
         String sectionCode = json.getString("sectionCode");
-        ;
 
         //收费站具体信息（有了）
         Map<String, CacheTollInfo> tollInfoMap = RedisCacheConvertUtils.getCacheToMap(CacheTollInfo.class);
@@ -1622,7 +1607,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         }).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
 
         //收费站拥堵信息(有了)
-        Map<String, TollCongestionCache> YdMap = RedisCacheConvertUtils.getCacheToMap(TollCongestionCache.class);
+        Map<String, TollCongestionCache> ydMap = RedisCacheConvertUtils.getCacheToMap(TollCongestionCache.class);
 
         //收费站流量（有了），用作计算每个收费站车流量排名
         Map<String, CacheTollDayFlow> tollFlow = RedisCacheConvertUtils.getCacheToMap(CacheTollDayFlow.class);
@@ -1633,7 +1618,6 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
         List<TollScreenInfoDto> list = new ArrayList<>();
         //设置收费站关闭类型，以及计算收费站关闭收费站个数，除了正常都记录
-        int closeCount = 0;
         double laneTotalCount = 0;
         for (String key : cacheToMap.keySet()) {
             TollScreenInfoDto tollScreenInfoDto = new TollScreenInfoDto();
@@ -1642,11 +1626,12 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
             //设置收费站的拥堵类型
             String tollCode = tollCache.getTollCode();
-            if (YdMap.size() == 0) {
+            if (ydMap.isEmpty()) {
                 tollScreenInfoDto.setYdType("1");
-            } else {
-                for (String s : YdMap.keySet()) {
-                    TollCongestionCache tollCongestionCache = YdMap.get(s);
+            }
+            else {
+                for (String s : ydMap.keySet()) {
+                    TollCongestionCache tollCongestionCache = ydMap.get(s);
                     if (com.google.common.base.Objects.equal(tollCongestionCache.getTollCode(), tollCode)) {
                         String state = tollCongestionCache.getState();
                         //根据新缓存state字段设置
@@ -1672,20 +1657,21 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 double laneCount = Double.parseDouble(cacheTollInfo.getLaneCount());
                 double inOpenLaneCount = Double.parseDouble(cacheTollInfo.getInLaneOpenNumber());
                 double outOpenLaneCount = Double.parseDouble(cacheTollInfo.getOutLaneOpenNumber());
-                double TJLaneCount = Double.parseDouble(cacheTollInfo.getOutLaneTJNumber() == null ? "0" : cacheTollInfo.getOutLaneTJNumber())
+                double outLaneCount = Double.parseDouble(cacheTollInfo.getOutLaneTJNumber() == null ? "0" : cacheTollInfo.getOutLaneTJNumber())
                         + Double.parseDouble(cacheTollInfo.getInLaneTJNumber() == null ? "0" : cacheTollInfo.getInLaneTJNumber());
-                if ((inOpenLaneCount + outOpenLaneCount + TJLaneCount) / laneCount == 1 || (inOpenLaneCount + outOpenLaneCount) / laneCount == 0) {
+                if ((inOpenLaneCount + outOpenLaneCount + outLaneCount) / laneCount == 1 || (inOpenLaneCount + outOpenLaneCount) / laneCount == 0) {
                     tollScreenInfoDto.setGkType("1");
-                } else if ((inOpenLaneCount + outOpenLaneCount + TJLaneCount) / laneCount > 0.7) {
+                } else if ((inOpenLaneCount + outOpenLaneCount + outLaneCount) / laneCount > 0.7) {
                     tollScreenInfoDto.setGkType("2");
-                } else if ((inOpenLaneCount + outOpenLaneCount + TJLaneCount) / laneCount > 0.4) {
+                } else if ((inOpenLaneCount + outOpenLaneCount + outLaneCount) / laneCount > 0.4) {
                     tollScreenInfoDto.setGkType("3");
                 } else {
                     tollScreenInfoDto.setGkType("4");
                 }
                 // 获取车道总数
                 laneTotalCount = laneTotalCount + laneCount;
-            } else {
+            }
+            else {
                 log.info(String.valueOf(cacheToMap.get(key)));
             }
 
@@ -1721,46 +1707,6 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     }
 
     /**
-     * 处理关闭类型
-     */
-    private String tollCloseType(Map<String, CacheTollInfo> tollInfoMap, String key, Map<String, List<TollLaneDto>> cacheListMap) {
-        List<TollLaneDto> tollLaneList = cacheListMap.get(key);
-        int count = 0;
-        if (tollLaneList != null) {
-            for (TollLaneDto t : tollLaneList) {
-                if (t.getLaneStatus().equals("土建车道"))
-                    count++;
-            }
-        }
-        if (tollLaneList.size() == count || tollLaneList.size() == 0) {
-            return "11";
-        }
-
-        CacheTollInfo cacheTollInfo = tollInfoMap.get(key);
-        //入口开放车道数量
-        BigDecimal inLaneOpenNumber = new BigDecimal(cacheTollInfo.getInLaneOpenNumber() == null ? "0" : cacheTollInfo.getInLaneOpenNumber());
-        //出口开放车道数量
-        BigDecimal outLaneOpenNumber = new BigDecimal(cacheTollInfo.getOutLaneOpenNumber() == null ? "0" : cacheTollInfo.getOutLaneOpenNumber());
-        BigDecimal inTJ = new BigDecimal(cacheTollInfo.getInLaneTJNumber() == null ? "0" : cacheTollInfo.getInLaneTJNumber());
-        BigDecimal outTJ = new BigDecimal(cacheTollInfo.getOutLaneTJNumber() == null ? "0" : cacheTollInfo.getOutLaneTJNumber());
-        BigDecimal laneCount = new BigDecimal(cacheTollInfo.getLaneCount() == null ? "0" : cacheTollInfo.getLaneCount());
-
-        BigDecimal bigDecimal = new BigDecimal("0");
-
-        if (inTJ.add(outTJ).compareTo(laneCount) == 0) {
-            return "11";
-        } else if (inLaneOpenNumber.add(outLaneOpenNumber).compareTo(bigDecimal) == 0) {
-            return "00";
-        } else if (outLaneOpenNumber.compareTo(bigDecimal) == 0) {
-            return "10";
-        } else if (inLaneOpenNumber.compareTo(bigDecimal) == 0) {
-            return "01";
-        } else {
-            return "11";
-        }
-    }
-
-    /**
      * 处理管理中心明细（不含路段）
      *
      * @param s str
@@ -1774,7 +1720,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             for (String firStr : firStrs) {
                 String[] secStrs = firStr.split("\\|");
                 if (secStrs.length == 4) {
-                    Map<String, Object> map = new HashMap<>();
+                    Map<String, Object> map = new HashMap<>(4);
                     map.put("code", secStrs[0]);
                     map.put("name", secStrs[1]);
                     map.put("log", secStrs[2]);
@@ -1801,7 +1747,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             for (String firStr : firStrs) {
                 String[] secStrs = firStr.split("\\|");
                 if (secStrs.length == 2) {
-                    Map<String, Object> map = new HashMap<>();
+                    Map<String, Object> map = new HashMap<>(3);
                     map.put("code", secStrs[0]);
                     map.put("name", secStrs[1]);
                     Object o = section.get(secStrs[0]);
@@ -1854,7 +1800,9 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     }
 
     private List<FlowDto> initFlows(JSONArray flowArray) {
-        if (flowArray == null || flowArray.isEmpty()) return new ArrayList<>();
+        if (flowArray == null || flowArray.isEmpty()) {
+            return new ArrayList<>();
+        }
         return IntStream.range(0, flowArray.size()).mapToObj(index -> {
             JSONObject jsonObject = flowArray.getJSONObject(index);
             FlowDto dto = new FlowDto();
@@ -1869,7 +1817,9 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     }
 
     private List<CameraDeviceDto> initCameras(JSONArray jsonArray) {
-        if (jsonArray == null || jsonArray.isEmpty()) return Collections.emptyList();
+        if (jsonArray == null || jsonArray.isEmpty()) {
+            return Collections.emptyList();
+        }
         return IntStream.range(0, jsonArray.size()).mapToObj(index -> {
             JSONObject cameraJson = jsonArray.getJSONObject(index);
             CameraDeviceDto camera = new CameraDeviceDto();
@@ -1903,12 +1853,51 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         Object outFlow = scFlowMap.get("out_flow");
         // 日均流量
         Object avgFlow = cuFlowMap.get("year_avg_flow");
+        // 去年日均流量
+        Object lastYearAvgFlow = cuFlowMap.get("last_year_avg_flow");
+
+        Object yearInAvgFlow = cuFlowMap.get("year_in_avg_flow");
+        Object lastYearInAvgFlow = cuFlowMap.get("last_year_in_avg_flow");
+        Object yearOutAvgFlow = cuFlowMap.get("year_out_avg_flow");
+        Object lastYearOutAvgFlow = cuFlowMap.get("last_year_out_avg_flow");
+
+        Object yesterdayInFlow = cuFlowMap.get("in_yesterday_flow");
+        Object lastYesterdayInFlow = cuFlowMap.get("last_year_in_yesterday_flow");
+        Object yesterdayOutFlow = cuFlowMap.get("out_yesterday_flow");
+        Object lastYesterdayOutFlow = cuFlowMap.get("last_year_out_yesterday_flow");
+
+        Object yesterdayFlow = cuFlowMap.get("yesterday_flow");
+        Object lastYearYesterdayFlow = cuFlowMap.get("last_year_yesterday_flow");
 
         // 路网流量
         totalFlow.put("total", total);
         totalFlow.put("inFlow", inFlow);
         totalFlow.put("outFlow", outFlow);
+
         totalFlow.put("avgFlow", avgFlow);
+        totalFlow.put("lastYearAvgFlow", lastYearAvgFlow);
+        totalFlow.put("avgFlowRate", getRate(lastYearAvgFlow, avgFlow));
+
+        totalFlow.put("yearInAvgFlow", yearInAvgFlow);
+        totalFlow.put("lastYearInAvgFlow", lastYearInAvgFlow);
+        totalFlow.put("avgFlowInRate", getRate(lastYearInAvgFlow, yearInAvgFlow));
+
+        totalFlow.put("yearOutAvgFlow", yearOutAvgFlow);
+        totalFlow.put("lastYearOutAvgFlow", lastYearOutAvgFlow);
+        totalFlow.put("avgFlowOutRate", getRate(lastYearOutAvgFlow, yearOutAvgFlow));
+
+        totalFlow.put("yesterdayInFlow", yesterdayInFlow);
+        totalFlow.put("lastYesterdayInFlow", lastYesterdayInFlow);
+        totalFlow.put("yesterdayInFlowRate", getRate(lastYesterdayInFlow, yesterdayInFlow));
+
+        totalFlow.put("yesterdayOutFlow", yesterdayOutFlow);
+        totalFlow.put("lastYesterdayOutFlow", lastYesterdayOutFlow);
+        totalFlow.put("yesterdayOutFlowRate", getRate(lastYesterdayOutFlow, yesterdayOutFlow));
+
+        totalFlow.put("yesterdayFlow", yesterdayFlow);
+        totalFlow.put("lastYearYesterdayFlow", lastYearYesterdayFlow);
+        totalFlow.put("yesterdayFlowRate", getRate(lastYearYesterdayFlow, yesterdayFlow));
+
         rtn.put("totalFlow", totalFlow);
 
     }
@@ -1922,12 +1911,12 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         String carFlow = cuFlowMap.getString("day_pass_car_flow");
         String cPer = "0";
         String tPer = "0";
-        Double cTotalFlow = 0D;
+        Double cTotalFlow;
         if (NumberUtil.isNumber(carFlow) && NumberUtil.isNumber(truckFlow)) {
             double cl = Double.parseDouble(carFlow);
             double tl = Double.parseDouble(truckFlow);
             cTotalFlow = cl + tl;
-            if (cTotalFlow.compareTo(0D) != 0) {
+            if (cTotalFlow.compareTo(BigDecimal.ZERO.doubleValue()) != 0) {
                 cPer = NumberUtil.formatPercent(cl / cTotalFlow, 0);
                 tPer = NumberUtil.formatPercent(tl / cTotalFlow, 0);
             }
@@ -1969,7 +1958,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
         String cPer = "0";
         String tPer = "0";
-        if (Double.compare(total, 0D) != 0) {
+        if (Double.compare(total, BigDecimal.ZERO.doubleValue()) != 0) {
             cPer = NumberUtil.formatPercent(carTotal / total, 0);
             tPer = NumberUtil.formatPercent(truckTotal / total, 0);
         }
@@ -1983,7 +1972,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         carTotal = tollInCar + inJxCarFlow;
         truckTotal = tollInTruck + inJxTruckFlow;
         total = carTotal + truckTotal;
-        if (Double.compare(total, 0D) != 0) {
+        if (Double.compare(total, BigDecimal.ZERO.doubleValue()) != 0) {
             cPer = NumberUtil.formatPercent(carTotal / total, 0);
             tPer = NumberUtil.formatPercent(truckTotal / total, 0);
         }
@@ -1996,7 +1985,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         carTotal = tollOutCar + outJxCarFlow;
         truckTotal = tollOutTruck + outJxTruckFlow;
         total = carTotal + truckTotal;
-        if (Double.compare(total, 0D) != 0) {
+        if (Double.compare(total, BigDecimal.ZERO.doubleValue()) != 0) {
             cPer = NumberUtil.formatPercent(carTotal / total, 0);
             tPer = NumberUtil.formatPercent(truckTotal / total, 0);
         }
@@ -2021,19 +2010,19 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     private void getTollFlow(JSONObject rtn, JSONObject scFlowMap) {
         JSONObject tollFlowJson = new JSONObject();
 
-        Double tollCar = scFlowMap.getDouble("toll_car_flow") == null ? 0D : scFlowMap.getDouble("toll_car_flow");
-        Double tollTruck = scFlowMap.getDouble("toll_truck_flow") == null ? 0D : scFlowMap.getDouble("toll_truck_flow");
+        double tollCar = scFlowMap.getDouble("toll_car_flow") == null ? 0D : scFlowMap.getDouble("toll_car_flow");
+        double tollTruck = scFlowMap.getDouble("toll_truck_flow") == null ? 0D : scFlowMap.getDouble("toll_truck_flow");
         Double tollIn = scFlowMap.getDouble("toll_in_flow") == null ? 0D : scFlowMap.getDouble("toll_in_flow");
         Double tollOut = scFlowMap.getDouble("toll_out_flow") == null ? 0D : scFlowMap.getDouble("toll_out_flow");
 
-        Double tollAvg = scFlowMap.getDouble("toll_avg_flow") == null ? 0D : scFlowMap.getDouble("toll_avg_flow");
-        Double tollInAvg = scFlowMap.getDouble("toll_in_avg_flow") == null ? 0D : scFlowMap.getDouble("toll_in_avg_flow");
-        Double tollOutAvg = scFlowMap.getDouble("toll_out_avg_flow") == null ? 0D : scFlowMap.getDouble("toll_out_avg_flow");
+        double tollAvg = scFlowMap.getDouble("toll_avg_flow") == null ? 0D : scFlowMap.getDouble("toll_avg_flow");
+        double tollInAvg = scFlowMap.getDouble("toll_in_avg_flow") == null ? 0D : scFlowMap.getDouble("toll_in_avg_flow");
+        double tollOutAvg = scFlowMap.getDouble("toll_out_avg_flow") == null ? 0D : scFlowMap.getDouble("toll_out_avg_flow");
 
-        Double tollInCar = scFlowMap.getDouble("toll_in_car_flow") == null ? 0D : scFlowMap.getDouble("toll_in_car_flow");
-        Double tollInTruck = scFlowMap.getDouble("toll_in_truck_flow") == null ? 0D : scFlowMap.getDouble("toll_in_truck_flow");
-        Double tollOutCar = scFlowMap.getDouble("toll_out_car_flow") == null ? 0D : scFlowMap.getDouble("toll_out_car_flow");
-        Double tollOutTruck = scFlowMap.getDouble("toll_out_truck_flow") == null ? 0D : scFlowMap.getDouble("toll_out_truck_flow");
+        double tollInCar = scFlowMap.getDouble("toll_in_car_flow") == null ? 0D : scFlowMap.getDouble("toll_in_car_flow");
+        double tollInTruck = scFlowMap.getDouble("toll_in_truck_flow") == null ? 0D : scFlowMap.getDouble("toll_in_truck_flow");
+        double tollOutCar = scFlowMap.getDouble("toll_out_car_flow") == null ? 0D : scFlowMap.getDouble("toll_out_car_flow");
+        double tollOutTruck = scFlowMap.getDouble("toll_out_truck_flow") == null ? 0D : scFlowMap.getDouble("toll_out_truck_flow");
 
         String tcPer = "0";
         String ttPer = "0";
@@ -2041,22 +2030,20 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         String ttInPer = "0";
         String tcOutPer = "0";
         String ttOutPer = "0";
-        Double tTotalFlow = 0D;
+        Double tTotalFlow;
 
-        if (null != tollIn && null != tollOut) {
-            tTotalFlow = tollIn + tollOut;
-            if (tTotalFlow.compareTo(0D) != 0) {
-                tcPer = NumberUtil.formatPercent(tollCar / tTotalFlow, 0);
-                ttPer = NumberUtil.formatPercent(tollTruck / tTotalFlow, 0);
-            }
-            if (tollIn.compareTo(0D) != 0) {
-                tcInPer = NumberUtil.formatPercent(tollInCar / tollIn, 0);
-                ttInPer = NumberUtil.formatPercent(tollInTruck / tollIn, 0);
-            }
-            if (tollOut.compareTo(0D) != 0) {
-                tcOutPer = NumberUtil.formatPercent(tollOutCar / tollOut, 0);
-                ttOutPer = NumberUtil.formatPercent(tollOutTruck / tollOut, 0);
-            }
+        tTotalFlow = tollIn + tollOut;
+        if (tTotalFlow.compareTo(BigDecimal.ZERO.doubleValue()) != 0) {
+            tcPer = NumberUtil.formatPercent(tollCar / tTotalFlow, 0);
+            ttPer = NumberUtil.formatPercent(tollTruck / tTotalFlow, 0);
+        }
+        if (tollIn.compareTo(BigDecimal.ZERO.doubleValue()) != 0) {
+            tcInPer = NumberUtil.formatPercent(tollInCar / tollIn, 0);
+            ttInPer = NumberUtil.formatPercent(tollInTruck / tollIn, 0);
+        }
+        if (tollOut.compareTo(BigDecimal.ZERO.doubleValue()) != 0) {
+            tcOutPer = NumberUtil.formatPercent(tollOutCar / tollOut, 0);
+            ttOutPer = NumberUtil.formatPercent(tollOutTruck / tollOut, 0);
         }
 
         JSONObject tollJson = new JSONObject();
@@ -2093,7 +2080,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             double cl = Double.parseDouble(etcFlow);
             double tl = Double.parseDouble(mtcFlow);
             emtcTotalFlow = cl + tl;
-            if (emtcTotalFlow.compareTo(0D) != 0) {
+            if (emtcTotalFlow.compareTo(BigDecimal.ZERO.doubleValue()) != 0) {
                 etcPer = NumberUtil.formatPercent(cl / emtcTotalFlow, 0);
                 mtcPer = NumberUtil.formatPercent(tl / emtcTotalFlow, 0);
             }
@@ -2134,7 +2121,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             double cl = Double.parseDouble(tollIn);
             double tl = Double.parseDouble(tollOut);
             tTotalFlow = cl + tl;
-            if (tTotalFlow.compareTo(0D) != 0) {
+            if (tTotalFlow.compareTo(BigDecimal.ZERO.doubleValue()) != 0) {
                 tiPer = NumberUtil.formatPercent(cl / tTotalFlow, 0);
                 toPer = NumberUtil.formatPercent(tl / tTotalFlow, 0);
             }
@@ -2152,14 +2139,14 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         String mtcFlow = scFlowMap.getString("mtc_flow");
         String etcPer = "0";
         String mtcPer = "0";
-        Double emtcTotalFlow = 0D;
+        Double emTcTotalFlow;
         if (NumberUtil.isNumber(etcFlow) && NumberUtil.isNumber(mtcFlow)) {
             double cl = Double.parseDouble(etcFlow);
             double tl = Double.parseDouble(mtcFlow);
-            emtcTotalFlow = cl + tl;
-            if (emtcTotalFlow.compareTo(0D) != 0) {
-                etcPer = NumberUtil.formatPercent(cl / emtcTotalFlow, 0);
-                mtcPer = NumberUtil.formatPercent(tl / emtcTotalFlow, 0);
+            emTcTotalFlow = cl + tl;
+            if (emTcTotalFlow.compareTo(BigDecimal.ZERO.doubleValue()) != 0) {
+                etcPer = NumberUtil.formatPercent(cl / emTcTotalFlow, 0);
+                mtcPer = NumberUtil.formatPercent(tl / emTcTotalFlow, 0);
             }
         }
         // 路网流量——收费站ETC流量
@@ -2200,18 +2187,23 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         Double jxTotalFlow = 0D;
         if (null != jxIn && null != jxOut) {
             jxTotalFlow = jxIn + jxOut;
-            if (jxTotalFlow.compareTo(0D) != 0) {
+            if (jxTotalFlow.compareTo(BigDecimal.ZERO.doubleValue()) != 0) {
                 carPer = NumberUtil.formatPercent(jxCarFlow / jxTotalFlow, 0);
                 truckPer = NumberUtil.formatPercent(jxTruckFlow / jxTotalFlow, 0);
             }
-            if (jxIn.compareTo(0D) != 0) {
+            if (jxIn.compareTo(BigDecimal.ZERO.doubleValue()) != 0) {
                 carInPer = NumberUtil.formatPercent(inJxCarFlow / jxIn, 0);
                 truckInPer = NumberUtil.formatPercent(inJxTruckFlow / jxIn, 0);
             }
-            if (jxOut.compareTo(0D) != 0) {
+            if (jxOut.compareTo(BigDecimal.ZERO.doubleValue()) != 0) {
                 carOutPer = NumberUtil.formatPercent(outJxCarFlow / jxOut, 0);
                 truckOutPer = NumberUtil.formatPercent(outJxTruckFlow / jxOut, 0);
             }
+        }
+        else if (null == jxIn) {
+            jxIn = 0D;
+        }else {
+            jxOut = 0D;
         }
         JSONObject jxJson = new JSONObject();
         jxJson.put("flow", NumberUtil.decimalFormat("0", jxTotalFlow));
@@ -2260,7 +2252,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         if (NumberUtil.isNumber(serFlow) && NumberUtil.isNumber(secFlow)) {
             Double cl = Double.parseDouble(serFlow);
             Double tl = Double.parseDouble(secFlow);
-            if (tl.compareTo(0D) != 0) {
+            if (tl.compareTo(BigDecimal.ZERO.doubleValue()) != 0) {
                 serPer = NumberUtil.formatPercent(cl / tl, 0);
             }
         }
@@ -2302,8 +2294,12 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         String etcObtainFee = feeMap.getString("asYesterdayEtcObtain");
         // 昨日预估
         String yesterdayObtainFee = feeMap.getString("yesterdayObtainFee");
+        // 去年同期收费
+        String asLastYesterdayObtain = feeMap.getString("asLastYesterdayObtain");
+        // 去年累计收费
+        String lastYearPeriodFee = feeMap.getString("lastYearPeriodFee");
         // 非现金
-        Double unCashObtainFee = 0D;
+        double unCashObtainFee = 0D;
 
         String carObtainPer = "0";
         String truckObtainPer = "0";
@@ -2311,7 +2307,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             double cl = Double.parseDouble(carObtainFee);
             double tl = Double.parseDouble(truckObtainFee);
             Double ttl = cl + tl;
-            if (ttl.compareTo(0D) != 0) {
+            if (ttl.compareTo(BigDecimal.ZERO.doubleValue()) != 0) {
                 carObtainPer = NumberUtil.formatPercent(cl / ttl, 0);
                 truckObtainPer = NumberUtil.formatPercent(tl / ttl, 0);
             }
@@ -2327,12 +2323,13 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
             unCashObtainFee = cl + tl;
             Double all = ol + unCashObtainFee;
-            if (all.compareTo(0D) != 0) {
+            if (all.compareTo(BigDecimal.ZERO.doubleValue()) != 0) {
                 cashPer = NumberUtil.formatPercent(ol / all, 0);
                 etcObtainPer = NumberUtil.formatPercent(tl / all, 0);
                 unCashPer = NumberUtil.formatPercent(unCashObtainFee / all, 0);
             }
-        } else {
+        }
+        else {
             cashObtainFee = "0";
             etcObtainFee = "0";
         }
@@ -2355,6 +2352,12 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         feeJson.put("etcObtainPer", etcObtainPer);
 
         feeJson.put("yesterdayObtainFee", yesterdayObtainFee);
+        feeJson.put("asLastYesterdayObtain", lastYearPeriodFee);
+        feeJson.put("yesterdayObtainRate", getRate(lastYearPeriodFee, yesterdayObtainFee));
+
+        feeJson.put("lastYearPeriodFee", asLastYesterdayObtain);
+        feeJson.put("obtainFeeRate", getRate(asLastYesterdayObtain, obtainFee));
+
 
         rtn.put("fee", feeJson);
     }
@@ -2392,7 +2395,22 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         int totalFlow = 0;
         int totalTruckFlow = 0;
         int totalCarFlow = 0;
+
         int totalAvgFlows = 0;
+        int lastYearAvgFlow = 0;
+
+        int yearInAvgFlow = 0;
+        int lastYearInAvgFlow = 0;
+        int yearOutAvgFlow = 0;
+        int lastYearOutAvgFlow = 0;
+
+        int yesterdayInFlow = 0;
+        int lastYesterdayInFlow = 0;
+        int yesterdayOutFlow = 0;
+        int lastYesterdayOutFlow = 0;
+
+        int yesterdayFlow = 0;
+        int lastYearYesterdayFlow = 0;
 
         for (String code : sectionCodes) {
             JSONObject temp = cache.getJsonByHash("CACHE_CURRENT_CAR_FLOW:CACHE_CURRENT_CAR_FLOW_" + code);
@@ -2400,12 +2418,42 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             totalTruckFlow += temp.getIntValue("day_pass_truck_flow");
             totalCarFlow += temp.getIntValue("day_pass_car_flow");
             totalAvgFlows += temp.getIntValue("year_avg_flow");
+            lastYearAvgFlow += temp.getIntValue("last_year_avg_flow");
+
+            yearInAvgFlow += temp.getIntValue("year_in_avg_flow");
+            lastYearInAvgFlow += temp.getIntValue("last_year_in_avg_flow");
+            yearOutAvgFlow += temp.getIntValue("year_out_avg_flow");
+            lastYearOutAvgFlow += temp.getIntValue("last_year_out_avg_flow");
+
+            yesterdayInFlow += temp.getIntValue("in_yesterday_flow");
+            lastYesterdayInFlow += temp.getIntValue("last_year_in_yesterday_flow");
+            yesterdayOutFlow += temp.getIntValue("out_yesterday_flow");
+            lastYesterdayOutFlow += temp.getIntValue("last_year_out_yesterday_flow");
+
+            yesterdayFlow += temp.getIntValue("yesterday_flow");
+            lastYearYesterdayFlow += temp.getIntValue("last_year_yesterday_flow");
+
             temp.getIntValue("real_total_fee");
         }
         rtn.put("cur_pass_flow", totalFlow);
         rtn.put("day_pass_truck_flow", totalTruckFlow);
         rtn.put("day_pass_car_flow", totalCarFlow);
         rtn.put("year_avg_flow", totalAvgFlows);
+        rtn.put("last_year_avg_flow", lastYearAvgFlow);
+
+        rtn.put("year_in_avg_flow", yearInAvgFlow);
+        rtn.put("last_year_in_avg_flow", lastYearInAvgFlow);
+        rtn.put("year_out_avg_flow", yearOutAvgFlow);
+        rtn.put("last_year_out_avg_flow", lastYearOutAvgFlow);
+
+        rtn.put("in_yesterday_flow", yesterdayInFlow);
+        rtn.put("last_year_in_yesterday_flow", lastYesterdayInFlow);
+        rtn.put("out_yesterday_flow", yesterdayOutFlow);
+        rtn.put("last_year_out_yesterday_flow", lastYesterdayOutFlow);
+
+        rtn.put("yesterday_flow", yesterdayFlow);
+        rtn.put("last_year_yesterday_flow", lastYearYesterdayFlow);
+
         rtn.put("real_total_fee", 0);
         return rtn;
     }
@@ -2430,14 +2478,9 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         int totalMtcFlow = 0;
 
         for (String code : tollCodeList) {
-//            JSONObject temp = cache.getJsonByHash("CACHE_PC_SCREEN_CAR_FLOW_" + dateStr + "_" + code);
             JSONObject temp1 = cache.getJsonByHash("CACHE_TOLL_ACTUAL_INANDOUT_FLOW" + dateStr + ":CACHE_TOLL_ACTUAL_INANDOUT_FLOW_" + code);
             totalTollIn += temp1.getIntValue("inCarFlow");
             totalTollOut += temp1.getIntValue("outCarFlow");
-
-//            totalTollAvg += temp.getIntValue("toll_avg_flow");
-//            totalEtcFlow += temp.getIntValue("etc_flow");
-//            totalMtcFlow += temp.getIntValue("mtc_flow");
         }
 
         for (String code : sectionCodes) {
@@ -2454,7 +2497,6 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
         rtn.put("toll_in_flow", totalTollIn);
         rtn.put("toll_out_flow", totalTollOut);
-//        rtn.put("toll_avg_flow", totalTollAvg);
         rtn.put("etc_flow", totalEtcFlow);
         rtn.put("mtc_flow", totalMtcFlow);
 
@@ -2473,13 +2515,13 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         head0.add("排名");
 
         List<String> head1 = new ArrayList<>();
-        if ("1".equals(type) || "5".equals(type)) {
+        if (ElectromechanicalConstant.ONE.equals(type) || ElectromechanicalConstant.FIVE.equals(type)) {
             head1.add("路段");
-        } else if ("2".equals(type)) {
+        } else if (ElectromechanicalConstant.TWO.equals(type)) {
             head1.add("收费站");
-        } else if ("3".equals(type)) {
+        } else if (ElectromechanicalConstant.THREE.equals(type)) {
             head1.add("隧道");
-        } else if ("4".equals(type)) {
+        } else if (ElectromechanicalConstant.FOUR.equals(type)) {
             head1.add("服务区");
         }
 
@@ -2499,7 +2541,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
         list.add(head0);
         list.add(head1);
-        if (!"1".equals(type) && !"5".equals(type)) {
+        if (!ElectromechanicalConstant.ONE.equals(type) && !ElectromechanicalConstant.FIVE.equals(type)) {
             list.add(head2);
         }
         list.add(head3);
@@ -2512,13 +2554,13 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     }
 
     private String getMonitorRateTitle(String type) {
-        if ("1".equals(type) || "5".equals(type)) {
+        if (ElectromechanicalConstant.ONE.equals(type) || ElectromechanicalConstant.FIVE.equals(type)) {
             return "路段监控统计";
-        } else if ("2".equals(type)) {
+        } else if (ElectromechanicalConstant.TWO.equals(type)) {
             return "收费站监控统计";
-        } else if ("3".equals(type)) {
+        } else if (ElectromechanicalConstant.THREE.equals(type)) {
             return "隧道监控统计";
-        } else if ("4".equals(type)) {
+        } else if (ElectromechanicalConstant.FOUR.equals(type)) {
             return "服务区监控统计";
         }
         return "";
@@ -2596,13 +2638,13 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 JSONObject js = p.getJSONObject(j);
                 sb.append(js.getString("longitude")).append(",").append(js.getString("latitude"));
             }
-            GeneralPath polygon = GeoBufferChecker.getPolygon(GeoBufferChecker.getGeometry(new Double(3000), sb.toString()));
+            GeneralPath polygon = GeoBufferChecker.getPolygon(GeoBufferChecker.getGeometry(3000D, sb.toString()));
             paths.add(polygon);
         }
 
         List<CongVideoDataDto> finalRtn = new ArrayList<>();
-        hik.values().forEach(o -> {
-            HashMap js = (HashMap) o;
+        hik.keySet().forEach(o -> {
+            JSONObject js = hik.getJSONObject(o);
             String zb = js.get("longitude").toString() + "," + js.get("latitude").toString();
 
             boolean inPolygon = false;
@@ -2645,9 +2687,9 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 finalRtn.add(dto);
             }
         });
-        if ("0".equals(direction)) {
+        if (ElectromechanicalConstant.ZERO.equals(direction)) {
             finalRtn.sort(Comparator.comparing(CongVideoDataDto::getVideoId).reversed());
-        } else if ("1".equals(direction)) {
+        } else if (ElectromechanicalConstant.ONE.equals(direction)) {
             finalRtn.sort(Comparator.comparing(CongVideoDataDto::getVideoId));
         }
         StringBuilder sb = new StringBuilder();
@@ -2656,5 +2698,20 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         }
         log.info("3km集合A:{}", sb);
         return finalRtn;
+    }
+
+    private BigDecimal getRate(Object last, Object cur)
+    {
+        BigDecimal rate = BigDecimal.ZERO;
+        if(NumberUtil.isNumber(last.toString()) && NumberUtil.isNumber(cur.toString()))
+        {
+            BigDecimal lastBig = new BigDecimal(last.toString());
+            BigDecimal curBig = new BigDecimal(cur.toString());
+            if(lastBig.compareTo(BigDecimal.ZERO) != 0) {
+                rate = curBig.subtract(lastBig).multiply(new BigDecimal("100")).divide(lastBig, 2, RoundingMode.HALF_UP);
+            }
+        }
+
+        return rate;
     }
 }

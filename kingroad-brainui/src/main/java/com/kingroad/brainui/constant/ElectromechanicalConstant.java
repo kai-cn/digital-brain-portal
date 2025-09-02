@@ -574,4 +574,11 @@ public interface ElectromechanicalConstant {
 
 	String EXPIRES_IN = "expires_in";
 
+	String ZERO = "0";
+	String ONE = "1";
+	String TWO = "2";
+	String THREE = "3";
+	String FOUR = "4";
+	String FIVE = "5";
+	String CODE = "code";
 }
