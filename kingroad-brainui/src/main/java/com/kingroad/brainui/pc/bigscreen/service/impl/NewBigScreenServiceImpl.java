@@ -42,7 +42,6 @@ import com.kingroad.brainui.pc.realtimetraffic.dto.AlarmDataDto;
 import com.kingroad.brainui.pc.realtimetraffic.dto.CongestionInfoDto;
 import com.kingroad.brainui.pc.realtimetraffic.dto.LngLatDto;
 import com.kingroad.brainui.pc.realtimetraffic.dto.TrafficRoadTollDto;
-import com.kingroad.brainui.pc.tollAge.dto.TollLaneDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollScreenDataDto;
 import com.kingroad.brainui.pc.tollAge.dto.TollScreenInfoDto;
 import com.kingroad.brainui.pc.tollAge.excel.Custemhandler;
@@ -1903,12 +1902,51 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         Object outFlow = scFlowMap.get("out_flow");
         // 日均流量
         Object avgFlow = cuFlowMap.get("year_avg_flow");
+        // 去年日均流量
+        Object lastYearAvgFlow = cuFlowMap.get("last_year_avg_flow");
+
+        Object yearInAvgFlow = cuFlowMap.get("year_in_avg_flow");
+        Object lastYearInAvgFlow = cuFlowMap.get("last_year_in_avg_flow");
+        Object yearOutAvgFlow = cuFlowMap.get("year_out_avg_flow");
+        Object lastYearOutAvgFlow = cuFlowMap.get("last_year_out_avg_flow");
+
+        Object yesterdayInFlow = cuFlowMap.get("in_yesterday_flow");
+        Object lastYesterdayInFlow = cuFlowMap.get("last_year_in_yesterday_flow");
+        Object yesterdayOutFlow = cuFlowMap.get("out_yesterday_flow");
+        Object lastYesterdayOutFlow = cuFlowMap.get("last_year_out_yesterday_flow");
+
+        Object yesterdayFlow = cuFlowMap.get("yesterday_flow");
+        Object lastYearYesterdayFlow = cuFlowMap.get("last_year_yesterday_flow");
 
         // 路网流量
         totalFlow.put("total", total);
         totalFlow.put("inFlow", inFlow);
         totalFlow.put("outFlow", outFlow);
+
         totalFlow.put("avgFlow", avgFlow);
+        totalFlow.put("lastYearAvgFlow", lastYearAvgFlow);
+        totalFlow.put("avgFlowRate", getRate(lastYearAvgFlow, avgFlow));
+
+        totalFlow.put("yearInAvgFlow", yearInAvgFlow);
+        totalFlow.put("lastYearInAvgFlow", lastYearInAvgFlow);
+        totalFlow.put("avgFlowInRate", getRate(lastYearInAvgFlow, yearInAvgFlow));
+
+        totalFlow.put("yearOutAvgFlow", yearOutAvgFlow);
+        totalFlow.put("lastYearOutAvgFlow", lastYearOutAvgFlow);
+        totalFlow.put("avgFlowOutRate", getRate(lastYearOutAvgFlow, yearOutAvgFlow));
+
+        totalFlow.put("yesterdayInFlow", yesterdayInFlow);
+        totalFlow.put("lastYesterdayInFlow", lastYesterdayInFlow);
+        totalFlow.put("yesterdayInFlowRate", getRate(lastYesterdayInFlow, yesterdayInFlow));
+
+        totalFlow.put("yesterdayOutFlow", yesterdayOutFlow);
+        totalFlow.put("lastYesterdayOutFlow", lastYesterdayOutFlow);
+        totalFlow.put("yesterdayOutFlowRate", getRate(lastYesterdayOutFlow, yesterdayOutFlow));
+
+        totalFlow.put("yesterdayFlow", yesterdayFlow);
+        totalFlow.put("lastYearYesterdayFlow", lastYearYesterdayFlow);
+        totalFlow.put("yesterdayFlowRate", getRate(lastYearYesterdayFlow, yesterdayFlow));
+
         rtn.put("totalFlow", totalFlow);
 
     }
@@ -2302,8 +2340,12 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         String etcObtainFee = feeMap.getString("asYesterdayEtcObtain");
         // 昨日预估
         String yesterdayObtainFee = feeMap.getString("yesterdayObtainFee");
+        // 去年同期收费
+        String asLastYesterdayObtain = feeMap.getString("asLastYesterdayObtain");
+        // 去年累计收费
+        String lastYearPeriodFee = feeMap.getString("lastYearPeriodFee");
         // 非现金
-        Double unCashObtainFee = 0D;
+        double unCashObtainFee = 0D;
 
         String carObtainPer = "0";
         String truckObtainPer = "0";
@@ -2311,7 +2353,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             double cl = Double.parseDouble(carObtainFee);
             double tl = Double.parseDouble(truckObtainFee);
             Double ttl = cl + tl;
-            if (ttl.compareTo(0D) != 0) {
+            if (ttl.compareTo(BigDecimal.ZERO.doubleValue()) != 0) {
                 carObtainPer = NumberUtil.formatPercent(cl / ttl, 0);
                 truckObtainPer = NumberUtil.formatPercent(tl / ttl, 0);
             }
@@ -2327,12 +2369,13 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
             unCashObtainFee = cl + tl;
             Double all = ol + unCashObtainFee;
-            if (all.compareTo(0D) != 0) {
+            if (all.compareTo(BigDecimal.ZERO.doubleValue()) != 0) {
                 cashPer = NumberUtil.formatPercent(ol / all, 0);
                 etcObtainPer = NumberUtil.formatPercent(tl / all, 0);
                 unCashPer = NumberUtil.formatPercent(unCashObtainFee / all, 0);
             }
-        } else {
+        }
+        else {
             cashObtainFee = "0";
             etcObtainFee = "0";
         }
@@ -2355,6 +2398,12 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         feeJson.put("etcObtainPer", etcObtainPer);
 
         feeJson.put("yesterdayObtainFee", yesterdayObtainFee);
+        feeJson.put("asLastYesterdayObtain", lastYearPeriodFee);
+        feeJson.put("yesterdayObtainRate", getRate(lastYearPeriodFee, yesterdayObtainFee));
+
+        feeJson.put("lastYearPeriodFee", asLastYesterdayObtain);
+        feeJson.put("obtainFeeRate", getRate(asLastYesterdayObtain, obtainFee));
+
 
         rtn.put("fee", feeJson);
     }
@@ -2392,7 +2441,22 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         int totalFlow = 0;
         int totalTruckFlow = 0;
         int totalCarFlow = 0;
+
         int totalAvgFlows = 0;
+        int lastYearAvgFlow = 0;
+
+        int yearInAvgFlow = 0;
+        int lastYearInAvgFlow = 0;
+        int yearOutAvgFlow = 0;
+        int lastYearOutAvgFlow = 0;
+
+        int yesterdayInFlow = 0;
+        int lastYesterdayInFlow = 0;
+        int yesterdayOutFlow = 0;
+        int lastYesterdayOutFlow = 0;
+
+        int yesterdayFlow = 0;
+        int lastYearYesterdayFlow = 0;
 
         for (String code : sectionCodes) {
             JSONObject temp = cache.getJsonByHash("CACHE_CURRENT_CAR_FLOW:CACHE_CURRENT_CAR_FLOW_" + code);
@@ -2400,12 +2464,42 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             totalTruckFlow += temp.getIntValue("day_pass_truck_flow");
             totalCarFlow += temp.getIntValue("day_pass_car_flow");
             totalAvgFlows += temp.getIntValue("year_avg_flow");
+            lastYearAvgFlow += temp.getIntValue("last_year_avg_flow");
+
+            yearInAvgFlow += temp.getIntValue("year_in_avg_flow");
+            lastYearInAvgFlow += temp.getIntValue("last_year_in_avg_flow");
+            yearOutAvgFlow += temp.getIntValue("year_out_avg_flow");
+            lastYearOutAvgFlow += temp.getIntValue("last_year_out_avg_flow");
+
+            yesterdayInFlow += temp.getIntValue("in_yesterday_flow");
+            lastYesterdayInFlow += temp.getIntValue("last_year_in_yesterday_flow");
+            yesterdayOutFlow += temp.getIntValue("out_yesterday_flow");
+            lastYesterdayOutFlow += temp.getIntValue("last_year_out_yesterday_flow");
+
+            yesterdayFlow += temp.getIntValue("yesterday_flow");
+            lastYearYesterdayFlow += temp.getIntValue("last_year_yesterday_flow");
+
             temp.getIntValue("real_total_fee");
         }
         rtn.put("cur_pass_flow", totalFlow);
         rtn.put("day_pass_truck_flow", totalTruckFlow);
         rtn.put("day_pass_car_flow", totalCarFlow);
         rtn.put("year_avg_flow", totalAvgFlows);
+        rtn.put("last_year_avg_flow", lastYearAvgFlow);
+
+        rtn.put("year_in_avg_flow", yearInAvgFlow);
+        rtn.put("last_year_in_avg_flow", lastYearInAvgFlow);
+        rtn.put("year_out_avg_flow", yearOutAvgFlow);
+        rtn.put("last_year_out_avg_flow", lastYearOutAvgFlow);
+
+        rtn.put("in_yesterday_flow", yesterdayInFlow);
+        rtn.put("last_year_in_yesterday_flow", lastYesterdayInFlow);
+        rtn.put("out_yesterday_flow", yesterdayOutFlow);
+        rtn.put("last_year_out_yesterday_flow", lastYesterdayOutFlow);
+
+        rtn.put("yesterday_flow", yesterdayFlow);
+        rtn.put("last_year_yesterday_flow", lastYearYesterdayFlow);
+
         rtn.put("real_total_fee", 0);
         return rtn;
     }
@@ -2656,5 +2750,20 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         }
         log.info("3km集合A:{}", sb);
         return finalRtn;
+    }
+
+    private BigDecimal getRate(Object last, Object cur)
+    {
+        BigDecimal rate = BigDecimal.ZERO;
+        if(NumberUtil.isNumber(last.toString()) && NumberUtil.isNumber(cur.toString()))
+        {
+            BigDecimal lastBig = new BigDecimal(last.toString());
+            BigDecimal curBig = new BigDecimal(cur.toString());
+            if(lastBig.compareTo(BigDecimal.ZERO) != 0) {
+                rate = curBig.subtract(lastBig).multiply(new BigDecimal("100")).divide(lastBig, 2, RoundingMode.HALF_UP);
+            }
+        }
+
+        return rate;
     }
 }
