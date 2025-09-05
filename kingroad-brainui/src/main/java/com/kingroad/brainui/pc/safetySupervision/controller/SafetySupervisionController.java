@@ -20,7 +20,7 @@ import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.safetySupervision.dto.CountDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.SafetySupervisionDto;
-import com.kingroad.brainui.pc.tollAge.dto.TollFeeDto;
+import com.kingroad.brainui.pc.tollage.dto.TollFeeDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.JSONObjectImpl;

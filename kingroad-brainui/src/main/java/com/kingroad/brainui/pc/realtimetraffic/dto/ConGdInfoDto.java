@@ -1,6 +1,6 @@
 package com.kingroad.brainui.pc.realtimetraffic.dto;
 
-import com.kingroad.brainui.api.tVehicleWaste.dto.LatLngDto;
+import com.kingroad.brainui.api.dto.LatLngDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;

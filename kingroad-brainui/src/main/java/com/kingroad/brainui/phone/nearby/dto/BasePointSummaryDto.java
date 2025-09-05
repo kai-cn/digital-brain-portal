@@ -2,7 +2,7 @@ package com.kingroad.brainui.phone.nearby.dto;
 
 import com.kingroad.brainui.pc.cacheentity.basics.BridgeInfoDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaMainBoardDto;
-import com.kingroad.brainui.pc.tollAge.dto.TollScreenInfoDto;
+import com.kingroad.brainui.pc.tollage.dto.TollScreenInfoDto;
 import com.kingroad.brainui.phone.gantry.dto.GantryDto;
 import com.kingroad.brainui.web.video.dto.VideoCloudInfoDto;
 import io.swagger.annotations.ApiModelProperty;

@@ -281,9 +281,9 @@ public class NewBigScreenController {
 
     @ApiOperation(value = "根据类型id及pageSize和pageNum进行分页查询 ")
     @ApiImplicitParams({
-            @ApiImplicitParam(name = "pageSize", value = "分页大小", defaultValue = "10", paramType = "query", dataType = "int", required = false),
-            @ApiImplicitParam(name = "pageNumber", value = "页数", defaultValue = "1", paramType = "query", dataType = "int", required = false),
-            @ApiImplicitParam(name = "name", value = "名称", defaultValue = "", paramType = "query", dataType = "string", required = false),
+            @ApiImplicitParam(name = "pageSize", value = "分页大小", defaultValue = "10", paramType = "query", dataType = "int"),
+            @ApiImplicitParam(name = "pageNumber", value = "页数", defaultValue = "1", paramType = "query", dataType = "int"),
+            @ApiImplicitParam(name = "name", value = "名称", paramType = "query", dataType = "string"),
     })
     @RequestMapping(method = {RequestMethod.GET}, value = "pageDataList")
     @ResponseBody
@@ -320,15 +320,4 @@ public class NewBigScreenController {
         newBigScreenService.exportTunnelEvent(page, response);
     }
 
-//    @GetMapping("/getServiceCongestionList")
-//    @ApiOperation("服务区拥堵列表")
-//    public JsonResult<?> getServiceCongestionList() {
-//        return JsonResult.ok(newBigScreenService.getServiceCongestionList());
-//    }
-
-//    @GetMapping("/getServiceCongestion")
-//    @ApiOperation("服务区拥堵详情")
-//    public JsonResult<?> getServiceCongestion(String id) {
-//        return JsonResult.ok(newBigScreenService.getServiceCongestionById(id));
-//    }
 }

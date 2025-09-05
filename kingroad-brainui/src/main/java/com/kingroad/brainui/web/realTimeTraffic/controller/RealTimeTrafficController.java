@@ -4,7 +4,7 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.api.rescue.client.IRescueService;
 import com.kingroad.brainui.api.rescue.util.RescueSignUtil;
-import com.kingroad.brainui.api.tVehicleWaste.dto.LatLngDto;
+import com.kingroad.brainui.api.dto.LatLngDto;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.pc.cacheentity.business.CacheRescueDetail;

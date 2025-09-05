@@ -25,7 +25,6 @@ import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.EncryptUtils;
 import com.kingroad.brainui.utils.GisUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -56,7 +55,7 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
     @Resource
     private INewBigScreenService newBigScreenService;
 
-    @Autowired
+    @Resource
     private IHenDaService henDaService;
 
     @Value("${hengda.appid}")
@@ -300,9 +299,7 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
         String mapStr = "";
         try {
             mapStr = URLEncoder.encode(mapper.writeValueAsString(map), "utf8");
-        } catch (UnsupportedEncodingException e) {
-            throw new RuntimeException(e);
-        } catch (JsonProcessingException e) {
+        } catch (UnsupportedEncodingException | JsonProcessingException e) {
             throw new RuntimeException(e);
         }
         JSONObject lonLatByPos = henDaService.getLonLatByPos(mapStr, appid, nonce, signature, timestamp);

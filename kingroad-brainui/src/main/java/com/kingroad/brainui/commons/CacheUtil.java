@@ -22,6 +22,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * redis缓存工具类
+ * @author 马衍祺
+ */
 @Slf4j
 @Component
 @SuppressWarnings({ "unchecked", "rawtypes" })
@@ -33,10 +37,7 @@ public class CacheUtil {
 
 	public JSONObject getJsonByHash(String cacheKey) {
 		Map<Object, Object> entries = redisTemplate.opsForHash().entries(cacheKey);
-		if (entries != null) {
-			return new JSONObjectImpl((Map) entries);
-		}
-		return null;
+		return new JSONObjectImpl((Map) entries);
 	}
 
 	public JSONObject getJsonByHashCache(String cacheKey, Object hashKey) {
@@ -49,14 +50,13 @@ public class CacheUtil {
 
 	private JSONObject getJsonObjectByName(String name, Object obj) {
 		switch (name) {
-		case "java.util.HashMap":
-			return new JSONObjectImpl((Map) obj);
-		case "java.util.LinkedHashMap":
-			return new JSONObjectImpl((Map) obj);
-		case "com.alibaba.fastjson.JSONObject":
-			return new JSONObjectImpl((JSONObject) obj);
-		default:
-			return new JSONObjectImpl(BeanUtil.beanToMap(obj));
+			case "java.util.HashMap":
+			case "java.util.LinkedHashMap":
+				return new JSONObjectImpl((Map) obj);
+			case "com.alibaba.fastjson.JSONObject":
+				return new JSONObjectImpl((JSONObject) obj);
+			default:
+				return new JSONObjectImpl(BeanUtil.beanToMap(obj));
 		}
 	}
 
@@ -66,7 +66,7 @@ public class CacheUtil {
 			try {
 				return jsonArr.getJSONObject(index);
 			} catch (IndexOutOfBoundsException e) {
-				log.warn(index + "位置越界");
+				log.warn("{}位置越界", index);
 			}
 		}
 		return null;
@@ -85,14 +85,7 @@ public class CacheUtil {
 			return null;
 		}
 		String resultClassName = getCacheObjName(result);
-		switch (resultClassName) {
-		case "java.util.List":
-		case "java.util.ArrayList":
-			return new JSONArrayImpl((List) result);
-		case "com.alibaba.fastjson.JSONArray":
-			return new JSONArrayImpl((JSONArray) result);
-		}
-		return null;
+		return getJsonArrayByName(resultClassName, result);
 	}
 
 	/**
@@ -111,14 +104,11 @@ public class CacheUtil {
 		try {
 			ScanOptions options = ScanOptions.scanOptions().count(10000).match(key).build();
 			RedisSerializer<String> redisSerializer = (RedisSerializer<String>) redisTemplate.getKeySerializer();
-			cursor = (Cursor) redisTemplate.executeWithStickyConnection(redisConnection -> new ConvertingCursor<>(redisConnection.scan(options), redisSerializer::deserialize));
-			if(null != cursor)
+			cursor = redisTemplate.executeWithStickyConnection(redisConnection -> new ConvertingCursor<>(redisConnection.scan(options), redisSerializer::deserialize));
+			while (cursor.hasNext())
 			{
-				while (cursor.hasNext())
-				{
-					cursor.next();
-					l++;
-				}
+				cursor.next();
+				l++;
 			}
 		}catch (Exception e)
 		{
@@ -153,12 +143,12 @@ public class CacheUtil {
 		try {
 			ScanOptions options = ScanOptions.scanOptions().count(10000).match(key).build();
 			RedisSerializer<String> redisSerializer = (RedisSerializer<String>) redisTemplate.getKeySerializer();
-			cursor = (Cursor) redisTemplate.executeWithStickyConnection(redisConnection -> new ConvertingCursor<>(redisConnection.scan(options), redisSerializer::deserialize));
-			if(null != cursor)
+			cursor = redisTemplate.executeWithStickyConnection(redisConnection -> new ConvertingCursor<>(redisConnection.scan(options), redisSerializer::deserialize));
+			while (cursor.hasNext())
 			{
-				while (cursor.hasNext())
-				{
-					String s = cursor.next().toString();
+				Object next = cursor.next();
+				if(null != next) {
+					String s = next.toString();
 					list.add(s);
 				}
 			}
@@ -184,7 +174,7 @@ public class CacheUtil {
 		try {
 			CacheUtil.class.getClassLoader().loadClass(resultClassName);
 		} catch (ClassNotFoundException e) {
-			log.warn(resultClassName + "类型转换异常");
+			log.warn("{}类型转换异常", resultClassName);
 		}
 		return resultClassName;
 	}
@@ -212,16 +202,14 @@ public class CacheUtil {
 				return new JSONArrayImpl((List) obj);
 			case "com.alibaba.fastjson.JSONArray":
 				return new JSONArrayImpl((JSONArray) obj);
+			default:
+				return null;
 		}
-		return null;
 	}
 
 	public int getCountForHashCache(String cacheKey) {
 		Map<Object, Object> entries = redisTemplate.opsForHash().entries(cacheKey);
-		if (entries != null) {
-			return entries.size();
-		}
-		return 0;
+		return entries.size();
 	}
 
 	public boolean hasKeyByHashCache(String cacheKey, String hashKey) {
@@ -231,9 +219,12 @@ public class CacheUtil {
 	public void selectDb(int dbIndex) {
 		LettuceConnectionFactory jedisConnectionFactory = (LettuceConnectionFactory) redisTemplate
 				.getConnectionFactory();
-		jedisConnectionFactory.setDatabase(dbIndex);
-		redisTemplate.setConnectionFactory(jedisConnectionFactory);
-		jedisConnectionFactory.afterPropertiesSet();
+		if(null != jedisConnectionFactory)
+		{
+			jedisConnectionFactory.setDatabase(dbIndex);
+			redisTemplate.setConnectionFactory(jedisConnectionFactory);
+			jedisConnectionFactory.afterPropertiesSet();
+		}
 	}
 
 }

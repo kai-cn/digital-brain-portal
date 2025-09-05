@@ -293,5 +293,9 @@ public interface ElectromechanicalConstantPC {
 	 * CACHE_INFRASTRUCTURE_WARN 边坡预警信息 刘胜利
 	 */
 	String CACHE_INFRASTRUCTURE_WARN = "CACHE_INFRASTRUCTURE_WARN";
+    /**
+	 * CACHE_INFRASTRUCTURE_WARN_NEW 边坡预警信息
+     * db-maintenance-new
+	 */
 	String CACHE_INFRASTRUCTURE_WARN_NEW = "CACHE_INFRASTRUCTURE_WARN_NEW";
 }

@@ -3,7 +3,7 @@ package com.kingroad.brainui.pc.safetySupervision.dto;
 import com.kingroad.brainui.pc.cacheentity.toll.NewCacheTollFee;
 import com.kingroad.brainui.pc.electromechanical.dto.ElectromechanicalDto;
 import com.kingroad.brainui.pc.maintain.dto.MaintainDto;
-import com.kingroad.brainui.pc.tollAge.dto.TollFeeDto;
+import com.kingroad.brainui.pc.tollage.dto.TollFeeDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;

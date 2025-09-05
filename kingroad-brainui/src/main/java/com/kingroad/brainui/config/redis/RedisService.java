@@ -1,5 +1,6 @@
 package com.kingroad.brainui.config.redis;
 
+import org.jetbrains.annotations.NotNull;
 import org.springframework.aop.support.AopUtils;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -97,7 +98,9 @@ public class RedisService extends RedisCache implements ApplicationContextAware 
     @Override
     protected final void after(CacheParam cacheParam, Object response) {
         RedisCacheParam rcp = (RedisCacheParam) cacheParam;
-        if (responseIsEmpty(response) && isSelect(rcp.operate())) return;
+        if (responseIsEmpty(response) && isSelect(rcp.operate())) {
+            return;
+        }
         switch (rcp.operate()) {
             case DEL:
                 delByRegex(rcp.regexes());
@@ -128,7 +131,9 @@ public class RedisService extends RedisCache implements ApplicationContextAware 
         return template.execute((RedisCallback<Set<byte[]>>) conn -> {
             Set<byte[]> set = new HashSet<>();
             Cursor<byte[]> cursor = conn.scan(ScanOptions.scanOptions().match(pattern).count(count).build());
-            while (cursor.hasNext()) set.add(cursor.next());
+            while (cursor.hasNext()) {
+                set.add(cursor.next());
+            }
             return set.isEmpty() ? Collections.emptySet() : set;
         });
     }
@@ -156,10 +161,12 @@ public class RedisService extends RedisCache implements ApplicationContextAware 
     public void setApplicationContext(ApplicationContext context) throws BeansException {
         DefaultListableBeanFactory beanFactory = (DefaultListableBeanFactory) context.getAutowireCapableBeanFactory();
         beanFactory.addBeanPostProcessor(new BeanPostProcessor() {
-            public Object postProcessBeforeInitialization(Object bean, String beanName) throws BeansException {
+            @Override
+            public Object postProcessBeforeInitialization(@NotNull Object bean, @NotNull String beanName) throws BeansException {
                 Class<?> cls = AopUtils.isAopProxy(bean) ? AopUtils.getTargetClass(bean) : bean.getClass();
-                if (AccessibleHelp.methods(cls).stream().noneMatch(c -> c.isAnnotationPresent(RedisCacheable.class)))
+                if (AccessibleHelp.methods(cls).stream().noneMatch(c -> c.isAnnotationPresent(RedisCacheable.class))) {
                     return bean;
+                }
                 //使用Cglib代理具有RedisCacheable注解方法的实例
                 return CglibProxy.getProxy(bean, p -> execute(p.getMethod(), p.getArgs(), args -> {
                     try {
