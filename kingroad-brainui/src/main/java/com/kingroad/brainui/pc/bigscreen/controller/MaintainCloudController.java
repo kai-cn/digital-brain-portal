@@ -410,6 +410,13 @@ public class MaintainCloudController {
         return JsonResult.ok(disasterCensuses);
     }
 
+    @GetMapping("/getDisasterCensusesStatis")
+    @ApiOperation("安全普查统计")
+    public JsonResult<?> getDisasterCensusesStatistics() {
+        JSONObject disasterCensuses = maintainCloudService.getDisasterCensusesStatistics();
+        return JsonResult.ok(disasterCensuses);
+    }
+
     @GetMapping("/getDisasterCensus/{id}")
     @ApiOperation("安全普查详情")
     public JsonResult<?> getDisasterCensus(@PathVariable String id) {

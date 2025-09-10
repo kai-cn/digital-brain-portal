@@ -220,6 +220,12 @@ public interface IMaintainCloudService {
     List<JSONObject> getDisasterCensuses(PermissionDto permissionInfo);
 
     /**
+     * 安全普查统计
+     * @return json
+     */
+    JSONObject getDisasterCensusesStatistics();
+
+    /**
      * 安全普查详情
      * @param id id
      * @return json

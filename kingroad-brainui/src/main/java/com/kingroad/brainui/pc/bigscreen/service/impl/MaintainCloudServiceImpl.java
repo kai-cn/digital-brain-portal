@@ -721,6 +721,31 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
     }
 
     @Override
+    public JSONObject getDisasterCensusesStatistics() {
+        JSONObject rtn = new JSONObject();
+        List<JSONObject> staList  = new ArrayList<>();
+        JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_DISASTER_SURVEY_NEW);
+        if(null!= json && !json.isEmpty())
+        {
+            JSONObject orgJson = cacheUtil.getJsonByHash(ElectromechanicalConstant.MANAGE_CENTER_ORG_CACHE);
+            List<JSONObject> totalList = json.keySet().stream().map(json::getJSONObject).collect(Collectors.toList());
+            calculateStatistics(rtn, totalList);
+            Map<String, List<JSONObject>> listMap = totalList.stream().collect(Collectors.groupingBy(j -> j.getString("orgCode")));
+            orgJson.keySet().forEach(k -> {
+                JSONObject org = orgJson.getJSONObject(k);
+                List<JSONObject> list = listMap.get(k);
+                JSONObject temp = new JSONObject();
+                temp.put("orgName", org.getString("orgName"));
+                temp.put("orgCode", k);
+                calculateStatistics(temp, list);
+                staList.add(temp);
+            });
+            rtn.put("list", staList);
+        }
+        return rtn;
+    }
+
+    @Override
     public JSONObject getDisasterCensus(String id) {
         JSONObject rtn = cacheUtil.getJsonByHashCache(ElectromechanicalConstantPC.CACHE_DISASTER_SURVEY_NEW, id);
         return rtn;
@@ -1150,5 +1175,26 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
             }
         }
         return array;
+    }
+
+    /**
+     * 安全隐患统计计算
+     * @param rtn json
+     * @param list list
+     */
+    private void calculateStatistics(JSONObject rtn, List<JSONObject> list)
+    {
+        long hasDealCount = 0;
+        long total = 0;
+        BigDecimal percentage = BigDecimal.ZERO;
+        if(CollectionUtil.isNotEmpty(list))
+        {
+            total = list.size();
+            hasDealCount = list.stream().filter(j -> "1".equals(j.getString("hasDeal"))).count();
+            percentage = new BigDecimal(hasDealCount).multiply(new BigDecimal(100)).divide(new BigDecimal(total), 2, RoundingMode.HALF_UP);
+        }
+        rtn.put("hasDealCount", hasDealCount);
+        rtn.put("total", total);
+        rtn.put("percentage", percentage);
     }
 }
