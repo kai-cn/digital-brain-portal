@@ -16,15 +16,14 @@ import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.tollage.dto.*;
 import com.kingroad.brainui.pc.tollage.service.TollageService;
 import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.utils.EncryptUtils;
 import com.kingroad.brainui.web.flow.client.TrafficFlowService;
 import com.kingroad.brainui.web.video.util.CameraSignUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -102,7 +101,7 @@ public class TollageController {
         String yesterday = LocalDate.now().minusDays(1).toString();
         String selectedDay = StringUtils.isEmpty(dateTime) ? now:dateTime;
         if(!now.equals(selectedDay) && !yesterday.equals(selectedDay)){
-            TreeMap<String, String> header = getSignHeader();
+            TreeMap<String, String> header = EncryptUtils.getSignHeader();
             TreeMap<String, Object> param = new TreeMap<>();
             param.put("orgCode", permissionInfo.getOrgCode());
             param.put("orgLevel", permissionInfo.getOrgLevel());
@@ -298,7 +297,7 @@ public class TollageController {
     public JsonResult<TrafficFlowDto> queryFlowData(@Validated FlowQueryDto dto){
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
 
-        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, String> header = EncryptUtils.getSignHeader();
         TreeMap<String, Object> param = new TreeMap<>();
         param.put("isGantry", StrUtil.isEmpty(dto.getIsGantry()) ? "1":dto.getIsGantry());
         param.put("orgCode", permissionInfo.getOrgCode());
@@ -445,7 +444,7 @@ public class TollageController {
     public JsonResult<TrafficFlowDto> queryFlowDetail(@Validated FlowQueryDto dto){
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
 
-        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, String> header = EncryptUtils.getSignHeader();
         TreeMap<String, Object> param = new TreeMap<>();
         param.put("isGantry", StrUtil.isEmpty(dto.getIsGantry()) ? "1":dto.getIsGantry());
         param.put("orgCode", permissionInfo.getOrgCode());
@@ -556,7 +555,7 @@ public class TollageController {
     public JsonResult<FeeFlowDto> queryFlowFeeData(FeeFlowQueryDto dto)
     {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, String> header = EncryptUtils.getSignHeader();
         TreeMap<String, Object> param = new TreeMap<>();
 
         String nowDateStr = DateUtil.formatDate(DateUtil.date());
@@ -616,19 +615,6 @@ public class TollageController {
     public JsonResult<JSONArray> getCeCfDict(){
         JSONArray array = tollageService.queryDict();
         return JsonResult.ok(array);
-    }
-
-    /**
-     * 获取签名用头部
-     * @return
-     */
-    private TreeMap<String, String> getSignHeader() {
-        TreeMap<String, String> header = new TreeMap<>();
-        header.put("appID", "APL");
-        header.put("nonce", RandomStringUtils.randomAlphabetic(12));
-        header.put("timestamp", DateFormatUtils.format(new Date(), "yyyyMMddHHmmss"));
-        header.put("secretKey", "45d6a321-fcba-4d38-9595-c04ffe90a6c6");
-        return header;
     }
 
     public String getCompare(Integer now, Integer last){

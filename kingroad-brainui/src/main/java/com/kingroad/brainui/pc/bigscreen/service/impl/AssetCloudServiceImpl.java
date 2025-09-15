@@ -61,8 +61,7 @@ public class AssetCloudServiceImpl implements AssetCloudService {
 
     @Override
     public DigitalAssetCompareCache getDigitalAssetCompare() {
-        DigitalAssetCompareCache cache = RedisCacheConvertUtils.getCache(DigitalAssetCompareCache.class);
-        return cache;
+        return RedisCacheConvertUtils.getCache(DigitalAssetCompareCache.class);
     }
 
     @Override
@@ -74,7 +73,6 @@ public class AssetCloudServiceImpl implements AssetCloudService {
     @Override
     public JSONObject getDigitalAssetDf() {
         JSONObject cacheDigitalAssetDataflow = RedisCacheConvertUtils.getCacheJsonObject("CACHE_DIGITAL_ASSET_DATAFLOW");
-        JSONObject json = cacheDigitalAssetDataflow.getJSONObject("data");
-        return json;
+        return cacheDigitalAssetDataflow.getJSONObject("data");
     }
 }

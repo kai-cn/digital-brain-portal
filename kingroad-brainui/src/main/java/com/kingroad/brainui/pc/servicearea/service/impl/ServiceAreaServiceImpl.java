@@ -21,6 +21,7 @@ import com.kingroad.brainui.pc.servicearea.service.*;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.DateUtils;
+import com.kingroad.brainui.utils.EncryptUtils;
 import com.kingroad.brainui.web.brainFlowRank.client.BrainFlowRankClient;
 import com.kingroad.brainui.web.brainFlowRank.dto.ResultListDto;
 import com.kingroad.brainui.web.video.util.CameraSignUtils;
@@ -328,7 +329,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
     }
 
     private JsonResult<List<ResultListDto>> sendPostGetList(TreeMap<String, Object> param, String methodName, String msg, Boolean order, Boolean top){
-        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, String> header = EncryptUtils.getSignHeader();
         // 加入签名
         CameraSignUtils.sign(header, param);
         try {
@@ -373,15 +374,6 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             list.add(resultListDto);
             return JsonResult.ok(list);
         }
-    }
-
-    private TreeMap<String, String> getSignHeader() {
-        TreeMap<String, String> header = new TreeMap<>();
-        header.put("appID", "APL");
-        header.put("nonce", RandomStringUtils.randomAlphabetic(12));
-        header.put("timestamp", DateFormatUtils.format(new Date(), "yyyyMMddHHmmss"));
-        header.put("secretKey", "45d6a321-fcba-4d38-9595-c04ffe90a6c6");
-        return header;
     }
 
     private JSONArray jsonArraySort(JSONArray array, final String sortColName,

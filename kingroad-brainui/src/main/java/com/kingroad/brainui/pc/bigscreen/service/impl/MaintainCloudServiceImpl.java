@@ -23,7 +23,6 @@ import com.kingroad.brainui.utils.ReflectBeanUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -49,10 +48,7 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
     @Resource
     private CacheUtil cacheUtil;
 
-    @Value("${https.used}")
-    private Boolean httpsUsed;
-
-    private String diseaseMainTypeKey = "隧道、路基路面、交安、桥涵、其他";
+    private final String diseaseMainTypeKey = "隧道、路基路面、交安、桥涵、其他";
 
     @Override
     public MileageDto getMileageCache(String orgCode) {
@@ -240,7 +236,7 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
                 RedisCacheConvertUtils.getCache(JdyhStatisDataCache.class), "_" + orgCode);
         if (CollectionUtils.isNotEmpty(cache.getYearlyDevice())) {
             List<YearlyDeviceDto> yearlyDeviceList = cache.getYearlyDevice();
-            yearlyDeviceList.stream().forEach(yearlyDevice -> {
+            yearlyDeviceList.forEach(yearlyDevice -> {
                 String year = yearlyDevice.getYear();
                 switch (year) {
                     case "0~2":
@@ -272,9 +268,8 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
      */
     @Override
     public List<SpecialProjectDto> getSpecialProjectInfoCache(String orgCode) {
-        List<SpecialProjectDto> cacheList = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+        return RedisCacheConvertUtils.getCacheWithSuffix(() ->
                 RedisCacheConvertUtils.getJsonByListCache(SpecialProjectDto.class), "_" + orgCode);
-        return cacheList;
     }
 
     /**
@@ -288,14 +283,14 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
         MonthlyPatrolAndHitchCache cache = RedisCacheConvertUtils.getCacheWithSuffix(() ->
                 RedisCacheConvertUtils.getCache(MonthlyPatrolAndHitchCache.class), "_" + orgCode);
         int nowMonth = LocalDateTime.now().getMonth().getValue();
-        cache.getHitch().stream().forEach(hitchDto -> {
+        cache.getHitch().forEach(hitchDto -> {
             if (Integer.parseInt(hitchDto.getMonth()) > nowMonth) {
                 hitchDto.setComplete(null);
                 hitchDto.setReport(null);
                 hitchDto.setRate(null);
             }
         });
-        cache.getPatrol().stream().forEach(patrolDto -> {
+        cache.getPatrol().forEach(patrolDto -> {
             if (Integer.parseInt(patrolDto.getMonth()) > nowMonth) {
                 patrolDto.setComplete(null);
                 patrolDto.setTotal(null);
@@ -316,7 +311,7 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
         FundInvestCache cache = RedisCacheConvertUtils.getCacheWithSuffix(() ->
                 RedisCacheConvertUtils.getCache(FundInvestCache.class), "_" + orgCode);
         int nowMonth = LocalDateTime.now().getMonth().getValue();
-        cache.getDailyFund().stream().forEach(dailyFundDto -> {
+        cache.getDailyFund().forEach(dailyFundDto -> {
             if (dailyFundDto.getActual().compareTo(BigDecimal.ZERO) == 0) {
                 dailyFundDto.setActual(null);
             }
@@ -328,7 +323,7 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
                 dailyFundDto.setPlan(null);
             }
         });
-        cache.getSpecialFund().stream().forEach(specialFundDto -> {
+        cache.getSpecialFund().forEach(specialFundDto -> {
             if (specialFundDto.getActual().compareTo(BigDecimal.ZERO) == 0) {
                 specialFundDto.setActual(null);
             }
@@ -354,7 +349,7 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
         List<EnergyDto> cacheList = RedisCacheConvertUtils.getCacheWithSuffix(() ->
                 RedisCacheConvertUtils.getJsonByListCache(EnergyDto.class), "_" + orgCode);
         int nowMonth = LocalDateTime.now().getMonth().getValue();
-        cacheList.stream().forEach(energyDto -> {
+        cacheList.forEach(energyDto -> {
             if (energyDto.getMonth() > nowMonth) {
                 energyDto.setTotal(null);
                 energyDto.setGreenEnergy(null);
@@ -372,9 +367,8 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
      */
     @Override
     public List<ConsDataDto> getConstructionLocationCache(String orgCode) {
-        List<ConsDataDto> cacheList = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+        return RedisCacheConvertUtils.getCacheWithSuffix(() ->
                 RedisCacheConvertUtils.getJsonByListCache(ConsDataDto.class), "_" + orgCode);
-        return cacheList;
     }
 
     /**
@@ -385,9 +379,8 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
      */
     @Override
     public HitchAndGroupDetailInfoCache getHitchAndGroupDetailInfoCache(String orgCode) {
-        HitchAndGroupDetailInfoCache cache = RedisCacheConvertUtils.getCacheWithSuffix(() ->
+        return RedisCacheConvertUtils.getCacheWithSuffix(() ->
                 RedisCacheConvertUtils.getCache(HitchAndGroupDetailInfoCache.class), "_" + orgCode);
-        return cache;
     }
 
     @Override
@@ -427,14 +420,12 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
 
         List<MaintainPatrolCache> list = new ArrayList<>();
         Map<String, MaintainPatrolCache> cacheToMap = RedisCacheConvertUtils.getCacheToMap(MaintainPatrolCache.class);
-        sectionCodeList.forEach(sectionCode -> {
-            cacheToMap.forEach((k,v) -> {
-                if(k.equals(sectionCode)){
-                    MaintainPatrolCache dto = cacheToMap.get(k);
-                    list.add(dto);
-                }
-            });
-        });
+        sectionCodeList.forEach(sectionCode -> cacheToMap.forEach((k, v) -> {
+            if(k.equals(sectionCode)){
+                MaintainPatrolCache dto = cacheToMap.get(k);
+                list.add(dto);
+            }
+        }));
 
         if (CollectionUtil.isNotEmpty(list)){
             Integer totalNums = list.stream().map(MaintainPatrolCache::getTotalNums).reduce(0, Integer::sum);
@@ -480,14 +471,12 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
     public List<DiseaseCache> getDiseaseCache(List<String> sectionCodeList) {
         Map<String, List<DiseaseCache>> cacheMap = RedisCacheConvertUtils.getCacheListToMap(DiseaseCache.class);
         List<DiseaseCache> result = new ArrayList<>();
-        sectionCodeList.forEach(sectionCode -> {
-            cacheMap.forEach((k,v) -> {
-                if(k.equals(sectionCode)){
-                    List<DiseaseCache> list = cacheMap.get(k);
-                    result.addAll(list);
-                }
-            });
-        });
+        sectionCodeList.forEach(sectionCode -> cacheMap.forEach((k, v) -> {
+            if(k.equals(sectionCode)){
+                List<DiseaseCache> list = cacheMap.get(k);
+                result.addAll(list);
+            }
+        }));
         return result;
     }
 
@@ -676,8 +665,7 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
 
     @Override
     public JSONObject getPlanExecuteInfos() {
-        JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN_JHZXQK);
-        return json;
+        return cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_MAINTAIN_JHZXQK);
     }
 
     @Override
@@ -692,8 +680,7 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
 
     @Override
     public JSONObject getXjCar(String id) {
-        JSONObject json = cacheUtil.getJsonByHashCache(ElectromechanicalConstantPC.CACHE_MAINTAIN_ZNXJC, id);
-        return json;
+        return cacheUtil.getJsonByHashCache(ElectromechanicalConstantPC.CACHE_MAINTAIN_ZNXJC, id);
     }
 
     @Override
@@ -747,8 +734,7 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
 
     @Override
     public JSONObject getDisasterCensus(String id) {
-        JSONObject rtn = cacheUtil.getJsonByHashCache(ElectromechanicalConstantPC.CACHE_DISASTER_SURVEY_NEW, id);
-        return rtn;
+        return cacheUtil.getJsonByHashCache(ElectromechanicalConstantPC.CACHE_DISASTER_SURVEY_NEW, id);
     }
 
     @Override
@@ -913,8 +899,7 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
 
     @Override
     public MaintainTunnel getTunnel(String keyCode) {
-        MaintainTunnel cacheByKey = RedisCacheConvertUtils.getCacheByKey(keyCode, MaintainTunnel.class);
-        return cacheByKey;
+        return RedisCacheConvertUtils.getCacheByKey(keyCode, MaintainTunnel.class);
     }
 
     @Override
@@ -1125,8 +1110,8 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
 
     /**
      * 替换类型
-     * @param type
-     * @return
+     * @param type str
+     * @return str
      */
     private String changeDiseaseType(String type) {
         String diseaseBridgeKey = "桥梁、涵洞";

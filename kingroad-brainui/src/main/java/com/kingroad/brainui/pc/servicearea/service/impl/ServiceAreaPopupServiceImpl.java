@@ -15,13 +15,12 @@ import com.kingroad.brainui.pc.servicearea.client.IServiceAreaApi;
 import com.kingroad.brainui.pc.servicearea.dto.*;
 import com.kingroad.brainui.pc.servicearea.service.*;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import com.kingroad.brainui.utils.EncryptUtils;
 import com.kingroad.brainui.utils.VideoUrlChangeUtil;
 import com.kingroad.brainui.web.crosscache.client.CrossEquipmentIpClient;
 import com.kingroad.brainui.web.video.util.CameraSignUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -207,7 +206,7 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
         String endDate = queryParam.getEndDate();
         endDate = StrUtil.isEmpty(endDate) ? today : endDate;
 
-        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, String> header = EncryptUtils.getSignHeader();
         TreeMap<String, Object> param = new TreeMap<>();
         param.put("serviceCode", queryParam.getServiceCode());
         param.put("plateNumber", StringUtils.isEmpty(queryParam.getPlateNumber()) ? "" : queryParam.getPlateNumber());
@@ -248,7 +247,7 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
 
     @Override
     public JSONArray getDutyList(DutyDto dto) {
-        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, String> header = EncryptUtils.getSignHeader();
         TreeMap<String, Object> param = new TreeMap<>();
         if(StrUtil.isNotEmpty(dto.getOrgCode()))
         {
@@ -287,13 +286,4 @@ public class ServiceAreaPopupServiceImpl implements ServiceAreaPopupService {
         return new JSONArray();
     }
 
-    // 获取签名用头部
-    private TreeMap<String, String> getSignHeader() {
-        TreeMap<String, String> header = new TreeMap<>();
-        header.put("appID", "APL");
-        header.put("nonce", RandomStringUtils.randomAlphabetic(12));
-        header.put("timestamp", DateFormatUtils.format(new Date(), "yyyyMMddHHmmss"));
-        header.put("secretKey", "45d6a321-fcba-4d38-9595-c04ffe90a6c6");
-        return header;
-    }
 }

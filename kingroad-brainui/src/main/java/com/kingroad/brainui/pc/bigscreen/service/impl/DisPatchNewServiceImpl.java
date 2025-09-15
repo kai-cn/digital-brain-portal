@@ -100,7 +100,7 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
                     }).collect(Collectors.groupingBy(HikResource::getIndexCode));
             log.info("资源处理耗时：{}", t.intervalMs());
             t.restart();
-            build = new ChildrenBuilder().build(allHikUnit, "indexCode",
+            build = new ChildrenBuilder<>().build(allHikUnit, "indexCode",
                     "parentIndexCode", "children", "-1");
             log.info("构建树耗时：{}", t.intervalMs());
             t.restart();
@@ -141,8 +141,7 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
 
     @Override
     public com.alibaba.fastjson.JSONObject getRedisDetail(String redisKey, String id) {
-        com.alibaba.fastjson.JSONObject rtn = (com.alibaba.fastjson.JSONObject) redisUtil.hget(redisKey, id);
-        return rtn;
+        return (com.alibaba.fastjson.JSONObject) redisUtil.hget(redisKey, id);
     }
 
     @Override
@@ -153,8 +152,7 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
     @Override
     public List<Map<String, Object>> getGreenEneMap() {
         Map<String, Object> map = redisUtil.hmget("CACHE_SERVICE_CHARGING_PILE");
-        List<Map<String, Object>> rtn = map.values().stream().map(t -> (Map<String, Object>) t).collect(Collectors.toList());
-        return rtn;
+        return map.values().stream().map(t -> (Map<String, Object>) t).collect(Collectors.toList());
     }
 
     @Override
@@ -178,10 +176,10 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
         /*
          * 处理图片字节流
          */
-        List o = (List)rtn.get("news");
+        List<Object> o = (List<Object>)rtn.get("news");
         if(CollectionUtil.isNotEmpty(o))
         {
-            List<Map> list = new ArrayList<>();
+            List<Map<String, Object>> list = new ArrayList<>();
             for (Object object : o) {
                 Map<String, Object> map = (Map<String, Object>)object;
                 byte[] bytes = (byte[])map.get("picByte");
@@ -405,13 +403,13 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
             response.resetBuffer();
             response.setContentType("application/json");
             response.setCharacterEncoding("utf-8");
-            Map<String, String> map = new HashMap<String, String>();
+            Map<String, String> map = new HashMap<>(2);
             map.put("status", "failure");
             map.put("message", "下载文件失败" + e.getMessage());
             try {
                 response.getWriter().println(JSON.toJSONString(map));
             } catch (IOException e1) {
-                e1.printStackTrace();
+                log.error("导出文件失败", e);
             }
         }
     }

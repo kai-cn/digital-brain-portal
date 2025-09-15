@@ -33,6 +33,7 @@ import com.kingroad.brainui.pc.tollage.excel.Custemhandler;
 import com.kingroad.brainui.pc.tollage.service.TollageService;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
+import com.kingroad.brainui.utils.EncryptUtils;
 import com.kingroad.brainui.web.flow.client.TrafficFlowService;
 import com.kingroad.brainui.web.video.util.CameraSignUtils;
 import com.kuiren.dicts.domain.TXtDict;
@@ -240,7 +241,7 @@ public class TollageServiceImpl implements TollageService {
 
     @Override
     public JsonResult<JSONObject> queryFlowFormData(PermissionDto permissionInfo, FlowQueryDto dto, Integer pageSize, Integer pageNum) {
-        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, String> header = EncryptUtils.getSignHeader();
         TreeMap<String, Object> param = new TreeMap<>();
         param.put("isGantry", StrUtil.isEmpty(dto.getIsGantry()) ? "1":dto.getIsGantry());
         param.put("orgCode", permissionInfo.getOrgCode());
@@ -318,7 +319,7 @@ public class TollageServiceImpl implements TollageService {
 
     @Override
     public void exportExcel(PermissionDto permissionInfo, FlowQueryDto dto, HttpServletResponse response) {
-        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, String> header = EncryptUtils.getSignHeader();
         TreeMap<String, Object> param = new TreeMap<>();
         param.put("isGantry", StrUtil.isEmpty(dto.getIsGantry()) ? "1":dto.getIsGantry());
         param.put("orgCode", permissionInfo.getOrgCode());
@@ -468,7 +469,7 @@ public class TollageServiceImpl implements TollageService {
     public JsonResult<TrafficFlowOrg> queryOrgData(FlowQueryDto dto) {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
 
-        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, String> header = EncryptUtils.getSignHeader();
         TreeMap<String, Object> param = new TreeMap<>();
 
         boolean isFilter = false;
@@ -647,7 +648,7 @@ public class TollageServiceImpl implements TollageService {
 
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
 
-        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, String> header = EncryptUtils.getSignHeader();
         TreeMap<String, Object> param = new TreeMap<>();
 
         boolean isFilter = false;
@@ -1385,7 +1386,7 @@ public class TollageServiceImpl implements TollageService {
             }else{
                 // 历史月
                 isHistoryMonth = true;
-                TreeMap<String, String> header = getSignHeader();
+                TreeMap<String, String> header = EncryptUtils.getSignHeader();
                 TreeMap<String, Object> param = new TreeMap<>();
                 param.put("orgCode", permissionInfo.getOrgCode());
                 param.put("orgLevel", permissionInfo.getOrgLevel());
@@ -1725,13 +1726,4 @@ public class TollageServiceImpl implements TollageService {
         }
     }
 
-    // 获取签名用头部
-    private TreeMap<String, String> getSignHeader() {
-        TreeMap<String, String> header = new TreeMap<>();
-        header.put("appID", "APL");
-        header.put("nonce", RandomStringUtils.randomAlphabetic(12));
-        header.put("timestamp", DateFormatUtils.format(new Date(), "yyyyMMddHHmmss"));
-        header.put("secretKey", "45d6a321-fcba-4d38-9595-c04ffe90a6c6");
-        return header;
-    }
 }
