@@ -1472,7 +1472,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     /**
      * 获取百度拥堵收费站列表
      */
-    private List<TrafficRoadTollDto> getBdTollStationsCongestionNum(JSONObject bdCacheJson, boolean isAuthorized) {
+    public List<TrafficRoadTollDto> getBdTollStationsCongestionNum(JSONObject bdCacheJson, boolean isAuthorized) {
         List<String> sectionCodes = new ArrayList<>();
         try {
             PermissionDto permissionInfo = permissionService.getPermissionInfo();

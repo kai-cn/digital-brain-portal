@@ -8,6 +8,7 @@ import com.kingroad.brainui.pc.bigscreen.domain.TunnelEvent;
 import com.kingroad.brainui.pc.bigscreen.dto.CongVideoDataDto;
 import com.kingroad.brainui.pc.bigscreen.dto.MonitorQueryDto;
 import com.kingroad.brainui.pc.realtimetraffic.dto.CongestionInfoDto;
+import com.kingroad.brainui.pc.realtimetraffic.dto.TrafficRoadTollDto;
 import com.kingroad.brainui.phone.nearby.dto.BaseDataDto;
 import com.kingroad.brainui.phone.nearby.dto.QueryDistanceDto;
 import com.kuiren.common.page.Page;
@@ -177,5 +178,19 @@ public interface INewBigScreenService {
 
     void exportTunnelEvent(Page<TunnelEvent> page, HttpServletResponse response);
 
-    public List<CongestionInfoDto> getBdRoadCongestionNumNew(JSONObject bdYdJson, boolean isAuthorized);
+    /**
+     * 主线拥堵处理
+     * @param bdYdJson 拥堵json
+     * @param isAuthorized 收费授权
+     * @return list
+     */
+    List<CongestionInfoDto> getBdRoadCongestionNumNew(JSONObject bdYdJson, boolean isAuthorized);
+
+    /**
+     * 收费站拥堵处理
+     * @param bdCacheJson 拥堵json
+     * @param isAuthorized 收费授权
+     * @return list
+     */
+    List<TrafficRoadTollDto> getBdTollStationsCongestionNum(JSONObject bdCacheJson, boolean isAuthorized);
 }
