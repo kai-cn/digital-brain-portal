@@ -8,7 +8,7 @@ import com.kingroad.brainui.api.rescue.dto.LineInfoDto;
 import com.kingroad.brainui.api.rescue.dto.RescueInfoDto;
 import com.kingroad.brainui.api.rescue.dto.TrackDto;
 import com.kingroad.brainui.api.rescue.util.RescueSignUtil;
-import com.kingroad.brainui.api.tVehicleWaste.dto.LatLngDto;
+import com.kingroad.brainui.api.dto.LatLngDto;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.enums.RescueTrackEnum;

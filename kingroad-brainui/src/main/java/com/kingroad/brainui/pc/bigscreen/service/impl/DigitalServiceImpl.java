@@ -1,7 +1,5 @@
 package com.kingroad.brainui.pc.bigscreen.service.impl;
 
-import cn.hutool.core.util.StrUtil;
-import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.pc.bigscreen.client.IDigitalApi;

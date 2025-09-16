@@ -42,10 +42,10 @@ import com.kingroad.brainui.pc.realtimetraffic.dto.AlarmDataDto;
 import com.kingroad.brainui.pc.realtimetraffic.dto.CongestionInfoDto;
 import com.kingroad.brainui.pc.realtimetraffic.dto.LngLatDto;
 import com.kingroad.brainui.pc.realtimetraffic.dto.TrafficRoadTollDto;
-import com.kingroad.brainui.pc.tollAge.dto.TollScreenDataDto;
-import com.kingroad.brainui.pc.tollAge.dto.TollScreenInfoDto;
-import com.kingroad.brainui.pc.tollAge.excel.Custemhandler;
-import com.kingroad.brainui.pc.tollAge.excel.CustomCellWriteWeightConfig;
+import com.kingroad.brainui.pc.tollage.dto.TollScreenDataDto;
+import com.kingroad.brainui.pc.tollage.dto.TollScreenInfoDto;
+import com.kingroad.brainui.pc.tollage.excel.Custemhandler;
+import com.kingroad.brainui.pc.tollage.excel.CustomCellWriteWeightConfig;
 import com.kingroad.brainui.phone.gantry.dto.CameraDeviceDto;
 import com.kingroad.brainui.phone.gantry.dto.FlowDto;
 import com.kingroad.brainui.phone.gantry.dto.GantryDto;
@@ -1472,7 +1472,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     /**
      * 获取百度拥堵收费站列表
      */
-    private List<TrafficRoadTollDto> getBdTollStationsCongestionNum(JSONObject bdCacheJson, boolean isAuthorized) {
+    public List<TrafficRoadTollDto> getBdTollStationsCongestionNum(JSONObject bdCacheJson, boolean isAuthorized) {
         List<String> sectionCodes = new ArrayList<>();
         try {
             PermissionDto permissionInfo = permissionService.getPermissionInfo();

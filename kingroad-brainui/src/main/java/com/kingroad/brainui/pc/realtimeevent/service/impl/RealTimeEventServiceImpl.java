@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.enums.EventEnum;
 import com.kingroad.brainui.pc.bigscreen.dto.AccidentEventWithVehicleDetailDto;
 import com.kingroad.brainui.pc.bigscreen.service.IDisPatchService;
 import com.kingroad.brainui.pc.bigscreen.service.INewBigScreenService;
@@ -18,6 +19,7 @@ import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.realtimeevent.service.RealTimeEventService;
 import com.kingroad.brainui.pc.realtimetraffic.dto.CongestionInfoDto;
 import com.kingroad.brainui.pc.realtimetraffic.dto.LngLatDto;
+import com.kingroad.brainui.pc.realtimetraffic.dto.TrafficRoadTollDto;
 import com.kingroad.brainui.phone.help.client.IHenDaService;
 import com.kingroad.brainui.phone.nearby.dto.BaseDataDto;
 import com.kingroad.brainui.phone.nearby.dto.QueryDistanceDto;
@@ -25,7 +27,6 @@ import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.EncryptUtils;
 import com.kingroad.brainui.utils.GisUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -39,8 +40,6 @@ import java.util.stream.Collectors;
 
 /**
  * @author zzj
- * @className RealTimeEventServiceImpl
- * @description
  * @date 2023/9/18 15:48
  **/
 @Slf4j
@@ -56,7 +55,7 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
     @Resource
     private INewBigScreenService newBigScreenService;
 
-    @Autowired
+    @Resource
     private IHenDaService henDaService;
 
     @Value("${hengda.appid}")
@@ -268,7 +267,7 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
                 List<BaseDataDto> filterMap = newBigScreenService.getFilterMap(dto);
                 if(CollectionUtil.isNotEmpty(filterMap))
                 {
-                    filterMap = filterMap.stream().filter(o -> o.getType().equals("jk")).collect(Collectors.toList());
+                    filterMap = filterMap.stream().filter(o -> "jk".equals(o.getType())).collect(Collectors.toList());
                     if(filterMap.size() > 4)
                     {
                         filterMap = filterMap.subList(0, 4);
@@ -300,9 +299,7 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
         String mapStr = "";
         try {
             mapStr = URLEncoder.encode(mapper.writeValueAsString(map), "utf8");
-        } catch (UnsupportedEncodingException e) {
-            throw new RuntimeException(e);
-        } catch (JsonProcessingException e) {
+        } catch (UnsupportedEncodingException | JsonProcessingException e) {
             throw new RuntimeException(e);
         }
         JSONObject lonLatByPos = henDaService.getLonLatByPos(mapStr, appid, nonce, signature, timestamp);
@@ -315,136 +312,94 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
     }
 
     @Override
-    public JSONObject getLocationEvent(BigDecimal lat, BigDecimal lon, BigDecimal distance) {
+    public JSONObject getLocationEvent(BigDecimal lat, BigDecimal lon, BigDecimal distance, String type) {
         /*
          * 并找出附近5Km主线拥堵、事故、故障和救援，
          * 默认打开最近的一个，地图点击其他事件左边信息和右边监控跟随变化，
          * 布局为左边信息中心地图右边6路监控，可根据图例筛选对应事件，
          * 事件点击放大一倍醒目效果。
          */
+        JSONObject rtn = new JSONObject();
         JSONObject nearest = new JSONObject();
         BigDecimal minDis = BigDecimal.ZERO;
 
-        // 主线拥堵 lonlats
-        JSONObject congestion = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstant.CACHE_SECTION_CONGESTION);
-        List<CongestionInfoDto> congestionList = newBigScreenService.getBdRoadCongestionNumNew(congestion, true);
-        JSONArray cong = new JSONArray();
-        for (CongestionInfoDto dto : congestionList) {
-            List<LngLatDto> points = dto.getPointsList().get(0);
-            if(!points.isEmpty())
-            {
-                LngLatDto lngLatDto = points.get(0);
-                BigDecimal disTemp = GisUtil.getDistance(new BigDecimal(lngLatDto.getLatitude()), new BigDecimal(lngLatDto.getLongitude()), lat, lon);
-                if(disTemp.compareTo(distance) < 0) {
-                    cong.add(dto);
-                    BigDecimal subtract = distance.subtract(disTemp);
-                    if(minDis.compareTo(BigDecimal.ZERO) == 0)
-                    {
-                        minDis = subtract;
-                    }
-                    if(minDis.compareTo(subtract) >= 0) {
-                        minDis = subtract;
-                        nearest.put("type", "congestion");
-                        nearest.put("obj", dto);
-                    }
-                }
-            }
+        // 主线拥堵 lonLats
+        if(StrUtil.isBlank(type) || type.contains(EventEnum.congestion.getCode())) {
+            JSONObject congestion = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstant.CACHE_SECTION_CONGESTION);
+            JSONArray congestionNew = new JSONArray();
+            minDis = getCongestionJson(congestion, congestionNew, distance, minDis, nearest, lat, lon, EventEnum.congestion.getName());
+            rtn.put(EventEnum.congestion.getName(), congestionNew);
+        }
+
+        // 收费站拥堵 longitude latitude
+        if(StrUtil.isBlank(type) || type.contains(EventEnum.tollCongestion.getCode())) {
+            JSONObject tollCongestion = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_CONGESTION);
+            JSONArray tollCongestionNew = new JSONArray();
+            minDis = getTollCongestionJson(tollCongestion, tollCongestionNew, distance, minDis, nearest, lat, lon, EventEnum.tollCongestion.getName());
+            rtn.put(EventEnum.tollCongestion.getName(), tollCongestionNew);
         }
 
         // 事故 accident longitude latitude
-        // 故障 fault
         JSONObject event = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstant.CACHE_REAL_TIME_EVENT);
-        JSONArray accident = event.getJSONArray("accident");
-        JSONArray accidentNew = new JSONArray();
-        for (int i = 0; i < accident.size(); i++) {
-            JSONObject temp = accident.getJSONObject(i);
-            if(StrUtil.isBlank(temp.getString("latitude")) || StrUtil.isBlank(temp.getString("longitude")))
-            {
-                continue;
-            }
-            BigDecimal disTemp = GisUtil.getDistance(new BigDecimal(temp.getString("latitude")), new BigDecimal(temp.getString("longitude")), lat, lon);
-            if(disTemp.compareTo(distance) < 0) {
-                accidentNew.add(temp);
-                BigDecimal subtract = distance.subtract(disTemp);
-                if(minDis.compareTo(BigDecimal.ZERO) == 0)
-                {
-                    minDis = subtract;
-                }
-                if(minDis.compareTo(subtract) >= 0) {
-                    minDis = subtract;
-                    nearest.put("type", "accident");
-                    nearest.put("obj", temp);
-                }
-            }
+        if(StrUtil.isBlank(type) || type.contains(EventEnum.accident.getCode())) {
+            JSONArray accident = event.getJSONArray(EventEnum.accident.getName());
+            JSONArray accidentNew = new JSONArray();
+            minDis = getEventJson(accident, accidentNew, distance, minDis, nearest, lat, lon, EventEnum.accident.getName());
+            rtn.put(EventEnum.accident.getName(), accidentNew);
         }
-        JSONArray fault = event.getJSONArray("fault");
-        JSONArray faultNew = new JSONArray();
-        for (int i = 0; i < fault.size(); i++) {
-            JSONObject temp = fault.getJSONObject(i);
-            if(StrUtil.isBlank(temp.getString("latitude")) || StrUtil.isBlank(temp.getString("longitude")))
-            {
-                continue;
-            }
-            BigDecimal disTemp = GisUtil.getDistance(new BigDecimal(temp.getString("latitude")), new BigDecimal(temp.getString("longitude")), lat, lon);
-            if(disTemp.compareTo(distance) < 0) {
-                faultNew.add(temp);
-                BigDecimal subtract = distance.subtract(disTemp);
-                if(minDis.compareTo(BigDecimal.ZERO) == 0)
-                {
-                    minDis = subtract;
-                }
-                if(minDis.compareTo(subtract) >= 0) {
-                    minDis = subtract;
-                    nearest.put("type", "fault");
-                    nearest.put("obj", temp);
-                }
-            }
+
+        // 故障 fault longitude latitude
+        if(StrUtil.isBlank(type) || type.contains(EventEnum.fault.getCode())) {
+            JSONArray fault = event.getJSONArray(EventEnum.fault.getName());
+            JSONArray faultNew = new JSONArray();
+            minDis = getEventJson(fault, faultNew, distance, minDis, nearest, lat, lon, EventEnum.fault.getName());
+            rtn.put(EventEnum.fault.getName(), faultNew);
+        }
+
+        // build longitude latitude
+        if(StrUtil.isBlank(type) || type.contains(EventEnum.build.getCode())) {
+            JSONArray build = event.getJSONArray(EventEnum.build.getName());
+            JSONArray buildNew = new JSONArray();
+            minDis = getEventJson(build, buildNew, distance, minDis, nearest, lat, lon, EventEnum.build.getName());
+            rtn.put(EventEnum.build.getName(), buildNew);
+        }
+
+        // closeService longitude latitude
+        if(StrUtil.isBlank(type) || type.contains(EventEnum.closeService.getCode())) {
+            JSONArray closeService = event.getJSONArray(EventEnum.closeService.getName());
+            JSONArray closeServiceNew = new JSONArray();
+            minDis = getEventJson(closeService, closeServiceNew, distance, minDis, nearest, lat, lon, EventEnum.closeService.getName());
+            rtn.put(EventEnum.closeService.getName(), closeServiceNew);
+        }
+
+        // restriction longitude latitude
+        if(StrUtil.isBlank(type) || type.contains(EventEnum.restriction.getCode())) {
+            JSONArray restriction = event.getJSONArray(EventEnum.restriction.getName());
+            JSONArray restrictionNew = new JSONArray();
+            minDis = getEventJson(restriction, restrictionNew, distance, minDis, nearest, lat, lon, EventEnum.restriction.getName());
+            rtn.put(EventEnum.restriction.getName(), restrictionNew);
+        }
+
+        // sealing longitude latitude
+        if(StrUtil.isBlank(type) || type.contains(EventEnum.sealing.getCode())) {
+            JSONArray sealing = event.getJSONArray(EventEnum.sealing.getName());
+            JSONArray sealingNew = new JSONArray();
+            minDis = getEventJson(sealing, sealingNew, distance, minDis, nearest, lat, lon, EventEnum.sealing.getName());
+            rtn.put(EventEnum.sealing.getName(), sealingNew);
         }
 
         // 救援 latitude longitude
-        JSONObject resOrder = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL);
-        JSONArray res = new JSONArray();
-        for (String s : resOrder.keySet()) {
-            JSONObject temp = resOrder.getJSONObject(s);
-            if(StrUtil.isBlank(temp.getString("latitude")) || StrUtil.isBlank(temp.getString("longitude")))
-            {
-                continue;
-            }
-            BigDecimal disTemp = GisUtil.getDistance(new BigDecimal(temp.getString("latitude")), new BigDecimal(temp.getString("longitude")), lat, lon);
-            if(disTemp.compareTo(distance) < 0) {
-                AccidentEventWithVehicleDetailDto javaObject = temp.toJavaObject(AccidentEventWithVehicleDetailDto.class);
-                if(null != javaObject)
-                {
-                    String typename = javaObject.getTypename();
-                    if ("事故".equals(typename)) {
-                        javaObject.setTypeCode("1");
-                    } else if ("故障".equals(typename)) {
-                        javaObject.setTypeCode("2");
-                    }
-                    disPatchService.handleDetails(javaObject);
-                }
-                res.add(javaObject);
-                BigDecimal subtract = distance.subtract(disTemp);
-                if(minDis.compareTo(BigDecimal.ZERO) == 0)
-                {
-                    minDis = subtract;
-                }
-                if(minDis.compareTo(subtract) >= 0) {
-                    minDis = subtract;
-                    nearest.put("type", "rescue");
-                    nearest.put("obj", javaObject);
-                }
-            }
+        if(StrUtil.isBlank(type) || type.contains(EventEnum.rescue.getCode())) {
+            JSONObject resOrder = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL);
+            JSONArray rescueNew = new JSONArray();
+            minDis = getRescueJson(resOrder, rescueNew, distance, minDis, nearest, lat, lon, EventEnum.rescue.getName());
+            rtn.put(EventEnum.rescue.getName(), rescueNew);
         }
 
-        JSONObject rtn = new JSONObject();
-        rtn.put("congestion", cong);
-        rtn.put("accident", accidentNew);
-        rtn.put("fault", faultNew);
-        rtn.put("rescue", res);
         rtn.put("nearest", nearest);
         rtn.put("latitude", lat);
         rtn.put("longitude", lon);
+        rtn.put("minDis", minDis);
         return rtn;
     }
 
@@ -463,5 +418,109 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
             }
         }
         return list;
+    }
+
+    /**
+     * 主线拥堵处理
+     */
+    private BigDecimal getCongestionJson(JSONObject congestion, JSONArray cong, BigDecimal distance, BigDecimal minDis,
+                                   JSONObject nearest, BigDecimal lat, BigDecimal lon, String eventType)
+    {
+        List<CongestionInfoDto> congestionList = newBigScreenService.getBdRoadCongestionNumNew(congestion, true);
+        for (CongestionInfoDto dto : congestionList) {
+            List<LngLatDto> points = dto.getPointsList().get(0);
+            if(!points.isEmpty())
+            {
+                LngLatDto lngLatDto = points.get(0);
+                BigDecimal disTemp = GisUtil.getDistance(new BigDecimal(lngLatDto.getLatitude()), new BigDecimal(lngLatDto.getLongitude()), lat, lon);
+                if(disTemp.compareTo(distance) < 0) {
+                    minDis = getNearest(cong, nearest, dto, disTemp, distance, minDis, eventType);
+                }
+            }
+        }
+        return minDis;
+    }
+
+    /**
+     * 收费站拥堵处理
+     */
+    private BigDecimal getTollCongestionJson(JSONObject congestion, JSONArray cong, BigDecimal distance, BigDecimal minDis,
+                                       JSONObject nearest, BigDecimal lat, BigDecimal lon, String eventType)
+    {
+        List<TrafficRoadTollDto> tollCongestionList = newBigScreenService.getBdTollStationsCongestionNum(congestion, true);
+        for (TrafficRoadTollDto dto : tollCongestionList) {
+            BigDecimal disTemp = GisUtil.getDistance(new BigDecimal(dto.getLatitude()), new BigDecimal(dto.getLongitude()), lat, lon);
+            if(disTemp.compareTo(distance) < 0) {
+                minDis = getNearest(cong, nearest, dto, disTemp, distance, minDis, eventType);
+            }
+        }
+        return minDis;
+    }
+
+    /**
+     * 救援处理
+     */
+    private BigDecimal getRescueJson(JSONObject rescue, JSONArray rescueNew, BigDecimal distance, BigDecimal minDis,
+                                JSONObject nearest, BigDecimal lat, BigDecimal lon, String eventType)
+    {
+        for (String s : rescue.keySet()) {
+            JSONObject temp = rescue.getJSONObject(s);
+            if(StrUtil.isBlank(temp.getString("latitude")) || StrUtil.isBlank(temp.getString("longitude")))
+            {
+                continue;
+            }
+            BigDecimal disTemp = GisUtil.getDistance(new BigDecimal(temp.getString("latitude")), new BigDecimal(temp.getString("longitude")), lat, lon);
+            if(disTemp.compareTo(distance) < 0) {
+                AccidentEventWithVehicleDetailDto javaObject = temp.toJavaObject(AccidentEventWithVehicleDetailDto.class);
+                if(null != javaObject)
+                {
+                    String typename = javaObject.getTypename();
+                    if ("事故".equals(typename)) {
+                        javaObject.setTypeCode("1");
+                    } else if ("故障".equals(typename)) {
+                        javaObject.setTypeCode("2");
+                    }
+                    disPatchService.handleDetails(javaObject);
+                }
+                minDis = getNearest(rescueNew, nearest, javaObject, disTemp, distance, minDis, eventType);
+            }
+        }
+        return minDis;
+    }
+
+    /**
+     * 事件缓存处理
+     */
+    private BigDecimal getEventJson(JSONArray fault, JSONArray faultNew, BigDecimal distance, BigDecimal minDis,
+                              JSONObject nearest, BigDecimal lat, BigDecimal lon, String eventType)
+    {
+        for (int i = 0; i < fault.size(); i++) {
+            JSONObject temp = fault.getJSONObject(i);
+            if(StrUtil.isBlank(temp.getString("latitude")) || StrUtil.isBlank(temp.getString("longitude")))
+            {
+                continue;
+            }
+            BigDecimal disTemp = GisUtil.getDistance(new BigDecimal(temp.getString("latitude")), new BigDecimal(temp.getString("longitude")), lat, lon);
+            if(disTemp.compareTo(distance) < 0) {
+                minDis = getNearest(faultNew, nearest, temp, disTemp, distance, minDis, eventType);
+            }
+        }
+        return minDis;
+    }
+
+    private BigDecimal getNearest(JSONArray faultNew, JSONObject nearest, Object temp, BigDecimal disTemp, BigDecimal distance,
+                            BigDecimal minDis, String eventType)
+    {
+        faultNew.add(temp);
+        if(minDis.compareTo(BigDecimal.ZERO) == 0)
+        {
+            minDis = disTemp;
+        }
+        if(minDis.compareTo(disTemp) >= 0) {
+            minDis = disTemp;
+            nearest.put("type", eventType);
+            nearest.put("obj", temp);
+        }
+        return minDis;
     }
 }

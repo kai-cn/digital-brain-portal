@@ -3,6 +3,7 @@ package com.kingroad.brainui.pc.bigscreen.controller;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.pc.bigscreen.client.IMaintainCloudApi;
 import com.kingroad.brainui.pc.bigscreen.service.IMaintainCloudService;
 import com.kingroad.brainui.pc.cacheentity.basics.*;
@@ -243,7 +244,7 @@ public class MaintainCloudController {
     @ApiOperation("获取地图坐标详细信息")
     public JsonResult<JSONObject> getMapPointInfo(@ApiParam("id: 坐标id, type: 坐标类型") @PathVariable String id, @PathVariable String type) {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        if ("1".equals(type)) {
+        if (ElectromechanicalConstant.ONE.equals(type)) {
             JSONObject smoJobInfo = maintainCloudService.getSmoJobInfo(id);
             if(null != smoJobInfo)
             {
@@ -254,22 +255,22 @@ public class MaintainCloudController {
                 }
             }
         }
-        else if ("2".equals(type)) {
+        else if (ElectromechanicalConstant.TWO.equals(type)) {
             List<FaultDto> hitchList = maintainCloudService.getHitchAndGroupDetailInfoCache(permissionInfo.getOrgCode()).getHitch();
             Optional<FaultDto> first = hitchList.stream().filter(hitch -> id.equals(hitch.getId())).findFirst();
             return first.map(faultDto -> JsonResult.ok(JSONObject.parseObject(JSONObject.toJSONString(faultDto)))).orElseGet(() -> JsonResult.error("坐标信息错误"));
         }
-        else if ("3".equals(type)) {
+        else if (ElectromechanicalConstant.THREE.equals(type)) {
             List<GroupDto> groupList = maintainCloudService.getHitchAndGroupDetailInfoCache(permissionInfo.getOrgCode()).getGroup();
             Optional<GroupDto> first = groupList.stream().filter(group -> id.equals(group.getId())).findFirst();
             return first.map(groupDto -> JsonResult.ok(JSONObject.parseObject(JSONObject.toJSONString(groupDto)))).orElseGet(() -> JsonResult.error("坐标信息错误"));
         }
-        else if ("4".equals(type)) {
+        else if (ElectromechanicalConstant.FOUR.equals(type)) {
             List<DiseaseCache> diseaseCacheList = maintainCloudService.getDiseaseCache(Arrays.asList(permissionInfo.getSectionCode().split(",")));
             Optional<DiseaseCache> first = diseaseCacheList.stream().filter(diseaseCache -> id.equals(diseaseCache.getId() + "")).findFirst();
             return first.map(diseaseCache -> JsonResult.ok(JSONObject.parseObject(JSONObject.toJSONString(diseaseCache)))).orElseGet(() -> JsonResult.error("坐标信息错误"));
         }
-        else if ("5".equals(type)) {
+        else if (ElectromechanicalConstant.FIVE.equals(type)) {
             JSONObject json = maintainCloudService.getXjCar(id);
             if(null != json && !json.isEmpty())
             {
@@ -406,6 +407,13 @@ public class MaintainCloudController {
     public JsonResult<?> getDisasterCensuses() {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         List<JSONObject> disasterCensuses = maintainCloudService.getDisasterCensuses(permissionInfo);
+        return JsonResult.ok(disasterCensuses);
+    }
+
+    @GetMapping("/getDisasterCensusesStatis")
+    @ApiOperation("安全普查统计")
+    public JsonResult<?> getDisasterCensusesStatistics() {
+        JSONObject disasterCensuses = maintainCloudService.getDisasterCensusesStatistics();
         return JsonResult.ok(disasterCensuses);
     }
 

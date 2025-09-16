@@ -1,6 +1,6 @@
 package com.kingroad.brainui.pc.cacheentity.toll;
 
-import com.kingroad.brainui.pc.tollAge.dto.MonthChargeDto;
+import com.kingroad.brainui.pc.tollage.dto.MonthChargeDto;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheData;
 import com.kingroad.brainui.tool.cache.anno.RedisCacheField;
 import com.kingroad.brainui.tool.cache.enums.RedisCacheFieldTypeEnum;

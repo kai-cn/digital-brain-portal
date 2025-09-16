@@ -1,6 +1,6 @@
 package com.kingroad.exposeInterface.dto;
 
-import com.kingroad.brainui.pc.tollAge.dto.TollLaneDto;
+import com.kingroad.brainui.pc.tollage.dto.TollLaneDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;

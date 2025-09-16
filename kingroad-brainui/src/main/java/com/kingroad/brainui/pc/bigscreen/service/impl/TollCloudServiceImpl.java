@@ -20,25 +20,29 @@ import com.kingroad.brainui.pc.cacheentity.toll.gy.GYCacheTollFee;
 import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
-import com.kingroad.brainui.pc.tollAge.dto.CurrentMonthChargeDto;
-import com.kingroad.brainui.pc.tollAge.dto.TollLaneDto;
+import com.kingroad.brainui.pc.tollage.dto.CurrentMonthChargeDto;
+import com.kingroad.brainui.pc.tollage.dto.TollLaneDto;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * @author xlb
+ */
 @Slf4j
 @Service
 public class TollCloudServiceImpl implements TollCloudService {
 
-    @Autowired
+    @Resource
     private PermissionService permissionService;
-    @Autowired
+    @Resource
     private CacheUtil cacheUtil;
 
     @Override
@@ -56,11 +60,11 @@ public class TollCloudServiceImpl implements TollCloudService {
         List<CurrentMonthChargeDto> currentMonthChargeList = cacheCurrentMonthActualCharge.getCurrentMonthCharge();
         //每日单位为万元
         BigDecimal currentMonthCharge = currentMonthChargeList.stream().map(e -> new BigDecimal(e.getMoney())).reduce(BigDecimal.ZERO, BigDecimal::add);
-        currentMonthCharge = currentMonthCharge.divide(new BigDecimal("10000"),2,BigDecimal.ROUND_HALF_UP);
+        currentMonthCharge = currentMonthCharge.divide(new BigDecimal("10000"),2, RoundingMode.HALF_UP);
         //单位亿元
         BigDecimal currentYearCharge = new BigDecimal(cacheCurrentYearActualCharge.getCurrentYearCharge());
         //当月占比
-        BigDecimal ratio = currentMonthCharge.multiply(new BigDecimal("100")).divide(currentYearCharge, 2, BigDecimal.ROUND_HALF_UP);
+        BigDecimal ratio = currentMonthCharge.multiply(new BigDecimal("100")).divide(currentYearCharge, 2, RoundingMode.HALF_UP);
 
         result.setCurMonthIncome(String.valueOf(currentMonthCharge));
         result.setCurMonthRatio(String.valueOf(ratio));
@@ -121,7 +125,7 @@ public class TollCloudServiceImpl implements TollCloudService {
                 //出入口
                 String inoutType = showLaneCode.startsWith("1") ? "出口" : "入口";
                 //设置车道类型
-                String laneTypeStr = "";
+                String laneTypeStr;
                 switch (tollLaneDto.getLaneType()){
                     case LaneTypeConstant.ETC_LANE:
                         tollLaneDto.setType("1");
@@ -135,13 +139,17 @@ public class TollCloudServiceImpl implements TollCloudService {
                         tollLaneDto.setType("3");
                         laneTypeStr = "MTC";
                         break;
+                    default:
+                        tollLaneDto.setType("");
+                        laneTypeStr = "";
                 }
                 String tollName = cache.getTollName();
                 LaneFlowRankDto dto = new LaneFlowRankDto();
                 dto.setTollCode(tollCode);
                 dto.setTollName(tollName);
                 dto.setLaneFlow(laneFlow);
-                dto.setLaneInfo(tollName + "(" + inoutType + "-" + laneTypeStr + showLaneCode + ")"); //收费站(出入口-车道类型车道编码)
+                //收费站(出入口-车道类型车道编码)
+                dto.setLaneInfo(tollName + "(" + inoutType + "-" + laneTypeStr + showLaneCode + ")");
                 rtnList.add(dto);
             }
         }
@@ -171,7 +179,7 @@ public class TollCloudServiceImpl implements TollCloudService {
             }
         }
         //今日车流(万辆)
-        BigDecimal todayFlow = inCarFlow.add(outCarFlow).divide(new BigDecimal("10000"), 1, BigDecimal.ROUND_HALF_UP);
+        BigDecimal todayFlow = inCarFlow.add(outCarFlow).divide(new BigDecimal("10000"), 1, RoundingMode.HALF_UP);
 
         GYCacheTollFee cacheTollFee = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(GYCacheTollFee.class), "_" + orgCode);
         //昨日收费

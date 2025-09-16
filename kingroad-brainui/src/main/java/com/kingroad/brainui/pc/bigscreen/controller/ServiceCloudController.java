@@ -11,18 +11,19 @@ import com.kingroad.brainui.resultutils.JsonResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
 
 @Api(tags = "大屏服务云")
 @RestController
 @RequestMapping("bigScreen/service")
 public class ServiceCloudController {
 
-    @Autowired
+    @Resource
     private ServiceCloudService serviceCloudService;
 
-    @Autowired
+    @Resource
     private PositionLocationDeviceService positionLocationDeviceService;
 
     @ApiOperation("服务区营收")
@@ -47,13 +48,13 @@ public class ServiceCloudController {
     @PostMapping("/getDeviceDetail")
     public JsonResult<JSONObject> getDeviceDetail(@ApiParam(name = "pageSize", value = "分页大小", required = true)@RequestParam int pageSize,
                                                   @ApiParam(name = "pageNum", value = "页数", required = true)@RequestParam int pageNum,
-                                                  @ApiParam(name = "positionLocation", value = "位置场景信息", required = false)@RequestBody(required = false) PositionLocationDto positionLocation) {
+                                                  @ApiParam(name = "positionLocation", value = "位置场景信息")@RequestBody(required = false) PositionLocationDto positionLocation) {
         return JsonResult.ok(positionLocationDeviceService.getDeviceDetail(pageSize, pageNum, positionLocation));
     }
 
     @ApiOperation("设备详情统计图数据")
     @PostMapping("/getPieDiagramData")
-    public JsonResult<JSONArray> getPieDiagramData(@ApiParam(name = "positionLocation", value = "位置场景信息", required = false)@RequestBody(required = false) PositionLocationDto positionLocation) {
+    public JsonResult<JSONArray> getPieDiagramData(@ApiParam(name = "positionLocation", value = "位置场景信息")@RequestBody(required = false) PositionLocationDto positionLocation) {
         return JsonResult.ok(positionLocationDeviceService.getPieDiagramData(positionLocation));
     }
 }

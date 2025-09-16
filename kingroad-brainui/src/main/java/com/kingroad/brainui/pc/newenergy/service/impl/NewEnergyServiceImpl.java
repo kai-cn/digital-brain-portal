@@ -15,6 +15,7 @@ import com.kingroad.brainui.pc.newenergy.service.INewEnergyService;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.resultutils.JsonResult;
+import com.kingroad.brainui.utils.EncryptUtils;
 import com.kingroad.brainui.web.video.util.CameraSignUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
@@ -56,7 +57,7 @@ public class NewEnergyServiceImpl implements INewEnergyService {
         //获取区间日期
         List<String> intervalDateList = getIntervalDateList(queryDto.getStartDate(), queryDto.getEndDate());
 
-        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, String> header = EncryptUtils.getSignHeader();
         TreeMap<String, Object> param = new TreeMap<>();
         param.put("startTime",queryDto.getStartDate());
         param.put("endTime",queryDto.getEndDate());
@@ -133,7 +134,7 @@ public class NewEnergyServiceImpl implements INewEnergyService {
         List<ComparisonChartDto> lastChars = new ArrayList<>();
         List<ComparisonChartDto> beforeLastChars = new ArrayList<>();
 
-        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, String> header = EncryptUtils.getSignHeader();
         TreeMap<String, Object> param = new TreeMap<>();
         param.put("year","");//传空默认查近三年
         param.put("orgCode","");
@@ -294,7 +295,7 @@ public class NewEnergyServiceImpl implements INewEnergyService {
             type = ElectromechanicalConstant.QUERY_TYPE_SECTION;
         }
 
-        TreeMap<String, String> header = getSignHeader();
+        TreeMap<String, String> header = EncryptUtils.getSignHeader();
         TreeMap<String, Object> param = new TreeMap<>();
 
         String time;
@@ -473,13 +474,4 @@ public class NewEnergyServiceImpl implements INewEnergyService {
         return intervalDateList;
     }
 
-    // 获取签名用头部
-    private TreeMap<String, String> getSignHeader() {
-        TreeMap<String, String> header = new TreeMap<>();
-        header.put("appID", "APL");
-        header.put("nonce", RandomStringUtils.randomAlphabetic(12));
-        header.put("timestamp", DateFormatUtils.format(new Date(), "yyyyMMddHHmmss"));
-        header.put("secretKey", "45d6a321-fcba-4d38-9595-c04ffe90a6c6");
-        return header;
-    }
 }

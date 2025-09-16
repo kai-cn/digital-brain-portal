@@ -59,7 +59,8 @@ public interface RealTimeEventService {
      * @param lat 纬度
      * @param lon 经度
      * @param distance 距离
+     * @param type 事件类型;多个用“,”隔开
      * @return json
      */
-    JSONObject getLocationEvent(BigDecimal lat, BigDecimal lon, BigDecimal distance);
+    JSONObject getLocationEvent(BigDecimal lat, BigDecimal lon, BigDecimal distance, String type);
 }

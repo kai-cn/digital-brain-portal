@@ -15,6 +15,7 @@ import com.kuiren.common.easyui.RetData;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -103,9 +104,9 @@ public class DispatchNewController {
 
     /**
      *
-     * @param name
+     * @param name 监控名称
      * @param type 1、收费站；2、管理中心；3、养护站；4、服务区；5、驻点
-     * @return
+     * @return json
      */
     @ApiOperation("查询指定名称视频终端")
     @GetMapping("/tVideoTerminals/findByName")
@@ -116,27 +117,7 @@ public class DispatchNewController {
         }
         List<JSONObject> rtn = new ArrayList<>();
         List<JSONObject> vt = disPatchNewService.getRedisList(ElectromechanicalConstant.CACHE_SPDH);
-        String group = "";
-        if("1".equals(type))
-        {
-            group = "收费站";
-        }
-        else if("2".equals(type))
-        {
-            group = "信息分中心";
-        }
-        else if("3".equals(type))
-        {
-            group = "养护站";
-        }
-        else if("4".equals(type))
-        {
-            group = "服务区";
-        }
-        else if("5".equals(type))
-        {
-            group = "救援大队";
-        }
+        String group = getGroup(type);
         for (JSONObject json : vt) {
             String groupName = json.getString("groupName");
             String searchName = json.getString("name");
@@ -154,6 +135,32 @@ public class DispatchNewController {
             rtn.sort(Comparator.comparing(o -> o.getString("name")));
         }
         return JsonResult.ok(rtn);
+    }
+
+    @NotNull
+    private String getGroup(String type) {
+        String group = "";
+        if(ElectromechanicalConstant.ONE.equals(type))
+        {
+            group = "收费站";
+        }
+        else if(ElectromechanicalConstant.TWO.equals(type))
+        {
+            group = "信息分中心";
+        }
+        else if(ElectromechanicalConstant.THREE.equals(type))
+        {
+            group = "养护站";
+        }
+        else if(ElectromechanicalConstant.FOUR.equals(type))
+        {
+            group = "服务区";
+        }
+        else if(ElectromechanicalConstant.FIVE.equals(type))
+        {
+            group = "救援大队";
+        }
+        return group;
     }
 
     @ApiOperation("查询视频终端详情")
@@ -185,7 +192,7 @@ public class DispatchNewController {
                 total += totalNum;
                 online += onlineNum;
                 offline += offLineNum;
-            };
+            }
             rate = new BigDecimal(online).divide(new BigDecimal(total), 4, RoundingMode.HALF_UP).multiply(new BigDecimal("100")).setScale(2, RoundingMode.HALF_UP);
         }
         json.put("total", total);

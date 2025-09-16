@@ -6,7 +6,7 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-import com.kingroad.brainui.api.tVehicleWaste.dto.LatLngDto;
+import com.kingroad.brainui.api.dto.LatLngDto;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.exception.ResultDataNotFoundException;
@@ -19,8 +19,8 @@ import com.kingroad.brainui.pc.cacheentity.toll.CacheTollInfo;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.realtimetraffic.dto.*;
-import com.kingroad.brainui.pc.tollAge.controller.ScreenTollController;
-import com.kingroad.brainui.pc.tollAge.dto.TollScreenInfoDto;
+import com.kingroad.brainui.pc.tollage.controller.ScreenTollController;
+import com.kingroad.brainui.pc.tollage.dto.TollScreenInfoDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.GPSUtil;
@@ -28,13 +28,13 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import shz.ToList;
 
+import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
@@ -43,53 +43,56 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+/**
+ * @author jkp
+ */
 @Slf4j
 @Api(tags = "实时路况")
 @RestController
 @RequestMapping("pc/realTimeTraffic")
 public class PcRealTimeTrafficController {
 
-	@Autowired
+    @Resource
 	private CacheUtil cache;
 
-	@Autowired
+    @Resource
 	private ScreenTollController screenTollController;
 
-	@Autowired
+    @Resource
 	private PermissionService permissionService;
 
 	@GetMapping("realTimeTiafficStatic")
 	@ApiOperation("详情_实时路况数量信息详情")
 	public JsonResult<RealTimeTrafficStaticDto> getRealTimeTiafficStatic(@Validated TrafficControlTypeQueryDto dto) {
 
-		/** 交通管制列表 */
+		/* 交通管制列表 */
 		JSONObject gdConJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_GD_CON);
 		List<ConGdInfoDto> trafficControlList;
 		trafficControlList = getTrafficControlNumNew(Arrays.asList("1", "2", "3", "4", "5", "6"), gdConJson);
 
-		/** 拥堵路段 */
+		/* 拥堵路段 */
 		List<CongestionInfoDto> roadCongestionList = null;
 		List<AlarmDataDto> roadCongestingAlarmList = null;
 		if ("1".equals(dto.getDataFrom())) {
 			JSONObject gdYdJson = this.cache.getJsonByHash(ElectromechanicalConstant.CACHE_GD_YD);
-			/** 高德-拥堵路段路线列表 */
+			/* 高德-拥堵路段路线列表 */
 			roadCongestionList = getRoadCongestionNum(gdYdJson);
 
-			/** 高德-拥堵路段信息列表 */
+			/* 高德-拥堵路段信息列表 */
 			roadCongestingAlarmList = getRoadCongestionAlarmList(gdYdJson);
 		} else {
 			JSONObject bdYdJson = this.cache.getJsonByHash(ElectromechanicalConstant.CACHE_SECTION_CONGESTION);
-			/** 百度-拥堵路段路线列表(经纬度画线点) */
+			/* 百度-拥堵路段路线列表(经纬度画线点) */
 			roadCongestionList = getBdRoadCongestionNumNew(bdYdJson);
 
-			/** 百度-拥堵路段信息列表 */
+			/* 百度-拥堵路段信息列表 */
 			roadCongestingAlarmList = getBdRoadCongestionAlarmListNew(bdYdJson);
 		}
 
-		/** 拥堵收费站列表 */
+		/* 拥堵收费站列表 */
 		List<TrafficRoadTollDto> tollStationsCongestionList = getBdTollStationsCongestionNum();
 
-		/** 定位车辆列表 */
+		/* 定位车辆列表 */
 		List<LocationPlatformCache> positionCarList = new ArrayList<>();
 
 		RealTimeTrafficStaticDto result = new RealTimeTrafficStaticDto();
@@ -99,10 +102,10 @@ public class PcRealTimeTrafficController {
 			result.setPositionCarNum(positionCarList.size());
 		} else {
 			result.setPositionCarList(positionCarList);
-			result.setPositionCarNum(positionCarList.size());
+			result.setPositionCarNum(0);
 		}
 
-		/** 返回结果集 */
+		/* 返回结果集 */
 		result.setRoadCongestionList(roadCongestionList);
 		result.setRoadCongestionNum(roadCongestingAlarmList.size());
 		result.setRoadCongestingAlarmList(roadCongestingAlarmList);
@@ -110,16 +113,10 @@ public class PcRealTimeTrafficController {
 		result.setTollStationsCongestionNum(tollStationsCongestionList.size());
 		initTrafficData(result, trafficControlList, dto.getType());
 
-		/** 事故 故障 */
+		/* 事故 故障 */
 		List<ConGdInfoDto> sgList = getSgGzlist();
 		result.setTrafficControlList(sgList);
 		result.setTrafficControlNum(sgList.size());
-		/*
-		 * int appCount = result.getFaultNum() + result.getConNum() +
-		 * result.getControlNum() + result.getBadWeterNum() + result.getNoteNum();
-		 * if("phone".equals(dto.getCall())) { result.setTrafficControlNum(appCount);
-		 * }else { result.setTrafficControlNum(appCount + result.getSlipperRoadNum()); }
-		 */
 
 		return JsonResult.ok(result);
 	}
@@ -129,7 +126,7 @@ public class PcRealTimeTrafficController {
 	@ApiOperation("获取事故故障详情，包含救援车（已废弃）")
 	public JsonResult<RescueInfoDto> getTrafficInfo(@Validated TrafficInfo dto) {
 		RescueInfoDto result = new RescueInfoDto();
-		/** 事故故障点信息 */
+		/* 事故故障点信息 */
 		CacheRescueDetail cache = RedisCacheConvertUtils.getCache(CacheRescueDetail.class);
 		List<SafPointDto> accidentPoint = cache.getAccidentPoint();
 		List<SafPointDto> troublePoint = cache.getTroublePoint();
@@ -142,11 +139,11 @@ public class PcRealTimeTrafficController {
 		DetailDto detail = collect.get(0).getDetail();
 		detail.setLongitude(collect.get(0).getLongitude());
 		detail.setLatitude(collect.get(0).getLatitude());
-		/** 救援车信息 */
+		/* 救援车信息 */
 		Map<String, CacheRescueCar> cacheToMap = RedisCacheConvertUtils.getCacheToMap(CacheRescueCar.class);
 		List<CacheRescueCar> collect1 = cacheToMap.values().stream()
 				.filter(car -> detail.getRescueno().equals(car.getRescueno())).collect(Collectors.toList());
-		/** result */
+		/* result */
 		result.setMobile(detail.getMobile());
 		result.setDispatchid(detail.getDispatchid());
 		result.setDispatchmembernames(detail.getDispatchmembernames());
@@ -174,7 +171,7 @@ public class PcRealTimeTrafficController {
 	/**
 	 * 事故故障列表
 	 *
-	 * @return
+	 * @return list
 	 */
 	private List<ConGdInfoDto> getSgGzlist() {
 		List<ConGdInfoDto> list = new ArrayList<>();
@@ -182,12 +179,10 @@ public class PcRealTimeTrafficController {
 		List<SafPointDto> accidentPoint = cache.getAccidentPoint();
 		List<SafPointDto> troublePoint = cache.getTroublePoint();
 		accidentPoint.addAll(troublePoint);
-		List<SafPointDto> collect = new ArrayList<>();
-		if (accidentPoint != null) {
-			collect = accidentPoint.stream()
-					.filter(dto -> dto.getLatitude() != null && !"结束".equals(dto.getDetail().getDispatch_statusname()))
-					.collect(Collectors.toList());
-		}
+		List<SafPointDto> collect;
+        collect = accidentPoint.stream()
+                .filter(dto -> dto.getLatitude() != null && !"结束".equals(dto.getDetail().getDispatch_statusname()))
+                .collect(Collectors.toList());
 		if (!collect.isEmpty()) {
 			for (SafPointDto dto : collect) {
 				DetailDto detail = dto.getDetail();
@@ -218,7 +213,7 @@ public class PcRealTimeTrafficController {
 	/**
 	 * 定位车辆列表
 	 *
-	 * @return
+	 * @return list
 	 */
 	private List<LocationPlatformCache> positionCarList() {
 		Map<String, LocationPlatformCache> cacheToMap = RedisCacheConvertUtils
@@ -247,13 +242,12 @@ public class PcRealTimeTrafficController {
 	/**
 	 * 根据两点经纬度求方位角
 	 *
-	 * @return
+	 * @return double
 	 */
 	public static double getAngle(double oldLng, double oldLat, double nowLng, double nowLat) {
 		double dRotateAngle = Math.atan2(Math.abs(oldLng - nowLng), Math.abs(oldLat - nowLat));
 		if (nowLng >= oldLng) {
-			if (nowLat >= oldLat) {
-			} else {
+			if (nowLat < oldLat) {
 				dRotateAngle = Math.PI - dRotateAngle;
 			}
 		} else {
@@ -265,18 +259,17 @@ public class PcRealTimeTrafficController {
 		}
 		dRotateAngle = dRotateAngle * 180 / Math.PI;
 		BigDecimal b = new BigDecimal(dRotateAngle);
-		double f1 = b.setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
-		return f1;
+        return b.setScale(2, RoundingMode.HALF_UP).doubleValue();
 	}
 
 	/**
 	 * 获取高德路段拥堵信息列表
 	 *
-	 * @param gdYdJson
-	 * @return
+	 * @param gdYdJson json
+	 * @return list
 	 */
 	private List<AlarmDataDto> getRoadCongestionAlarmList(JSONObject gdYdJson) {
-		if (gdYdJson == null || gdYdJson.size()==0) {
+		if (gdYdJson == null || gdYdJson.isEmpty()) {
 			log.debug("CACHE_GD_YD 缓存为空!");
 			return Collections.emptyList();
 		}
@@ -329,11 +322,11 @@ public class PcRealTimeTrafficController {
 	/**
 	 * 获取高德路段拥堵线路列表
 	 *
-	 * @return
+	 * @return list
 	 */
 	private List<CongestionInfoDto> getRoadCongestionNum(JSONObject gdYdJson) {
 
-		if (gdYdJson == null || gdYdJson.size()==0) {
+		if (gdYdJson == null || gdYdJson.isEmpty()) {
 			log.debug("CACHE_GD_YD 缓存为空!");
 			return Collections.emptyList();
 		}
@@ -363,9 +356,8 @@ public class PcRealTimeTrafficController {
 					JSONObject stateLstJson = stateArr.getJSONObject(i);
 					BigDecimal length = stateLstJson.getBigDecimal("length");
 					JSONArray lngLatArr = stateLstJson.getJSONArray("lonlats");
-//					BigDecimal speed = stateLstJson.getBigDecimal("speed");
-//					Integer arrState = stateLstJson.getInteger("state");
-					String content = jsonObject.getString("roadName") + "  拥堵长度:" + distance.toString() + "米  拥堵趋势:"
+
+					String content = jsonObject.getString("roadName") + "  拥堵长度:" + distance + "米  拥堵趋势:"
 							+ (trend == 1 ? "拥堵" : trend == 2 ? "趋向严重" : "趋向疏通");
 					CongestionInfoDto info = new CongestionInfoDto();
 					info.setSpeed(jsonObject.getBigDecimal("speed"));
@@ -376,16 +368,14 @@ public class PcRealTimeTrafficController {
 					info.setEndAddress(endAddress);
 					info.setPoints(getPointsByGdLngLatJsonArr(lngLatArr));
 					info.setRoadName(jsonObject.getString("roadName"));
-//					info.setState(arrState);
 					info.setState(state);
-//					info.setType(arrState.toString());
 					info.setType(state.toString());
 					info.setStateName(state == 2 ? "缓行" : state == 3 ? "拥堵" : "严重拥堵");
 					info.setName(info.getStateName());
 					info.setCode(key);
 					info.setLength(length.toString() + "米");
 					info.setTravelTime(length.multiply(new BigDecimal(60))
-							.divide(info.getSpeed().multiply(new BigDecimal(1000)), 0, RoundingMode.HALF_UP).toString()
+							.divide(info.getSpeed().multiply(new BigDecimal(1000)), 0, RoundingMode.HALF_UP)
 							+ "分钟");
 					// 获取摄像头集合
 					info.setCameraList(Collections.emptyList());
@@ -445,7 +435,7 @@ public class PcRealTimeTrafficController {
 					dto.setPoints(createGdConLine(jsonObject.getJSONArray("lineMaps")));
 					return dto;
 				}).sorted((o1, o2) -> o2.getStartTime().compareTo(o1.getStartTime())).collect(Collectors.toList());
-		if (type.indexOf("1") >= 0) {
+		if (type.contains("1")) {
 			// 高投故障数据
 			List<ConGdInfoDto> collect = getConGdInfoDto();
 			if (!collect.isEmpty()) {
@@ -487,15 +477,14 @@ public class PcRealTimeTrafficController {
 
 	/**
 	 * 创建高德交通事件路线
-	 *
-	 * @param jsonArray
-	 * @return
-	 *
-	 *         if(eventType.equals("1")) { //采用交投的事故参数 // get }else { }
+	 * if(eventType.equals("1")) { //采用交投的事故参数 // get }else { }
+	 * @param jsonArray json
+	 * @return list
 	 */
 	private List<LatLngDto> createGdConLine(JSONArray jsonArray) {
-		if (jsonArray == null || jsonArray.isEmpty())
-			return Collections.emptyList();
+		if (jsonArray == null || jsonArray.isEmpty()) {
+            return Collections.emptyList();
+        }
 		int size = jsonArray.size();
 		List<LatLngDto> result = new ArrayList<>(size);
 		for (int i = 0; i < size; i++) {
@@ -511,23 +500,29 @@ public class PcRealTimeTrafficController {
 	/**
 	 * 获取交通类型详情描述
 	 *
-	 * @param eventType
-	 * @return
+	 * @param eventType 事件类型
+	 * @return str
 	 */
 	private String getTrafficName(String eventType) {
-		Integer i = Integer.valueOf(eventType);
-		if (isFault(i))
-			return "事故";
-		if (isCon(i))
-			return "施工";
-		if (isNote(i))
-			return "公告";
-		if (isBadWeater(i))
-			return "恶劣天气";
-		if (isSlipperyRoad(i))
-			return "路面湿滑";
-		if (isControl(i))
-			return "封路";
+		int i = Integer.parseInt(eventType);
+		if (isFault(i)) {
+            return "事故";
+        }
+		if (isCon(i)) {
+            return "施工";
+        }
+		if (isNote(i)) {
+            return "公告";
+        }
+		if (isBadWeater(i)) {
+            return "恶劣天气";
+        }
+		if (isSlipperyRoad(i)) {
+            return "路面湿滑";
+        }
+		if (isControl(i)) {
+            return "封路";
+        }
 		return null;
 	}
 
@@ -560,7 +555,7 @@ public class PcRealTimeTrafficController {
 		if (StringUtils.isBlank(type)) {
 			collect = Collections.emptyList();
 		} else {
-			collect = Arrays.asList(type.split(",")).stream().flatMap(e -> {
+			collect = Arrays.stream(type.split(",")).flatMap(e -> {
 				switch (e) {
 				case "1":
 					return faults.stream();
@@ -583,29 +578,36 @@ public class PcRealTimeTrafficController {
 	/**
 	 * 获取交通类型详情
 	 *
-	 * @param eventType
-	 * @return
+	 * @param eventType 事件类型
+	 * @return str
 	 */
 	private String getDetailType(String eventType) {
-		Integer i = Integer.valueOf(eventType);
-		if (isFault(i))
-			return "1";
-		if (isCon(i))
-			return "2";
-		if (isNote(i))
-			return "6";
-		if (isBadWeater(i))
-			return "4";
-		if (isSlipperyRoad(i))
-			return "5";
-		if (isControl(i))
-			return "3";
+		int i = Integer.parseInt(eventType);
+		if (isFault(i)) {
+            return "1";
+        }
+		if (isCon(i)) {
+            return "2";
+        }
+		if (isNote(i)) {
+            return "6";
+        }
+		if (isBadWeater(i)) {
+            return "4";
+        }
+		if (isSlipperyRoad(i)) {
+            return "5";
+        }
+		if (isControl(i)) {
+            return "3";
+        }
 		return null;
 	}
 
 	private boolean isTrafficControlNew(String eventType, List<String> type) {
-		if (StringUtils.isBlank(eventType))
-			return false;
+		if (StringUtils.isBlank(eventType)) {
+            return false;
+        }
 		try {
 			String detailType = getDetailType(eventType);
 			return type.contains(detailType) && !"1".equals(detailType);
@@ -617,8 +619,8 @@ public class PcRealTimeTrafficController {
 	/**
 	 * 判断公告
 	 *
-	 * @param i
-	 * @return
+	 * @param i int
+	 * @return boolean
 	 */
 	private boolean isNote(int i) {
 		return 901 <= i && i <= 907;
@@ -627,8 +629,8 @@ public class PcRealTimeTrafficController {
 	/**
 	 * 判断路面湿滑
 	 *
-	 * @param i
-	 * @return
+	 * @param i int
+	 * @return boolean
 	 */
 	private boolean isSlipperyRoad(int i) {
 		return 501 <= i && i <= 512;
@@ -637,8 +639,8 @@ public class PcRealTimeTrafficController {
 	/**
 	 * 判断恶劣天气
 	 *
-	 * @param i
-	 * @return
+	 * @param i int
+	 * @return boolean
 	 */
 	private boolean isBadWeater(int i) {
 		return 401 <= i && i <= 421;
@@ -647,8 +649,8 @@ public class PcRealTimeTrafficController {
 	/**
 	 * 判断管制
 	 *
-	 * @param i
-	 * @return
+	 * @param i int
+	 * @return boolean
 	 */
 	private boolean isControl(int i) {
 		return (301 <= i && i <= 315) || (504302 <= i && i <= 601302);
@@ -657,8 +659,8 @@ public class PcRealTimeTrafficController {
 	/**
 	 * 判断施工
 	 *
-	 * @param i
-	 * @return
+	 * @param i int
+	 * @return boolean
 	 */
 	private boolean isCon(int i) {
 		return 201 <= i && i <= 203;
@@ -667,8 +669,8 @@ public class PcRealTimeTrafficController {
 	/**
 	 * 判断事故
 	 *
-	 * @param i
-	 * @return
+	 * @param i int
+	 * @return boolean
 	 */
 	private boolean isFault(int i) {
 		return 101 <= i && i <= 103;
@@ -677,14 +679,14 @@ public class PcRealTimeTrafficController {
 	/**
 	 * 获取百度路段拥堵线路列表
 	 *
-	 * @return
+	 * @return list
 	 */
 	private List<CongestionInfoDto> getBdRoadCongestionNumNew(JSONObject bdYdJson) {
 		//获取用户权限
 		PermissionDto permissionInfo = permissionService.getPermissionInfo();
 		List<String> sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
 
-		if (bdYdJson == null || bdYdJson.size()==0) {
+		if (bdYdJson == null || bdYdJson.isEmpty()) {
 			log.debug("CACHE_SECTION_CONGESTION 缓存为空!");
 			return Collections.emptyList();
 		}
@@ -701,59 +703,58 @@ public class PcRealTimeTrafficController {
 				if(null != lonlats)
 				{
 					String[] strLonlats = (String[]) lonlats;
-					int length = strLonlats.length;
 					String[] split;
 
-					for (int i = 0; i < length; i++) {
-						String state = jsonObject.getString("state");
-						if ("1".equals(state)) {
-							continue;
-						}
-						split = strLonlats[i].split(";");
-						List<String> lonlatList = Arrays.asList(split);
-						CongestionInfoDto info = new CongestionInfoDto();
+                    for (String strLonlat : strLonlats) {
+                        String state = jsonObject.getString("state");
+                        if ("1".equals(state)) {
+                            continue;
+                        }
+                        split = strLonlat.split(";");
+                        List<String> lonlatList = Arrays.asList(split);
+                        CongestionInfoDto info = new CongestionInfoDto();
 
-						info.setType(state);
-						info.setState(Integer.valueOf(state));
-						info.setStateName("2".equals(state) ? "缓行" : "3".equals(state) ? "拥堵" : "严重拥堵");
-						info.setStartAddress(jsonObject.getString("startAddress"));
-						info.setEndAddress(jsonObject.getString("endAddress"));
+                        info.setType(state);
+                        info.setState(Integer.valueOf(state));
+                        info.setStateName("2".equals(state) ? "缓行" : "3".equals(state) ? "拥堵" : "严重拥堵");
+                        info.setStartAddress(jsonObject.getString("startAddress"));
+                        info.setEndAddress(jsonObject.getString("endAddress"));
 
-						info.setDistance(jsonObject.getString("congestLength"));
-						info.setSpeed(new BigDecimal(jsonObject.getString("speed")));
-						info.setDurationMin(jsonObject.getString("congestDuration"));
-						String trend = jsonObject.getString("trend");
-						String trendStr = "1".equals(trend) ? "拥堵" : "2".equals(trend) ? "趋向严重" : "趋向疏通";
+                        info.setDistance(jsonObject.getString("congestLength"));
+                        info.setSpeed(new BigDecimal(jsonObject.getString("speed")));
+                        info.setDurationMin(jsonObject.getString("congestDuration"));
+                        String trend = jsonObject.getString("trend");
+                        String trendStr = "1".equals(trend) ? "拥堵" : "2".equals(trend) ? "趋向严重" : "趋向疏通";
 
-						info.setTrend(trendStr);
-						info.setRoadName(jsonObject.getString("roadName"));
-						info.setCode(key);
-						if (!lonlatList.isEmpty()) {
-							List<LngLatDto> lngLatDtos = new ArrayList<>();
-							for (String lngLatStr : lonlatList) {
-								if (StrUtil.isNotEmpty(lngLatStr) && lngLatStr.contains(",")) {
-									String[] lngLatArray = lngLatStr.split(",");
-									if (lngLatArray.length == 2) {
-										LngLatDto dto = new LngLatDto();
-										dto.setLongitude(lngLatArray[0]);
-										dto.setLatitude(lngLatArray[1]);
-										lngLatDtos.add(dto);
-									}
-								}
-							}
-							info.setPoints(lngLatDtos);
-						}
-						// 获取摄像头集合
-						info.setCameraList(Collections.emptyList());
-						info.setCategory(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
+                        info.setTrend(trendStr);
+                        info.setRoadName(jsonObject.getString("roadName"));
+                        info.setCode(key);
+                        if (!lonlatList.isEmpty()) {
+                            List<LngLatDto> lngLatDtos = new ArrayList<>();
+                            for (String lngLatStr : lonlatList) {
+                                if (StrUtil.isNotEmpty(lngLatStr) && lngLatStr.contains(",")) {
+                                    String[] lngLatArray = lngLatStr.split(",");
+                                    if (lngLatArray.length == 2) {
+                                        LngLatDto dto = new LngLatDto();
+                                        dto.setLongitude(lngLatArray[0]);
+                                        dto.setLatitude(lngLatArray[1]);
+                                        lngLatDtos.add(dto);
+                                    }
+                                }
+                            }
+                            info.setPoints(lngLatDtos);
+                        }
+                        // 获取摄像头集合
+                        info.setCameraList(Collections.emptyList());
+                        info.setCategory(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
 
-						info.setFillStatus(jsonObject.getString("fillStatus"));
-						info.setIsAccurate(jsonObject.getString("isAccurate"));
-						info.setReasonType(jsonObject.getString("reasonType"));
-						info.setReason(jsonObject.getString("reason"));
-						info.setUpdateTime(jsonObject.getDate("updateTime"));
-						result.add(info);
-					}
+                        info.setFillStatus(jsonObject.getString("fillStatus"));
+                        info.setIsAccurate(jsonObject.getString("isAccurate"));
+                        info.setReasonType(jsonObject.getString("reasonType"));
+                        info.setReason(jsonObject.getString("reason"));
+                        info.setUpdateTime(jsonObject.getDate("updateTime"));
+                        result.add(info);
+                    }
 				}
 			}
 		}
@@ -763,7 +764,7 @@ public class PcRealTimeTrafficController {
 	/**
 	 * 获取百度路段拥堵线路列表
 	 *
-	 * @return
+	 * @return list
 	 */
 	private List<CongestionInfoDto> getBdRoadCongestionNum(JSONObject bdYdJson) {
 
@@ -773,59 +774,62 @@ public class PcRealTimeTrafficController {
 		List<CongestionInfoDto> result = new LinkedList<>();
 		for (String key : bdYdJson.keySet()) {
 			JSONObject jsonObject = bdYdJson.getJSONObject(key);
-			Double congestIndex = Double.valueOf(jsonObject.getString("congestIndex"));
+			double congestIndex = Double.parseDouble(jsonObject.getString("congestIndex"));
 			/* 拥堵指数小于1.5畅通 */
-			if (congestIndex < 1.5) {
+			if (congestIndex < 1.5D) {
 				continue;
 			}
 			JSONObject linkStatesArr = jsonObject.getJSONObject("linkStates");
-			if (linkStatesArr != null && !linkStatesArr.isEmpty()) {
-				for (int i = 1; i <= 4; i++) {
+			if (linkStatesArr != null && !linkStatesArr.isEmpty())
+            {
+                int total = 4;
+				for (int i = 1; i <= total; i++)
+                {
 					String string = linkStatesArr.getString(String.valueOf(i));
 					if (StringUtils.isNotEmpty(string)) {
 						String[] split = string.split(";");
-						for (int j = 0; j < split.length; j++) {
-							CongestionInfoDto info = new CongestionInfoDto();
-							List<LngLatDto> list = new LinkedList<>();
-							String[] split1 = split[j].split(",");
-							for (int k = 0; k < split1.length; k += 2) {
-								LngLatDto lngLatDto = new LngLatDto();
-								double[] doubles = GPSUtil.bd09_To_gps84(Double.valueOf(split1[k + 1]),
-										Double.valueOf(split1[k]));
-								lngLatDto.setLatitude(String.valueOf(doubles[0]));
-								lngLatDto.setLongitude(String.valueOf(doubles[1]));
-								list.add(lngLatDto);
-							}
-							String stateName;
-							if (congestIndex < 2) {
-								stateName = "缓行";
-								info.setType("2");
-								info.setState(2);
-							} else if (congestIndex < 3) {
-								stateName = "拥堵";
-								info.setType("3");
-								info.setState(3);
-							} else {
-								stateName = "严重拥堵";
-								info.setType("4");
-								info.setState(4);
-							}
-							info.setStateName(stateName);
-							info.setStartAddress(getAddress(jsonObject.getString("semantic")));
-							info.setEndAddress(getAddress(jsonObject.getString("congestTailDesc")));
+                        for (String s : split) {
+                            CongestionInfoDto info = new CongestionInfoDto();
+                            List<LngLatDto> list = new LinkedList<>();
+                            String[] split1 = s.split(",");
+                            for (int k = 0; k < split1.length; k += 2) {
+                                LngLatDto lngLatDto = new LngLatDto();
+                                double[] doubles = GPSUtil.bd09_To_gps84(Double.parseDouble(split1[k + 1]),
+                                        Double.parseDouble(split1[k]));
+                                lngLatDto.setLatitude(String.valueOf(doubles[0]));
+                                lngLatDto.setLongitude(String.valueOf(doubles[1]));
+                                list.add(lngLatDto);
+                            }
+                            String stateName;
+                            if (congestIndex < 2D) {
+                                stateName = "缓行";
+                                info.setType("2");
+                                info.setState(2);
+                            } else if (congestIndex < 3D) {
+                                stateName = "拥堵";
+                                info.setType("3");
+                                info.setState(3);
+                            } else {
+                                stateName = "严重拥堵";
+                                info.setType("4");
+                                info.setState(4);
+                            }
+                            info.setStateName(stateName);
+                            info.setStartAddress(getAddress(jsonObject.getString("semantic")));
+                            info.setEndAddress(getAddress(jsonObject.getString("congestTailDesc")));
 
-							info.setDistance(jsonObject.getString("congestLength"));
-							info.setSpeed(new BigDecimal(jsonObject.getString("speed")));
-							info.setDurationMin(jsonObject.getString("congestDuration"));
-							info.setTrend(jsonObject.getString("extraEventStatus"));
-							info.setRoadName(jsonObject.getString("roadName"));
-							info.setCode(key);
-							info.setPoints(list);
-							// 获取摄像头集合
-							info.setCameraList(Collections.emptyList());
-							info.setCategory(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
-							result.add(info);
-						}
+                            info.setDistance(jsonObject.getString("congestLength"));
+                            info.setSpeed(new BigDecimal(jsonObject.getString("speed")));
+                            info.setDurationMin(jsonObject.getString("congestDuration"));
+                            info.setTrend(jsonObject.getString("extraEventStatus"));
+                            info.setRoadName(jsonObject.getString("roadName"));
+                            info.setCode(key);
+                            info.setPoints(list);
+                            // 获取摄像头集合
+                            info.setCameraList(Collections.emptyList());
+                            info.setCategory(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
+                            result.add(info);
+                        }
 					}
 				}
 			}
@@ -839,7 +843,7 @@ public class PcRealTimeTrafficController {
 		String[] split = permissionInfo.getSectionCode().split(",");
 		List<String> sectionCodes = Arrays.asList(split);
 
-		if (bdYdJson == null || bdYdJson.size()==0) {
+		if (bdYdJson == null || bdYdJson.isEmpty()) {
 			log.debug("CACHE_SECTION_CONGESTION 缓存为空!");
 			return Collections.emptyList();
 		}
@@ -857,44 +861,38 @@ public class PcRealTimeTrafficController {
 					}).map(key -> {
 						JSONObject jsonObject = bdYdJson.getJSONObject(key);
 						// 拥堵长度单位m
-						BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).setScale(2, BigDecimal.ROUND_HALF_UP);
-						// 拥堵趋势,百度文档：额外状态信息
-			//			String trendStr = jsonObject.getString("extraEventStatus");
+						BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).setScale(2, RoundingMode.HALF_UP);
+						// 拥堵趋势,百度文档：额外状态信息 String trendStr = jsonObject.getString("extraEventStatus");
 						String trend = jsonObject.getString("trend");
 						String trendStr = "1".equals(trend) ? "拥堵" : "2".equals(trend)?"趋向严重":"趋向疏通";
 						// 格式化数据
 						AlarmDataDto alarmDataDto = new AlarmDataDto();
 						alarmDataDto.setCode(key);
 						alarmDataDto.setAlarmType(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
-			//			String state = jsonObject.getJSONObject("linkStates").keySet().stream().max(String::compareTo).get();
 						String state = jsonObject.getString("state");
 						String stateName = "2".equals(state)?"缓行":"3".equals(state)?"拥堵":"严重拥堵";
 						alarmDataDto.setType("20"+state);
 						alarmDataDto.setAlarmName(stateName);
-						String content = jsonObject.getString("roadName") + "  拥堵长度:" + distance.toString() + "米  拥堵趋势:" + trendStr;
+						String content = jsonObject.getString("roadName") + "  拥堵长度:" + distance + "米  拥堵趋势:" + trendStr;
 						alarmDataDto.setAlarmContent(content);
 						alarmDataDto.setCategory(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
 						alarmDataDto.setName(stateName);
 						// 时间戳 单位秒
 						String startTime = jsonObject.getString("startTime");
 						alarmDataDto.setStartTime(startTime);
-			//			Long aLong = Long.valueOf(startTime) * 1000;
-			//			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");// 这个是你要转成后的时间的格式
-			//			String sd = sdf.format(new Date(aLong)); // 时间戳转换成时间
-			//			alarmDataDto.setStartTime(sd);
 						alarmDataDto.setRoadName(jsonObject.getString("roadName"));
-						// 起点，百度文档：拥堵事件位置语义化描述
-			//			alarmDataDto.setStartAddress(getAddress(jsonObject.getString("semantic")));
+						// 起点，百度文档：拥堵事件位置语义化描述 alarmDataDto.setStartAddress(getAddress(jsonObject.getString("semantic")));
 						alarmDataDto.setStartAddress(jsonObject.getString("startAddress"));
-						// 终点，百度文档：拥堵末端描述
-			//			alarmDataDto.setEndAddress(getAddress(jsonObject.getString("congestTailDesc")));
+						// 终点，百度文档：拥堵末端描述 alarmDataDto.setEndAddress(getAddress(jsonObject.getString("congestTailDesc")));
+
 						// app端描述
 						DateTime parse = DateUtil.parse(startTime, "yyyy-MM-dd HH:mm:ss");
 						String format = DateUtil.format(parse, "yyyy年MM月dd日 HH:mm");
 						String roadCode = jsonObject.getString("roadCode");
 						roadCode = roadCode==null ? "":roadCode;
-						String appContent = roadCode + jsonObject.getString("roadName") + "，" + format + "开始拥堵，拥堵长度" + distance.setScale(0, BigDecimal.ROUND_DOWN).toString() + "米";
-						// app端弹窗标题
+						String appContent = roadCode + jsonObject.getString("roadName") + "，" + format + "开始拥堵，拥堵长度" + distance.setScale(0, RoundingMode.DOWN) + "米";
+
+                        // app端弹窗标题
 						String brief = roadCode + jsonObject.getString("roadName") + "拥堵";
 						String sectionName = StrUtil.trimToEmpty(jsonObject.getString("sectionName"));
 						sectionName = StringUtils.isEmpty(sectionName) ? "":"-"+sectionName;
@@ -924,8 +922,8 @@ public class PcRealTimeTrafficController {
 	/**
 	 * 获取百度路段拥堵信息列表
 	 *
-	 * @param bdYdJson
-	 * @return
+	 * @param bdYdJson json
+	 * @return list
 	 */
 	private List<AlarmDataDto> getBdRoadCongestionAlarmList(JSONObject bdYdJson) {
 		if (bdYdJson == null) {
@@ -933,12 +931,12 @@ public class PcRealTimeTrafficController {
 		}
 		List<AlarmDataDto> collect = ToList.collect(bdYdJson.keySet().stream().filter(key -> {
 			JSONObject jsonObject = bdYdJson.getJSONObject(key);
-			Double congestIndex = Double.valueOf(jsonObject.getString("congestIndex"));
-			return congestIndex >= 1.5;
+            double congestIndex = Double.parseDouble(jsonObject.getString("congestIndex"));
+			return congestIndex >= 1.5D;
 		}).map(key -> {
 			JSONObject jsonObject = bdYdJson.getJSONObject(key);
 			// 拥堵长度单位m
-			BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).setScale(2, BigDecimal.ROUND_HALF_UP);
+			BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).setScale(2, RoundingMode.HALF_UP);
 			// 拥堵趋势,百度文档：额外状态信息
 //			String trendStr = jsonObject.getString("extraEventStatus");
 			String trendStr = jsonObject.getString("trend");
@@ -946,7 +944,7 @@ public class PcRealTimeTrafficController {
 			AlarmDataDto alarmDataDto = new AlarmDataDto();
 			alarmDataDto.setCode(key);
 			alarmDataDto.setAlarmType(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
-			Double congestIndex = Double.valueOf(jsonObject.getString("congestIndex"));
+			double congestIndex = Double.parseDouble(jsonObject.getString("congestIndex"));
 			String stateName;
 			if (congestIndex < 2) {
 				stateName = "缓行";
@@ -960,22 +958,20 @@ public class PcRealTimeTrafficController {
 			}
 
 			alarmDataDto.setAlarmName(stateName);
-			String content = jsonObject.getString("roadName") + "  拥堵长度:" + distance.toString() + "米  拥堵趋势:" + trendStr;
+			String content = jsonObject.getString("roadName") + "  拥堵长度:" + distance + "米  拥堵趋势:" + trendStr;
 			alarmDataDto.setAlarmContent(content);
 			alarmDataDto.setCategory(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
 			alarmDataDto.setName(stateName);
 			// 时间戳 单位秒
 			String startTime = jsonObject.getString("startTime");
-			Long aLong = Long.valueOf(startTime) * 1000;
+			long aLong = Long.parseLong(startTime) * 1000;
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");// 这个是你要转成后的时间的格式
 			String sd = sdf.format(new Date(aLong)); // 时间戳转换成时间
 			alarmDataDto.setStartTime(sd);
 			alarmDataDto.setRoadName(jsonObject.getString("roadName"));
-			// 起点，百度文档：拥堵事件位置语义化描述
-//			alarmDataDto.setStartAddress(getAddress(jsonObject.getString("semantic")));
+			// 起点，百度文档：拥堵事件位置语义化描述 alarmDataDto.setStartAddress(getAddress(jsonObject.getString("semantic")));
 			alarmDataDto.setStartAddress("");
-			// 终点，百度文档：拥堵末端描述
-//			alarmDataDto.setEndAddress(getAddress(jsonObject.getString("congestTailDesc")));
+			// 终点，百度文档：拥堵末端描述 alarmDataDto.setEndAddress(getAddress(jsonObject.getString("congestTailDesc")));
 			alarmDataDto.setEndAddress("");
 			alarmDataDto.setDistance(distance.toString());
 			alarmDataDto.setTrend(trendStr);
@@ -991,7 +987,7 @@ public class PcRealTimeTrafficController {
 	/**
 	 * 获取百度拥堵收费站列表
 	 *
-	 * @return
+	 * @return list
 	 */
 	private List<TrafficRoadTollDto> getBdTollStationsCongestionNum() {
 		PermissionDto permissionInfo = permissionService.getPermissionInfo();
@@ -1007,9 +1003,8 @@ public class PcRealTimeTrafficController {
 		}
 
 		JSONObject tollCacheJson = cache.getJsonByHash(ElectromechanicalConstant.TOLL_CACHE);
-		//JSONObject bdCacheJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_YD_BD);
 		JSONObject bdCacheJson = cache.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_CONGESTION);
-		if (bdCacheJson == null || bdCacheJson.size()==0) {
+		if (bdCacheJson == null || bdCacheJson.isEmpty()) {
 			log.debug("CACHE_TOLL_CONGESTION 缓存为空!");
 			return Collections.emptyList();
 		}
@@ -1021,7 +1016,6 @@ public class PcRealTimeTrafficController {
 			if(tollCacheJson != null){
 				for (String toll : tollCacheJson.keySet()) {
 					JSONObject tollJsonObject = tollCacheJson.getJSONObject(toll);
-//					if (tollJsonObject.getString("tollName").equals(bdJsonObject.getString("stationName"))) {
 					if (tollJsonObject != null) {
 						String name = tollJsonObject.getString("tollName");
 						if(name != null && name.equals(bdJsonObject.getString("tollName"))){
@@ -1044,19 +1038,11 @@ public class PcRealTimeTrafficController {
 				String trendStr = "1".equals(trend) ? "拥堵" : "2".equals(trend)?"趋向严重":"趋向疏通";
 				dto.setEventDesc(bdJsonObject.getString("directionDesc") + "  拥堵长度:"
 						+ bdJsonObject.getDouble("congestLength") + "米  拥堵趋势:" + trendStr);
-				dto.setLenght(bdJsonObject.getBigDecimal("congestLength").setScale(0, BigDecimal.ROUND_DOWN).intValue());
+				dto.setLenght(bdJsonObject.getBigDecimal("congestLength").setScale(0, RoundingMode.DOWN).intValue());
 				dto.setName(bdJsonObject.getString("tollName"));
 			}
 			dto.setCategory("6"); //拥堵收费站类型:6
 
-//			Long startTime = bdJsonObject.getLong("startTime") * 1000;
-//			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");// 这个是你要转成后的时间的格式
-//			String sd = sdf.format(new Date(startTime)); // 时间戳转换成时间
-//			dto.setStartTime(sd);
-//			Integer continueInt = bdJsonObject.getInteger("continueCongestStatus");
-//			String continueString = continueInt == 1 ? "发生拥堵" : continueInt == 2 ? "拥堵减缓" : "拥堵加剧";
-//			dto.setEventDesc(bdJsonObject.getString("roadName") + "  拥堵长度:"
-//					+ bdJsonObject.getDouble("congestLength") * 1000 + "米  拥堵趋势:" + continueString);
 			if(isAuthorize){
 				result.add(dto);
 			}
@@ -1082,7 +1068,7 @@ public class PcRealTimeTrafficController {
 
 	private String getAddress(String oldStr){
 		Pattern pattern = Pattern.compile("([A-Za-z0-9]+)");
-		if(oldStr.indexOf(",") == -1) {
+		if(!oldStr.contains(",")) {
 			return oldStr;
 		}
 		String left = oldStr.substring(0,oldStr.indexOf(","))+" ";
