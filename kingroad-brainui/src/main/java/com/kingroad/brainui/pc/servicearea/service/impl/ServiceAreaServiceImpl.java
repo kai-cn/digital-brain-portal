@@ -7,7 +7,6 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.enums.ServiceAreaEvaluateTypeEnum;
@@ -15,7 +14,6 @@ import com.kingroad.brainui.pc.cacheentity.servicearea.ServiceAreaEvaluate;
 import com.kingroad.brainui.pc.cacheentity.servicearea.ServiceAreaInfo;
 import com.kingroad.brainui.pc.cacheentity.servicearea.ServiceAreaRevenue;
 import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
-import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.servicearea.dto.*;
 import com.kingroad.brainui.pc.servicearea.service.*;
 import com.kingroad.brainui.resultutils.JsonResult;
@@ -27,9 +25,7 @@ import com.kingroad.brainui.web.brainFlowRank.dto.ResultListDto;
 import com.kingroad.brainui.web.video.util.CameraSignUtils;
 import com.kuiren.common.util.copy.BeanCopyUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -58,11 +54,6 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
     private ServiceAreaEvaluateService serviceAreaEvaluateService;
     @Autowired
     private ServiceAreaEnergyService serviceAreaEnergyService;
-    @Autowired
-    private PermissionService permissionService;
-
-    @Autowired
-    private CacheUtil cache;
 
     @Resource
     private BrainFlowRankClient brainFlowRankClient;
@@ -105,7 +96,6 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
 
     @Override
     public ServiceAreaMainBoardVo mainBoard() {
-        String orgLevel = permissionService.getPermissionInfo().getOrgLevel();
         ServiceAreaMainBoardVo serviceAreaMainBoardVo = new ServiceAreaMainBoardVo();
         // 获取服务区营收数据
         Map<String, ServiceAreaRevenue> serviceAreaRevenueMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaRevenue.class);
@@ -153,7 +143,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             // 预警状态
             Object statusObject = cacheJsonObject.get(value.getServiceCode());
             // 转成营收实体类
-            ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.size() == 0 ? null : serviceAreaRevenueMap.get(value.getServiceCode());
+            ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.isEmpty() ? null : serviceAreaRevenueMap.get(value.getServiceCode());
             // 当日车流量排名
             Integer flowRank = flowRankMap.get(value.getServiceCode());
 //            JSONObject rankObject = rankingObject.getJSONObject(value.getServiceCode());
@@ -172,7 +162,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             // 满意度对象
             ServiceAreaEvaluate serviceAreaEvaluate = null;
             JSONObject jsonObjectEvaluate = evaluateJsonObject.getJSONObject(value.getServiceCode());
-            if (jsonObjectEvaluate != null && jsonObjectEvaluate.size() > 0) {
+            if (jsonObjectEvaluate != null && !jsonObjectEvaluate.isEmpty()) {
                 serviceAreaEvaluate = jsonObjectEvaluate.toJavaObject(ServiceAreaEvaluate.class);
             }
             if(closeSer.contains(value.getServiceName()))
@@ -181,7 +171,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             }else {
                 serviceAreaMainBoardDto.setWarnStatus(statusObject == null ? 0 : Integer.parseInt(String.valueOf(statusObject)));
             }
-            serviceAreaMainBoardDto.setVehicleStatus(jsonObject.size() > 0 ? 1 : 0);
+            serviceAreaMainBoardDto.setVehicleStatus(!jsonObject.isEmpty() ? 1 : 0);
             serviceAreaMainBoardDto.setCashYesterdayRank(serviceAreaRevenue == null ? -1 : serviceAreaRevenue.getCashYesterdayRank());
             serviceAreaMainBoardDto.setSatisfaction(serviceAreaEvaluate == null ? "100%" : serviceAreaEvaluate.getSatisfaction());
             serviceAreaMainBoardDto.setServiceCode(value.getServiceCode());
@@ -334,7 +324,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         CameraSignUtils.sign(header, param);
         try {
             // 发送请求
-            JSONObject resource = null;
+            JSONObject resource;
             switch (methodName) {
                 case "getSectionList":
                     resource = brainFlowRankClient.getSectionList(header,param);
@@ -354,7 +344,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             if(!resource.getInteger("code").equals(JsonResult.STATUS_CODE_OK)) {
                 return JsonResult.error(resource.getString("msg"));
             }
-            JSONArray array = jsonArraySort(resource.getJSONArray("obj"), "flow", order);
+            JSONArray array = jsonArraySort(resource.getJSONArray("obj"), order);
             if (top){
                 return JsonResult.ok(array.size()>5?array.toJavaList(ResultListDto.class).subList(0,5):array.toJavaList(ResultListDto.class));
             }else {
@@ -376,32 +366,27 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         }
     }
 
-    private JSONArray jsonArraySort(JSONArray array, final String sortColName,
-                            final boolean isAsc) {
+    private JSONArray jsonArraySort(JSONArray array,
+                                    final boolean isAsc) {
         JSONArray sortedJsonArray = new JSONArray();
-        List<JSONObject> jsonList = new ArrayList<JSONObject>();
+        List<JSONObject> jsonList = new ArrayList<>();
         for (int i = 0; i < array.size(); i++) {
             jsonList.add(array.getJSONObject(i));
         }
 
         //将 JSONArray 转换成 List,本质上还是对 List 进行排序
-        Collections.sort(jsonList, new Comparator<JSONObject>() {
-            @Override
-            public int compare(JSONObject o1, JSONObject o2) {
-                Integer valA = Integer.valueOf(o1.getString(sortColName));
-                Integer valB = Integer.valueOf(o2.getString(sortColName));
-                if (isAsc) {
-                    // 升序
-                    return valA.compareTo(valB);
-                } else {
-                    return valB.compareTo(valA);
-                }
+        jsonList.sort((o1, o2) -> {
+            Integer valA = Integer.valueOf(o1.getString("flow"));
+            Integer valB = Integer.valueOf(o2.getString("flow"));
+            if (isAsc) {
+                // 升序
+                return valA.compareTo(valB);
+            } else {
+                return valB.compareTo(valA);
             }
         });
         // 此时jsonList已经是排完序的集合了
-        for(JSONObject obj : jsonList) {
-            sortedJsonArray.add(obj);
-        }
+        sortedJsonArray.addAll(jsonList);
         return sortedJsonArray;
     }
 
@@ -414,12 +399,24 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
     private List<ServiceAreaMainBoardDto> getServiceAreaMainBoard(Map<String, List<ServiceAreaMainBoardDto>> map, AtomicReference<Integer> warnAtomic, AtomicReference<Integer> vehicleAtomic) {
         List<ServiceAreaMainBoardDto> serviceAreaMainBoardDtos = new ArrayList<>();
         JSONObject event = RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT");
+        JSONArray restriction = event.getJSONArray("restriction");
         JSONArray close = event.getJSONArray("closeService");
         Set<String> closeSet = new HashSet<>();
+        Set<String> gzSet = new HashSet<>();
         if (null != close) {
             for (int i = 0; i < close.size(); i++) {
                 JSONObject temp = close.getJSONObject(i);
                 closeSet.add(temp.getString("name"));
+            }
+        }
+        if (null != restriction) {
+            for (int i = 0; i < restriction.size(); i++) {
+                JSONObject temp = restriction.getJSONObject(i);
+                String reasonType = temp.getString("reasonType");
+                if("7".equals(reasonType)) {
+                    String name = temp.getString("name");
+                    gzSet.add(name);
+                }
             }
         }
         map.keySet().stream().map(map::get).forEach(serviceAreaMainBoardList -> {
@@ -446,6 +443,9 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             if (warnStatus != 1 && closeSet.contains(serviceAreaMainBoardDto.getServiceName())) {
                 serviceAreaMainBoardDto.setWarnStatus(1);
             }
+//            else if (gzSet.contains(serviceAreaMainBoardDto.getServiceName())) {
+//                serviceAreaMainBoardDto.setWarnStatus(4);
+//            }
 
             if (!BeanUtil.isEmpty(serviceAreaMainBoardDto) && ServiceAreaConstant.PARAM_1.equals(serviceAreaMainBoardDto.getDirection())) {
                 serviceAreaMainBoardDtos.add(serviceAreaMainBoardDto);
@@ -502,7 +502,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             json.put("total", total);
             array.add(json);
         }
-        List<JSONObject> totalList = IntStream.range(0, array.size()).mapToObj(index -> array.getJSONObject(index))
+        List<JSONObject> totalList = IntStream.range(0, array.size()).mapToObj(array::getJSONObject)
                 .sorted(Comparator.comparing(total -> total.getIntValue("total"), Comparator.reverseOrder()))
                 .collect(Collectors.toList());
         for (int i = 0; i < totalList.size(); i++) {
