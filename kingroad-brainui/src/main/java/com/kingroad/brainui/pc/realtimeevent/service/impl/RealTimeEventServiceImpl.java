@@ -123,7 +123,7 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
             }
             if (CollectionUtil.isNotEmpty(ws)) {
                 for (Object o : ws) {
-                    Map js = (Map) o;
+                    Map<String, Object> js = (Map<String, Object>) o;
                     String geometry = js.get("geometry").toString();
                     JSONArray location = getLocation(geometry);
                     js.put("geometry", location);
@@ -434,7 +434,7 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
                 LngLatDto lngLatDto = points.get(0);
                 BigDecimal disTemp = GisUtil.getDistance(new BigDecimal(lngLatDto.getLatitude()), new BigDecimal(lngLatDto.getLongitude()), lat, lon);
                 if(disTemp.compareTo(distance) < 0) {
-                    minDis = getNearest(cong, nearest, dto, disTemp, distance, minDis, eventType);
+                    minDis = getNearest(cong, nearest, dto, disTemp, minDis, eventType);
                 }
             }
         }
@@ -451,7 +451,7 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
         for (TrafficRoadTollDto dto : tollCongestionList) {
             BigDecimal disTemp = GisUtil.getDistance(new BigDecimal(dto.getLatitude()), new BigDecimal(dto.getLongitude()), lat, lon);
             if(disTemp.compareTo(distance) < 0) {
-                minDis = getNearest(cong, nearest, dto, disTemp, distance, minDis, eventType);
+                minDis = getNearest(cong, nearest, dto, disTemp, minDis, eventType);
             }
         }
         return minDis;
@@ -482,7 +482,7 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
                     }
                     disPatchService.handleDetails(javaObject);
                 }
-                minDis = getNearest(rescueNew, nearest, javaObject, disTemp, distance, minDis, eventType);
+                minDis = getNearest(rescueNew, nearest, javaObject, disTemp, minDis, eventType);
             }
         }
         return minDis;
@@ -502,14 +502,14 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
             }
             BigDecimal disTemp = GisUtil.getDistance(new BigDecimal(temp.getString("latitude")), new BigDecimal(temp.getString("longitude")), lat, lon);
             if(disTemp.compareTo(distance) < 0) {
-                minDis = getNearest(faultNew, nearest, temp, disTemp, distance, minDis, eventType);
+                minDis = getNearest(faultNew, nearest, temp, disTemp, minDis, eventType);
             }
         }
         return minDis;
     }
 
-    private BigDecimal getNearest(JSONArray faultNew, JSONObject nearest, Object temp, BigDecimal disTemp, BigDecimal distance,
-                            BigDecimal minDis, String eventType)
+    private BigDecimal getNearest(JSONArray faultNew, JSONObject nearest, Object temp, BigDecimal disTemp,
+                                  BigDecimal minDis, String eventType)
     {
         faultNew.add(temp);
         if(minDis.compareTo(BigDecimal.ZERO) == 0)

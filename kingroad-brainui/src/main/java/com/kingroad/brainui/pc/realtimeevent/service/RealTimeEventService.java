@@ -6,8 +6,6 @@ import java.math.BigDecimal;
 
 /**
  * @author zzj
- * @className RealTimeEventService
- * @description
  * @date 2023/9/18 15:47
  **/
 public interface RealTimeEventService {
