@@ -20,6 +20,7 @@ import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.safetySupervision.dto.CountDto;
 import com.kingroad.brainui.pc.safetySupervision.dto.SafetySupervisionDto;
+import com.kingroad.brainui.pc.safetySupervision.dto.TargetFeeDto;
 import com.kingroad.brainui.pc.tollage.dto.TollFeeDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
@@ -28,6 +29,7 @@ import com.kingroad.brainui.utils.ReflectBeanUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.MapUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -75,6 +77,39 @@ public class SafetySupervisionController {
 		countDto.setNewCacheTollFee(newCacheTollFee);
 
 		return JsonResult.ok(countDto);
+	}
+
+	@GetMapping("/getTargetFeeList")
+	@ApiOperation("获取集团/路网/管理中心目标金额列表")
+	public JsonResult<List<TargetFeeDto>> getTargetFeeList() {
+		// 获取机构列表
+		Map<String, PermissionDto> orgMap = RedisCacheConvertUtils.getCacheToMap(PermissionDto.class);
+		//获取管理中心排序
+		Map<String, ManageCenterOrgCache> centerOrgMap = RedisCacheConvertUtils.getCacheToMap(ManageCenterOrgCache.class);
+
+		Map<String, Integer> centerSortMap = centerOrgMap.values().stream().collect(Collectors.toMap(ManageCenterOrgCache::getOrgCode, c -> Integer.valueOf(c.getOrgSort())));
+
+		return JsonResult.ok(orgMap.values().stream().map(map -> {
+			TargetFeeDto dto = new TargetFeeDto();
+			dto.setOrgCode(map.getOrgCode());
+			dto.setOrgName(map.getOrgName());
+			dto.setOrgLevel(map.getOrgLevel());
+
+			JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_FEE + "_" + map.getOrgCode());
+			dto.setCurrentFee(Optional.ofNullable(json.getString("asYesterdayObtain")).orElse("0"));
+			dto.setTargetFee(Optional.ofNullable(json.getString("insureFee")).orElse("0"));
+			return dto;
+		}).sorted((o1, o2) -> {
+			int levelCompare = getPriority(o1.getOrgLevel()) - getPriority(o2.getOrgLevel());
+			if (levelCompare != 0) return levelCompare;
+
+			// GLZX按自己的规则处理
+			if (ElectromechanicalConstantPC.PERMISSION_GLZX.equals(o1.getOrgLevel())) {
+				return centerSortMap.get(o1.getOrgCode()) - centerSortMap.get(o2.getOrgCode());
+			}
+
+			return 0;
+		}).collect(Collectors.toList()));
 	}
 
 	//安监救援统计
@@ -438,6 +473,16 @@ public class SafetySupervisionController {
 		}
 
 		return i;
+	}
+
+	private int getPriority(String level) {
+		switch (level) {
+			case ElectromechanicalConstantPC.PERMISSION_JT: return 1;
+			case ElectromechanicalConstantPC.PERMISSION_LW: return 2;
+			case ElectromechanicalConstantPC.PERMISSION_GY: return 3;
+			case ElectromechanicalConstantPC.PERMISSION_GLZX: return 4;
+			default: return 5; // 其他情况放在最后
+		}
 	}
 
 }
