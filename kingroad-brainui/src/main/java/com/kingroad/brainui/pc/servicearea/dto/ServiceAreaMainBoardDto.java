@@ -12,7 +12,7 @@ import lombok.Data;
 @ApiModel("服务区")
 public class ServiceAreaMainBoardDto extends BaseDto{
 
-    @ApiModelProperty("预警状态，0:正常，1：封闭，2:拥堵预警，3:火灾预警")
+    @ApiModelProperty("预警状态，0:正常，1：封闭，2:拥堵预警，3:火灾预警,4:管制")
     private Integer warnStatus;
 
     @ApiModelProperty("状态 0: 未停放两客一危  1：停放两客一危")

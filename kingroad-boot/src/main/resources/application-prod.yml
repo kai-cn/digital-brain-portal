@@ -90,13 +90,13 @@ forest:
     crossMonitorUrl: http://36.200.20.14:7777
     txmapUrl: https://apis.map.qq.com
     apploginUrl: http://36.200.1.148:8030/sso
-#    hendaUrl: https://yhxt.jxgsgl.com:7031/8809/geoserver-pg/rest
     hendaUrl: http://36.200.20.14:7890/8809/geoserver-pg/rest
-    brainFlowRankUrl: http://36.200.20.13:8999/brainFlowRank
+#   brainFlowRankUrl: http://36.200.20.10:8092/bfr/brainFlowRank——http://36.200.20.13:8999/brainFlowRank
+    brainFlowRankUrl: http://36.200.20.12:8070/brainFlowRank
     brainFlowRankServiceUrl: http://36.200.20.12:8072/brainFlowRank
     locationPlatformUrl: http://36.200.20.57:8030
     tunnelUrl: http://36.64.4.11
-    communicateUrl: http://36.200.20.65:8081
+#    communicateUrl: http://36.200.20.65:8081
     tunnelAlarmUrl: http://36.200.20.41:8090
     hikvisionUrl: http://36.200.20.12:7091
     digitalUrl: http://36.200.30.25:8310
