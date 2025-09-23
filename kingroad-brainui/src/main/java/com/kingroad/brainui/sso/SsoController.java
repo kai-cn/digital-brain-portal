@@ -6,6 +6,7 @@ import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.sso.client.IAppLoginService;
 import com.kingroad.brainui.sso.dto.AppVersionDto;
 import com.kingroad.brainui.sso.dto.SsoDto;
+import com.kingroad.brainui.sso.service.ISsoService;
 import com.kingroad.brainui.utils.AES_Base64Util;
 import com.kuiren.uums.service.impl.LoginServiceImpl;
 import com.mgicode.authorization.service.IAuthTokenService;
@@ -23,6 +24,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotEmpty;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -63,14 +66,17 @@ public class SsoController {
     private String iosUrl;
 
     @SuppressWarnings("all")
-    @Autowired
+    @Resource
     private IAppLoginService appLoginService;
 
     @Resource
     private LoginServiceImpl loginService;
 
-    @Autowired
+    @Resource
     private IAuthTokenService authTokenService;
+
+    @Resource
+    private ISsoService ssoService;
 
     @GetMapping("getTokenUrl")
     @ResponseBody
@@ -205,5 +211,11 @@ public class SsoController {
             log.error(e.getMessage(), e);
             return JsonResult.error("登录失败, 请联系开发者");
         }
+    }
+
+    @ApiOperation("手机号单点登录")
+    @RequestMapping(method = {RequestMethod.GET,RequestMethod.POST},value = "loginForSso")
+    public void loginForSso(HttpServletRequest request, HttpServletResponse response, String mobile, String timestamp, String token) {
+        ssoService.loginForSso(request, response, mobile, timestamp, token);
     }
 }

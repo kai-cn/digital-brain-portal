@@ -31,6 +31,8 @@ public class TollScreenInfoDto {
     @ApiModelProperty("关闭类型（00：出入口关闭，01：入口关闭；10：出口关闭；11：正常）")
     private String closeType;
     private String rampType;
+    @ApiModelProperty("管制状态（0：未管制，1：管制）")
+    private String gzType;
 
     @ApiModelProperty("拥堵状态 1:通畅；2：缓行；3：拥堵")
     private String ydType;

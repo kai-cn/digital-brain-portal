@@ -27,4 +27,7 @@ public class TollScreenDataDto {
 
     @ApiModelProperty("车道管控总数")
     private double laneTotalCount;
+
+    @ApiModelProperty("管制收费站总数")
+    private int restrictionCount;
 }

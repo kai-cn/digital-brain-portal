@@ -17,19 +17,23 @@ import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaPopupVehicleDto;
 import com.kingroad.brainui.pc.servicearea.dto.VehicleInfoDto;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
+/**
+ * @author xlb
+ */
 @Slf4j
 @Service
 public class ServiceCloudServiceImpl implements ServiceCloudService {
 
-    @Autowired
+    @Resource
     private PermissionService permissionService;
 
     @Override
@@ -60,7 +64,7 @@ public class ServiceCloudServiceImpl implements ServiceCloudService {
             }
         }
         //单位转为万元
-        yesterdayRevenue = yesterdayRevenue.divide(new BigDecimal("10000"),2,BigDecimal.ROUND_HALF_UP);
+        yesterdayRevenue = yesterdayRevenue.divide(new BigDecimal("10000"),2, RoundingMode.HALF_UP);
 
         result.setYesterdayRevenue(yesterdayRevenue.toPlainString());
         result.setCustomerAveragePrice("31.04");
@@ -94,7 +98,7 @@ public class ServiceCloudServiceImpl implements ServiceCloudService {
         }
 
         //两客一危车辆
-        Map<String, ServiceAreaVehicle> totalMap = new HashMap<>();
+        Map<String, ServiceAreaVehicle> totalMap = new HashMap<>(10);
         for (String idCard : curIdCardList) {
             Map<String, ServiceAreaVehicle> cacheWithSuffix = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCacheToMap(ServiceAreaVehicle.class), idCard);
             if(CollectionUtil.isNotEmpty(cacheWithSuffix)){
@@ -140,11 +144,11 @@ public class ServiceCloudServiceImpl implements ServiceCloudService {
 
     /**
      * 计算两客一危类型
-     * @param type
-     * @param isSpecies
-     * @param scheduledTransportAtomic
-     * @param charteredTransportAtomic
-     * @param hazardousGoodsFreightAtomic
+     * @param type 类型数量
+     * @param isSpecies 类型
+     * @param scheduledTransportAtomic 班车客运数量
+     * @param charteredTransportAtomic 包车客运数量
+     * @param hazardousGoodsFreightAtomic 危险货物运输数量
      */
     private void calculateVehicleType(AtomicInteger type, String isSpecies, AtomicInteger scheduledTransportAtomic, AtomicInteger charteredTransportAtomic, AtomicInteger hazardousGoodsFreightAtomic) {
         switch (isSpecies){

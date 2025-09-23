@@ -38,6 +38,9 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
+/**
+ * @author xxh
+ */
 @Slf4j
 @Api(tags = "主屏收费站")
 @RestController
@@ -189,6 +192,9 @@ public class ScreenTollController {
                 }
                 if(tollDayFlow != null){
                     tollScreenInfoDto.setFlow(tollDayFlow.getFlow());
+                }else
+                {
+                    tollScreenInfoDto.setFlow("0");
                 }
             }
             tollScreenInfoDto.setLongitude(tollCache.getLongitude());
@@ -207,13 +213,11 @@ public class ScreenTollController {
                 tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankGY());
                 //马回岭
                 Map<String, TollStateCache> finalCacheToMap = cacheToMap;
-                yesterdayFee.values().forEach(v -> {
-                    finalCacheToMap.values().forEach(o -> {
-                        if("马回岭收费站".equals(o.getTollName())){
-                            tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(finalCacheToMap.get(key).getTollCode()).getRankJT());
-                        }
-                    });
-                });
+                yesterdayFee.values().forEach(v -> finalCacheToMap.values().forEach(o -> {
+                    if("马回岭收费站".equals(o.getTollName())){
+                        tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(finalCacheToMap.get(key).getTollCode()).getRankJT());
+                    }
+                }));
             }
             else {
                 tollScreenInfoDto.setTollFeeRank(yesterdayFee.get(cacheToMap.get(key).getTollCode()).getRankZX());
@@ -228,7 +232,7 @@ public class ScreenTollController {
         }
 
         JSONObject cacheRealTimeEvent = RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT");
-        Map<String, JSONObject> closeToll = new HashMap<>();
+        Map<String, JSONObject> closeToll = new HashMap<>(10);
         Set<String> restrictionToll = new HashSet<>();
         if(null != cacheRealTimeEvent)
         {
@@ -282,15 +286,14 @@ public class ScreenTollController {
         {
             list.sort((o1, o2) -> Integer.parseInt(o2.getFlow()) - Integer.parseInt(o1.getFlow()));
             AtomicLong atomicInteger = new AtomicLong(1);
-            long finalTotalToll = totalToll;
             list.forEach(v ->{
-                if(atomicInteger.get() >= finalTotalToll){
-                    v.setTollFlowRank(finalTotalToll + "");
+                if(atomicInteger.get() >= totalToll){
+                    v.setTollFlowRank(totalToll + "");
                 } else {
                     v.setTollFlowRank(atomicInteger.get() + "");
                 }
-                if(finalTotalToll < Long.parseLong(v.getTollFeeRank())){
-                    v.setTollFeeRank(finalTotalToll + "");
+                if(totalToll < Long.parseLong(v.getTollFeeRank())){
+                    v.setTollFeeRank(totalToll + "");
                 }
 
                 atomicInteger.incrementAndGet();
@@ -317,13 +320,6 @@ public class ScreenTollController {
             }else {
                 v.setCloseType("11");
             }
-//            if(restrictionToll.contains(tollName))
-//            {
-//                v.setGzType("1");
-//                restrictionCount += 1;
-//            }else {
-//                v.setGzType("0");
-//            }
         }
         // app端合并严重拥堵为拥堵
         if("phone".equals(callType)){
@@ -351,14 +347,17 @@ public class ScreenTollController {
         tollScreenDataDto.setCloseNumber(String.valueOf(closeCount));
         tollScreenDataDto.setYdNumber(String.valueOf(currentYdList.size()));
         //计算车道管控数量，直接用车道管控缓存的size
-        tollScreenDataDto.setControlRate(String.valueOf(Optional.ofNullable(tollLaneCount).orElse(0L)));
+        tollScreenDataDto.setControlRate(String.valueOf(Optional.of(tollLaneCount).orElse(0L)));
         tollScreenDataDto.setTotalToll(totalToll);
         tollScreenDataDto.setLaneTotalCount(laneTotalCount);
         tollScreenDataDto.setRestrictionCount(restrictionCount);
         return JsonResult.ok(tollScreenDataDto);
     }
 
-    //关闭类型（00：出入口关闭，01：入口关闭；10：出口关闭；11：正常）
+    /**
+     * 关闭类型（00：出入口关闭，01：入口关闭；10：出口关闭；11：正常）
+     * @return str
+     */
     private String tollCloseType(Map<String, CacheTollInfo> tollInfoMap, String key, Map<String, List<TollLaneDto>> cacheListMap) {
         List<TollLaneDto> tollLaneList = cacheListMap.get(key);
         int count = 0;
@@ -369,7 +368,7 @@ public class ScreenTollController {
                 }
             }
         }
-        if (tollLaneList.size() == count || tollLaneList.isEmpty()) {
+        if (tollLaneList.isEmpty() || tollLaneList.size() == count) {
             return "11";
         }
 
@@ -559,10 +558,10 @@ public class ScreenTollController {
         CacheCurrentYearActualCharge cacheCurrentYearActualCharge = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheCurrentYearActualCharge.class), "_" + permissionInfo.getOrgCode());
 
         cacheCurrentMonthActualCharge.getLastYearMonthCharge()
-                .sort((o1, o2) -> Integer.parseInt(o1.getDay().substring(0, o1.getDay().length() - 1)) - Integer.parseInt(o2.getDay().substring(0, o2.getDay().length() - 1)));
+                .sort(Comparator.comparingInt(o -> Integer.parseInt(o.getDay().substring(0, o.getDay().length() - 1))));
 
         cacheCurrentMonthActualCharge.getCurrentMonthCharge()
-                .sort((o1, o2) -> Integer.parseInt(o1.getDay().substring(0, o1.getDay().length() - 1)) - Integer.parseInt(o2.getDay().substring(0, o2.getDay().length() - 1)));
+                .sort(Comparator.comparingInt(o -> Integer.parseInt(o.getDay().substring(0, o.getDay().length() - 1))));
 
         cacheCurrentMonthActualCharge.getCurrentYearLastMonthCharge().sort(Comparator.comparing(x -> Integer.valueOf(x.getDay().replace("日",""))));
         cacheCurrentMonthActualCharge.getLastYearLastMonthCharge().sort(Comparator.comparing(x -> Integer.valueOf(x.getDay().replace("日",""))));
@@ -665,18 +664,6 @@ public class ScreenTollController {
         return rtnList;
     }
 
-    public List<LastYearMonthChargeDto> getList(int add){
-        List<LastYearMonthChargeDto> list = new ArrayList<>();
-        for (int i = 0; i < getDayOfMonth(add); i++) {
-            LastYearMonthChargeDto lastYearMonthChargeDto = new LastYearMonthChargeDto();
-            lastYearMonthChargeDto.setDay(i+1+"日");
-            int random = (int) (4000 + Math.random() * 2000);
-            lastYearMonthChargeDto.setMoney(random + "");
-            list.add(lastYearMonthChargeDto);
-        }
-        return list;
-    }
-
     @GetMapping("/overGovernanceToll")
     @ApiOperation("治超收费站列表")
     public JsonResult<List<OverGovernanceTollDto>> getOverGovernanceToll(){
@@ -776,12 +763,6 @@ public class ScreenTollController {
             return JsonResult.error("治超车辆详情接口请求失败!");
         }
         return JsonResult.ok(result);
-    }
-
-    public int getDayOfMonth(int add){
-        Calendar aCalendar = Calendar.getInstance(Locale.CHINA);
-        aCalendar.set(Calendar.MONTH, aCalendar.get(Calendar.MONTH) + add);
-        return aCalendar.getActualMaximum(Calendar.DAY_OF_MONTH);
     }
 
     private TreeMap<String, String> getSignHeader() {
