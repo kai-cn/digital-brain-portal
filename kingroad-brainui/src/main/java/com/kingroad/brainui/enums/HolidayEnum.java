@@ -16,6 +16,7 @@ public enum HolidayEnum {
 	/**
 	 * 类型
 	 */
+	CY("0", "春运"),
 	MIDAUTUMN("1", "中秋"),
 	MEMORIAL("2", "清明"),
 	MAYDAY("3", "五一"),

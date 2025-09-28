@@ -298,4 +298,9 @@ public interface ElectromechanicalConstantPC {
      * db-maintenance-new
 	 */
 	String CACHE_INFRASTRUCTURE_WARN_NEW = "CACHE_INFRASTRUCTURE_WARN_NEW";
+
+	/**
+	 * CACHE_HOLIDAY_FLOW 历史节假日流量数据 刘胜利
+	 */
+	String CACHE_HOLIDAY_FLOW = "CACHE_HOLIDAY_FLOW";
 }

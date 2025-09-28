@@ -1,16 +1,14 @@
 package com.kingroad.brainui.pc.bigscreen.controller;
 
 import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.date.DateException;
-import cn.hutool.core.date.DateTime;
-import cn.hutool.core.date.DateUnit;
-import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.date.*;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.dtflys.forest.exceptions.ForestRuntimeException;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.enums.HolidayEnum;
 import com.kingroad.brainui.pc.bigscreen.dto.*;
 import com.kingroad.brainui.pc.bigscreen.service.IDisPatchNewService;
@@ -50,9 +48,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.time.DateFormatUtils;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -260,17 +256,13 @@ public class BigScreenController {
             int dayCount = 0;
             if(0 == key)
             {
-                //取接口总流量数据
-//                TrafficFlowDto lastYearDto = querySpringFestivalTravelData(permissionInfo,"2022-01-17","2022-02-25");
-//                TrafficFlowDto lastYearDto = querySpringFestivalTravelData(permissionInfo,"2023-01-07","2023-02-15");
-//                TrafficFlowDto lastYearDto = querySpringFestivalTravelData(permissionInfo,"2024-01-26","2024-03-05");
-                JSONObject cyFLow = cacheUtil.getJsonByHash("CACHE_CUNYUN_FLOW");
+                JSONObject cyFlow = cacheUtil.getJsonByHash("CACHE_CUNYUN_FLOW");
                 TrafficFlowDto currentYearDto = querySpringFestivalTravelData(permissionInfo,"2025-01-14","2025-02-22");
 
-//                resultList = handleSpringFestivalTravelData(lastYearDto, currentYearDto);
-                resultList = handlerSFTData(cyFLow, currentYearDto);
+                resultList = handlerSftData(cyFlow, currentYearDto);
                 return JsonResult.ok(resultList);
-            }else {
+            }
+            else {
                 String nameByCode = HolidayEnum.getNameByCode(key + "");
                 assert nameByCode != null;
                 for (String s : set) {
@@ -310,15 +302,69 @@ public class BigScreenController {
         return JsonResult.ok(resultList);
     }
 
-    private List<CacheHolDayFlow> handlerSFTData(JSONObject cyFLow, TrafficFlowDto currentYearDto)
+    /**
+     * 获取历史节假日
+     *
+     * @param year 年份
+     * @param key 节假日
+     * @return json列表
+     */
+    @GetMapping("/getHolDayFlowData/{year}/{key}")
+    @ApiOperation("全路网车流量(历史节假日)")
+    public JsonResult<List<CacheHolDayFlow>> getHolDayFlowData(@PathVariable int year, @PathVariable int key) {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        String orgCode = permissionInfo.getOrgCode();
+        String orgLevel = permissionInfo.getOrgLevel();
+
+        List<CacheHolDayFlow> rtn = new ArrayList<>();
+        if(year == 2025)
+        {
+            return this.getHolDayFlowData(key);
+        }
+        String redisKey = year + "_" + HolidayEnum.getNameByCode(String.valueOf(key));
+        JSONArray array = cacheUtil.getJsonArrByHashCache(ElectromechanicalConstantPC.CACHE_HOLIDAY_FLOW + "_" + orgCode, redisKey);
+
+        if(CollectionUtil.isNotEmpty(array))
+        {
+            for (int i = 0; i < array.size(); i++) {
+                JSONObject jsonObject = array.getJSONObject(i);
+                CacheHolDayFlow cacheHolDayFlow = new CacheHolDayFlow();
+                cacheHolDayFlow.setDate(jsonObject.getString("holidayDate"));
+                cacheHolDayFlow.setTotal(jsonObject.getString("flow"));
+                cacheHolDayFlow.setIn(jsonObject.getString("inFlow"));
+                cacheHolDayFlow.setOut(jsonObject.getString("outFlow"));
+                cacheHolDayFlow.setThisYearDate(jsonObject.getString("holiday"));
+                rtn.add(cacheHolDayFlow);
+            }
+        }
+        return JsonResult.ok(rtn);
+    }
+
+    /**
+     * 获取历史节假日年份列表
+     * @return list
+     */
+    @GetMapping("/getHolDayFlowYear")
+    public JsonResult<List<String>> getHolidayYearList() {
+        List<String> rtn = new ArrayList<>();
+        DateTime start = DateTime.of("2020", "yyyy");
+        rtn.add(start.toString("yyyy"));
+        for (int i = 1; i <= 5; i++) {
+            DateTime date = start.offsetNew(DateField.YEAR, i);
+            rtn.add(date.toString("yyyy"));
+        }
+        return JsonResult.ok(rtn);
+    }
+
+    private List<CacheHolDayFlow> handlerSftData(JSONObject cyFlow, TrafficFlowDto currentYearDto)
     {
         List<CacheHolDayFlow> result = new ArrayList<>();
         List<String> zps = currentYearDto.getZps();
         List<String> lss = currentYearDto.getLss();
         List<String> thisYearDates = currentYearDto.getStatisticsDate();
-        JSONObject data2022 = cyFLow.getJSONObject("2022");
-        JSONObject data2023 = cyFLow.getJSONObject("2023");
-        JSONObject data2024 = cyFLow.getJSONObject("2024");
+        JSONObject data2022 = cyFlow.getJSONObject("2022");
+        JSONObject data2023 = cyFlow.getJSONObject("2023");
+        JSONObject data2024 = cyFlow.getJSONObject("2024");
 
         JSONArray day2022Json = new JSONArray();
         JSONArray day2023Json = new JSONArray();
@@ -352,26 +398,14 @@ public class BigScreenController {
             t.setLastThirdYearDate(day2022Json.getString(i));
 
             String zpss = zps.get(i);
-            String lws = lss.get(i);
-            BigDecimal lastS = data2024Json.getBigDecimal(i);
+            String total = lss.get(i);
+            String lastTotal = data2024Json.getString(i);
 
-            BigDecimal bigTotal = BigDecimal.ZERO;
-            if(!"".equals(lws))
-            {
-                bigTotal = new BigDecimal(lws);
-            }
-            BigDecimal sub = bigTotal.subtract(lastS);
-            boolean isZero = BigDecimal.ZERO.compareTo(lastS) == 0 || BigDecimal.ZERO.compareTo(sub) == 0;
-            //（本年-去年）/去年 * 100%
-            String growthRate = isZero ? "0" :
-                    sub.divide(lastS, 5, RoundingMode.HALF_UP)
-                            .multiply(new BigDecimal("100"))
-                            .setScale(3, RoundingMode.HALF_UP).toPlainString();
-            t.setGrowthRate(growthRate);
+            t.setGrowthRate(getGrowthRate(total, lastTotal));
+            t.setTotal(total);
+            t.setLastTotal(lastTotal);
 
-            t.setTotal(lws);
             t.setTotalS(zpss);
-            t.setLastTotal(data2024Json.getString(i));
             t.setLastTwoTotal(data2023Json.getString(i));
             t.setLastThirdTotal(data2022Json.getString(i));
             result.add(t);
@@ -408,19 +442,7 @@ public class BigScreenController {
                 CacheHolDayFlow flow = new CacheHolDayFlow();
                 String lastTotal = zpsLast.get(i);
                 String total = zpsCurrent.get(i);
-                BigDecimal bigTotal = BigDecimal.ZERO;
-                if(!"".equals(total))
-                {
-                    bigTotal = new BigDecimal(total);
-                }
-                BigDecimal last = new BigDecimal(lastTotal);
-                BigDecimal sub = bigTotal.subtract(last);
-                boolean isZero = BigDecimal.ZERO.compareTo(last) == 0 || BigDecimal.ZERO.compareTo(sub) == 0;
-                //（本年-去年）/去年 * 100%
-                String growthRate = isZero ? "0" :
-                        sub.divide(new BigDecimal(lastTotal), 5, RoundingMode.HALF_UP)
-                                .multiply(new BigDecimal("100"))
-                                .setScale(3, RoundingMode.HALF_UP).toPlainString();
+                String growthRate = getGrowthRate(total, lastTotal);
                 String day = "第" + arabicNumToChineseNum(i+1) + "天";
                 if(i >= 14 && i <= 21)
                 {
@@ -442,6 +464,24 @@ public class BigScreenController {
             return resultList;
         }
         return resultList;
+    }
+
+    @NotNull
+    private String getGrowthRate(String total, String lastTotal) {
+        BigDecimal bigTotal = BigDecimal.ZERO;
+        if(!"".equals(total))
+        {
+            bigTotal = new BigDecimal(total);
+        }
+        BigDecimal last = new BigDecimal(lastTotal);
+        BigDecimal sub = bigTotal.subtract(last);
+        boolean isZero = BigDecimal.ZERO.compareTo(last) == 0 || BigDecimal.ZERO.compareTo(sub) == 0;
+        //（本年-去年）/去年 * 100%
+        String growthRate = isZero ? "0" :
+                sub.divide(new BigDecimal(lastTotal), 5, RoundingMode.HALF_UP)
+                        .multiply(new BigDecimal("100"))
+                        .setScale(3, RoundingMode.HALF_UP).toPlainString();
+        return growthRate;
     }
 
     /**
@@ -582,8 +622,8 @@ public class BigScreenController {
         return JsonResult.ok(rtn);
     }
 
-    private char[] cnArr = new char[]{'一', '二', '三', '四', '五', '六', '七', '八', '九'};
-    private String[] cnFes = new String[]{ "除夕", "初一", "初二", "初三", "初四", "初五", "初六", "初七"};
+    private final char[] cnArr = new char[]{'一', '二', '三', '四', '五', '六', '七', '八', '九'};
+    private final String[] cnFes = new String[]{ "除夕", "初一", "初二", "初三", "初四", "初五", "初六", "初七"};
     public String arabicNumToChineseNum(int arabicNum) {
         String si = String.valueOf(arabicNum);
         String sd = "";
@@ -929,9 +969,9 @@ public class BigScreenController {
 
     /**
      * 土建养护统计
+     * used 养护云pc，养护云大屏
      *
      * @return json
-     * @used 养护云pc，养护云大屏
      */
     @GetMapping("/getMaintainStatistics")
     @ApiOperation("获取土建养护统计")
