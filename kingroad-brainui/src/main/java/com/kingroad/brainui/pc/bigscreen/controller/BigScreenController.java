@@ -242,7 +242,7 @@ public class BigScreenController {
 
     @GetMapping("/getHolDayFlowData/{key}")
     @ApiOperation("全路网车流量(节假日)")
-    public JsonResult<List<CacheHolDayFlow>> getHolDayFlowData(@ApiParam(value = "0:春运期间(不包含在最近节假日接口内),1:中秋,2:清明,3:五一,4:春节,5:国庆,6:端午,7:元旦", required = true) @PathVariable int key){
+    public JsonResult<List<?>> getHolDayFlowData(@ApiParam(value = "0:春运期间(不包含在最近节假日接口内),1:中秋,2:清明,3:五一,4:春节,5:国庆,6:端午,7:元旦", required = true) @PathVariable int key){
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
 
@@ -251,6 +251,7 @@ public class BigScreenController {
                 RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCacheListToMap(CacheHolDayFlow.class), "_" + orgCode);
 
         if(CollectionUtil.isNotEmpty(cacheToMap)){
+            String nameByCode = HolidayEnum.getNameByCode(key + "");
             Set<String> set = cacheToMap.keySet();
             String holDayKey = "";
             int dayCount = 0;
@@ -263,7 +264,6 @@ public class BigScreenController {
                 return JsonResult.ok(resultList);
             }
             else {
-                String nameByCode = HolidayEnum.getNameByCode(key + "");
                 assert nameByCode != null;
                 for (String s : set) {
                     if(s.contains(nameByCode))
@@ -290,7 +290,11 @@ public class BigScreenController {
                         } else if (finalDayCount - i < 0)
                         {
                             day = "后一天";
-                        }else {
+                        } else if (i == 1)
+                        {
+                            day = nameByCode;
+                        }
+                        else {
                             day = "第"+ arabicNumToChineseNum(i) +"天";
                         }
                         list.get(i).setDate(day);
@@ -311,32 +315,33 @@ public class BigScreenController {
      */
     @GetMapping("/getHolDayFlowData/{year}/{key}")
     @ApiOperation("全路网车流量(历史节假日)")
-    public JsonResult<List<CacheHolDayFlow>> getHolDayFlowData(@PathVariable int year, @PathVariable int key) {
+    public JsonResult<List<?>> getHolDayFlowData(@PathVariable int year, @PathVariable int key) {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
-        String orgLevel = permissionInfo.getOrgLevel();
-
         List<CacheHolDayFlow> rtn = new ArrayList<>();
-        if(year == 2025)
+
+        if(0 == key)
+        {
+            List<List<CacheHolDayFlow>> rr = new ArrayList<>();
+            getHolidayYearList().getData().forEach(o -> {
+                String redisKey = o + "_" + HolidayEnum.getNameByCode(String.valueOf(key));
+                JSONArray array = cacheUtil.getJsonArrByHashCache(ElectromechanicalConstantPC.CACHE_HOLIDAY_FLOW + "_" + orgCode, redisKey);
+                List<CacheHolDayFlow> temp = new ArrayList<>();
+                handlerDataToJsonArray(array, temp);
+                rr.add(temp);
+            });
+            return JsonResult.ok(rr);
+        }
+        else if(year == 2025 && (key == 1 || key == 5))
         {
             return this.getHolDayFlowData(key);
         }
-        String redisKey = year + "_" + HolidayEnum.getNameByCode(String.valueOf(key));
-        JSONArray array = cacheUtil.getJsonArrByHashCache(ElectromechanicalConstantPC.CACHE_HOLIDAY_FLOW + "_" + orgCode, redisKey);
-
-        if(CollectionUtil.isNotEmpty(array))
-        {
-            for (int i = 0; i < array.size(); i++) {
-                JSONObject jsonObject = array.getJSONObject(i);
-                CacheHolDayFlow cacheHolDayFlow = new CacheHolDayFlow();
-                cacheHolDayFlow.setDate(jsonObject.getString("holidayDate"));
-                cacheHolDayFlow.setTotal(jsonObject.getString("flow"));
-                cacheHolDayFlow.setIn(jsonObject.getString("inFlow"));
-                cacheHolDayFlow.setOut(jsonObject.getString("outFlow"));
-                cacheHolDayFlow.setThisYearDate(jsonObject.getString("holiday"));
-                rtn.add(cacheHolDayFlow);
-            }
+        else {
+            String redisKey = year + "_" + HolidayEnum.getNameByCode(String.valueOf(key));
+            JSONArray array = cacheUtil.getJsonArrByHashCache(ElectromechanicalConstantPC.CACHE_HOLIDAY_FLOW + "_" + orgCode, redisKey);
+            handlerDataToJsonArray(array, rtn);
         }
+
         return JsonResult.ok(rtn);
     }
 
@@ -354,6 +359,23 @@ public class BigScreenController {
             rtn.add(date.toString("yyyy"));
         }
         return JsonResult.ok(rtn);
+    }
+
+    private void handlerDataToJsonArray(JSONArray array, List<CacheHolDayFlow> rtn)
+    {
+        if(CollectionUtil.isNotEmpty(array))
+        {
+            for (int i = 0; i < array.size(); i++) {
+                JSONObject jsonObject = array.getJSONObject(i);
+                CacheHolDayFlow cacheHolDayFlow = new CacheHolDayFlow();
+                cacheHolDayFlow.setDate(jsonObject.getString("holidayDate"));
+                cacheHolDayFlow.setTotal(jsonObject.getString("flow"));
+                cacheHolDayFlow.setIn(jsonObject.getString("inFlow"));
+                cacheHolDayFlow.setOut(jsonObject.getString("outFlow"));
+                cacheHolDayFlow.setThisYearDate(jsonObject.getString("holiday"));
+                rtn.add(cacheHolDayFlow);
+            }
+        }
     }
 
     private List<CacheHolDayFlow> handlerSftData(JSONObject cyFlow, TrafficFlowDto currentYearDto)
@@ -421,49 +443,6 @@ public class BigScreenController {
             day2022Json.add(key);
             data2022Json.add(value);
         }
-    }
-
-    /**
-     * 处理去年和今年春运数据
-     * @param lastYearDto lastYear
-     * @param currentYearDto currentYear
-     * @return list
-     */
-    private List<CacheHolDayFlow> handleSpringFestivalTravelData(TrafficFlowDto lastYearDto, TrafficFlowDto currentYearDto){
-        List<CacheHolDayFlow> resultList = new ArrayList<>();
-        if(lastYearDto != null){
-            List<String> zpsLast = lastYearDto.getZps();
-            List<String> zpsCurrent = currentYearDto.getZps();
-            List<String> lastYearDates = lastYearDto.getStatisticsDate();
-            List<String> thisYearDates = currentYearDto.getStatisticsDate();
-            int size = zpsLast.size();
-            int j = 0;
-            for (int i = 0; i < size; i++) {
-                CacheHolDayFlow flow = new CacheHolDayFlow();
-                String lastTotal = zpsLast.get(i);
-                String total = zpsCurrent.get(i);
-                String growthRate = getGrowthRate(total, lastTotal);
-                String day = "第" + arabicNumToChineseNum(i+1) + "天";
-                if(i >= 14 && i <= 21)
-                {
-                    day = cnFes[j];
-                    j++;
-                }
-                else if(i == 29)
-                {
-                    day = "元宵节";
-                }
-                flow.setDate(day);
-                flow.setLastYearDate(lastYearDates.get(i));
-                flow.setThisYearDate(thisYearDates.get(i));
-                flow.setLastTotal(lastTotal);
-                flow.setTotal(total);
-                flow.setGrowthRate(growthRate);
-                resultList.add(flow);
-            }
-            return resultList;
-        }
-        return resultList;
     }
 
     @NotNull
