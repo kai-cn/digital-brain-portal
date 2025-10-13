@@ -337,7 +337,7 @@ public class BridgeServiceImpl implements IBridgeService {
             BigDecimal hun = new BigDecimal(100);
             List<JSONObject> list = IntStream.range(0, array.size()).mapToObj(array::getJSONObject).collect(Collectors.toList());
             Map<String, List<JSONObject>> axiNumTempMap = list.stream().collect(Collectors.groupingBy(j -> j.getString("axleNum")));
-            LinkedHashMap<String, List<JSONObject>> overWeightMap = list.stream().collect(Collectors.groupingBy(j -> j.getString("isOverweight"), LinkedHashMap::new, Collectors.toList()));
+            LinkedHashMap<String, List<JSONObject>> overWeightMap = list.stream().collect(Collectors.groupingBy(j -> j.getString("isOverWeight"), LinkedHashMap::new, Collectors.toList()));
             List<String> collect = axiNumTempMap.keySet().stream().sorted().collect(Collectors.toList());
             LinkedHashMap<String, List<JSONObject>> axiNumMap = new LinkedHashMap<>();
             for (String s : collect) {
@@ -392,7 +392,7 @@ public class BridgeServiceImpl implements IBridgeService {
                 String key = entry.getKey();
                 List<JSONObject> tempList = entry.getValue();
                 dto.setTotalNum(tempList.size());
-                List<JSONObject> overWeightList = tempList.stream().filter(j -> "1".equals(j.getString("isOverweight"))).collect(Collectors.toList());
+                List<JSONObject> overWeightList = tempList.stream().filter(j -> "1".equals(j.getString("isOverWeight"))).collect(Collectors.toList());
                 int isOverWeight = overWeightList.size();
                 Optional<JSONObject> max = overWeightList.stream().max(Comparator.comparing(i -> i.getBigDecimal("loadRate")));
                 dto.setAxleNum(Integer.parseInt(key));
@@ -407,7 +407,7 @@ public class BridgeServiceImpl implements IBridgeService {
                 }
                 BigDecimal fifBig =  new BigDecimal("0.5");
                 long loadRate50Up = overWeightList.stream()
-                                        .filter(j -> "1".equals(j.getString("isOverweight")))
+                                        .filter(j -> "1".equals(j.getString("isOverWeight")))
                                         .filter(j -> j.getBigDecimal("loadRate").compareTo(fifBig) > 0)
                                         .count();
                 dto.setLoadRate50Up((int)loadRate50Up);
