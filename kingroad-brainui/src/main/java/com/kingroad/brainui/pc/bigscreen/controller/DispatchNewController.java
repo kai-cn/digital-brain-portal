@@ -93,6 +93,7 @@ public class DispatchNewController {
         }
         if(CollectionUtil.isNotEmpty(droneList))
         {
+            droneList = droneList.stream().filter(v -> StrUtil.isNotEmpty(v.getString("name"))).collect(Collectors.toList());
             if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel))
             {
                 droneList = droneList.stream().filter(v -> StrUtil.isNotEmpty(v.getString("name")) && v.getString("name").contains(orgName)).collect(Collectors.toList());
