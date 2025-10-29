@@ -43,7 +43,7 @@ public class BridgeServiceImpl implements IBridgeService {
     private CacheUtil cacheUtil;
 
     @Resource
-    private IDigitalService directService;
+    private IDigitalService digitalService;
 
     @Resource
     private IDigitalApi digitalApi;
@@ -468,7 +468,7 @@ public class BridgeServiceImpl implements IBridgeService {
     @Override
     public JSONObject getBorderWeightWithImages(String bridgeCode, String type, String checkTime, String checkTimeEnd, Integer limit, Integer offset) {
         JSONObject json = null;
-        String token = directService.getDigitalToken();
+        String token = digitalService.getDigitalToken();
         if(StrUtil.isNotBlank(token))
         {
             json = digitalApi.getBorderWeightWithImages(token, bridgeCode, checkTime, checkTimeEnd, limit, offset);
