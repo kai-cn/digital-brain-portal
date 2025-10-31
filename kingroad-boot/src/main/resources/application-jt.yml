@@ -123,3 +123,48 @@ kingroad:
       type: jpg,jpeg,gif,png,bmp
 https:
   used: false
+
+rescue:
+  cms:
+    url: http://cms.dasikj.com:88
+    videoUrl: http://cms.dasikj.com:6604
+    account: xsgk
+    password: 'JLkg@2022'
+  aMap:
+    url: https://restapi.amap.com
+    key: 7c1c2162d842a16d9279324ecbb2cf45
+  weatherFilter: '晴,少云,晴间多云,多云,阴,有风,平静,微风,和风,清风'
+  jxgs:
+    url: http://jxgs.dasikj.com:8083
+    id: NzI3LjczOC42Nzk
+    secret: 6bd5170f2affca4e9061420098c8fff2
+  wx:
+    apiKey: 43c0c165e063c6b65a4993472e35c13b
+    appKey: 186a22acff2f8735d8a3350bb80dff77
+
+maintain:
+  tunnelPopUrl: http://36.64.4.11/intelligentPlatform/ip/organ/getUrlByTunnelCode.action
+server:
+  undertow:
+    io-threads: 16
+    worker-threads: 256
+    noRequestTimeout: 10000
+# 未部署
+data-sync:
+  baseUrl: http://36.200.20.48:8030
+  tokenUrl: http://36.200.20.48:8070
+  clientId: 08d69d53-6003-b0f7-c79a-523744000004
+  secretKey: asdfasdfaggggsdf
+# 视频监控是否使用https
+https:
+  used: false
+
+positionLocationDevice:
+  url: http://60.204.202.100:8093/Server
+
+sign:
+  salt: aiotgateway
+  nonceStr: d7c2d2743f4547518a02e296a65f2007
+
+scheduling:
+  daily-enabled: false
