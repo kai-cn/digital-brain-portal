@@ -17,11 +17,18 @@ public interface RealTimeEventService {
     JSONObject getRealTimeEvent();
 
     /**
+     * 从中台获取事件列表
+     * @return json
+     */
+    JSONObject getRealTimeEventByMp();
+
+    /**
      * 事件详情
      * @param id 事件id
      * @return json
      */
     JSONObject getRealTimeEventDetail(String id);
+    JSONObject getRealTimeEventDetailByMp(String id);
 
     /**
      * 天气详情

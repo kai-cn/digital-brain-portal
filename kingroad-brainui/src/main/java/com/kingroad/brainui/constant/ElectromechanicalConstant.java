@@ -458,6 +458,7 @@ public interface ElectromechanicalConstant {
 	 * db-roaddiagramdataaccess
 	 */
 	String CACHE_REAL_TIME_EVENT = "CACHE_REAL_TIME_EVENT";
+	String CACHE_REAL_TIME_EVENT_ZT = "CACHE_REAL_TIME_EVENT_ZT";
 
 	/** 百度拥堵收费站*/
 	String CACHE_TOLL_YD_BD = "CACHE_TOLL_YD_BD";

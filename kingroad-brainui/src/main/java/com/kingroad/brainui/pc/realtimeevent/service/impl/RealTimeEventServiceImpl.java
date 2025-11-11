@@ -145,9 +145,51 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
     }
 
     @Override
+    public JSONObject getRealTimeEventByMp() {
+        // 缓存来源：db-roaddiagramdataaccess
+        JSONObject json = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstant.CACHE_REAL_TIME_EVENT_ZT);
+        JSONObject rtn = new JSONObject();
+        String orgLevel = ElectromechanicalConstantPC.PERMISSION_JT;
+        String orgCode = "A01";
+
+        try {
+            PermissionDto permissionInfo = permissionService.getPermissionInfo();
+            orgLevel = permissionInfo.getOrgLevel();
+            orgCode = permissionInfo.getOrgCode();
+        }
+        catch (Exception e) {
+            log.error("获取权限信息失败", e);
+        }
+
+        if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)) {
+            Map<String, ManageCenterOrgCache> orgMap = RedisCacheConvertUtils.getCacheToMap(ManageCenterOrgCache.class);
+            ManageCenterOrgCache mc = orgMap.get(orgCode);
+            String orgName = mc.getOrgName();
+            handlerPermission(json, rtn, "sealing", orgName);
+            handlerPermission(json, rtn, "build", orgName);
+            handlerPermission(json, rtn, "restriction", orgName);
+            handlerPermission(json, rtn, "closeService", orgName);
+            handlerPermission(json, rtn, "fault", orgName);
+            handlerPermission(json, rtn, "accident", orgName);
+            handlerPermission(json, rtn, "closeToll", orgName);
+            handlerPermission(json, rtn, "congestion", orgName);
+        }
+        else {
+            rtn = json;
+        }
+        return rtn;
+    }
+
+    @Override
     public JSONObject getRealTimeEventDetail(String id) {
         // 缓存来源：db-roaddiagramdataaccess
         return cacheUtil.getJsonByHashCache("CACHE_REAL_TIME_EVENT_DETAIL", id);
+    }
+
+    @Override
+    public JSONObject getRealTimeEventDetailByMp(String id) {
+        // 缓存来源：db-roaddiagramdataaccess
+        return cacheUtil.getJsonByHashCache("CACHE_REAL_TIME_EVENT_DETAIL_ZT", id);
     }
 
     @Override

@@ -36,10 +36,23 @@ public class RealTimeEventController {
         return JsonResult.ok(realTimeEventService.getRealTimeEvent());
     }
 
+    @GetMapping("/findAllByMp")
+    @ApiOperation("实时事件信息从中台获取")
+    public JsonResult<JSONObject> getRealTimeEventByMp() {
+        return JsonResult.ok(realTimeEventService.getRealTimeEventByMp());
+    }
+
     @GetMapping("/getDetail")
     @ApiOperation("获取事件信息详情")
     public JsonResult<JSONObject> getRealTimeEventDetail(@ApiParam(name = "id", value = "事件id", required = true) @RequestParam("id") String id) {
         JSONObject result = realTimeEventService.getRealTimeEventDetail(id);
+        return JsonResult.ok(result);
+    }
+
+    @GetMapping("/getDetailByMp")
+    @ApiOperation("获取事件信息详情")
+    public JsonResult<JSONObject> getRealTimeEventDetailByMp(@ApiParam(name = "id", value = "事件id", required = true) @RequestParam("id") String id) {
+        JSONObject result = realTimeEventService.getRealTimeEventDetailByMp(id);
         return JsonResult.ok(result);
     }
 
