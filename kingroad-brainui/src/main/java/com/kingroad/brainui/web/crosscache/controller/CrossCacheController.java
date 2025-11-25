@@ -690,16 +690,16 @@ public class CrossCacheController {
 															  JSONObject closeTollJson, String code) {
 		boolean codeNotBlank = StringUtils.isNotBlank(code);
 		List<CrossDataResultDto> result = codeNotBlank ? new ArrayList<>(1) : new ArrayList<>(tollJson.size());
-		JSONObject cacheRealTimeEvent = RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT");
+		JSONObject cacheRealTimeEvent = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstant.CACHE_REAL_TIME_EVENT_ZT);
 		Map<String, JSONObject> closeToll = new HashMap<>();
 		if(null != cacheRealTimeEvent)
 		{
-			JSONArray sealing = cacheRealTimeEvent.getJSONArray("sealing");
+			JSONArray sealing = cacheRealTimeEvent.getJSONArray("closeToll");
 			if(!sealing.isEmpty())
 			{
 				for (int i = 0; i < sealing.size(); i++) {
 					JSONObject json = sealing.getJSONObject(i);
-					String name = json.getString("name");
+					String name = json.getString("locationSelection1Name");
 					if(!name.contains("收费站") && name.contains("站")) {
 						name = name.replaceAll("站", "") + "收费站";
 					}

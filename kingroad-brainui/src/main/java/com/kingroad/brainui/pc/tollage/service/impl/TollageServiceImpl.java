@@ -89,16 +89,16 @@ public class TollageServiceImpl implements TollageService {
         }
 
         CacheTollInfo cacheTollInfo = RedisCacheConvertUtils.getCacheByKey(tollCode, CacheTollInfo.class);
-        JSONObject cacheRealTimeEvent = RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT");
+        JSONObject cacheRealTimeEvent = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstant.CACHE_REAL_TIME_EVENT_ZT);
         JSONObject closeJson = null;
         if(null != cacheRealTimeEvent)
         {
-            JSONArray sealing = cacheRealTimeEvent.getJSONArray("sealing");
+            JSONArray sealing = cacheRealTimeEvent.getJSONArray("closeToll");
             if(!sealing.isEmpty())
             {
                 for (int i = 0; i < sealing.size(); i++) {
                     JSONObject json = sealing.getJSONObject(i);
-                    String name = json.getString("name");
+                    String name = json.getString("locationSelection1Name").replace("收费","");
                     if(cacheTollInfo.getTollgateName().equals(name))
                     {
                         closeJson = json;
@@ -181,9 +181,9 @@ public class TollageServiceImpl implements TollageService {
         {
             tollOftenFlushDataDto.setCloseType("1");
         }else {
-            tollOftenFlushDataDto.setCloseType(closeJson.getString("rampType"));
-            tollOftenFlushDataDto.setCloseTime(closeJson.getString("foundTime"));
-            tollOftenFlushDataDto.setCloseDirect(closeJson.getString("direction"));
+            tollOftenFlushDataDto.setCloseType(closeJson.getString("locationSelection2Name"));
+            tollOftenFlushDataDto.setCloseTime(closeJson.getString("startTime"));
+            tollOftenFlushDataDto.setCloseDirect(closeJson.getString("directionName"));
             tollOftenFlushDataDto.setSecReport(closeJson.getString("detail"));
         }
         //设置拥堵类型，根据缓存中的拥堵指数进行判断

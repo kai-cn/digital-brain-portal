@@ -75,7 +75,7 @@ public class ScreenTollController {
         }
 
         //收费站封闭信息，用作统计收费站属于正常；出入口封闭；出口封闭入口封闭(有了)
-        Map<String, CacheTollageCloseTotal> tollageCloseMap = RedisCacheConvertUtils.getCacheToMap(CacheTollageCloseTotal.class);
+//        Map<String, CacheTollageCloseTotal> tollageCloseMap = RedisCacheConvertUtils.getCacheToMap(CacheTollageCloseTotal.class);
         //收费站车道关闭统计信息,用作计算车道管控率（有了）
         Map<String, CacheTollLane> tollLaneMap = RedisCacheConvertUtils.getCacheToMap(CacheTollLane.class);
         //收费站具体信息（有了）
@@ -130,19 +130,6 @@ public class ScreenTollController {
         for (String key : cacheToMap.keySet()) {
             TollScreenInfoDto tollScreenInfoDto = new TollScreenInfoDto();
             TollStateCache tollCache = cacheToMap.get(key);
-            //“11”为正常，正常关闭个数加0，其余加1
-            if (tollageCloseMap.get(cacheToMap.get(key).getTollCode()) != null) {
-                String tollCloseType = tollCloseType(tollInfoMap, cacheToMap.get(key).getTollCode(), tollLaneListMap);
-                tollScreenInfoDto.setCloseType(tollCloseType);
-                if (!"11".equals(tollCloseType)) {
-                    closeCount++;
-                }
-            } else {
-                tollScreenInfoDto.setCloseType("11");
-            }
-
-
-            //设置收费站的拥堵类型
             String tollCode = tollCache.getTollCode();
             if (ydMap.isEmpty()) {
                 tollScreenInfoDto.setYdType("0");
@@ -231,48 +218,42 @@ public class ScreenTollController {
             list.add(tollScreenInfoDto);
         }
 
-        JSONObject cacheRealTimeEvent = RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT");
-        Map<String, JSONObject> closeToll = new HashMap<>(10);
-        Set<String> restrictionToll = new HashSet<>();
+        JSONObject cacheRealTimeEvent = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstant.CACHE_REAL_TIME_EVENT_ZT);
+        Map<String, String> closeToll = new HashMap<>(10);
         if(null != cacheRealTimeEvent)
         {
-            JSONArray sealing = cacheRealTimeEvent.getJSONArray("sealing");
-            JSONArray restriction = cacheRealTimeEvent.getJSONArray("restriction");
+            JSONArray sealing = cacheRealTimeEvent.getJSONArray("closeToll");
             if(!sealing.isEmpty())
             {
                 for (int i = 0; i < sealing.size(); i++) {
                     JSONObject json = sealing.getJSONObject(i);
-                    String name = json.getString("name");
+                    String name = json.getString("locationSelection1Name");
                     if(!name.contains("收费站") && name.contains("站")) {
                         name = name.replaceAll("站", "") + "收费站";
                     }
-                    closeToll.put(name, json);
-                }
-            }
-            if(!restriction.isEmpty())
-            {
-                for (int i = 0; i < restriction.size(); i++) {
-                    JSONObject json = restriction.getJSONObject(i);
-                    String detail = json.getString("detail");
-                    String roadSectionName = json.getString("roadSectionName");
-                    String name = "";
-                    if (detail.contains(roadSectionName) && detail.contains("收费站")) {
-                        int start = detail.indexOf(roadSectionName);
-                        int end = detail.indexOf("收费站");
-                        if(end < start)
-                        {
-                            end = detail.indexOf("收费站", start);
-                            if(end == -1)
-                            {
-                                end = detail.length();
-                            }
-                        }
-                        name = detail.substring(start, end).replaceAll(roadSectionName, "") + "收费站";
-                    }
-                    if(StrUtil.isNotBlank(name))
+                    String status = json.getString("locationSelection2Name");
+                    String rampType = closeToll.get(name);
+                    if(null != rampType)
                     {
-                        restrictionToll.add(name);
+                        if("1".equals(status) && "10".equals(rampType))
+                        {
+                            rampType = "00";
+                        }else if("2".equals(status) && "01".equals(rampType))
+                        {
+                            rampType = "00";
+                        }
                     }
+                    else
+                    {
+                        if("1".equals(status))
+                        {
+                            rampType = "01";
+                        }else if("2".equals(status))
+                        {
+                            rampType = "10";
+                        }
+                    }
+                    closeToll.put(name, rampType);
                 }
             }
         }
@@ -311,11 +292,11 @@ public class ScreenTollController {
         int restrictionCount = 0;
         for (TollScreenInfoDto v : list) {
             String tollName = v.getTollName();
-            JSONObject json = closeToll.get(tollName);
-            if(null != json)
+            String rampType = closeToll.get(tollName);
+            if(null != rampType)
             {
                 v.setCloseType("00");
-                v.setRampType(json.getString("rampType"));
+                v.setRampType(rampType);
                 closeCount += 1;
             }else {
                 v.setCloseType("11");
@@ -329,7 +310,7 @@ public class ScreenTollController {
                 }
             }
         }
-        // 当前用户按路段编码过滤拥堵缓存
+        // 当前用户按路段编码过滤拥堵缓存1
         List<TollCongestionCache> currentYdList = ydMap.values().stream()
                 .filter(e -> {
                     boolean flag = false;

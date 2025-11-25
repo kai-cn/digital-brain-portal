@@ -115,7 +115,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         Map<String, List<String>> codeWithService = getCodeWithService(serviceAreaInfoMap);
         Map<String, Integer> flowRankMap = getFlowRank(codeWithService, cacheFlow);
 
-        JSONObject cacheRealTimeEvent = RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT");
+        JSONObject cacheRealTimeEvent = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstant.CACHE_REAL_TIME_EVENT_ZT);
         List<String> closeSer = new ArrayList<>();
         if(null != cacheRealTimeEvent)
         {
@@ -124,7 +124,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             {
                 for (int i = 0; i < closeService.size(); i++) {
                     JSONObject jsonObject = closeService.getJSONObject(i);
-                    String name = jsonObject.getString("name");
+                    String name = jsonObject.getString("locationSelection1Name");
                     if(!name.contains("服务区"))
                     {
                         name += "服务区";
@@ -398,27 +398,27 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
      */
     private List<ServiceAreaMainBoardDto> getServiceAreaMainBoard(Map<String, List<ServiceAreaMainBoardDto>> map, AtomicReference<Integer> warnAtomic, AtomicReference<Integer> vehicleAtomic) {
         List<ServiceAreaMainBoardDto> serviceAreaMainBoardDtos = new ArrayList<>();
-        JSONObject event = RedisCacheConvertUtils.getCacheJsonObject("CACHE_REAL_TIME_EVENT");
-        JSONArray restriction = event.getJSONArray("restriction");
+        JSONObject event = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstant.CACHE_REAL_TIME_EVENT_ZT);
+//        JSONArray restriction = event.getJSONArray("restriction");
         JSONArray close = event.getJSONArray("closeService");
         Set<String> closeSet = new HashSet<>();
-        Set<String> gzSet = new HashSet<>();
+//        Set<String> gzSet = new HashSet<>();
         if (null != close) {
             for (int i = 0; i < close.size(); i++) {
                 JSONObject temp = close.getJSONObject(i);
                 closeSet.add(temp.getString("name"));
             }
         }
-        if (null != restriction) {
-            for (int i = 0; i < restriction.size(); i++) {
-                JSONObject temp = restriction.getJSONObject(i);
-                String reasonType = temp.getString("reasonType");
-                if("7".equals(reasonType)) {
-                    String name = temp.getString("name");
-                    gzSet.add(name);
-                }
-            }
-        }
+//        if (null != restriction) {
+//            for (int i = 0; i < restriction.size(); i++) {
+//                JSONObject temp = restriction.getJSONObject(i);
+//                String reasonType = temp.getString("reasonType");
+//                if("7".equals(reasonType)) {
+//                    String name = temp.getString("name");
+//                    gzSet.add(name);
+//                }
+//            }
+//        }
         map.keySet().stream().map(map::get).forEach(serviceAreaMainBoardList -> {
             ServiceAreaMainBoardDto serviceAreaMainBoardDto = new ServiceAreaMainBoardDto();
             serviceAreaMainBoardList.forEach(v -> {

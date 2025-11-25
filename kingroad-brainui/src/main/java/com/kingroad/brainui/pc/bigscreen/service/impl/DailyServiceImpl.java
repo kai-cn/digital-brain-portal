@@ -269,13 +269,13 @@ public class DailyServiceImpl implements IDailyService {
      */
     private void getTollEventsAccd(DailyInfo rtn, DailyInfo lastDaily) {
         // 事件缓存
-        JSONObject realTimeEvent = realTimeEventService.getRealTimeEvent();
+        JSONObject realTimeEvent = realTimeEventService.getRealTimeEventByMp();
         if(null != realTimeEvent)
         {
             /*
              * 收费站封闭
              */
-            JSONArray sealing = realTimeEvent.getJSONArray("sealing");
+            JSONArray sealing = realTimeEvent.getJSONArray("closeToll");
             if (null != sealing && !sealing.isEmpty()) {
                 String strFormat = "收费站封闭事件{}站次，较前日{}{}站次，封闭总时长{}，主要受{}影响，封闭时间最长的收费站是:";
                 // 数量
@@ -296,27 +296,25 @@ public class DailyServiceImpl implements IDailyService {
                 }
                 JSONArray tollJsons = new JSONArray();
                 long allTime = 0;
-                Map<String, Integer> reasonMap = new HashMap<>();
+                Map<String, Integer> reasonMap = new HashMap<>(5);
                 for (int i = 0; i < sealing.size(); i++) {
                     JSONObject toll = new JSONObject();
                     JSONObject temp = sealing.getJSONObject(i);
                     String tollName = temp.getString("name");
                     toll.put("name", tollName);
                     tollJsons.add(toll);
-                    Date foundTime = temp.getDate("foundTime");
-                    String[] reasons = temp.getString("detail").split("，");
-                    for (String reason : reasons) {
-                        if(reason.contains("由于"))
+                    Date foundTime = temp.getDate("startTime");
+                    JSONArray array = temp.getJSONArray("causeReports");
+                    for (int j = 0; j < array.size(); j++) {
+                        JSONObject cause = array.getJSONObject(j);
+                        String reason = cause.getString("event_cause_name");
+                        Integer count = reasonMap.get(reason);
+                        if(null == count)
                         {
-                            reason = reason.replaceAll("由于", "");
-                            Integer count = reasonMap.get(reason);
-                            if(null == count)
-                            {
-                                count = 0;
-                            }
-                            count += 1;
-                            reasonMap.put(reason, count);
+                            count = 0;
                         }
+                        count += 1;
+                        reasonMap.put(reason, count);
                     }
                     allTime += DateUtil.between(foundTime, DateUtil.date(), DateUnit.MS);
                 }
