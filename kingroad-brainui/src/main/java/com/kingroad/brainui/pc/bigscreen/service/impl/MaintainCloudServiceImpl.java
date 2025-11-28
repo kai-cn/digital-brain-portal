@@ -986,6 +986,31 @@ public class MaintainCloudServiceImpl implements IMaintainCloudService {
         return values;
     }
 
+    @Override
+    public List<JSONObject> getDisasterSection(PermissionDto permissionInfo) {
+        List<JSONObject> rtn  = new ArrayList<>();
+        JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_DISASTER_SECTION);
+        if(null!= json && !json.isEmpty())
+        {
+            String orgLevel = permissionInfo.getOrgLevel();
+            String orgCode = permissionInfo.getOrgCode();
+            String orgName = permissionInfo.getOrgName();
+            json.keySet().forEach(k -> {
+                JSONObject temp = json.getJSONObject(k);
+                if (ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)) {
+                    String orgCodeJ = temp.getString("org_code");
+                    if(orgCode.contains(orgCodeJ))
+                    {
+                        rtn.add(temp);
+                    }
+                }else {
+                    rtn.add(temp);
+                }
+            });
+        }
+        return rtn;
+    }
+
     /**
      * 汇总路段数据
      *

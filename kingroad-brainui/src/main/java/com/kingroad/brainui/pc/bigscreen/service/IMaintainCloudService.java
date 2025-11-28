@@ -276,4 +276,10 @@ public interface IMaintainCloudService {
      */
     Collection<?> getInfrastructureWarn(PermissionDto dto);
 
+    /**
+     * 灾害路段及山洪淹没区风险路段地图
+     * @param permissionInfo 管理中心名称
+     * @return list
+     */
+    List<JSONObject> getDisasterSection(PermissionDto permissionInfo);
 }

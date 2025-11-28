@@ -555,4 +555,12 @@ public class MaintainCloudController {
         return JsonResult.ok(cacheList);
     }
 
+    @GetMapping("/getDisasterSection")
+    @ApiOperation("灾害路段及山洪淹没区风险路段地图")
+    public JsonResult<?> getDisasterSection() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        List<JSONObject> disasterCensuses = maintainCloudService.getDisasterSection(permissionInfo);
+        return JsonResult.ok(disasterCensuses);
+    }
+
 }
