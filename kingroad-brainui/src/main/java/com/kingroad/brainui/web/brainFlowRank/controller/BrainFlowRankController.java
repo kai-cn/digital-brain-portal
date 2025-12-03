@@ -607,6 +607,22 @@ public class BrainFlowRankController {
 		return JsonResult.ok(rtn);
 	}
 
+	@GetMapping("/getCongestSource")
+	public JsonResult<JSONObject> getCongestSource(String eventId, @RequestParam(required = false) String gantryCode, @RequestParam(required = false)String windowMinutes)
+	{
+		JSONObject rtn = new JSONObject();
+		TreeMap<String, Object> param = new TreeMap<>();
+		param.put("eventId", eventId);
+		if(StrUtil.isNotEmpty(gantryCode)) {
+			param.put("gantryCode", gantryCode);
+		}
+		if(StrUtil.isNotEmpty(windowMinutes)) {
+			param.put("windowMinutes", windowMinutes);
+		}
+		rtn = brainFlowRankService.getCongestSource(param);
+		return JsonResult.ok(rtn);
+	}
+
 	@GetMapping("/getCongestFlowDetail")
 	public JsonResult<List<JSONObject>> getCongestFlowDetail(CongestFlowQueryDto dto)
 	{

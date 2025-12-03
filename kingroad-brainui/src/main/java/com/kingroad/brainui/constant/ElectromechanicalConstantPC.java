@@ -253,6 +253,12 @@ public interface ElectromechanicalConstantPC {
 	String CACHE_DISASTER_SURVEY_NEW = "CACHE_DISASTER_SURVEY_NEW";
 
 	/**
+	 * 灾害路段及山洪淹没区风险路段地图
+	 * db-maintenance-new
+	 */
+	String CACHE_DISASTER_SECTION = "CACHE_DISASTER_SECTION";
+
+	/**
 	 * jxgs.dasikj——Authorization
 	 */
 	String JXGS_DASIKJ_AUTORKEY = "JXGS_DASIKJ_AUTORKEY";

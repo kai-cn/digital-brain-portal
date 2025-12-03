@@ -614,6 +614,21 @@ public class BrainFlowRankServiceImpl implements IBrainFlowRankService {
         return Collections.emptyList();
     }
 
+    @Override
+    public JSONObject getCongestSource(TreeMap<String, Object> param) {
+        JSONObject rtn = new JSONObject();
+        TreeMap<String, String> header = getSignHeader();
+        // 加入签名
+        CameraSignUtils.sign(header, param);
+        JSONObject odCongestSource = brainFlowRankClient.getOdCongestSource(header, param);
+        if(odCongestSource.getIntValue("code") == 200)
+        {
+            rtn = odCongestSource.getJSONObject("obj");
+        }
+
+        return rtn;
+    }
+
     private void calcVehicleFlowRatio(List<JSONObject> collect, BigDecimal total)
     {
         BigDecimal hun = new BigDecimal("100");

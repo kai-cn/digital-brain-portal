@@ -56,4 +56,12 @@ public interface IBrainFlowRankService {
      * @return list
      */
     List<JSONObject> getCongestFlow(TreeMap<String, Object> param, boolean isTop, PermissionDto permissionInfo);
+
+    /**
+     * 高德OD拥堵溯源
+     * @param param
+     * @return
+     */
+    JSONObject getCongestSource(TreeMap<String, Object> param);
+
 }
