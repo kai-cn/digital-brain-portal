@@ -531,8 +531,8 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
         Map<String, Object> result = redisUtil.hmget(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL);
         JSONObject rtn = new JSONObject();
+        JSONArray list = new JSONArray();
         if (CollectionUtil.isNotEmpty(result)) {
-            JSONArray list = new JSONArray();
             for (Object o : result.values()) {
                 JSONObject next = (JSONObject) o;
                 String compName = next.getString("compName");
@@ -586,9 +586,9 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 info.put("longitude", next.getString("longitude"));
                 list.add(info);
             }
-            rtn.put("list", list);
-            rtn.put("num", list.size());
         }
+        rtn.put("list", list);
+        rtn.put("num", list.size());
         return rtn;
     }
 

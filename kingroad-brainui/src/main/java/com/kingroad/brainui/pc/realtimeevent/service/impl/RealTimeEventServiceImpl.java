@@ -177,6 +177,41 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
         else {
             rtn = json;
         }
+        // 线路
+        try {
+            JSONObject weatherSection = RedisCacheConvertUtils.getCacheJsonObject("CACHE_WEATHER_SECTION");
+            Collection<Object> ws = weatherSection == null ? CollectionUtil.newArrayList() : weatherSection.values();
+            if (ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel) && null != weatherSection) {
+                Map<String, ManageCenterOrgCache> orgMap = RedisCacheConvertUtils.getCacheToMap(ManageCenterOrgCache.class);
+                ManageCenterOrgCache mc = orgMap.get(orgCode);
+                String orgName = mc.getOrgName();
+                ws = CollectionUtil.newArrayList();
+                for (String s : weatherSection.keySet()) {
+                    JSONObject js = weatherSection.getJSONObject(s);
+                    String companyName = js.getString("orgName");
+                    if (orgName.equals(companyName)) {
+                        ws.add(js);
+                    }
+                }
+            }
+            if (CollectionUtil.isNotEmpty(ws)) {
+                for (Object o : ws) {
+                    Map<String, Object> js = (Map<String, Object>) o;
+                    String geometry = js.get("geometry").toString();
+                    JSONArray location = getLocation(geometry);
+                    js.put("geometry", location);
+                }
+            }
+            rtn.put("weather_sec", ws);
+
+            // 坐标点
+            JSONObject weatherPoint = RedisCacheConvertUtils.getCacheJsonObject("CACHE_WEATHER_STATION");
+            Collection<Object> wp = weatherPoint == null ? CollectionUtil.newArrayList() : weatherPoint.values();
+            rtn.put("weather_point", wp);
+        }
+        catch (Exception e) {
+            log.error("获取天气信息失败", e);
+        }
         return rtn;
     }
 
