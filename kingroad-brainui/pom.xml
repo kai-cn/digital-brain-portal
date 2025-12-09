@@ -91,6 +91,12 @@
 			<version>1.20.0</version>
 		</dependency>
 
+		<dependency>
+			<groupId>net.i2p.crypto</groupId>
+			<artifactId>eddsa</artifactId>
+			<version>0.3.0</version>
+		</dependency>
+
 		<!-- 锦路框架依赖 -->
 		<!-- Hibernate start 这里必须加上，默认的版本过高，原来的代码不支持jpa新的标准 -->
 		<dependency>

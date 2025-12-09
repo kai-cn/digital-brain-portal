@@ -10,9 +10,9 @@ import com.alibaba.excel.support.ExcelTypeEnum;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-import com.dtflys.forest.utils.Base64Utils;
 import com.kingroad.brainui.api.rescue.client.IEmeApi;
 import com.kingroad.brainui.api.rescue.client.IQqApi;
+import com.kingroad.brainui.api.rescue.service.IQweatherService;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
@@ -98,6 +98,9 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     @Resource
     private PermissionService permissionService;
+
+    @Resource
+    private IQweatherService qweatherService;
 
     @Resource
     private CacheUtil cache;
@@ -955,31 +958,13 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     @Override
     public JSONObject getWeatherWx(String lon, String lat) {
         JSONObject rtn = new JSONObject();
-
-        long time = DateUtil.date().getTime();
-        String str = wxApiKey + "lat=" + lat + "&lon=" + lon + time;
-        String encryptStr = MD5Util.encryptHexStr(str);
+        lon = new BigDecimal(lon).setScale(2, RoundingMode.HALF_UP).toPlainString();
+        lat = new BigDecimal(lat).setScale(2, RoundingMode.HALF_UP).toPlainString();
+        String lonLat = lon + "," + lat;
 
         JSONObject nowDay = new JSONObject();
         try {
-            nowDay = qqApi.getWxWeather(String.valueOf(time), encryptStr, wxAppKey, lat, lon);
-            if (null != nowDay && 0 == nowDay.getInteger(ElectromechanicalConstant.CODE)) {
-                String data = nowDay.getString("data");
-                if (StrUtil.isNotEmpty(data)) {
-                    nowDay = JSONObject.parseObject(new String(Base64Utils.decode(data)));
-                    BigDecimal lat1 = nowDay.getBigDecimal("lat");
-                    BigDecimal lon1 = nowDay.getBigDecimal("lon");
-                    BigDecimal distance = BigDecimal.ZERO;
-                    if (null != lat1 && null != lon1) {
-                        distance = GisUtil.getDistance(new BigDecimal(lat), new BigDecimal(lon), lat1, lon1);
-                    }
-                    nowDay.put("distance", distance);
-                } else {
-                    nowDay = new JSONObject();
-                }
-            } else {
-                nowDay = new JSONObject();
-            }
+            nowDay = qweatherService.getRealTimeWeather(lonLat);
         } catch (Exception e) {
             log.error("当日天气情况获取失败", e);
         }
@@ -987,13 +972,8 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
         JSONArray sevenDay = new JSONArray();
         try {
-            JSONObject temp = qqApi.getSevenDayWxWeather(String.valueOf(time), encryptStr, wxAppKey, lat, lon);
-            if (null != temp && 0 == temp.getInteger(ElectromechanicalConstant.CODE)) {
-                String data = temp.getString("data");
-                if (StrUtil.isNotEmpty(data)) {
-                    sevenDay = JSONObject.parseArray(new String(Base64Utils.decode(data)));
-                }
-            }
+            sevenDay = qweatherService.getSevenDayWeather(lonLat);
+
         } catch (Exception e) {
             log.error("七日天气情况获取失败", e);
         }

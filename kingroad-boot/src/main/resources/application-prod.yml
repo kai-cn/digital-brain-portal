@@ -178,3 +178,10 @@ sign:
 
 scheduling:
   daily-enabled: false
+
+# 和风天气配置
+hf_weather:
+  private_key: MC4CAQAwBQYDK2VwBCIEIK4asUAYLWEhj35hqxK76TC/ce0eJhCJ9N8zJqlMbX7h
+  project_id: 2BE3D7DTHN
+  key_id: CHWF7R9GN5
+  api_url: https://my4up36guh.re.qweatherapi.com

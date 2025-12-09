@@ -1,14 +1,28 @@
 package com.kingroad.brainui.utils;
 
+import com.kingroad.brainui.tool.cache.util.RedisUtil;
+import lombok.extern.slf4j.Slf4j;
+import net.i2p.crypto.eddsa.EdDSAEngine;
+import net.i2p.crypto.eddsa.EdDSAPrivateKey;
+import net.i2p.crypto.eddsa.spec.EdDSANamedCurveTable;
+import net.i2p.crypto.eddsa.spec.EdDSAParameterSpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import javax.crypto.Cipher;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.PrivateKey;
 import java.security.Security;
+import java.security.Signature;
+import java.security.spec.PKCS8EncodedKeySpec;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
+import java.util.Base64;
 
 /**
  * AesUtil AES CBC PKCS7Padding 加解密工具类
@@ -16,6 +30,7 @@ import java.security.Security;
  * @author alec
  * @date 2022-08-10 12:00
  */
+@Slf4j
 @Component
 public class AesUtil {
 
@@ -28,6 +43,18 @@ public class AesUtil {
      * 加解密偏移量
      */
     private String iv = "072b3873-0242ac130002";
+
+    @Value("${hf_weather.private_key}")
+    private String privateKeys;
+
+    @Value("${hf_weather.project_id}")
+    private String projectId;
+
+    @Value("${hf_weather.key_id}")
+    private String keyId;
+
+    @Resource
+    private RedisUtil redisUtil;
 
     /**
      * 使用三方的加密工具bouncycastle
@@ -163,5 +190,58 @@ public class AesUtil {
             arrOut[i / 2] = (byte) Integer.parseInt(strTmp, 16);
         }
         return arrOut;
+    }
+
+    /**
+     * 获取HF天气token
+     * @return token
+     */
+    public String getHfWeatherToken() {
+        Object tokenObj = redisUtil.get("HF_WEATHER_TOKEN");
+        if(null ==  tokenObj)
+        {
+            String privateKeyString = privateKeys;
+            privateKeyString = privateKeyString.trim().replace("-----BEGIN PRIVATE KEY-----", "").replace("-----END PRIVATE KEY-----", "").trim();
+            byte[] privateKeyBytes = Base64.getDecoder().decode(privateKeyString);
+            PKCS8EncodedKeySpec encoded = new PKCS8EncodedKeySpec(privateKeyBytes);
+
+            PrivateKey privateKey = null;
+            byte[] signature = null;
+            String data = null;
+            try {
+                privateKey = new EdDSAPrivateKey(encoded);
+                // Header
+                String headerJson = "{\"alg\": \"EdDSA\", \"kid\": \"" + keyId + "\"}";
+                // Payload
+                long iat = ZonedDateTime.now(ZoneOffset.UTC).toEpochSecond() - 30;
+                // 2h有效时间
+                long exp = iat + 7200;
+                String payloadJson = "{\"sub\": \"" + projectId + "\", \"iat\": " + iat + ", \"exp\": " + exp + "}";
+                // Base64url header+payload
+                String headerEncoded = Base64.getUrlEncoder().encodeToString(headerJson.getBytes(StandardCharsets.UTF_8));
+                String payloadEncoded = Base64.getUrlEncoder().encodeToString(payloadJson.getBytes(StandardCharsets.UTF_8));
+                data = headerEncoded + "." + payloadEncoded;
+
+                EdDSAParameterSpec spec = EdDSANamedCurveTable.getByName(EdDSANamedCurveTable.ED_25519);
+                // Sign
+                final Signature s = new EdDSAEngine(MessageDigest.getInstance(spec.getHashAlgorithm()));
+                s.initSign(privateKey);
+                s.update(data.getBytes(StandardCharsets.UTF_8));
+                signature = s.sign();
+            } catch (Exception e) {
+                log.error("获取天气token失败", e);
+            }
+
+            if(null == signature)
+            {
+                return null;
+            }
+
+            String signatureString = Base64.getUrlEncoder().encodeToString(signature);
+            String token = "Bearer " + data + "." + signatureString;
+            redisUtil.set("HF_WEATHER_TOKEN", token, 7140);
+            return token;
+        }
+        return tokenObj.toString();
     }
 }
