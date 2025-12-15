@@ -1,6 +1,7 @@
 package com.kingroad.brainui.pc.bigscreen.service.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.NumberUtil;
@@ -965,6 +966,12 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         JSONObject nowDay = new JSONObject();
         try {
             nowDay = qweatherService.getRealTimeWeather(lonLat);
+            String osbTimeStr = nowDay.getString("obsTime");
+            if(StrUtil.isNotEmpty(osbTimeStr)) {
+                DateTime obsTime = DateUtil.parse(osbTimeStr, "yyyy-MM-dd'T'HH:mmXXX");
+                osbTimeStr = DateUtil.format(obsTime, DatePattern.NORM_DATETIME_MINUTE_PATTERN);
+                nowDay.put("obsTime", osbTimeStr);
+            }
         } catch (Exception e) {
             log.error("当日天气情况获取失败", e);
         }
