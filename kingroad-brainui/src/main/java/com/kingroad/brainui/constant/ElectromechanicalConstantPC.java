@@ -250,6 +250,10 @@ public interface ElectromechanicalConstantPC {
 	 * 李帆
 	 */
 	String CACHE_DISASTER_SURVEY = "CACHE_DISASTER_SURVEY";
+
+	/**
+	 * 灾害普查 db-maintenance-new
+	 */
 	String CACHE_DISASTER_SURVEY_NEW = "CACHE_DISASTER_SURVEY_NEW";
 
 	/**
