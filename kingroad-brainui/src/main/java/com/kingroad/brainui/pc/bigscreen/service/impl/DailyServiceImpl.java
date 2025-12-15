@@ -277,7 +277,7 @@ public class DailyServiceImpl implements IDailyService {
              */
             JSONArray sealing = realTimeEvent.getJSONArray("closeToll");
             if (null != sealing && !sealing.isEmpty()) {
-                String strFormat = "收费站封闭事件{}站次，较前日{}{}站次，封闭总时长{}，主要受{}影响，封闭时间最长的收费站是:";
+                String strFormat = "收费站封闭事件{}站次，较前日{}{}站次，封闭总时长{}，主要受{}影响，封闭时间最长的收费站是:{}";
                 // 数量
                 int todaySize = sealing.size();
                 rtn.setTollEvents(todaySize);
@@ -297,10 +297,11 @@ public class DailyServiceImpl implements IDailyService {
                 JSONArray tollJsons = new JSONArray();
                 long allTime = 0;
                 Map<String, Integer> reasonMap = new HashMap<>(5);
+                Map<String, Long> longMap = new HashMap<>(5);
                 for (int i = 0; i < sealing.size(); i++) {
                     JSONObject toll = new JSONObject();
                     JSONObject temp = sealing.getJSONObject(i);
-                    String tollName = temp.getString("name");
+                    String tollName = temp.getString("locationSelection1Name");
                     toll.put("name", tollName);
                     tollJsons.add(toll);
                     Date foundTime = temp.getDate("startTime");
@@ -316,7 +317,9 @@ public class DailyServiceImpl implements IDailyService {
                         count += 1;
                         reasonMap.put(reason, count);
                     }
-                    allTime += DateUtil.between(foundTime, DateUtil.date(), DateUnit.MS);
+                    long between = DateUtil.between(foundTime, DateUtil.date(), DateUnit.MS);
+                    longMap.put(tollName, between);
+                    allTime += between;
                 }
                 int deafaultCount = 0;
                 String deafaultReason = "高速公路道路施工";
@@ -330,7 +333,17 @@ public class DailyServiceImpl implements IDailyService {
                     }
                 }
                 BetweenFormater bf = new BetweenFormater(allTime, BetweenFormater.Level.MINUTE);
-                rtn.setTollDesc(StrUtil.format(strFormat, todaySize, diffStr, diffSize, bf.format(), deafaultReason));
+                String maxName = "";
+                if(!longMap.isEmpty())
+                {
+                    Optional<Map.Entry<String, Long>> maxEntry = longMap.entrySet().stream()
+                            .max(Map.Entry.comparingByValue());
+                    if(maxEntry.isPresent())
+                    {
+                        maxName = maxEntry.get().getKey();
+                    }
+                }
+                rtn.setTollDesc(StrUtil.format(strFormat, todaySize, diffStr, diffSize, bf.format(), deafaultReason, maxName));
                 rtn.setTollJson(tollJsons.toJSONString());
             }
 
