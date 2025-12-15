@@ -151,7 +151,17 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     @Override
     public Map<String, Object> getComposition() {
-        return redisUtil.hmget("CACHE_WORK_DUTY");
+        Map<String, Object> hmget = redisUtil.hmget("CACHE_WORK_DUTY_SZ");
+        JSONObject lwxxzx = (JSONObject) hmget.get("LWXXZX");
+        if(null != lwxxzx) {
+            String string = lwxxzx.getString("dutyLeaderName");
+            String head = lwxxzx.getString("deptHeadName");
+            if (StrUtil.isNotBlank(string) && StrUtil.isBlank(head)) {
+                lwxxzx.put("deptHeadName", string);
+                hmget.put("LWXXZX", lwxxzx);
+            }
+        }
+        return hmget;
     }
 
     @Override
