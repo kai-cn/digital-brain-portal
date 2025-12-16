@@ -92,13 +92,14 @@ public class SyncController {
         try {
             TUser u = userService.findById(id);
             String oldPwd = MD5.getMD5Code(oldPwds);
-            if (u != null && u.getPassword().equals(oldPwd)) {
+            String oldPwd2 = loginService.encryptPasswordNew("", oldPwds);
+            if (u != null && (u.getPassword().equals(oldPwd) || u.getPassword().equals(oldPwd2))) {
                 if (u != null && (pNewPwds.equals(newPwds))) {
                     boolean flag = this.IsValidEmail(newPwds);
                     if(!flag || newPwds.length()<8 || newPwds.length()>32) {
                         return RetData.error("请输入至少8位由字母、数字、特殊字符组成的密码");
                     }
-                    String newPwd = loginService.encryptPassword(u.getName(), newPwds);
+                    String newPwd = loginService.encryptPasswordNew("", newPwds);
                     u.setPassword(newPwd);
                     userService.update(u);
                     if(u.getIsOutUser().equals("1")) {
