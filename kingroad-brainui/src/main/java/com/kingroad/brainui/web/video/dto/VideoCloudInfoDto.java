@@ -55,4 +55,7 @@ public class VideoCloudInfoDto {
 	@ApiModelProperty("监控计数器用于[1:收费站 2:服务区 3:隧道]")
 	private VideoCount counts;
 
+	@ApiModelProperty("是否有事件")
+	private boolean hasEvent;
+
 }

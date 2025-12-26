@@ -259,4 +259,39 @@ public class DispatchNewController {
         return JsonResult.ok(rtn);
     }
 
+    @ApiOperation("查询应急仓库")
+    @GetMapping("/emewarehouse")
+    public JsonResult<?> getEmeWarehouse() {
+        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+        List<JSONObject> rtn = disPatchNewService.getEmeWarehouseList(permissionInfo);
+        return JsonResult.ok(rtn);
+    }
+
+    @ApiOperation("查询应急站点")
+    @GetMapping("/emestation")
+    public JsonResult<?> getEmeStation() {
+        List<JSONObject> rtn = disPatchNewService.getEmeStationList();
+        return JsonResult.ok(rtn);
+    }
+
+    @ApiOperation("查询灾害隐患")
+    @GetMapping("/emedis")
+    public JsonResult<?> getEmeDis() {
+        List<JSONObject> rtn = disPatchNewService.getEmeDisList();
+        return JsonResult.ok(rtn);
+    }
+
+    @ApiOperation("查询事态感知事件")
+    @GetMapping("/situationawaren")
+    public JsonResult<?> getSituationAwareness() {
+        List<JSONObject> rtn = disPatchNewService.getSituationAwareness();
+        return JsonResult.ok(rtn);
+    }
+
+    @ApiOperation("查询事态感知事件")
+    @GetMapping("/situationawaren/{id}")
+    public JsonResult<?> getSituationAwareness(@PathVariable String id) {
+        JSONObject rtn = disPatchNewService.getSituationAwareness(id);
+        return JsonResult.ok(rtn);
+    }
 }

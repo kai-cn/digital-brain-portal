@@ -459,6 +459,11 @@ public interface ElectromechanicalConstant {
 	 */
 	String CACHE_REAL_TIME_EVENT = "CACHE_REAL_TIME_EVENT";
 	String CACHE_REAL_TIME_EVENT_ZT = "CACHE_REAL_TIME_EVENT_ZT";
+	/**
+	 * 事态感知事件
+	 */
+	String MONITOR_EVENT_UPDATE = "MONITOR_EVENT_UPDATE";
+
 
 	/** 百度拥堵收费站*/
 	String CACHE_TOLL_YD_BD = "CACHE_TOLL_YD_BD";
@@ -565,6 +570,14 @@ public interface ElectromechanicalConstant {
 	 * 服务区拥堵趋势分析——刘胜利
 	 */
 	String CACHE_SERVICE_CONGESTION_TREND = "CACHE_SERVICE_CONGESTION_TREND";
+
+	/**
+	 * 应急仓库——大脑管理平台
+	 */
+	String CACHE_EMERGENCY_WAREHOUSE = "CACHE_EMERGENCY_WAREHOUSE";
+
+	String CACHE_EMERGENCY_STATION_INFO_NCBGLZX = "CACHE_EMERGENCY_STATION_INFO_NCBGLZX";
+	String EMERGENCY_DISASTER_HIDDEN_DANGER_NCBGLZX = "EMERGENCY_DISASTER_HIDDEN_DANGER_NCBGLZX";
 
 	/**
 	 * 信息中台token cache

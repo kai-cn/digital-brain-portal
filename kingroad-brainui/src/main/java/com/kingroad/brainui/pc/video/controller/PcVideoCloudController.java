@@ -156,6 +156,17 @@ public class PcVideoCloudController {
             dto.setStatus(statusJson.getString("status"));
             dto.setSectionCode(json.getString("sectionCode"));
             dto.setSectionName(json.getString("sectionName"));
+            if(videoType.equals(ElectromechanicalConstant.VIDEO_ROAD))
+            {
+                JSONObject obj = cache.getJsonByHashCache(ElectromechanicalConstant.MONITOR_EVENT_UPDATE, key);
+                if(null != obj)
+                {
+                    dto.setHasEvent(true);
+                }else
+                {
+                    dto.setHasEvent(false);
+                }
+            }
             return dto;
         }).collect(Collectors.toList());
         return list;

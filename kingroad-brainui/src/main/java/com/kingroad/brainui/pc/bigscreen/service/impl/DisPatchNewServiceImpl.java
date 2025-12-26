@@ -475,6 +475,51 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
         return rtn;
     }
 
+    @Override
+    public List<com.alibaba.fastjson.JSONObject> getEmeWarehouseList(PermissionDto permissionInfo) {
+        String orgLevel = permissionInfo.getOrgLevel();
+        String orgCode = permissionInfo.getOrgCode();
+        List<com.alibaba.fastjson.JSONObject> rtn = new ArrayList<>();
+        com.alibaba.fastjson.JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_EMERGENCY_WAREHOUSE);
+        for (String s : json.keySet()) {
+            com.alibaba.fastjson.JSONObject temp = json.getJSONObject(s);
+            String orgCenter = temp.getString("orgCenter");
+            if (ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel))
+            {
+                if(orgCode.equals(orgCenter))
+                {
+                    rtn.add(temp);
+                }
+            }
+            else{
+                rtn.add(temp);
+            }
+        }
+        return rtn;
+    }
+
+    @Override
+    public List<com.alibaba.fastjson.JSONObject> getEmeStationList() {
+        List<com.alibaba.fastjson.JSONObject> rtn = new ArrayList<>();
+        com.alibaba.fastjson.JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_EMERGENCY_STATION_INFO_NCBGLZX);
+        for (String s : json.keySet()) {
+            com.alibaba.fastjson.JSONObject temp = json.getJSONObject(s);
+            rtn.add(temp);
+        }
+        return rtn;
+    }
+
+    @Override
+    public List<com.alibaba.fastjson.JSONObject> getEmeDisList() {
+        List<com.alibaba.fastjson.JSONObject> rtn = new ArrayList<>();
+        com.alibaba.fastjson.JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.EMERGENCY_DISASTER_HIDDEN_DANGER_NCBGLZX);
+        for (String s : json.keySet()) {
+            com.alibaba.fastjson.JSONObject temp = json.getJSONObject(s);
+            rtn.add(temp);
+        }
+        return rtn;
+    }
+
     /**
      * 融合海康视频及视频目录
      * @param children resourceList
@@ -560,6 +605,18 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
             }
         }
         return redisList;
+    }
+
+    @Override
+    public List<com.alibaba.fastjson.JSONObject> getSituationAwareness() {
+        List<com.alibaba.fastjson.JSONObject> redisList = getRedisList(ElectromechanicalConstant.MONITOR_EVENT_UPDATE);
+        return redisList;
+    }
+
+    @Override
+    public com.alibaba.fastjson.JSONObject getSituationAwareness(String id) {
+        com.alibaba.fastjson.JSONObject rtn = cache.getJsonByHashCache(ElectromechanicalConstant.MONITOR_EVENT_UPDATE, id);
+        return rtn;
     }
 
     /**

@@ -5,6 +5,7 @@ import com.kingroad.brainui.pc.bigscreen.domain.HikUnit;
 import com.kingroad.brainui.pc.bigscreen.domain.VBasicData;
 import com.kingroad.brainui.pc.bigscreen.dto.CountDto;
 import com.kingroad.brainui.pc.bigscreen.dto.TrDrStatictisDto;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
@@ -86,4 +87,20 @@ public interface IDisPatchNewService {
     void downloadTrStatictis(TrDrStatictisDto dto, HttpServletResponse response);
 
     List<JSONObject> getTrOrgTree();
+
+    /**
+     * 获取应急仓库列表(南昌北)
+     * @param permissionInfo 权限
+     * @return list
+     */
+    List<JSONObject> getEmeWarehouseList(PermissionDto permissionInfo);
+    List<JSONObject> getEmeStationList();
+    List<JSONObject> getEmeDisList();
+
+    /**
+     * 获取事态感知事件
+     * @return list
+     */
+    List<JSONObject> getSituationAwareness();
+    JSONObject getSituationAwareness(String id);
 }
