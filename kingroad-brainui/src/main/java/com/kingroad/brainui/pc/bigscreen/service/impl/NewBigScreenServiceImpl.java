@@ -2303,7 +2303,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         if (NumberUtil.isNumber(carObtainFee) && NumberUtil.isNumber(truckObtainFee)) {
             double cl = Double.parseDouble(carObtainFee);
             double tl = Double.parseDouble(truckObtainFee);
-            Double ttl = cl + tl;
+            Double ttl = new BigDecimal(cl + tl).setScale(2, RoundingMode.HALF_UP).doubleValue();
             if (ttl.compareTo(BigDecimal.ZERO.doubleValue()) != 0) {
                 carObtainPer = NumberUtil.formatPercent(cl / ttl, 0);
                 truckObtainPer = NumberUtil.formatPercent(tl / ttl, 0);
@@ -2318,7 +2318,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             double tl = Double.parseDouble(etcObtainFee);
             double ol = Double.parseDouble(cashObtainFee);
 
-            unCashObtainFee = cl + tl;
+            unCashObtainFee = new BigDecimal(cl + tl).setScale(2, RoundingMode.HALF_UP).doubleValue();
             Double all = ol + unCashObtainFee;
             if (all.compareTo(BigDecimal.ZERO.doubleValue()) != 0) {
                 cashPer = NumberUtil.formatPercent(ol / all, 0);
