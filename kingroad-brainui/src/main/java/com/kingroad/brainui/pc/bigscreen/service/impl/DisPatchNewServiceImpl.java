@@ -24,7 +24,9 @@ import com.kingroad.brainui.pc.bigscreen.service.IDisPatchNewService;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.tollage.excel.Custemhandler;
+import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisUtil;
+import com.kingroad.brainui.web.crosscache.client.CrossEquipmentIpClient;
 import com.kuiren.common.ChildrenBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -66,6 +68,9 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
 
     @Resource
     private CacheUtil cache;
+
+    @Resource
+    private CrossEquipmentIpClient crossEquipmentIpClient;
 
     @Override
     public List<HikUnit> getHikUnitTree() {
@@ -520,6 +525,31 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
         return rtn;
     }
 
+    @Override
+    public List<com.alibaba.fastjson.JSONObject> getIceDisList() {
+        List<com.alibaba.fastjson.JSONObject> rtn = new ArrayList<>();
+        com.alibaba.fastjson.JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_ICE_WARNING);
+        for (String s : json.keySet()) {
+            com.alibaba.fastjson.JSONObject temp = json.getJSONObject(s);
+            rtn.add(temp);
+        }
+        return rtn;
+    }
+
+    @Override
+    public JsonResult<?> saveIceDis(com.alibaba.fastjson.JSONObject param) {
+        com.alibaba.fastjson.JSONObject rtn = crossEquipmentIpClient.saveIceDis(param);
+        Integer code = rtn.getInteger("code");
+        if(200 == code)
+        {
+            return JsonResult.ok(rtn.getJSONObject("payload"));
+        }else {
+            String msg = rtn.getString("msg");
+            return JsonResult.fail(msg);
+        }
+    }
+
+
     /**
      * 融合海康视频及视频目录
      * @param children resourceList
@@ -610,6 +640,12 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
     @Override
     public List<com.alibaba.fastjson.JSONObject> getSituationAwareness() {
         List<com.alibaba.fastjson.JSONObject> redisList = getRedisList(ElectromechanicalConstant.MONITOR_EVENT_UPDATE);
+        return redisList;
+    }
+
+    @Override
+    public List<com.alibaba.fastjson.JSONObject> getTrafficSituation() {
+        List<com.alibaba.fastjson.JSONObject> redisList = getRedisList(ElectromechanicalConstant.CACHE_TRAFFIC_SITUATION_LATEST);
         return redisList;
     }
 

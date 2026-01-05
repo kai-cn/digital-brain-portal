@@ -259,7 +259,7 @@ public class DispatchNewController {
         return JsonResult.ok(rtn);
     }
 
-    @ApiOperation("查询应急仓库")
+    @ApiOperation("查询应急仓库（南昌北）")
     @GetMapping("/emewarehouse")
     public JsonResult<?> getEmeWarehouse() {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
@@ -267,24 +267,44 @@ public class DispatchNewController {
         return JsonResult.ok(rtn);
     }
 
-    @ApiOperation("查询应急站点")
+    @ApiOperation("查询应急站点（南昌北）")
     @GetMapping("/emestation")
     public JsonResult<?> getEmeStation() {
         List<JSONObject> rtn = disPatchNewService.getEmeStationList();
         return JsonResult.ok(rtn);
     }
 
-    @ApiOperation("查询灾害隐患")
+    @ApiOperation("查询灾害隐患（南昌北）")
     @GetMapping("/emedis")
     public JsonResult<?> getEmeDis() {
         List<JSONObject> rtn = disPatchNewService.getEmeDisList();
         return JsonResult.ok(rtn);
     }
 
+    @ApiOperation("查询冰雪灾害预警（南昌北）")
+    @GetMapping("/icedis")
+    public JsonResult<?> getIceDis() {
+        List<JSONObject> rtn = disPatchNewService.getIceDisList();
+        return JsonResult.ok(rtn);
+    }
+
+    @ApiOperation("存储冰雪灾害预警（南昌北）")
+    @PostMapping("/saveicedis")
+    public JsonResult<?> saveIceDis(@RequestBody JSONObject json) {
+        return disPatchNewService.saveIceDis(json);
+    }
+
     @ApiOperation("查询事态感知事件")
     @GetMapping("/situationawaren")
     public JsonResult<?> getSituationAwareness() {
         List<JSONObject> rtn = disPatchNewService.getSituationAwareness();
+        return JsonResult.ok(rtn);
+    }
+
+    @ApiOperation("查询交通态势（路段）")
+    @GetMapping("/trafficsituation")
+    public JsonResult<?> getTrafficSituation() {
+        List<JSONObject> rtn = disPatchNewService.getTrafficSituation();
         return JsonResult.ok(rtn);
     }
 

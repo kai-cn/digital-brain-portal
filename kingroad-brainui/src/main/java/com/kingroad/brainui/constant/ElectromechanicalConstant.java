@@ -461,8 +461,16 @@ public interface ElectromechanicalConstant {
 	String CACHE_REAL_TIME_EVENT_ZT = "CACHE_REAL_TIME_EVENT_ZT";
 	/**
 	 * 事态感知事件
+	 * db-roaddiagramdataaccess
 	 */
 	String MONITOR_EVENT_UPDATE = "MONITOR_EVENT_UPDATE";
+
+	/**
+	 * 交通态势（路段）最新数据
+	 * db-roaddiagramdataaccess
+	 * 刘胜利
+	 */
+	String CACHE_TRAFFIC_SITUATION_LATEST = "CACHE_TRAFFIC_SITUATION_LATEST";
 
 
 	/** 百度拥堵收费站*/
@@ -575,6 +583,10 @@ public interface ElectromechanicalConstant {
 	 * 应急仓库——大脑管理平台
 	 */
 	String CACHE_EMERGENCY_WAREHOUSE = "CACHE_EMERGENCY_WAREHOUSE";
+	/**
+	 * 冰雪灾害预警——大脑管理平台
+	 */
+	String CACHE_ICE_WARNING = "CACHE_ICE_WARNING";
 
 	String CACHE_EMERGENCY_STATION_INFO_NCBGLZX = "CACHE_EMERGENCY_STATION_INFO_NCBGLZX";
 	String EMERGENCY_DISASTER_HIDDEN_DANGER_NCBGLZX = "EMERGENCY_DISASTER_HIDDEN_DANGER_NCBGLZX";

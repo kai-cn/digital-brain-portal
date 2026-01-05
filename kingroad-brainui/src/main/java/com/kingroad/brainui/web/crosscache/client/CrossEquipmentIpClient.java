@@ -6,6 +6,9 @@ import com.kingroad.brainui.pc.monitor.dto.MonitorReportVo;
 
 import java.util.Map;
 
+/**
+ * @author Alec
+ */
 public interface CrossEquipmentIpClient {
     @Headers({ "Connection:close"})
     @Post("${crossMonitorUrl}/api/common/crossEquipmentIp/state")
@@ -56,4 +59,13 @@ public interface CrossEquipmentIpClient {
     @Headers({ "Connection:close"})
     @Get("${crossMonitorUrl}/monitorReport/getByCode")
     JSONObject getByCode(@Query("monitorCode")String monitorCode);
+
+    /**
+     * 冰雪预警填报
+     * @param param json
+     * @return json
+     */
+    @Headers({ "Connection:close"})
+    @Post("${crossMonitorUrl}/emergency/snowrecord/saveorupdate")
+    JSONObject saveIceDis(@JSONBody JSONObject param);
 }

@@ -6,6 +6,7 @@ import com.kingroad.brainui.pc.bigscreen.domain.VBasicData;
 import com.kingroad.brainui.pc.bigscreen.dto.CountDto;
 import com.kingroad.brainui.pc.bigscreen.dto.TrDrStatictisDto;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.resultutils.JsonResult;
 
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
@@ -94,13 +95,44 @@ public interface IDisPatchNewService {
      * @return list
      */
     List<JSONObject> getEmeWarehouseList(PermissionDto permissionInfo);
+    /**
+     * 获取应急仓库列表(南昌北)
+     * @return list
+     */
     List<JSONObject> getEmeStationList();
+    /**
+     * 获取灾害隐患列表(南昌北)
+     * @return list
+     */
     List<JSONObject> getEmeDisList();
+    /**
+     * 获取冰灾隐患列表(南昌北)
+     * @return list
+     */
+    List<JSONObject> getIceDisList();
+    /**
+     * 更新冰灾隐患信息
+     * @param param param
+     * @return json
+     */
+    JsonResult<?> saveIceDis(JSONObject param);
 
     /**
      * 获取事态感知事件
      * @return list
      */
     List<JSONObject> getSituationAwareness();
+
+    /**
+     * 获取交通态势（路段）
+     * @return list
+     */
+    List<JSONObject> getTrafficSituation();
+
+    /**
+     * 获取事态感知详情
+     * @param id id
+     * @return json
+     */
     JSONObject getSituationAwareness(String id);
 }
