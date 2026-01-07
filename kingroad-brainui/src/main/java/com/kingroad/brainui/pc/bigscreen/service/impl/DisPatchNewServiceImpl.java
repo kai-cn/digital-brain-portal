@@ -12,6 +12,8 @@ import com.alibaba.fastjson.JSON;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
+import com.kingroad.brainui.enums.SituationAwarenessEnum;
+import com.kingroad.brainui.enums.TunChangeEnum;
 import com.kingroad.brainui.pc.bigscreen.domain.HikResource;
 import com.kingroad.brainui.pc.bigscreen.domain.HikUnit;
 import com.kingroad.brainui.pc.bigscreen.domain.VBasicData;
@@ -29,6 +31,7 @@ import com.kingroad.brainui.tool.cache.util.RedisUtil;
 import com.kingroad.brainui.web.crosscache.client.CrossEquipmentIpClient;
 import com.kuiren.common.ChildrenBuilder;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -71,6 +74,9 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
 
     @Resource
     private CrossEquipmentIpClient crossEquipmentIpClient;
+
+    @Value("${https.used}")
+    private Boolean httpsUsed;
 
     @Override
     public List<HikUnit> getHikUnitTree() {
@@ -646,12 +652,27 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
     @Override
     public List<com.alibaba.fastjson.JSONObject> getTrafficSituation() {
         List<com.alibaba.fastjson.JSONObject> redisList = getRedisList(ElectromechanicalConstant.CACHE_TRAFFIC_SITUATION_LATEST);
+        if(CollectionUtil.isNotEmpty(redisList))
+        {
+            redisList.forEach(j -> {
+                if(httpsUsed)
+                {
+                    j.put("eventVideoPath", getReplaceUrl(j.getString("eventVideoPath")));
+                    j.put("eventImagePath", getReplaceUrl(j.getString("eventImagePath")));
+                }
+            });
+        }
         return redisList;
     }
 
     @Override
     public com.alibaba.fastjson.JSONObject getSituationAwareness(String id) {
         com.alibaba.fastjson.JSONObject rtn = cache.getJsonByHashCache(ElectromechanicalConstant.MONITOR_EVENT_UPDATE, id);
+        if(httpsUsed)
+        {
+            rtn.put("eventVideoPath", getReplaceUrl(rtn.getString("eventVideoPath")));
+            rtn.put("eventImagePath", getReplaceUrl(rtn.getString("eventImagePath")));
+        }
         return rtn;
     }
 
@@ -685,5 +706,19 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
 
         BigDecimal rate = new BigDecimal(onlineNum).divide(new BigDecimal(totalNum), 4, RoundingMode.HALF_UP).multiply(new BigDecimal("100")).setScale(2, RoundingMode.HALF_UP);
         dto.setOnlineRate(rate);
+    }
+
+    private String getReplaceUrl(String originalUrl)
+    {
+        if(StrUtil.isNotBlank(originalUrl)) {
+            String[] split = originalUrl.split("/");
+            if (split.length > 2) {
+                SituationAwarenessEnum enumByOriginal = SituationAwarenessEnum.getEnumByOriginal(split[2]);
+                if (null != enumByOriginal) {
+                    return originalUrl.replace(enumByOriginal.getOriginalUrl(), enumByOriginal.getChangeUrl());
+                }
+            }
+        }
+        return "";
     }
 }
