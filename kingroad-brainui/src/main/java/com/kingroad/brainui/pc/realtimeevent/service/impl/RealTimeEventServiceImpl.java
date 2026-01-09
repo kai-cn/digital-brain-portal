@@ -37,6 +37,7 @@ import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * @author zzj
@@ -146,12 +147,17 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
 
     @Override
     public JSONObject getRealTimeEventByMp() {
-        // 缓存来源：db-roaddiagramdataaccess
+        return getRealTimeEventByMp(null);
+    }
+
+    @Override
+    public JSONObject getRealTimeEventByMp(JSONObject sectionJson)
+    {
         JSONObject json = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstant.CACHE_REAL_TIME_EVENT_ZT);
         JSONObject rtn = new JSONObject();
+
         String orgLevel = ElectromechanicalConstantPC.PERMISSION_JT;
         String orgCode = "A01";
-
         try {
             PermissionDto permissionInfo = permissionService.getPermissionInfo();
             orgLevel = permissionInfo.getOrgLevel();
@@ -160,8 +166,18 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
         catch (Exception e) {
             log.error("获取权限信息失败", e);
         }
-
-        if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)) {
+        if(null != sectionJson)
+        {
+            handlerPermission(json, rtn, "sealing", sectionJson);
+            handlerPermission(json, rtn, "build", sectionJson);
+            handlerPermission(json, rtn, "restriction", sectionJson);
+            handlerPermission(json, rtn, "closeService", sectionJson);
+            handlerPermission(json, rtn, "fault", sectionJson);
+            handlerPermission(json, rtn, "accident", sectionJson);
+            handlerPermission(json, rtn, "closeToll", sectionJson);
+            handlerPermission(json, rtn, "congestion", sectionJson);
+        }
+        else if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)) {
             Map<String, ManageCenterOrgCache> orgMap = RedisCacheConvertUtils.getCacheToMap(ManageCenterOrgCache.class);
             ManageCenterOrgCache mc = orgMap.get(orgCode);
             String orgName = mc.getOrgName();
@@ -177,23 +193,46 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
         else {
             rtn = json;
         }
+
         // 线路
         try {
             JSONObject weatherSection = RedisCacheConvertUtils.getCacheJsonObject("CACHE_WEATHER_SECTION");
-            Collection<Object> ws = weatherSection == null ? CollectionUtil.newArrayList() : weatherSection.values();
-            if (ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel) && null != weatherSection) {
+            if(null != sectionJson)
+            {
+                HashSet<String> keySet =
+                weatherSection.keySet().stream()
+                        .filter(k -> {
+                            JSONObject temp = weatherSection.getJSONObject(k);
+                            String roadCode = temp.getString("roadCode");
+                            String[] ranges = temp.getString("range").split("-");
+                            BigDecimal bigDecimal = new BigDecimal(ranges[0].replace("K", "").replace("+", "."));
+                            if (sectionJson.containsKey(roadCode)) {
+                                JSONArray vals = sectionJson.getJSONArray(roadCode);
+                                for (int i = 0; i < vals.size(); i++) {
+                                    String piles = vals.getString(i);
+                                    String[] split = piles.split("-");
+                                    BigDecimal startPile = new BigDecimal(split[0]);
+                                    BigDecimal endPile = new BigDecimal(split[1]);
+                                    if (bigDecimal.compareTo(startPile) >= 0 && bigDecimal.compareTo(endPile) <= 0) {
+                                        return false;
+                                    }
+                                }
+                            }
+                            return true;
+                        }).collect(Collectors.toCollection(HashSet::new));
+                weatherSection.keySet().removeAll(keySet);
+            }
+            else if (ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel) && null != weatherSection) {
                 Map<String, ManageCenterOrgCache> orgMap = RedisCacheConvertUtils.getCacheToMap(ManageCenterOrgCache.class);
                 ManageCenterOrgCache mc = orgMap.get(orgCode);
                 String orgName = mc.getOrgName();
-                ws = CollectionUtil.newArrayList();
-                for (String s : weatherSection.keySet()) {
-                    JSONObject js = weatherSection.getJSONObject(s);
-                    String companyName = js.getString("orgName");
-                    if (orgName.equals(companyName)) {
-                        ws.add(js);
-                    }
-                }
+                HashSet<String> keySet = weatherSection.keySet().stream()
+                        .filter(k -> !orgName.equals(weatherSection.getJSONObject(k).getString("orgName")))
+                        .collect(Collectors.toCollection(HashSet::new));
+                weatherSection.keySet().removeAll(keySet);
             }
+
+            Collection<Object> ws = weatherSection == null ? CollectionUtil.newArrayList() : weatherSection.values();
             if (CollectionUtil.isNotEmpty(ws)) {
                 for (Object o : ws) {
                     Map<String, Object> js = (Map<String, Object>) o;
@@ -299,6 +338,37 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
                     list.add(js);
                 }
             }
+            rtn.put(name,list);
+            rtn.put(name + "Num", list.size());
+        }
+    }
+
+    private void handlerPermission(JSONObject json, JSONObject rtn, String name, JSONObject sectionJson) {
+        JSONArray temp = json.getJSONArray(name);
+        if(!temp.isEmpty())
+        {
+            List<JSONObject> list = IntStream.range(0, temp.size()).mapToObj(temp::getJSONObject)
+                    .filter(j -> {
+                        String roadCode = j.getString("roadCode");
+                        BigDecimal bigDecimal = new BigDecimal(j.getString("startPile").replace("K", "").replace("+", "."));
+                        if(sectionJson.isEmpty())
+                        {
+                            return true;
+                        }
+                        if (sectionJson.containsKey(roadCode)) {
+                            JSONArray vals = sectionJson.getJSONArray(roadCode);
+                            for (int i = 0; i < vals.size(); i++) {
+                                String piles = vals.getString(i);
+                                String[] split = piles.split("-");
+                                BigDecimal startPile = new BigDecimal(split[0]);
+                                BigDecimal endPile = new BigDecimal(split[1]);
+                                if (bigDecimal.compareTo(startPile) >= 0 && bigDecimal.compareTo(endPile) <= 0) {
+                                    return true;
+                                }
+                            }
+                        }
+                        return false;
+                    }).collect(Collectors.toList());
             rtn.put(name,list);
             rtn.put(name + "Num", list.size());
         }
@@ -478,6 +548,48 @@ public class RealTimeEventServiceImpl implements RealTimeEventService {
         rtn.put("longitude", lon);
         rtn.put("minDis", minDis);
         return rtn;
+    }
+
+    @Override
+    public Map<String, String> getCloseTollStatue() {
+        JSONObject cacheRealTimeEvent = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstant.CACHE_REAL_TIME_EVENT_ZT);
+        Map<String, String> closeTollStatue = new HashMap<>(10);
+        if(null != cacheRealTimeEvent) {
+            JSONArray sealing = cacheRealTimeEvent.getJSONArray("closeToll");
+            if(!sealing.isEmpty()) {
+                for (int i = 0; i < sealing.size(); i++) {
+                    JSONObject json = sealing.getJSONObject(i);
+                    String name = json.getString("locationSelection1Name");
+                    if(!name.contains("收费站") && name.contains("站")) {
+                        name = name.replaceAll("站", "") + "收费站";
+                    }
+                    String status = json.getString("locationSelection2Name");
+                    String rampType = closeTollStatue.get(name);
+                    if(null != rampType)
+                    {
+                        if("1".equals(status) && "10".equals(rampType))
+                        {
+                            rampType = "00";
+                        }else if("2".equals(status) && "01".equals(rampType))
+                        {
+                            rampType = "00";
+                        }
+                    }
+                    else
+                    {
+                        if("1".equals(status))
+                        {
+                            rampType = "01";
+                        }else if("2".equals(status))
+                        {
+                            rampType = "10";
+                        }
+                    }
+                    closeTollStatue.put(name, rampType);
+                }
+            }
+        }
+        return closeTollStatue;
     }
 
     private JSONArray getLocation(String geometry) {

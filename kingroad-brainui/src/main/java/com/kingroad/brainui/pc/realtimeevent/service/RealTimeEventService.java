@@ -3,6 +3,8 @@ package com.kingroad.brainui.pc.realtimeevent.service;
 import com.alibaba.fastjson.JSONObject;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
 
 /**
  * @author zzj
@@ -21,6 +23,7 @@ public interface RealTimeEventService {
      * @return json
      */
     JSONObject getRealTimeEventByMp();
+    JSONObject getRealTimeEventByMp(JSONObject sectionJson);
 
     /**
      * 事件详情
@@ -68,4 +71,10 @@ public interface RealTimeEventService {
      * @return json
      */
     JSONObject getLocationEvent(BigDecimal lat, BigDecimal lon, BigDecimal distance, String type);
+
+    /**
+     * 获取收费站关闭状态
+     * @return map name:rampType
+     */
+    Map<String, String> getCloseTollStatue();
 }

@@ -1,0 +1,348 @@
+package com.kingroad.brainui.pc.trafficpolice.service.impl;
+
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.pc.bigscreen.service.INewBigScreenService;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
+import com.kingroad.brainui.pc.realtimeevent.service.RealTimeEventService;
+import com.kingroad.brainui.pc.trafficpolice.domain.PoliceTreeVo;
+import com.kingroad.brainui.pc.trafficpolice.domain.PoliceUserPermission;
+import com.kingroad.brainui.pc.trafficpolice.service.ITrafficPoliceService;
+import com.kingroad.brainui.pc.video.service.VideoService;
+import com.kingroad.brainui.utils.ChineseToNumberUtil;
+import com.kingroad.brainui.web.video.dto.VideoCloudInfoDto;
+import com.kuiren.auth.AuthContext;
+import com.kuiren.auth.User;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+/**
+ * TrafficPoliceServiceImpl Description
+ *
+ * @author Alec
+ * @date 2026-01-05 10:13
+ */
+@Slf4j
+@Service
+public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
+
+    @Resource
+    private VideoService videoService;
+
+    @Resource
+    private CacheUtil cacheUtil;
+
+    @Resource
+    private PermissionService permissionService;
+
+    @Resource
+    private INewBigScreenService newBigScreenService;
+
+    @Resource
+    private RealTimeEventService realTimeEventService;
+
+    List<String> zdList = Arrays.asList("Gsjj-01", "Gsjj-02", "Gsjj-03", "Gsjj-04", "Gsjj-05", "Gsjj-06", "Gsjj-07");
+    List<String> zdCnList = Arrays.asList("一支队", "二支队", "三支队", "四支队", "五支队", "六支队", "七支队");
+    List<String> main = Arrays.asList("gsjj", "Gsjj-zd");
+
+    @Override
+    public PoliceUserPermission getUserPermission() {
+        PoliceUserPermission rtn = new PoliceUserPermission();
+        User user = AuthContext.getCurrentUser();
+        String userName = user.getUserName();
+        if(zdList.contains(userName))
+        {
+            String zdName = zdCnList.get(zdList.indexOf(userName));
+            rtn.setIsMain(false);
+            rtn.setZdName(zdName);
+        }else if(main.contains(userName))
+        {
+            rtn.setIsMain(true);
+        }
+        return rtn;
+    }
+
+    @Override
+    public List<VideoCloudInfoDto> getInfo(String type, String sub) {
+        List<String> monitorList = getMonitorList(type, sub);
+        List<VideoCloudInfoDto> rtn = videoService.getVideoCloudInfo(permissionService.getPermissionInfo(), type, monitorList);
+        return rtn;
+    }
+
+    @Override
+    public PoliceTreeVo getTree() {
+        PoliceTreeVo policeTreeVo = new PoliceTreeVo();
+        PoliceUserPermission userPermission = getUserPermission();
+        Boolean isMain = userPermission.getIsMain();
+
+        if(null != isMain) {
+            JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstant.TRAFFIC_POLICE_ASSETS_CACHE);
+            // 中文数字排序处理
+            Comparator<PoliceTreeVo> chineseComparator = Comparator.comparing(v -> ChineseToNumberUtil.chinese2Number(v.getName()));
+            if (!isMain) {
+                String zdName = userPermission.getZdName();
+                policeTreeVo.setName(zdName);
+                JSONArray temp = json.getJSONArray(zdName);
+                List<PoliceTreeVo> children = IntStream.range(0, temp.size()).mapToObj(i -> {
+                    JSONObject tempJson = temp.getJSONObject(i);
+                    PoliceTreeVo child = new PoliceTreeVo();
+                    String ddName = tempJson.getString("ddname");
+                    child.setName(ddName);
+                    child.setKey(zdName + "-" + ddName);
+                    return child;
+                }).sorted(chineseComparator).collect(Collectors.toList());
+
+                policeTreeVo.setSub(children);
+            }
+            else {
+                List<PoliceTreeVo> firList = new ArrayList<>();
+                for (String s : json.keySet()) {
+                    PoliceTreeVo childVo = new PoliceTreeVo();
+                    childVo.setName(s);
+                    childVo.setKey(s);
+                    JSONArray temp = json.getJSONArray(s);
+                    List<PoliceTreeVo> children = IntStream.range(0, temp.size()).mapToObj(i -> {
+                        JSONObject tempJson = temp.getJSONObject(i);
+                        PoliceTreeVo child = new PoliceTreeVo();
+                        String zdName = tempJson.getString("zdname");
+                        String ddName = tempJson.getString("ddname");
+                        child.setName(ddName);
+                        child.setKey(zdName + "-" + ddName);
+                        return child;
+                    }).sorted(chineseComparator).collect(Collectors.toList());
+                    childVo.setSub(children);
+                    firList.add(childVo);
+                }
+                firList.sort(chineseComparator);
+                policeTreeVo.setName("高速交警总队");
+                policeTreeVo.setSub(firList);
+            }
+        }
+
+        return policeTreeVo;
+    }
+
+    @Override
+    public JSONObject getRescueList(String sub) {
+        JSONObject sectionInfo = getSectionInfo(sub);
+        return newBigScreenService.getRescueList(sectionInfo);
+    }
+
+    @Override
+    public JSONObject getCongestionList(String sub) {
+        JSONObject sectionInfo = getSectionInfo(sub);
+        List<String> tollKeyList = getMonitorList(ElectromechanicalConstant.VIDEO_TOLL, sub);
+        return newBigScreenService.getCongestionList(false, sectionInfo, tollKeyList);
+    }
+
+    @Override
+    public JSONObject getRealTimeEventByMp(String sub) {
+        JSONObject sectionInfo = getSectionInfo(sub);
+        return realTimeEventService.getRealTimeEventByMp(sectionInfo);
+    }
+
+    /**
+     * 获取监控列表 ——
+     * 路段返回监控列表；
+     * 收费站、隧道都是返回对应站点的key；
+     * @param type 监控类别
+     * @return list
+     */
+    private List<String> getMonitorList(String type, String sub) {
+        List<String> rtn = new ArrayList<>();
+        PoliceUserPermission userPermission = getUserPermission();
+        Boolean isMain = userPermission.getIsMain();
+
+        if(null != isMain) {
+            JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstant.TRAFFIC_POLICE_ASSETS_CACHE);
+            if (!isMain) {
+                JSONArray temp = json.getJSONArray(userPermission.getZdName());
+                // 处理选择树
+                if (null != sub) {
+                    temp = getSub(sub, temp);
+                }
+                rtn = getMonitors(temp, type);
+            }
+            else {
+                List<String> monitors = new ArrayList<>();
+                JSONArray all = new JSONArray();
+                for (String s : json.keySet()) {
+                    JSONArray temp = json.getJSONArray(s);
+                    all.addAll(temp);
+                }
+                // 处理选择树
+                if (null != sub) {
+                    all = getSub(sub, all);
+                    monitors = getMonitors(all, type);
+                }else {
+                    if(type.equals(ElectromechanicalConstant.VIDEO_TOLL))
+                    {
+                        JSONObject jsonData = cacheUtil.getJsonByHash(ElectromechanicalConstant.TOLL_CACHE_HASH_CACHE_KEY);
+                        monitors = new ArrayList<>(jsonData.keySet());
+                    }
+                }
+                rtn.addAll(monitors);
+            }
+        }
+        return rtn;
+    }
+
+    /**
+     * 获取监控资源
+     * @param temp 大队监控资源
+     * @param type 类型
+     * @return 监控id集合
+     */
+    private List<String> getMonitors(JSONArray temp, String type)
+    {
+        List<String> rtn = new ArrayList<>();
+        IntStream.range(0, temp.size()).forEach(i -> {
+            JSONObject tempJson = temp.getJSONObject(i);
+            String string = null;
+            /*
+             * 处理监控分类
+             */
+            switch (type) {
+                case ElectromechanicalConstant.VIDEO_ROAD:
+                    string = tempJson.getString("monitors");
+                    break;
+                case ElectromechanicalConstant.VIDEO_TOLL:
+                    string = tempJson.getString("tolls");
+                    break;
+                case ElectromechanicalConstant.VIDEO_TUNNEL:
+                    string = tempJson.getString("tunnels");
+                    break;
+                default:
+                    break;
+            }
+
+            if (StrUtil.isNotBlank(string)) {
+                rtn.addAll(Arrays.asList(string.split(",")));
+            }
+        });
+        return rtn;
+    }
+
+    /**
+     * 获取子资源
+     * @param sub 子资源名称
+     * @param temp 监控资源集合
+     * @return 处理后监控集合
+     */
+    private JSONArray getSub(String sub, JSONArray temp)
+    {
+        JSONObject ddObj = null;
+        JSONArray jsonArray = new JSONArray();
+        for (int i = 0; i < temp.size(); i++) {
+            JSONObject tempJson = temp.getJSONObject(i);
+            String zdName = tempJson.getString("zdname");
+            String ddName = tempJson.getString("ddname");
+            // 大队
+            if((zdName + "-" + ddName).equals(sub))
+            {
+                ddObj = tempJson;
+                break;
+            }
+            // 支队
+            else if(zdName.equals(sub))
+            {
+                jsonArray.add(tempJson);
+            }
+        }
+
+        // 大队
+        if(null != ddObj) {
+            temp = new JSONArray();
+            temp.add(ddObj);
+        }
+        // 支队
+        else if (!jsonArray.isEmpty())
+        {
+            return jsonArray;
+        }
+        return temp;
+    }
+
+    /**
+     * 获取支队|大队路段信息
+     * @param sub 子资源名称
+     * @return {"G6001": "120.2-164.117"}
+     */
+    private JSONObject getSectionInfo(String sub)
+    {
+        JSONObject rtn = new JSONObject();
+        PoliceUserPermission userPermission = getUserPermission();
+        Boolean isMain = userPermission.getIsMain();
+
+        if(null != isMain) {
+            JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstant.TRAFFIC_POLICE_SECTION_CACHE);
+            JSONArray sectionArray;
+
+            if (!isMain) {
+                String zdName = userPermission.getZdName();
+                JSONObject zdJson = json.getJSONObject(zdName);
+                sectionArray = zdJson.keySet().stream().map(zdJson::getJSONArray).flatMap(Collection::stream)
+                                .collect(Collectors.toCollection(JSONArray::new));
+                if(StrUtil.isNotBlank(sub))
+                {
+                    JSONArray finalSectionArray = sectionArray;
+                    sectionArray = IntStream.range(0, finalSectionArray.size()).mapToObj(finalSectionArray::getJSONObject)
+                            .filter(j -> (j.getString("zdName") + "-" + j.getString("ddName")).equals(sub))
+                            .collect(Collectors.toCollection(JSONArray::new));
+                }
+            }
+            else {
+                sectionArray = json.keySet().stream().map(k -> {
+                            JSONObject temp = json.getJSONObject(k);
+                            return temp.keySet().stream().map(temp::getJSONArray)
+                                                    .flatMap(Collection::stream).collect(Collectors.toCollection(JSONArray::new));
+                        }).flatMap(Collection::stream)
+                        .collect(Collectors.toCollection(JSONArray::new));
+                if(StrUtil.isNotBlank(sub))
+                {
+                    // 支队
+                    if(sub.contains("-"))
+                    {
+                        JSONArray finalSectionArray = sectionArray;
+                        sectionArray = IntStream.range(0, finalSectionArray.size()).mapToObj(finalSectionArray::getJSONObject)
+                                .filter(j -> (j.getString("zdName") + "-" + j.getString("ddName")).equals(sub))
+                                .collect(Collectors.toCollection(JSONArray::new));
+                    }
+                    // 大队
+                    else {
+                        JSONArray finalSectionArray = sectionArray;
+                        sectionArray = IntStream.range(0, finalSectionArray.size()).mapToObj(finalSectionArray::getJSONObject)
+                                .filter(j -> (j.getString("zdName")).equals(sub))
+                                .collect(Collectors.toCollection(JSONArray::new));
+                    }
+                }else {
+                    sectionArray = new JSONArray();
+                }
+            }
+
+            JSONArray finalTemp = sectionArray;
+            IntStream.range(0, finalTemp.size()).forEach(i -> {
+                JSONObject temp = finalTemp.getJSONObject(i);
+                String key = temp.getString("roadCode");
+                String val = temp.getString("startPileNo") + "-" + temp.getString("endPileNo");
+                JSONArray vals = rtn.getJSONArray(key);
+                if(null == vals)
+                {
+                    vals = new JSONArray();
+                }
+                vals.add(val);
+                rtn.put(key, vals);
+            });
+        }
+        return rtn;
+    }
+}

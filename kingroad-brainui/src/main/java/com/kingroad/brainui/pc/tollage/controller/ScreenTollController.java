@@ -15,6 +15,7 @@ import com.kingroad.brainui.pc.cacheentity.basics.TollStateCache;
 import com.kingroad.brainui.pc.cacheentity.toll.*;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
+import com.kingroad.brainui.pc.realtimeevent.service.RealTimeEventService;
 import com.kingroad.brainui.pc.tollage.dto.*;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
@@ -55,6 +56,9 @@ public class ScreenTollController {
 
     @Resource
     private TrafficFlowService trafficFlowService;
+
+    @Resource
+    private RealTimeEventService realTimeEventService;
 
     @GetMapping("/tollScreenData")
     @ApiOperation("收费站屏幕数据")
@@ -218,46 +222,6 @@ public class ScreenTollController {
             list.add(tollScreenInfoDto);
         }
 
-        JSONObject cacheRealTimeEvent = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstant.CACHE_REAL_TIME_EVENT_ZT);
-        Map<String, String> closeToll = new HashMap<>(10);
-        if(null != cacheRealTimeEvent)
-        {
-            JSONArray sealing = cacheRealTimeEvent.getJSONArray("closeToll");
-            if(!sealing.isEmpty())
-            {
-                for (int i = 0; i < sealing.size(); i++) {
-                    JSONObject json = sealing.getJSONObject(i);
-                    String name = json.getString("locationSelection1Name");
-                    if(!name.contains("收费站") && name.contains("站")) {
-                        name = name.replaceAll("站", "") + "收费站";
-                    }
-                    String status = json.getString("locationSelection2Name");
-                    String rampType = closeToll.get(name);
-                    if(null != rampType)
-                    {
-                        if("1".equals(status) && "10".equals(rampType))
-                        {
-                            rampType = "00";
-                        }else if("2".equals(status) && "01".equals(rampType))
-                        {
-                            rampType = "00";
-                        }
-                    }
-                    else
-                    {
-                        if("1".equals(status))
-                        {
-                            rampType = "01";
-                        }else if("2".equals(status))
-                        {
-                            rampType = "10";
-                        }
-                    }
-                    closeToll.put(name, rampType);
-                }
-            }
-        }
-
         // 将收费站数量
         long totalToll = list.stream().map(TollScreenInfoDto::getStateCodeMerge).distinct().count();
         long tollLaneCount = tollLaneMap.size();
@@ -290,6 +254,7 @@ public class ScreenTollController {
         //收费站关闭数量
         closeCount = 0;
         int restrictionCount = 0;
+        Map<String, String> closeToll = realTimeEventService.getCloseTollStatue();
         for (TollScreenInfoDto v : list) {
             String tollName = v.getTollName();
             String rampType = closeToll.get(tollName);

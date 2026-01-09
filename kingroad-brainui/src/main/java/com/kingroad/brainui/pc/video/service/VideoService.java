@@ -1,10 +1,10 @@
 package com.kingroad.brainui.pc.video.service;
 
 import com.alibaba.fastjson.JSONObject;
-import com.kingroad.brainui.web.video.dto.VideoCloudDataDto;
-import com.kingroad.brainui.web.video.dto.VideoCount;
-import com.kingroad.brainui.web.video.dto.VideoInfoDto;
-import com.kingroad.brainui.web.video.dto.VideoInfoQueryDto;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.web.video.dto.*;
+
+import java.util.List;
 
 public interface VideoService {
 
@@ -63,4 +63,14 @@ public interface VideoService {
      * @return 计数实体
      */
     VideoCount getTunnelVideoCount(JSONObject monitor, String tunnelCode);
+
+    /**
+     * 获取视频云信息
+     * @param type 类型
+     * @param permissionInfo 权限
+     * @return list
+     */
+    List<VideoCloudInfoDto> getVideoCloudInfo(PermissionDto permissionInfo, String type);
+
+    List<VideoCloudInfoDto> getVideoCloudInfo(PermissionDto permissionInfo, String type, List<String> monitorList);
 }

@@ -13,7 +13,6 @@ import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.enums.SituationAwarenessEnum;
-import com.kingroad.brainui.enums.TunChangeEnum;
 import com.kingroad.brainui.pc.bigscreen.domain.HikResource;
 import com.kingroad.brainui.pc.bigscreen.domain.HikUnit;
 import com.kingroad.brainui.pc.bigscreen.domain.VBasicData;

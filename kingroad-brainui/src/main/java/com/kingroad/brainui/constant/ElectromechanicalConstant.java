@@ -149,6 +149,16 @@ public interface ElectromechanicalConstant {
 	/** 监控设备名称缓存key名 */
 	String MONITOR_RESOURCE_CACHE = "MONITOR_RESOURCE";
 
+	/**
+	 * 高速交警监控信息缓存
+	 */
+	String TRAFFIC_POLICE_ASSETS_CACHE = "TRAFFIC_POLICE_ASSETS_CACHE";
+
+	/**
+	 * 高速交警管辖路段信息缓存
+	 */
+	String TRAFFIC_POLICE_SECTION_CACHE = "TRAFFIC_POLICE_SECTION_CACHE";
+
 	/** 服务区门架信息缓存key名 */
 	String GANTRY_RELATION_CACHE = "GANTRY_RELATION_CACHE";
 

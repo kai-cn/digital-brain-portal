@@ -58,4 +58,14 @@ public class VideoCloudInfoDto {
 	@ApiModelProperty("是否有事件")
 	private boolean hasEvent;
 
+	@ApiModelProperty("收费站关闭类型（00：出入口关闭，01：入口关闭；10：出口关闭；11：正常）")
+	private String closeType;
+	private String rampType;
+
+	@ApiModelProperty("隧道是否事件报警（0：否，1：是）")
+	private String isEventAlarm;
+
+	@ApiModelProperty("隧道是否报警（0：否，1：是，2：无动环设备）")
+	private String isAlarm;
+
 }

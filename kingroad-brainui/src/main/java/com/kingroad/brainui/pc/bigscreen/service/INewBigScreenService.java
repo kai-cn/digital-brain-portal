@@ -73,6 +73,13 @@ public interface INewBigScreenService {
      */
     JSONObject getRescueList();
 
+    /**
+     * 根据高速交警管辖路段集合获取清障救援列表
+     * @param sectionJson 速交警管辖路段集合
+     * @return json
+     */
+    JSONObject getRescueList(JSONObject sectionJson);
+
 
     /**
      * 查询门架详情
@@ -93,6 +100,8 @@ public interface INewBigScreenService {
     TBrainCongestToll getTollCongestionByEventId(String eventId);
 
     JSONObject getCongestionList(boolean isAuthorized);
+
+    JSONObject getCongestionList(boolean isAuthorized, JSONObject sectionJson, List<String> tollKeyList);
 
     /**
      * 路段拥堵详情

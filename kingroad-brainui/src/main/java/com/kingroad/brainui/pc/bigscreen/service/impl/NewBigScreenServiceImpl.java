@@ -56,7 +56,10 @@ import com.kingroad.brainui.phone.nearby.mapper.BaseInfoMapper;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.tool.cache.util.RedisUtil;
-import com.kingroad.brainui.utils.*;
+import com.kingroad.brainui.utils.EncryptUtils;
+import com.kingroad.brainui.utils.GeoBufferChecker;
+import com.kingroad.brainui.utils.GisUtil;
+import com.kingroad.brainui.utils.VideoUrlChangeUtil;
 import com.kuiren.common.page.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
@@ -536,31 +539,56 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     @Override
     public JSONObject getRescueList() {
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        String orgCode = permissionInfo.getOrgCode();
-        String orgLevel = permissionInfo.getOrgLevel();
-
-        Map<String, Object> result = redisUtil.hmget(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL);
+        JSONObject cache = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL);
         JSONObject rtn = new JSONObject();
         JSONArray list = new JSONArray();
-        if (CollectionUtil.isNotEmpty(result)) {
-            for (Object o : result.values()) {
-                JSONObject next = (JSONObject) o;
-                String compName = next.getString("compName");
-                /*
-                 * 权限过滤
-                 */
-                if (ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)) {
-                    Map<String, ManageCenterOrgCache> orgMap = RedisCacheConvertUtils.getCacheToMap(ManageCenterOrgCache.class);
-                    ManageCenterOrgCache mc = orgMap.get(orgCode);
-                    String orgName = mc.getOrgName();
-                    if (!orgName.equals(next.getString("compName"))) {
-                        continue;
-                    }
-                }
+        if (CollectionUtil.isNotEmpty(cache)) {
+            PermissionDto permissionInfo = permissionService.getPermissionInfo();
+            String orgCode = permissionInfo.getOrgCode();
+            String orgLevel = permissionInfo.getOrgLevel();
+            if (ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel)) {
+                Map<String, ManageCenterOrgCache> orgMap = RedisCacheConvertUtils.getCacheToMap(ManageCenterOrgCache.class);
+                ManageCenterOrgCache mc = orgMap.get(orgCode);
+                String orgName = mc.getOrgName();
+                HashSet<String> filterSet = cache.keySet().stream()
+                        .filter(k -> !cache.getJSONObject(k).getString("compName").equals(orgName)).collect(Collectors.toCollection(HashSet::new));
+                cache.keySet().removeAll(filterSet);
+            }
+            list = getRescueListDetail(cache);
+        }
+        rtn.put("list", list);
+        rtn.put("num", list.size());
+        return rtn;
+    }
 
+    @Override
+    public JSONObject getRescueList(JSONObject sectionJson) {
+        JSONObject cache = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_RESCUE_ORDER_DETAIL);
+        JSONObject rtn = new JSONObject();
+        JSONArray list = new JSONArray();
+        if (CollectionUtil.isNotEmpty(cache)) {
+            if(!sectionJson.isEmpty()) {
+                HashSet<String> filterSet = cache.keySet().stream().filter(k -> {
+                    JSONObject temp = cache.getJSONObject(k);
+                    return isInAuthority(temp, sectionJson, "roadcode", "miles");
+                }).collect(Collectors.toCollection(HashSet::new));
+                cache.keySet().removeAll(filterSet);
+            }
+            list = getRescueListDetail(cache);
+        }
+        rtn.put("list", list);
+        rtn.put("num", list.size());
+        return rtn;
+    }
+
+    private JSONArray getRescueListDetail(JSONObject cache)
+    {
+        JSONArray list = new JSONArray();
+        if (CollectionUtil.isNotEmpty(cache)) {
+            cache.keySet().forEach(k -> {
+                JSONObject next = cache.getJSONObject(k);
                 JSONObject info = new JSONObject();
-
+                String compName = next.getString("compName");
                 // 路线code 路线 路段
                 String title = "{}{}";
                 String type = next.getString("typename");
@@ -596,11 +624,9 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 info.put("latitude", next.getString("latitude"));
                 info.put("longitude", next.getString("longitude"));
                 list.add(info);
-            }
+            });
         }
-        rtn.put("list", list);
-        rtn.put("num", list.size());
-        return rtn;
+        return list;
     }
 
     @Override
@@ -666,6 +692,11 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     @Override
     public JSONObject getCongestionList(boolean isAuthorized) {
+        return getCongestionList(isAuthorized, null, null);
+    }
+
+    @Override
+    public JSONObject getCongestionList(boolean isAuthorized, JSONObject sectionJson, List<String> tollKeyList) {
         // 拥堵路段路线列表(经纬度画线点)
         List<CongestionInfoDto> roadCongestionList;
         // 拥堵路段信息列表
@@ -673,12 +704,12 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
         JSONObject tollCash = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_TOLL_CONGESTION);
         // 拥堵收费站列表
-        List<TrafficRoadTollDto> tollStationsCongestionList = getBdTollStationsCongestionNum(tollCash, isAuthorized);
+        List<TrafficRoadTollDto> tollStationsCongestionList = getBdTollStationsCongestionNum(tollCash, isAuthorized, tollKeyList);
 
         // 拥堵路段缓存
         JSONObject bdYdJson = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_SECTION_CONGESTION);
-        roadCongestionList = getBdRoadCongestionNumNew(bdYdJson, isAuthorized);
-        roadCongestingAlarmList = getBdRoadCongestionAlarmListNew(bdYdJson, isAuthorized);
+        roadCongestionList = getBdRoadCongestionNumNew(bdYdJson, isAuthorized, sectionJson);
+        roadCongestingAlarmList = getBdRoadCongestionAlarmListNew(bdYdJson, isAuthorized, sectionJson);
 
         JSONObject json = new JSONObject();
 
@@ -729,7 +760,6 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
     public JSONObject getCongestWithVideo() {
         JSONObject bdYdJson = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_SECTION_CONGESTION);
         JSONObject cVdJson = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_SECTION_CONGESTION_VIDEO);
-//        List<CongestionInfoDto> list = getBdRoadCongestionNumNew(bdYdJson, true);
         List<String> l = new ArrayList<>(bdYdJson.keySet());
         JSONObject rtn = new JSONObject();
         if(CollectionUtil.isNotEmpty(l) && CollectionUtil.isNotEmpty(cVdJson))
@@ -1267,33 +1297,53 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
      */
     @Override
     public List<CongestionInfoDto> getBdRoadCongestionNumNew(JSONObject bdYdJson, boolean isAuthorized) {
-        List<String> sectionCodes = new ArrayList<>();
-        try {
-            //获取用户权限
-            PermissionDto permissionInfo = permissionService.getPermissionInfo();
-            if (null != permissionInfo && isAuthorized) {
-                sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
-            }
-        } catch (Exception e) {
-            log.error("获取权限信息失败", e);
-        }
+        return getBdRoadCongestionNumNew(bdYdJson, isAuthorized, null);
+    }
 
-        if (!isAuthorized) {
-            JSONObject json = cache.getJsonByHashCache("ORG_SECTION_CACHE", "A01");
-            String sectionCodeStr = json.getString("sectionCode");
-            sectionCodes = Arrays.asList(sectionCodeStr.split(","));
-        }
-
+    public List<CongestionInfoDto> getBdRoadCongestionNumNew(JSONObject bdYdJson, boolean isAuthorized, JSONObject sectionJson)
+    {
+        List<CongestionInfoDto> result = new LinkedList<>();
         if (bdYdJson == null || bdYdJson.isEmpty()) {
             log.debug("CACHE_SECTION_CONGESTION 缓存为空!");
             return Collections.emptyList();
         }
-        List<CongestionInfoDto> result = new LinkedList<>();
-        for (String key : bdYdJson.keySet()) {
-            JSONObject jsonObject = bdYdJson.getJSONObject(key);
-            if (null != jsonObject) {
+
+        List<String> sectionCodes = new ArrayList<>();
+        /*
+         * 判断是使用路段权限还是高速交警管辖路段权限
+         */
+        if(null == sectionJson) {
+            try {
+                //获取用户权限
+                PermissionDto permissionInfo = permissionService.getPermissionInfo();
+                if (null != permissionInfo && isAuthorized) {
+                    sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
+                }
+            } catch (Exception e) {
+                log.error("获取权限信息失败", e);
+            }
+
+            if (!isAuthorized) {
+                JSONObject json = cache.getJsonByHashCache("ORG_SECTION_CACHE", "A01");
+                String sectionCodeStr = json.getString("sectionCode");
+                sectionCodes = Arrays.asList(sectionCodeStr.split(","));
+            }
+        }
+        else
+        {
+            if(!sectionJson.isEmpty()) {
+                HashSet<String> filterSet = bdYdJson.keySet().stream().filter(k -> {
+                    JSONObject temp = bdYdJson.getJSONObject(k);
+                    return isInAuthority(temp, sectionJson, "roadCode", "startPileNo");
+                }).collect(Collectors.toCollection(HashSet::new));
+                bdYdJson.keySet().removeAll(filterSet);
+            }
+        }
+        if(CollectionUtil.isEmpty(bdYdJson)) {
+            for (String key : bdYdJson.keySet()) {
+                JSONObject jsonObject = bdYdJson.getJSONObject(key);
                 //根据sectionCode过滤
-                if (!sectionCodes.contains(jsonObject.getString("sectionCode"))) {
+                if (null == sectionJson && !sectionCodes.contains(jsonObject.getString("sectionCode"))) {
                     continue;
                 }
                 String state = jsonObject.getString("state");
@@ -1373,191 +1423,228 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
      *
      * @return list
      */
-    private List<AlarmDataDto> getBdRoadCongestionAlarmListNew(JSONObject bdYdJson, boolean isAuthorized) {
-        List<String> sectionCodes = new ArrayList<>();
-        try {
-            //获取用户权限
-            PermissionDto permissionInfo = permissionService.getPermissionInfo();
-            if (null != permissionInfo && isAuthorized) {
-                sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
-            }
-        } catch (Exception e) {
-            log.error("获取权限信息失败", e);
-        }
-
-        if (!isAuthorized) {
-            JSONObject json = cache.getJsonByHashCache("ORG_SECTION_CACHE", "A01");
-            String sectionCodeStr = json.getString("sectionCode");
-            sectionCodes = Arrays.asList(sectionCodeStr.split(","));
-        }
-
+    private List<AlarmDataDto> getBdRoadCongestionAlarmListNew(JSONObject bdYdJson, boolean isAuthorized, JSONObject sectionJson) {
         if (bdYdJson == null || bdYdJson.isEmpty()) {
             log.debug("CACHE_SECTION_CONGESTION 缓存为空!");
             return Collections.emptyList();
         }
-        List<String> finalSectionCodes = sectionCodes;
-        List<AlarmDataDto> collect =
-                ToList.collect(bdYdJson.keySet().stream().filter(key -> null != bdYdJson.getJSONObject(key))
-                        .filter(key -> {
-                            JSONObject jsonObject = bdYdJson.getJSONObject(key);
-                            String sectionCode = jsonObject.getString("sectionCode");
-                            return finalSectionCodes.contains(sectionCode);
-                        })
-                        .filter(key -> {
-                            JSONObject jsonObject = bdYdJson.getJSONObject(key);
-                            String state = jsonObject.getString("state");
-                            return !"1".equals(state);
-                        })
-                        .map(key -> {
-                            JSONObject jsonObject = bdYdJson.getJSONObject(key);
-                            // 拥堵长度单位m
-                            BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).setScale(2, RoundingMode.HALF_UP);
-                            // 拥堵趋势,百度文档：额外状态信息
-                            //			String trendStr = jsonObject.getString("extraEventStatus");
-                            String trend = jsonObject.getString("trend");
-                            String trendStr = "1".equals(trend) ? "拥堵" : "2".equals(trend) ? "趋向严重" : "趋向疏通";
-                            // 格式化数据
-                            AlarmDataDto alarmDataDto = new AlarmDataDto();
-                            alarmDataDto.setCode(key);
-                            alarmDataDto.setAlarmType(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
-                            String state = jsonObject.getString("state");
-                            String stateName = "2".equals(state) ? "缓行" : "3".equals(state) ? "拥堵" : "严重拥堵";
-                            alarmDataDto.setType("20" + state);
-                            alarmDataDto.setAlarmName(stateName);
-                            String content = jsonObject.getString("roadName") + "  拥堵长度:" + distance + "米  拥堵趋势:" + trendStr;
-                            alarmDataDto.setAlarmContent(content);
-                            alarmDataDto.setCategory(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
-                            alarmDataDto.setName(stateName);
-                            // 时间戳 单位秒
-                            String startTime = jsonObject.getString("startTime");
-                            alarmDataDto.setStartTime(startTime);
-                            alarmDataDto.setRoadName(jsonObject.getString("roadName"));
-                            // 起点，百度文档：拥堵事件位置语义化描述
-                            alarmDataDto.setStartAddress(jsonObject.getString("startAddress"));
+        /*
+         * 判断是使用路段权限还是高速交警管辖路段权限
+         */
+        if(null == sectionJson)
+        {
+            /*
+             * 路段权限
+             */
+            List<String> sectionCodes = new ArrayList<>();
+            try {
+                //获取用户权限
+                PermissionDto permissionInfo = permissionService.getPermissionInfo();
+                if (null != permissionInfo && isAuthorized) {
+                    sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
+                }
+            } catch (Exception e) {
+                log.error("获取权限信息失败", e);
+            }
+            if (!isAuthorized) {
+                JSONObject json = cache.getJsonByHashCache("ORG_SECTION_CACHE", "A01");
+                String sectionCodeStr = json.getString("sectionCode");
+                sectionCodes = Arrays.asList(sectionCodeStr.split(","));
+            }
+            List<String> finalSectionCodes = sectionCodes;
+            HashSet<String> filterSet = bdYdJson.keySet().stream().filter(key -> null != bdYdJson.getJSONObject(key))
+                    .filter(key -> {
+                        JSONObject jsonObject = bdYdJson.getJSONObject(key);
+                        String sectionCode = jsonObject.getString("sectionCode");
+                        return !finalSectionCodes.contains(sectionCode);
+                    }).collect(Collectors.toCollection(HashSet::new));
+            bdYdJson.keySet().removeAll(filterSet);
+        }
+        else
+        {
+            if(!sectionJson.isEmpty()) {
+                HashSet<String> filterSet = bdYdJson.keySet().stream().filter(k -> {
+                    JSONObject temp = bdYdJson.getJSONObject(k);
+                    return isInAuthority(temp, sectionJson, "roadCode", "startPileNo");
+                }).collect(Collectors.toCollection(HashSet::new));
+                bdYdJson.keySet().removeAll(filterSet);
+            }
+        }
 
-                            // app端描述
-                            DateTime parse = DateUtil.parse(startTime, "yyyy-MM-dd HH:mm:ss");
-                            String format = DateUtil.format(parse, "yyyy年MM月dd日 HH:mm");
-                            String roadCode = jsonObject.getString("roadCode");
-                            roadCode = roadCode == null ? "" : roadCode;
-                            String appContent = roadCode + jsonObject.getString("roadName") + "，" + format + "开始拥堵，拥堵长度" + distance.setScale(0, RoundingMode.DOWN) + "米";
+        List<AlarmDataDto> collect = new ArrayList<>();
+        if(CollectionUtil.isEmpty(bdYdJson)) {
+            collect = ToList.collect(bdYdJson.keySet().stream().filter(key -> null != bdYdJson.getJSONObject(key))
+                            .filter(key -> {
+                                JSONObject jsonObject = bdYdJson.getJSONObject(key);
+                                String state = jsonObject.getString("state");
+                                return !"1".equals(state);
+                            })
+                            .map(key -> {
+                                JSONObject jsonObject = bdYdJson.getJSONObject(key);
+                                // 拥堵长度单位m
+                                BigDecimal distance = new BigDecimal(jsonObject.getString("congestLength")).setScale(2, RoundingMode.HALF_UP);
+                                // 拥堵趋势,百度文档：额外状态信息
+                                //			String trendStr = jsonObject.getString("extraEventStatus");
+                                String trend = jsonObject.getString("trend");
+                                String trendStr = "1".equals(trend) ? "拥堵" : "2".equals(trend) ? "趋向严重" : "趋向疏通";
+                                // 格式化数据
+                                AlarmDataDto alarmDataDto = new AlarmDataDto();
+                                alarmDataDto.setCode(key);
+                                alarmDataDto.setAlarmType(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
+                                String state = jsonObject.getString("state");
+                                String stateName = "2".equals(state) ? "缓行" : "3".equals(state) ? "拥堵" : "严重拥堵";
+                                alarmDataDto.setType("20" + state);
+                                alarmDataDto.setAlarmName(stateName);
+                                String content = jsonObject.getString("roadName") + "  拥堵长度:" + distance + "米  拥堵趋势:" + trendStr;
+                                alarmDataDto.setAlarmContent(content);
+                                alarmDataDto.setCategory(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
+                                alarmDataDto.setName(stateName);
+                                // 时间戳 单位秒
+                                String startTime = jsonObject.getString("startTime");
+                                alarmDataDto.setStartTime(startTime);
+                                alarmDataDto.setRoadName(jsonObject.getString("roadName"));
+                                // 起点，百度文档：拥堵事件位置语义化描述
+                                alarmDataDto.setStartAddress(jsonObject.getString("startAddress"));
 
-                            // app端弹窗标题
-                            String brief = roadCode + jsonObject.getString("roadName") + "拥堵";
+                                // app端描述
+                                DateTime parse = DateUtil.parse(startTime, "yyyy-MM-dd HH:mm:ss");
+                                String format = DateUtil.format(parse, "yyyy年MM月dd日 HH:mm");
+                                String roadCode = jsonObject.getString("roadCode");
+                                roadCode = roadCode == null ? "" : roadCode;
+                                String appContent = roadCode + jsonObject.getString("roadName") + "，" + format + "开始拥堵，拥堵长度" + distance.setScale(0, RoundingMode.DOWN) + "米";
 
-                            String sectionName = StrUtil.trimToEmpty(jsonObject.getString("sectionName"));
-                            sectionName = StringUtils.isEmpty(sectionName) ? "" : "-" + sectionName;
-                            // 终点，百度文档：拥堵末端描述
-                            alarmDataDto.setEndAddress(jsonObject.getString("endAddress"));
+                                // app端弹窗标题
+                                String brief = roadCode + jsonObject.getString("roadName") + "拥堵";
 
-                            alarmDataDto.setDistance(distance.toString());
-                            alarmDataDto.setTrend(trendStr);
-                            alarmDataDto.setDurationMin(jsonObject.getString("congestDuration"));
-                            alarmDataDto.setStateName(stateName);
-                            alarmDataDto.setSpeed(new BigDecimal(jsonObject.getString("speed")));
-                            alarmDataDto.setEventDesc(content);
-                            alarmDataDto.setEventDescApp(appContent);
-                            alarmDataDto.setBrief(brief);
-                            alarmDataDto.setDirection(jsonObject.getString("direction"));
-                            alarmDataDto.setBelongSection(roadCode + jsonObject.getString("roadName") + sectionName);
-                            return alarmDataDto;
-                        }));
+                                String sectionName = StrUtil.trimToEmpty(jsonObject.getString("sectionName"));
+                                sectionName = StringUtils.isEmpty(sectionName) ? "" : "-" + sectionName;
+                                // 终点，百度文档：拥堵末端描述
+                                alarmDataDto.setEndAddress(jsonObject.getString("endAddress"));
+
+                                alarmDataDto.setDistance(distance.toString());
+                                alarmDataDto.setTrend(trendStr);
+                                alarmDataDto.setDurationMin(jsonObject.getString("congestDuration"));
+                                alarmDataDto.setStateName(stateName);
+                                alarmDataDto.setSpeed(new BigDecimal(jsonObject.getString("speed")));
+                                alarmDataDto.setEventDesc(content);
+                                alarmDataDto.setEventDescApp(appContent);
+                                alarmDataDto.setBrief(brief);
+                                alarmDataDto.setDirection(jsonObject.getString("direction"));
+                                alarmDataDto.setBelongSection(roadCode + jsonObject.getString("roadName") + sectionName);
+                                return alarmDataDto;
+                            }));
+        }
         return collect;
     }
 
+    @Override
+    public List<TrafficRoadTollDto> getBdTollStationsCongestionNum(JSONObject bdCacheJson, boolean isAuthorized) {
+        return getBdTollStationsCongestionNum(bdCacheJson, isAuthorized, null);
+    }
 
     /**
      * 获取百度拥堵收费站列表
+     *
+     * @param bdCacheJson 拥堵缓存
+     * @param isAuthorized 是否权限控制
+     * @param tollKeyList 高速交警收费站key权限
+     * @return list
      */
-    public List<TrafficRoadTollDto> getBdTollStationsCongestionNum(JSONObject bdCacheJson, boolean isAuthorized) {
-        List<String> sectionCodes = new ArrayList<>();
-        try {
-            PermissionDto permissionInfo = permissionService.getPermissionInfo();
-            if (null != permissionInfo && isAuthorized) {
-                sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
-            }
-        } catch (Exception e) {
-            log.error("获取权限信息失败！", e);
-        }
-
-        if (!isAuthorized) {
-            JSONObject json = cache.getJsonByHashCache("ORG_SECTION_CACHE", "A01");
-            String sectionCodeStr = json.getString("sectionCode");
-            sectionCodes = Arrays.asList(sectionCodeStr.split(","));
-        }
-
-        List<TollScreenInfoDto> tollList = getTollInfo().getTollList();
-        // 临时屏蔽
-        List<TollScreenInfoDto> collect = new ArrayList<>();
-        if (CollectionUtil.isNotEmpty(tollList)) {
-            collect = tollList.stream().filter(e -> !"1".equals(e.getYdType())).collect(Collectors.toList());
-        } else {
-            log.debug("TollScreenDataDto List为空!");
-        }
-
-        JSONObject tollCacheJson = cacheUtil.getJsonByHash(ElectromechanicalConstant.TOLL_CACHE);
+    public List<TrafficRoadTollDto> getBdTollStationsCongestionNum(JSONObject bdCacheJson, boolean isAuthorized, List<String> tollKeyList)
+    {
         if (bdCacheJson == null || bdCacheJson.isEmpty()) {
             log.debug("CACHE_TOLL_CONGESTION 缓存为空!");
             return Collections.emptyList();
         }
+        JSONObject tollCacheJson = cacheUtil.getJsonByHash(ElectromechanicalConstant.TOLL_CACHE);
+        List<String> tollNameList = new ArrayList<>();
+
+        if(CollectionUtil.isNotEmpty(tollKeyList))
+        {
+            HashSet<String> nonTollKeySet = tollCacheJson.keySet().stream().filter(k -> !tollKeyList.contains(k))
+                    .collect(Collectors.toCollection(HashSet::new));
+            tollCacheJson.keySet().removeAll(nonTollKeySet);
+        }
+        else
+        {
+            List<String> sectionCodes = new ArrayList<>();
+            try {
+                PermissionDto permissionInfo = permissionService.getPermissionInfo();
+                if (null != permissionInfo && isAuthorized) {
+                    sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
+                }
+            } catch (Exception e) {
+                log.error("获取权限信息失败！", e);
+            }
+            if (!isAuthorized) {
+                JSONObject json = cache.getJsonByHashCache("ORG_SECTION_CACHE", "A01");
+                String sectionCodeStr = json.getString("sectionCode");
+                sectionCodes = Arrays.asList(sectionCodeStr.split(","));
+            }
+
+            if(CollectionUtil.isNotEmpty(sectionCodes)) {
+                List<String> finalSectionCodes = sectionCodes;
+                HashSet<String> nonTollKeySet = tollCacheJson.keySet().stream()
+                        .filter(k -> !finalSectionCodes.contains(tollCacheJson.getJSONObject(k).getString("sectionCode")))
+                        .collect(Collectors.toCollection(HashSet::new));
+                tollCacheJson.keySet().removeAll(nonTollKeySet);
+            }
+        }
+
+        if(CollectionUtil.isNotEmpty(tollCacheJson))
+        {
+            tollNameList = tollCacheJson.keySet().stream().map(k -> tollCacheJson.getJSONObject(k).getString("tollName"))
+                    .filter(StrUtil::isNotBlank)
+                    .collect(Collectors.toList());
+        }
+
         List<TrafficRoadTollDto> result = new ArrayList<>();
         for (String key : bdCacheJson.keySet()) {
-            boolean isAuthorize = true;
             JSONObject bdJsonObject = bdCacheJson.getJSONObject(key);
-            TrafficRoadTollDto dto = new TrafficRoadTollDto();
-            if (tollCacheJson != null) {
-                for (String toll : tollCacheJson.keySet()) {
-                    JSONObject tollJsonObject = tollCacheJson.getJSONObject(toll);
-                    if (tollJsonObject != null) {
-                        String name = tollJsonObject.getString("tollName");
-                        if (name != null && name.equals(bdJsonObject.getString("tollName"))) {
-                            //按 sectionCode过滤
-                            String sectionCode = tollJsonObject.getString("sectionCode");
-                            if (!sectionCodes.contains(sectionCode)) {
-                                isAuthorize = false;
-                                break;
-                            }
-                        }
-                    }
-                }
-            } else {
-                log.debug("TOLL_CACHE 缓存为空!");
-            }
-            if (!isAuthorize) {
+            bdJsonObject.getString("tollName");
+            if(!tollNameList.contains(bdJsonObject.getString("tollName"))) {
                 continue;
             }
-            if (bdJsonObject != null) {
-                dto = bdJsonObject.toJavaObject(TrafficRoadTollDto.class);
-                dto.setCode(bdJsonObject.getString("tollCode"));
-                dto.setId(bdJsonObject.getString("eventId"));
-                dto.setLenght(bdJsonObject.getBigDecimal("congestLength").setScale(0, RoundingMode.DOWN).intValue());
-                dto.setName(bdJsonObject.getString("tollName"));
-
-                // 拥堵趋势:" + trendStr 去除 没有相关字段
-                dto.setEventDesc(bdJsonObject.getString("directionDesc") + "  拥堵长度:"
-                        + bdJsonObject.getDouble("congestLength") + "米");
-                List<?> hget = (List<?>) redisUtil.hget("CACHE_TOLL_CONGESTION_TREND", key);
-                dto.setTrendList(hget);
-
-            }
+            TrafficRoadTollDto dto = new TrafficRoadTollDto();
+            dto = bdJsonObject.toJavaObject(TrafficRoadTollDto.class);
+            dto.setCode(bdJsonObject.getString("tollCode"));
+            dto.setId(bdJsonObject.getString("eventId"));
+            dto.setLenght(bdJsonObject.getBigDecimal("congestLength").setScale(0, RoundingMode.DOWN).intValue());
+            dto.setName(bdJsonObject.getString("tollName"));
+            // 拥堵趋势:" + trendStr 去除 没有相关字段
+            dto.setEventDesc(bdJsonObject.getString("directionDesc") + "  拥堵长度:"
+                    + bdJsonObject.getDouble("congestLength") + "米");
+            List<?> hget = (List<?>) redisUtil.hget("CACHE_TOLL_CONGESTION_TREND", key);
+            dto.setTrendList(hget);
             //拥堵收费站类型:6
             dto.setCategory("6");
             result.add(dto);
         }
+
+        List<TollScreenInfoDto> tollList = getTollInfo().getTollList();
+        // 临时屏蔽
+        Map<String, TollScreenInfoDto> tollMap = new HashMap<>(tollList.size());
+        if (CollectionUtil.isNotEmpty(tollList)) {
+            tollMap = tollList.stream().filter(e -> !"1".equals(e.getYdType()))
+                    .collect(Collectors.toMap(TollScreenInfoDto::getTollCode, e -> e));
+        }
+        else {
+            log.debug("TollScreenDataDto List为空!");
+        }
         // 设置经纬度、拥堵类型
         for (TrafficRoadTollDto dto : result) {
-            for (TollScreenInfoDto baseDto : collect) {
-                if (dto.getCode().equals(baseDto.getTollCode())) {
-                    dto.setLatitude(baseDto.getLatitude());
-                    dto.setLongitude(baseDto.getLongitude());
-                    dto.setTollName(baseDto.getTollName());
-                    CacheTollInfo cacheTollInfo = RedisCacheConvertUtils.getCacheByKey(dto.getCode(), CacheTollInfo.class);
-                    dto.setOrgName(cacheTollInfo.getOrgName());
-                    dto.setSquareMonitorResource(baseDto.getSquareMonitorResource());
-                    //ydType:1畅通 2缓行 3拥堵
-                    String type = "2".equals(baseDto.getYdType()) ? "101" : "102";
-                    dto.setType(type);
-                }
+            TollScreenInfoDto baseDto = tollMap.get(dto.getCode());
+            if (null != baseDto)
+            {
+                dto.setLatitude(baseDto.getLatitude());
+                dto.setLongitude(baseDto.getLongitude());
+                dto.setTollName(baseDto.getTollName());
+                CacheTollInfo cacheTollInfo = RedisCacheConvertUtils.getCacheByKey(dto.getCode(), CacheTollInfo.class);
+                dto.setOrgName(cacheTollInfo.getOrgName());
+                dto.setSquareMonitorResource(baseDto.getSquareMonitorResource());
+                //ydType:1畅通 2缓行 3拥堵
+                String type = "2".equals(baseDto.getYdType()) ? "101" : "102";
+                dto.setType(type);
             }
         }
 
@@ -2710,5 +2797,32 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         }
 
         return rate;
+    }
+
+
+    /**
+     * 判断桩号是否在权限内
+     * @param temp 待判断json
+     * @param sectionJson 权限路段
+     * @param roadCodeParam 路线代码
+     * @param pileParam 桩号代码
+     * @return boolean false:在权限内 true:不在权限内
+     */
+    private boolean isInAuthority(JSONObject temp, JSONObject sectionJson, String roadCodeParam, String pileParam) {
+        String roadCode = temp.getString(roadCodeParam);
+        BigDecimal bigDecimal = new BigDecimal(temp.getString(pileParam).replace("K", ""));
+        if (sectionJson.containsKey(roadCode)) {
+            JSONArray vals = sectionJson.getJSONArray(roadCode);
+            for (int i = 0; i < vals.size(); i++) {
+                String piles = vals.getString(i);
+                String[] split = piles.split("-");
+                BigDecimal startPile = new BigDecimal(split[0]);
+                BigDecimal endPile = new BigDecimal(split[1]);
+                if (bigDecimal.compareTo(startPile) >= 0 && bigDecimal.compareTo(endPile) <= 0) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 }
