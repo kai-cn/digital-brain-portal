@@ -1564,6 +1564,9 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             HashSet<String> nonTollKeySet = tollCacheJson.keySet().stream().filter(k -> !tollKeyList.contains(k))
                     .collect(Collectors.toCollection(HashSet::new));
             tollCacheJson.keySet().removeAll(nonTollKeySet);
+        } else if(null != tollKeyList && tollKeyList.isEmpty())
+        {
+            tollCacheJson = new JSONObject();
         }
         else
         {
@@ -1584,8 +1587,9 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
             if(CollectionUtil.isNotEmpty(sectionCodes)) {
                 List<String> finalSectionCodes = sectionCodes;
+                JSONObject finalTollCacheJson = tollCacheJson;
                 HashSet<String> nonTollKeySet = tollCacheJson.keySet().stream()
-                        .filter(k -> !finalSectionCodes.contains(tollCacheJson.getJSONObject(k).getString("sectionCode")))
+                        .filter(k -> !finalSectionCodes.contains(finalTollCacheJson.getJSONObject(k).getString("sectionCode")))
                         .collect(Collectors.toCollection(HashSet::new));
                 tollCacheJson.keySet().removeAll(nonTollKeySet);
             }
@@ -1593,7 +1597,8 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
         if(CollectionUtil.isNotEmpty(tollCacheJson))
         {
-            tollNameList = tollCacheJson.keySet().stream().map(k -> tollCacheJson.getJSONObject(k).getString("tollName"))
+            JSONObject finalTollCacheJson = tollCacheJson;
+            tollNameList = tollCacheJson.keySet().stream().map(k -> finalTollCacheJson.getJSONObject(k).getString("tollName"))
                     .filter(StrUtil::isNotBlank)
                     .collect(Collectors.toList());
         }

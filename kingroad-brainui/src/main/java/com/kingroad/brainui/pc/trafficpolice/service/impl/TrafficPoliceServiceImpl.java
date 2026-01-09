@@ -59,6 +59,7 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
         PoliceUserPermission rtn = new PoliceUserPermission();
         User user = AuthContext.getCurrentUser();
         String userName = user.getUserName();
+        log.info("userName:{}", userName);
         if(zdList.contains(userName))
         {
             String zdName = zdCnList.get(zdList.indexOf(userName));
@@ -167,7 +168,7 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
             if (!isMain) {
                 JSONArray temp = json.getJSONArray(userPermission.getZdName());
                 // 处理选择树
-                if (null != sub) {
+                if (StrUtil.isNotBlank(sub)) {
                     temp = getSub(sub, temp);
                 }
                 rtn = getMonitors(temp, type);
@@ -180,13 +181,17 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
                     all.addAll(temp);
                 }
                 // 处理选择树
-                if (null != sub) {
+                if (StrUtil.isNotBlank(sub)) {
                     all = getSub(sub, all);
                     monitors = getMonitors(all, type);
                 }else {
                     if(type.equals(ElectromechanicalConstant.VIDEO_TOLL))
                     {
                         JSONObject jsonData = cacheUtil.getJsonByHash(ElectromechanicalConstant.TOLL_CACHE_HASH_CACHE_KEY);
+                        monitors = new ArrayList<>(jsonData.keySet());
+                    }else if(type.equals(ElectromechanicalConstant.VIDEO_TUNNEL))
+                    {
+                        JSONObject jsonData = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_TUNNEL);
                         monitors = new ArrayList<>(jsonData.keySet());
                     }
                 }

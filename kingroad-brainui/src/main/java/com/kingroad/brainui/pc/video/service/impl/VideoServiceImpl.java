@@ -737,9 +737,12 @@ public class VideoServiceImpl implements VideoService {
         if(CollectionUtil.isNotEmpty(monitorIds))
         {
             jsonData.keySet().retainAll(monitorIds);
+        }else if(null != monitorIds && monitorIds.isEmpty()){
+            jsonData = new JSONObject();
         }
+        JSONObject finalJsonData = jsonData;
         List<VideoCloudInfoDto> list = jsonData.keySet().stream().map(key -> {
-            JSONObject json = jsonData.getJSONObject(key);
+            JSONObject json = finalJsonData.getJSONObject(key);
             VideoCloudInfoDto dto = new VideoCloudInfoDto();
             dto.setDeviceId(key);
             dto.setName(json.getString(nameKey));
@@ -787,11 +790,14 @@ public class VideoServiceImpl implements VideoService {
         if(CollectionUtil.isNotEmpty(monitorIds))
         {
             jsonData.keySet().retainAll(monitorIds);
+        }else if(null != monitorIds && monitorIds.isEmpty()){
+            jsonData = new JSONObject();
         }
         Map<String, String> closeTollStatue = realTimeEventService.getCloseTollStatue();
+        JSONObject finalJsonData = jsonData;
         List<VideoCloudInfoDto> list = jsonData.keySet().stream().map(key -> {
             VideoCloudInfoDto dto = new VideoCloudInfoDto();
-            JSONObject json = jsonData.getJSONObject(key);
+            JSONObject json = finalJsonData.getJSONObject(key);
             String name = json.getString(nameKey);
             dto.setDeviceId(key);
             dto.setName(name);
@@ -841,17 +847,22 @@ public class VideoServiceImpl implements VideoService {
         {
             jsonData.keySet().retainAll(monitorIds);
         }
+        else if(null != monitorIds &&monitorIds.isEmpty())
+        {
+            jsonData = new JSONObject();
+        }
+        JSONObject finalJsonData = jsonData;
         List<VideoCloudInfoDto> list = jsonData.keySet().stream().map(key -> {
             VideoCloudInfoDto dto = new VideoCloudInfoDto();
             dto.setDeviceId(key);
-            dto.setName(jsonData.getJSONObject(key).getString(nameKey));
+            dto.setName(finalJsonData.getJSONObject(key).getString(nameKey));
             dto.setType(videoType);
-            dto.setLatitude(jsonData.getJSONObject(key).getString(latitudeKry));
-            dto.setLongitude(jsonData.getJSONObject(key).getString(longitudeKey));
-            dto.setOrgName(jsonData.getJSONObject(key).getString(orgNameKey));
-            dto.setLenType(jsonData.getJSONObject(key).getString("lenType"));
-            dto.setSectionCode(jsonData.getJSONObject(key).getString("sectionCode"));
-            dto.setSectionName(jsonData.getJSONObject(key).getString("sectionName"));
+            dto.setLatitude(finalJsonData.getJSONObject(key).getString(latitudeKry));
+            dto.setLongitude(finalJsonData.getJSONObject(key).getString(longitudeKey));
+            dto.setOrgName(finalJsonData.getJSONObject(key).getString(orgNameKey));
+            dto.setLenType(finalJsonData.getJSONObject(key).getString("lenType"));
+            dto.setSectionCode(finalJsonData.getJSONObject(key).getString("sectionCode"));
+            dto.setSectionName(finalJsonData.getJSONObject(key).getString("sectionName"));
             dto.setGrayStatus(2);
             dto.setIsEventAlarm("0");
             if(null != tunnelAlarm.get(key))
