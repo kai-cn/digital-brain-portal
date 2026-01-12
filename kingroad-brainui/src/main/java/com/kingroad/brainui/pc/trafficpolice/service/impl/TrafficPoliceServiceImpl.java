@@ -353,16 +353,15 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
                 {
                     // 支队
                     JSONArray finalSectionArray = sectionArray;
+                    String finalSub = sub;
                     if(sub.contains("-"))
                     {
-                        String finalSub = sub;
                         sectionArray = IntStream.range(0, finalSectionArray.size()).mapToObj(finalSectionArray::getJSONObject)
                                 .filter(j -> (j.getString("zdName") + "-" + j.getString("ddName")).equals(finalSub))
                                 .collect(Collectors.toCollection(JSONArray::new));
                     }
                     // 大队
                     else {
-                        String finalSub = sub;
                         sectionArray = IntStream.range(0, finalSectionArray.size()).mapToObj(finalSectionArray::getJSONObject)
                                 .filter(j -> (j.getString("zdName")).equals(finalSub))
                                 .collect(Collectors.toCollection(JSONArray::new));
