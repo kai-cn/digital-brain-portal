@@ -22,4 +22,9 @@ public class PoliceUserPermission {
      * 支队名称
      */
     private String zdName;
+
+    /**
+     * 支队名称
+     */
+    private String sub;
 }

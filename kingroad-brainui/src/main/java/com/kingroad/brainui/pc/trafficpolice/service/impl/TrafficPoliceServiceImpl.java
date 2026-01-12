@@ -1,6 +1,5 @@
 package com.kingroad.brainui.pc.trafficpolice.service.impl;
 
-import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
@@ -59,15 +58,25 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
         PoliceUserPermission rtn = new PoliceUserPermission();
         User user = AuthContext.getCurrentUser();
         String userName = user.getUserName();
-        log.info("userName:{}", userName);
         if(zdList.contains(userName))
         {
-            String zdName = zdCnList.get(zdList.indexOf(userName));
             rtn.setIsMain(false);
-            rtn.setZdName(zdName);
+            rtn.setZdName(user.getChineseName());
         }else if(main.contains(userName))
         {
+            rtn.setZdName(user.getChineseName());
             rtn.setIsMain(true);
+        }else if(userName.startsWith("Gsjj"))
+        {
+            rtn.setIsMain(false);
+            for (String s : zdList) {
+                if(userName.startsWith(s))
+                {
+                    rtn.setZdName(zdCnList.get(zdList.indexOf(s)));
+                    break;
+                }
+            }
+            rtn.setSub(rtn.getZdName() + "-" + user.getChineseName());
         }
         return rtn;
     }
@@ -75,8 +84,7 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
     @Override
     public List<VideoCloudInfoDto> getInfo(String type, String sub) {
         List<String> monitorList = getMonitorList(type, sub);
-        List<VideoCloudInfoDto> rtn = videoService.getVideoCloudInfo(permissionService.getPermissionInfo(), type, monitorList);
-        return rtn;
+        return videoService.getVideoCloudInfo(permissionService.getPermissionInfo(), type, monitorList);
     }
 
     @Override
@@ -91,18 +99,25 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
             Comparator<PoliceTreeVo> chineseComparator = Comparator.comparing(v -> ChineseToNumberUtil.chinese2Number(v.getName()));
             if (!isMain) {
                 String zdName = userPermission.getZdName();
-                policeTreeVo.setName(zdName);
-                JSONArray temp = json.getJSONArray(zdName);
-                List<PoliceTreeVo> children = IntStream.range(0, temp.size()).mapToObj(i -> {
-                    JSONObject tempJson = temp.getJSONObject(i);
-                    PoliceTreeVo child = new PoliceTreeVo();
-                    String ddName = tempJson.getString("ddname");
-                    child.setName(ddName);
-                    child.setKey(zdName + "-" + ddName);
-                    return child;
-                }).sorted(chineseComparator).collect(Collectors.toList());
+                String sub = userPermission.getSub();
+                if(StrUtil.isNotBlank(sub))
+                {
+                    policeTreeVo.setName(sub);
+                }
+                else {
+                    policeTreeVo.setName(zdName);
+                    JSONArray temp = json.getJSONArray(zdName);
+                    List<PoliceTreeVo> children = IntStream.range(0, temp.size()).mapToObj(i -> {
+                        JSONObject tempJson = temp.getJSONObject(i);
+                        PoliceTreeVo child = new PoliceTreeVo();
+                        String ddName = tempJson.getString("ddname");
+                        child.setName(ddName);
+                        child.setKey(zdName + "-" + ddName);
+                        return child;
+                    }).sorted(chineseComparator).collect(Collectors.toList());
 
-                policeTreeVo.setSub(children);
+                    policeTreeVo.setSub(children);
+                }
             }
             else {
                 List<PoliceTreeVo> firList = new ArrayList<>();
@@ -124,7 +139,7 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
                     firList.add(childVo);
                 }
                 firList.sort(chineseComparator);
-                policeTreeVo.setName("高速交警总队");
+                policeTreeVo.setName(userPermission.getZdName());
                 policeTreeVo.setSub(firList);
             }
         }
@@ -167,6 +182,11 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
             JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstant.TRAFFIC_POLICE_ASSETS_CACHE);
             if (!isMain) {
                 JSONArray temp = json.getJSONArray(userPermission.getZdName());
+                String subStr = userPermission.getSub();
+                if(StrUtil.isNotBlank(subStr))
+                {
+                    sub = subStr;
+                }
                 // 处理选择树
                 if (StrUtil.isNotBlank(sub)) {
                     temp = getSub(sub, temp);
@@ -184,19 +204,26 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
                 if (StrUtil.isNotBlank(sub)) {
                     all = getSub(sub, all);
                     monitors = getMonitors(all, type);
-                }else {
-                    if(type.equals(ElectromechanicalConstant.VIDEO_ROAD)) {
-                        JSONObject jsonData = cacheUtil.getJsonByHash(ElectromechanicalConstant.MONITOR_RESOURCE_LANE_CACHE);
-                        monitors = new ArrayList<>(jsonData.keySet());
-                    }
-                    else if(type.equals(ElectromechanicalConstant.VIDEO_TOLL))
-                    {
-                        JSONObject jsonData = cacheUtil.getJsonByHash(ElectromechanicalConstant.TOLL_CACHE_HASH_CACHE_KEY);
-                        monitors = new ArrayList<>(jsonData.keySet());
-                    }else if(type.equals(ElectromechanicalConstant.VIDEO_TUNNEL))
-                    {
-                        JSONObject jsonData = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_TUNNEL);
-                        monitors = new ArrayList<>(jsonData.keySet());
+                }
+                else {
+                    switch (type) {
+                        case ElectromechanicalConstant.VIDEO_ROAD: {
+                            JSONObject jsonData = cacheUtil.getJsonByHash(ElectromechanicalConstant.MONITOR_RESOURCE_LANE_CACHE);
+                            monitors = new ArrayList<>(jsonData.keySet());
+                            break;
+                        }
+                        case ElectromechanicalConstant.VIDEO_TOLL: {
+                            JSONObject jsonData = cacheUtil.getJsonByHash(ElectromechanicalConstant.TOLL_CACHE_HASH_CACHE_KEY);
+                            monitors = new ArrayList<>(jsonData.keySet());
+                            break;
+                        }
+                        case ElectromechanicalConstant.VIDEO_TUNNEL: {
+                            JSONObject jsonData = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_TUNNEL);
+                            monitors = new ArrayList<>(jsonData.keySet());
+                            break;
+                        }
+                        default:
+                            break;
                     }
                 }
                 rtn.addAll(monitors);
@@ -301,11 +328,17 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
                 JSONObject zdJson = json.getJSONObject(zdName);
                 sectionArray = zdJson.keySet().stream().map(zdJson::getJSONArray).flatMap(Collection::stream)
                                 .collect(Collectors.toCollection(JSONArray::new));
+                String subStr = userPermission.getSub();
+                if(StrUtil.isNotBlank(subStr))
+                {
+                    sub = subStr;
+                }
                 if(StrUtil.isNotBlank(sub))
                 {
                     JSONArray finalSectionArray = sectionArray;
+                    String finalSub = sub;
                     sectionArray = IntStream.range(0, finalSectionArray.size()).mapToObj(finalSectionArray::getJSONObject)
-                            .filter(j -> (j.getString("zdName") + "-" + j.getString("ddName")).equals(sub))
+                            .filter(j -> (j.getString("zdName") + "-" + j.getString("ddName")).equals(finalSub))
                             .collect(Collectors.toCollection(JSONArray::new));
                 }
             }
@@ -319,18 +352,19 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
                 if(StrUtil.isNotBlank(sub))
                 {
                     // 支队
+                    JSONArray finalSectionArray = sectionArray;
                     if(sub.contains("-"))
                     {
-                        JSONArray finalSectionArray = sectionArray;
+                        String finalSub = sub;
                         sectionArray = IntStream.range(0, finalSectionArray.size()).mapToObj(finalSectionArray::getJSONObject)
-                                .filter(j -> (j.getString("zdName") + "-" + j.getString("ddName")).equals(sub))
+                                .filter(j -> (j.getString("zdName") + "-" + j.getString("ddName")).equals(finalSub))
                                 .collect(Collectors.toCollection(JSONArray::new));
                     }
                     // 大队
                     else {
-                        JSONArray finalSectionArray = sectionArray;
+                        String finalSub = sub;
                         sectionArray = IntStream.range(0, finalSectionArray.size()).mapToObj(finalSectionArray::getJSONObject)
-                                .filter(j -> (j.getString("zdName")).equals(sub))
+                                .filter(j -> (j.getString("zdName")).equals(finalSub))
                                 .collect(Collectors.toCollection(JSONArray::new));
                     }
                 }else {
