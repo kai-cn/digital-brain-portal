@@ -185,7 +185,11 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
                     all = getSub(sub, all);
                     monitors = getMonitors(all, type);
                 }else {
-                    if(type.equals(ElectromechanicalConstant.VIDEO_TOLL))
+                    if(type.equals(ElectromechanicalConstant.VIDEO_ROAD)) {
+                        JSONObject jsonData = cacheUtil.getJsonByHash(ElectromechanicalConstant.MONITOR_RESOURCE_LANE_CACHE);
+                        monitors = new ArrayList<>(jsonData.keySet());
+                    }
+                    else if(type.equals(ElectromechanicalConstant.VIDEO_TOLL))
                     {
                         JSONObject jsonData = cacheUtil.getJsonByHash(ElectromechanicalConstant.TOLL_CACHE_HASH_CACHE_KEY);
                         monitors = new ArrayList<>(jsonData.keySet());
