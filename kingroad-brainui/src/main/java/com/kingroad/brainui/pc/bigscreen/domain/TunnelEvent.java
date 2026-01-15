@@ -12,6 +12,7 @@ import lombok.EqualsAndHashCode;
 import javax.persistence.Id;
 import javax.persistence.Transient;
 import java.util.Date;
+import java.util.List;
 
 /**
  * HikUnit Description
@@ -91,6 +92,13 @@ public class TunnelEvent {
     @Transient
     @ExcelIgnore
     private Date endDate;
+
+    /**
+     * 高速交警权限
+     */
+    @Transient
+    @ExcelIgnore
+    private List<String> idList;
 
     public TunnelEvent() {
     }

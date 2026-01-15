@@ -26,6 +26,7 @@ public interface TunnelEventMapper extends BaseMapper<TunnelEvent> {
             + " <if test='page.meta.eventType != null and page.meta.eventType != \"\"'>and t.event_type = #{page.meta.eventType} </if>"
             + " <if test='page.meta.startDate != null '>and t.change_time <![CDATA[>=]]> #{page.meta.startDate} </if>"
             + " <if test='page.meta.endDate != null '>and t.change_time <![CDATA[<=]]> #{page.meta.endDate} </if>"
+            + " <if test='page.meta.idList != null'> and t.device_id in <foreach collection='page.meta.idList' item='id' open='(' close=')' separator=','>#{id}</foreach></if>"
             + " </where> ";
 
     @Select({"<script>", "select t.event_id as id, m.tunnel_code, m.tunnel_name, m.belong_org_name as orgName, ",

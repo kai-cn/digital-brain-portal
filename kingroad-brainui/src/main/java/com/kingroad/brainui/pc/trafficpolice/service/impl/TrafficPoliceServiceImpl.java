@@ -1,10 +1,12 @@
 package com.kingroad.brainui.pc.trafficpolice.service.impl;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.pc.bigscreen.domain.TunnelEvent;
 import com.kingroad.brainui.pc.bigscreen.service.INewBigScreenService;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.realtimeevent.service.RealTimeEventService;
@@ -16,6 +18,7 @@ import com.kingroad.brainui.utils.ChineseToNumberUtil;
 import com.kingroad.brainui.web.video.dto.VideoCloudInfoDto;
 import com.kuiren.auth.AuthContext;
 import com.kuiren.auth.User;
+import com.kuiren.common.page.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -62,7 +65,8 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
         {
             rtn.setIsMain(false);
             rtn.setZdName(user.getChineseName());
-        }else if(main.contains(userName))
+        }
+        else if(main.contains(userName))
         {
             rtn.setZdName(user.getChineseName());
             rtn.setIsMain(true);
@@ -164,6 +168,33 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
     public JSONObject getRealTimeEventByMp(String sub) {
         JSONObject sectionInfo = getSectionInfo(sub);
         return realTimeEventService.getRealTimeEventByMp(sectionInfo);
+    }
+
+    @Override
+    public Page<TunnelEvent> findTunnelEventByPage(String sub, Page<TunnelEvent> page) {
+        List<String> tunnelList = getMonitorList(ElectromechanicalConstant.VIDEO_TUNNEL, sub);
+        // 获取隧道权限为null时，返回空事件
+        if(CollectionUtil.isEmpty(tunnelList))
+        {
+            page.setResult(new ArrayList<>());
+            page.setTotalCount(0);
+            return page;
+        }
+        if(StrUtil.isBlank(sub))
+        {
+            PoliceUserPermission userPermission = getUserPermission();
+            Boolean isMain = userPermission.getIsMain();
+            // 是总队时，返回所有
+            if(null != isMain && isMain)
+            {
+                tunnelList = new ArrayList<>();
+            }
+        }
+        if(CollectionUtil.isNotEmpty(tunnelList))
+        {
+            page.getMeta().put("idList", tunnelList);
+        }
+        return newBigScreenService.findTunnelEventByPage(page);
     }
 
     /**
@@ -304,6 +335,8 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
         else if (!jsonArray.isEmpty())
         {
             return jsonArray;
+        }else {
+            return new JSONArray();
         }
         return temp;
     }

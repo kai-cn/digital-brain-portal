@@ -1,9 +1,11 @@
 package com.kingroad.brainui.pc.trafficpolice.service;
 
 import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.pc.bigscreen.domain.TunnelEvent;
 import com.kingroad.brainui.pc.trafficpolice.domain.PoliceTreeVo;
 import com.kingroad.brainui.pc.trafficpolice.domain.PoliceUserPermission;
 import com.kingroad.brainui.web.video.dto.VideoCloudInfoDto;
+import com.kuiren.common.page.Page;
 
 import java.util.List;
 
@@ -51,4 +53,11 @@ public interface ITrafficPoliceService {
      * @return json
      */
     JSONObject getRealTimeEventByMp(String sub);
+
+    /**
+     * 隧道事件分页查询
+     * @param page
+     * @return Page<TunnelEvent>
+     */
+    Page<TunnelEvent> findTunnelEventByPage(String sub, Page<TunnelEvent> page);
 }

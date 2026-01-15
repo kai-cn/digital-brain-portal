@@ -1171,14 +1171,22 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         if (page == null) {
             page = new Page<>();
         }
-        PermissionDto permissionInfo = permissionService.getPermissionInfo();
-        String orgName = permissionInfo.getOrgName();
-        String orgLevel = permissionInfo.getOrgLevel();
 
-        if (!ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) &&
-                !ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)) {
-            page.getMeta().put("orgName", orgName);
+        /*
+         * 判断是否高速交警权限
+         */
+        Object idList = page.getMeta().get("idList");
+        if(null == idList) {
+            PermissionDto permissionInfo = permissionService.getPermissionInfo();
+            String orgName = permissionInfo.getOrgName();
+            String orgLevel = permissionInfo.getOrgLevel();
+
+            if (!ElectromechanicalConstantPC.PERMISSION_LW.equals(orgLevel) &&
+                    !ElectromechanicalConstantPC.PERMISSION_JT.equals(orgLevel)) {
+                page.getMeta().put("orgName", orgName);
+            }
         }
+
         List<TunnelEvent> list = tunnelEventMapper.findByPage(page);
         Object pc = page.getMeta().get("isPc");
         if (CollectionUtil.isNotEmpty(list) && null != pc) {

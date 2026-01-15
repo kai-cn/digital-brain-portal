@@ -1,19 +1,21 @@
 package com.kingroad.brainui.pc.trafficpolice;
 
+import cn.hutool.core.date.DateUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.kingroad.brainui.pc.bigscreen.domain.TunnelEvent;
 import com.kingroad.brainui.pc.trafficpolice.service.ITrafficPoliceService;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.web.video.dto.VideoCloudInfoDto;
+import com.kuiren.common.page.Page;
+import com.kuiren.common.util.JdbcUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Map;
 
 /**
  * TrafficPoliceController Description
@@ -77,4 +79,29 @@ public class TrafficPoliceController {
     public JsonResult<JSONObject> getRealTimeEventByMp(@RequestParam(required = false) String sub) {
         return JsonResult.ok(trafficPoliceService.getRealTimeEventByMp(sub));
     }
+
+    @RequestMapping(method = {RequestMethod.GET}, value = "pageDataList")
+    @ResponseBody
+    public JsonResult<Page<TunnelEvent>> pageDataList(Integer pageSize, Integer pageNumber, String isPc, TunnelEvent tBrainPage,
+                                                      @RequestParam(required = false) String sub)
+    {
+        Page<TunnelEvent> up = new Page<>();
+        try {
+            Page<TunnelEvent> page = new Page<>(pageSize);
+            page.setPageNo(pageNumber);
+            if(null != tBrainPage.getEndDate())
+            {
+                tBrainPage.setEndDate(DateUtil.endOfDay(tBrainPage.getEndDate()));
+            }
+            Map<String, Object> distill = JdbcUtil.distill(tBrainPage);
+            distill.put("isPc", isPc);
+            page.setMeta(distill);
+            page = trafficPoliceService.findTunnelEventByPage(sub, page);
+            up = page;
+        } catch (Exception e) {
+            log.error("tBrain 中的 pageDataList ERROR", e);
+        }
+        return JsonResult.ok(up);
+    }
+
 }
