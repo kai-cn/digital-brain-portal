@@ -209,7 +209,7 @@ public class DisPatchServiceImpl implements IDisPatchService {
         Map<String, Map<String, String>> rtn = new HashMap<>(10);
         try {
             int i = 0;
-            String jsession = getSession();
+            String jSession = getSession();
 
             for (String s : list) {
                 if (i > 0) {
@@ -220,7 +220,7 @@ public class DisPatchServiceImpl implements IDisPatchService {
                  */
                 if (i > 9) {
                     i = 0;
-                    Map<String, Map<String, String>> location = getLocation(sb.toString(), jsession);
+                    Map<String, Map<String, String>> location = getLocation(sb.toString(), jSession);
                     if (CollectionUtil.isNotEmpty(location)) {
                         rtn.putAll(location);
                     }
@@ -232,14 +232,14 @@ public class DisPatchServiceImpl implements IDisPatchService {
             }
 
             if (StrUtil.isNotEmpty(sb.toString())) {
-                Map<String, Map<String, String>> location = getLocation(sb.toString(), jsession);
+                Map<String, Map<String, String>> location = getLocation(sb.toString(), jSession);
                 if (CollectionUtil.isNotEmpty(location)) {
                     rtn.putAll(location);
                 }
             }
 
             /*
-             * 重新缓存jsession
+             * 重新缓存jSession
              */
             refreshJs();
         } catch (Exception e) {
@@ -252,9 +252,9 @@ public class DisPatchServiceImpl implements IDisPatchService {
     public List<Map<String, String>> getHistoryLoca(String dispatchvehiclename, String beginTime, String endTime) {
         List<Map<String, String>> rtn = new ArrayList<>();
         try {
-            String jsession = getSession();
+            String jSession = getSession();
 
-            String device = cmsApi.getDevice(jsession, dispatchvehiclename);
+            String device = cmsApi.getDevice(jSession, dispatchvehiclename);
             JSONObject rtnJson = handlerCmsResult(device);
             if (null != rtnJson) {
                 JSONArray infos = rtnJson.getJSONArray("devices");
@@ -262,7 +262,7 @@ public class DisPatchServiceImpl implements IDisPatchService {
                     JSONObject dev = infos.getJSONObject(0);
                     String did = dev.getString("did");
                     if (StrUtil.isNotEmpty(did)) {
-                        String hisLocation = cmsApi.getHisLocation(jsession, did, beginTime, endTime, 2);
+                        String hisLocation = cmsApi.getHisLocation(jSession, did, beginTime, endTime, 2);
                         rtnJson = handlerCmsResult(hisLocation);
                         if (null != rtnJson) {
                             JSONArray tracks = rtnJson.getJSONArray("tracks");
@@ -287,7 +287,7 @@ public class DisPatchServiceImpl implements IDisPatchService {
                 }
             }
             /*
-             * 重新缓存jsession
+             * 重新缓存jSession
              */
             refreshJs();
         } catch (Exception e) {
@@ -311,11 +311,11 @@ public class DisPatchServiceImpl implements IDisPatchService {
             /*
              * 获取车载监控的地址
              */
-            String jsession = getSession();
+            String jSession = getSession();
             String deviceId = deviceId(cp);
-            if (StrUtil.isNotEmpty(deviceId) && StrUtil.isNotEmpty(jsession)) {
-                //                        String videoMu = cmsVideoUrl + "/hls/1_" + deviceId + "_#ch_1.m3u8?JSESSIONID=" + jsession;
-                String videoMu = cmsVideoUrl + "/3/3?AVType=1&DevIDNO=" + deviceId + "&jsession=" + jsession + "&Channel=#ch&Stream=1";
+            if (StrUtil.isNotEmpty(deviceId) && StrUtil.isNotEmpty(jSession)) {
+                //                        String videoMu = cmsVideoUrl + "/hls/1_" + deviceId + "_#ch_1.m3u8?JSESSIONID=" + jSession;
+                String videoMu = cmsVideoUrl + "/3/3?AVType=1&DevIDNO=" + deviceId + "&jsession=" + jSession + "&Channel=#ch&Stream=1";
 
                 for (int i = 0; i < 4; i++) {
                     list.add(videoMu.replace("#ch", String.valueOf(i)));
@@ -354,17 +354,17 @@ public class DisPatchServiceImpl implements IDisPatchService {
      * 调用接口获得当前位置
      *
      * @param vehiIdno 车牌str
-     * @param jsession 令牌
+     * @param jSession 令牌
      * @return String
      */
-    private Map<String, Map<String, String>> getLocation(String vehiIdno, String jsession) {
+    private Map<String, Map<String, String>> getLocation(String vehiIdno, String jSession) {
         Map<String, Map<String, String>> rtn = new HashMap<>(10);
         try {
             vehiIdno = URLEncoder.encode(vehiIdno, "utf-8");
         } catch (UnsupportedEncodingException e) {
             log.error("车牌转换异常");
         }
-        String nowLocation = cmsApi.getNowLocation(jsession, vehiIdno, "1");
+        String nowLocation = cmsApi.getNowLocation(jSession, vehiIdno, "1");
         JSONObject rtnJson = handlerCmsResult(nowLocation);
         if (null != rtnJson) {
             JSONArray infos = rtnJson.getJSONArray("infos");
@@ -385,7 +385,7 @@ public class DisPatchServiceImpl implements IDisPatchService {
             rtn.putAll(map);
         }
         /*
-         * 重新缓存jsession
+         * 重新缓存jSession
          */
         refreshJs();
         return rtn;
@@ -394,7 +394,7 @@ public class DisPatchServiceImpl implements IDisPatchService {
     /**
      * 登录cms
      *
-     * @return jsession
+     * @return jSession
      */
     private String loginCms() {
         String session = null;
@@ -402,12 +402,12 @@ public class DisPatchServiceImpl implements IDisPatchService {
             String login = cmsApi.login(account, password);
             JSONObject jsonObject = handlerCmsResult(login);
             if (null != jsonObject) {
-                String jsession = jsonObject.getString("jsession");
-                if (StrUtil.isNotEmpty(jsession)) {
+                String jSession = jsonObject.getString("jsession");
+                if (StrUtil.isNotEmpty(jSession)) {
                     redisUtil.del(ElectromechanicalConstantPC.CMS_JSESSION);
                     long expireTime = 3600;
-                    redisUtil.set(ElectromechanicalConstantPC.CMS_JSESSION, jsession, expireTime);
-                    session = jsession;
+                    redisUtil.set(ElectromechanicalConstantPC.CMS_JSESSION, jSession, expireTime);
+                    session = jSession;
                 }
             }
         } catch (Exception e) {
@@ -422,10 +422,10 @@ public class DisPatchServiceImpl implements IDisPatchService {
     private void refreshJs() {
         Object value = redisUtil.get(ElectromechanicalConstantPC.CMS_JSESSION);
         if (null != value) {
-            String jsession = value.toString();
+            String jSession = value.toString();
             redisUtil.del(ElectromechanicalConstantPC.CMS_JSESSION);
             long expireTime = 3600;
-            redisUtil.set(ElectromechanicalConstantPC.CMS_JSESSION, jsession, expireTime);
+            redisUtil.set(ElectromechanicalConstantPC.CMS_JSESSION, jSession, expireTime);
         } else {
             loginCms();
         }
@@ -438,13 +438,20 @@ public class DisPatchServiceImpl implements IDisPatchService {
      */
     private String getSession() {
         Object value = redisUtil.get(ElectromechanicalConstantPC.CMS_JSESSION);
-        String jsession;
+        String jSession;
         if (null != value) {
-            jsession = value.toString();
+            jSession = value.toString();
         } else {
-            jsession = loginCms();
+            jSession = loginCms();
         }
-        return jsession;
+        return jSession;
+    }
+
+    private void getNewSession() {
+        String jSession = loginCms();
+        redisUtil.del(ElectromechanicalConstantPC.CMS_JSESSION);
+        long expireTime = 3600;
+        redisUtil.set(ElectromechanicalConstantPC.CMS_JSESSION, jSession, expireTime);
     }
 
     /**
@@ -625,6 +632,14 @@ public class DisPatchServiceImpl implements IDisPatchService {
             if (CollectionUtil.isNotEmpty(infos)) {
                 JSONObject dev = infos.getJSONObject(0);
                 deviceId = dev.getString("did");
+            }
+            else
+            {
+                String result = rtnJson.getString("result");
+                if("8".equals(result))
+                {
+                    getNewSession();
+                }
             }
         }
 
