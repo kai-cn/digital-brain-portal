@@ -34,10 +34,8 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
-import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.net.URLEncoder;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -175,125 +173,9 @@ public class DisPatchServiceImpl implements IDisPatchService {
                         rtn.setArriveTime(String.valueOf(between));
                         rtn.setArriveMile(dispatchDetailDto.getArrmile());
                     }
-//                    else {
-                        // 查询高德规划
-//                        if(StrUtil.isNotEmpty(rtn.getLongitude()) && StrUtil.isNotEmpty(dispatchDetailDto.getLongitude()))
-//                        {
-//                            String end = changeZb(rtn.getLatitude(), rtn.getLongitude());
-//                            String start = changeZb(dispatchDetailDto.getLatitude(), dispatchDetailDto.getLongitude());
-//                            getTracksFromAMap(start, end, rtn);
-//                        }
-//                    }
                 }
-                /*
-                 * 获取历史轨迹
-                 */
-//                List<Map<String, String>> historyLoca = getHistoryLoca(cp, startTime, endTime);
-//                if (CollectionUtil.isNotEmpty(historyLoca)) {
-//                    rtn.setHistoryTrack(historyLoca);
-//                }
             }
         }
-//        log.info("故障2：" + interval.intervalSecond() + "");
-    }
-
-    /**
-     * 获得当前位置
-     *
-     * @param list 车牌集合
-     * @return 位置map
-     */
-    @Override
-    public Map<String, Map<String, String>> getNowLocation(List<String> list) {
-        StringBuffer sb = new StringBuffer();
-        Map<String, Map<String, String>> rtn = new HashMap<>(10);
-        try {
-            int i = 0;
-            String jSession = getSession();
-
-            for (String s : list) {
-                if (i > 0) {
-                    sb.append(",");
-                }
-                /*
-                 * 控制车牌长度
-                 */
-                if (i > 9) {
-                    i = 0;
-                    Map<String, Map<String, String>> location = getLocation(sb.toString(), jSession);
-                    if (CollectionUtil.isNotEmpty(location)) {
-                        rtn.putAll(location);
-                    }
-                    sb = new StringBuffer();
-                } else {
-                    i++;
-                }
-                sb.append(s);
-            }
-
-            if (StrUtil.isNotEmpty(sb.toString())) {
-                Map<String, Map<String, String>> location = getLocation(sb.toString(), jSession);
-                if (CollectionUtil.isNotEmpty(location)) {
-                    rtn.putAll(location);
-                }
-            }
-
-            /*
-             * 重新缓存jSession
-             */
-            refreshJs();
-        } catch (Exception e) {
-            log.error("获取车机系统当前位置异常！", e);
-        }
-        return rtn;
-    }
-
-    @Override
-    public List<Map<String, String>> getHistoryLoca(String dispatchvehiclename, String beginTime, String endTime) {
-        List<Map<String, String>> rtn = new ArrayList<>();
-        try {
-            String jSession = getSession();
-
-            String device = cmsApi.getDevice(jSession, dispatchvehiclename);
-            JSONObject rtnJson = handlerCmsResult(device);
-            if (null != rtnJson) {
-                JSONArray infos = rtnJson.getJSONArray("devices");
-                if (CollectionUtil.isNotEmpty(infos)) {
-                    JSONObject dev = infos.getJSONObject(0);
-                    String did = dev.getString("did");
-                    if (StrUtil.isNotEmpty(did)) {
-                        String hisLocation = cmsApi.getHisLocation(jSession, did, beginTime, endTime, 2);
-                        rtnJson = handlerCmsResult(hisLocation);
-                        if (null != rtnJson) {
-                            JSONArray tracks = rtnJson.getJSONArray("tracks");
-                            if (CollectionUtil.isNotEmpty(tracks)) {
-                                for (int i = 0; i < tracks.size(); i++) {
-                                    JSONObject temp = tracks.getJSONObject(i);
-                                    String mlat = temp.getString("mlat");
-                                    String mlng = temp.getString("mlng");
-                                    if ((StrUtil.isNotEmpty(mlat) && StrUtil.isNotEmpty(mlng)) &&
-                                            (!("0").equals(mlat) || !("0").equals(mlng))) {
-                                        Map<String, String> posMap = new HashMap<>(2);
-                                        double[] doubles = GPSUtil.bd09_To_gps84(Double.parseDouble(mlat), Double.parseDouble(mlng));
-                                        posMap.put("latitude", String.valueOf(doubles[0]));
-                                        posMap.put("longitude", String.valueOf(doubles[1]));
-
-                                        rtn.add(posMap);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            /*
-             * 重新缓存jSession
-             */
-            refreshJs();
-        } catch (Exception e) {
-            log.error("查询车机系统车辆历史轨迹异常！", e);
-        }
-        return rtn;
     }
 
     @PostConstruct
@@ -351,47 +233,6 @@ public class DisPatchServiceImpl implements IDisPatchService {
     }
 
     /**
-     * 调用接口获得当前位置
-     *
-     * @param vehiIdno 车牌str
-     * @param jSession 令牌
-     * @return String
-     */
-    private Map<String, Map<String, String>> getLocation(String vehiIdno, String jSession) {
-        Map<String, Map<String, String>> rtn = new HashMap<>(10);
-        try {
-            vehiIdno = URLEncoder.encode(vehiIdno, "utf-8");
-        } catch (UnsupportedEncodingException e) {
-            log.error("车牌转换异常");
-        }
-        String nowLocation = cmsApi.getNowLocation(jSession, vehiIdno, "1");
-        JSONObject rtnJson = handlerCmsResult(nowLocation);
-        if (null != rtnJson) {
-            JSONArray infos = rtnJson.getJSONArray("infos");
-            HashMap<String, Map<String, String>> map = IntStream.range(0, infos.size())
-                    .mapToObj(infos::getJSONObject)
-                    .filter(f -> StrUtil.isNotEmpty(f.getString("vi")))
-                    .filter(f -> StrUtil.isNotEmpty(f.getString("pos")))
-                    .collect(HashMap::new,
-                            (m, v) -> {
-                                String key = v.getString("vi");
-                                String pos = v.getString("pos");
-                                String[] split = pos.split(",");
-                                Map<String, String> posMap = new HashMap<>(2);
-                                posMap.put("latitude", split[0]);
-                                posMap.put("longitude", split[1]);
-                                m.put(key, posMap);
-                            }, HashMap::putAll);
-            rtn.putAll(map);
-        }
-        /*
-         * 重新缓存jSession
-         */
-        refreshJs();
-        return rtn;
-    }
-
-    /**
      * 登录cms
      *
      * @return jSession
@@ -414,21 +255,6 @@ public class DisPatchServiceImpl implements IDisPatchService {
             log.error("车机系统登录异常！", e);
         }
         return session;
-    }
-
-    /**
-     * 刷新session缓存
-     */
-    private void refreshJs() {
-        Object value = redisUtil.get(ElectromechanicalConstantPC.CMS_JSESSION);
-        if (null != value) {
-            String jSession = value.toString();
-            redisUtil.del(ElectromechanicalConstantPC.CMS_JSESSION);
-            long expireTime = 3600;
-            redisUtil.set(ElectromechanicalConstantPC.CMS_JSESSION, jSession, expireTime);
-        } else {
-            loginCms();
-        }
     }
 
     /**

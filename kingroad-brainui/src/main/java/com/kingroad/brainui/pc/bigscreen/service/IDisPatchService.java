@@ -24,23 +24,6 @@ public interface IDisPatchService {
      */
     void handleDetails(AccidentEventWithVehicleDetailDto dto);
 
-    /**
-     * 根据车牌list获取当前位置
-     *
-     * @param list 车牌集合
-     * @return 车牌——位置 Map
-     */
-    Map<String, Map<String, String>> getNowLocation(List<String> list);
-
-
-    /**
-     * 查询车辆历史轨迹
-     * @param dispatchvehiclename 车牌
-     * @param beginTime 开始时间——2022-05-26 18:13:40
-     * @param endTime 结束时间
-     * @return 经纬度集合
-     */
-    List<Map<String, String>> getHistoryLoca(String dispatchvehiclename, String beginTime, String endTime);
 
     List<String> getUrlList(String cp);
 
