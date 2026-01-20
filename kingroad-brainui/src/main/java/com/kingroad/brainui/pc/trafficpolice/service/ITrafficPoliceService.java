@@ -1,5 +1,6 @@
 package com.kingroad.brainui.pc.trafficpolice.service;
 
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.bigscreen.domain.TunnelEvent;
 import com.kingroad.brainui.pc.trafficpolice.domain.PoliceTreeVo;
@@ -41,23 +42,39 @@ public interface ITrafficPoliceService {
     PoliceUserPermission getUserPermission();
 
 
+    /**
+     * 获取救援列表
+     * @param sub 支队|大队
+     * @return json
+     */
     JSONObject getRescueList(String sub);
 
     /**
      * 拥堵路段和收费站统计
+     * @param sub 支队|大队
+     * @return json
      */
     JSONObject getCongestionList(String sub);
 
     /**
      * 从中台获取事件列表
+     * @param sub 支队|大队
      * @return json
      */
     JSONObject getRealTimeEventByMp(String sub);
 
     /**
      * 隧道事件分页查询
-     * @param page
+     * @param page 分页参数
+     * @param sub 支队|大队
      * @return Page<TunnelEvent>
      */
     Page<TunnelEvent> findTunnelEventByPage(String sub, Page<TunnelEvent> page);
+
+    /**
+     * 获取监控、隧道预警列表
+     * @param sub 支队|大队
+     * @return json
+     */
+    JSONArray getWarningList(String sub);
 }

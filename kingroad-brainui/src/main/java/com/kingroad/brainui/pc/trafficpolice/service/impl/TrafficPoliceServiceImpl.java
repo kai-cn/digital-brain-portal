@@ -1,9 +1,15 @@
 package com.kingroad.brainui.pc.trafficpolice.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.DateField;
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.pc.bigscreen.domain.TunnelEvent;
@@ -12,6 +18,7 @@ import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.realtimeevent.service.RealTimeEventService;
 import com.kingroad.brainui.pc.trafficpolice.domain.PoliceTreeVo;
 import com.kingroad.brainui.pc.trafficpolice.domain.PoliceUserPermission;
+import com.kingroad.brainui.pc.trafficpolice.domain.TunnelEventVo;
 import com.kingroad.brainui.pc.trafficpolice.service.ITrafficPoliceService;
 import com.kingroad.brainui.pc.video.service.VideoService;
 import com.kingroad.brainui.utils.ChineseToNumberUtil;
@@ -195,6 +202,38 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
             page.getMeta().put("idList", tunnelList);
         }
         return newBigScreenService.findTunnelEventByPage(page);
+    }
+
+    @Override
+    public JSONArray getWarningList(String sub) {
+        /*
+         * 监控权限信息
+         */
+        List<String> videoList = getMonitorList(ElectromechanicalConstant.VIDEO_ROAD, sub);
+        JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstant.MONITOR_EVENT_UPDATE);
+        JSONArray rtn = new JSONArray();
+        if(CollectionUtil.isNotEmpty(videoList))
+        {
+            for (String s : videoList) {
+                JSONObject temp = json.getJSONObject(s);
+                if(null != temp)
+                {
+                    Date foundTime = temp.getDate("foundTime");
+                    DateUtil.formatDateTime(foundTime);
+                    temp.put("foundTime", foundTime);
+                    temp.put("id",s);
+                    rtn.add(temp);
+                }
+            }
+        }
+
+        JSONArray tunnelEvents = getTunnelEvents(sub);
+        if(!tunnelEvents.isEmpty())
+        {
+            rtn.addAll(tunnelEvents);
+        }
+
+        return rtn;
     }
 
     /**
@@ -417,6 +456,65 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
                 vals.add(val);
                 rtn.put(key, vals);
             });
+        }
+        return rtn;
+    }
+
+
+    private JSONArray getTunnelEvents(String sub)
+    {
+        JSONArray rtn = new JSONArray();
+        List<TunnelEvent> tunnelEvents = new ArrayList<>();
+        try {
+            Page<TunnelEvent> page = new Page<>();
+            int pages = 1;
+            page.setPageNo(pages);
+            page.setPageSize(5000);
+
+            Map<String, Object> queryMap = new HashMap<>(3);
+            DateTime endDate = DateUtil.date();
+            DateTime startDate = DateUtil.offset(endDate, DateField.MINUTE, -30);
+            queryMap.put("startDate", startDate);
+            queryMap.put("endDate", endDate);
+            queryMap.put("isPc", "1");
+            page.setMeta(queryMap);
+
+            Page<TunnelEvent> rtnPage = findTunnelEventByPage(sub, page);
+            int totalPages = rtnPage.getTotalPages();
+            tunnelEvents = rtnPage.getResult();
+
+            while (pages < totalPages)
+            {
+                pages++;
+                page.setPageNo(pages);
+                Page<TunnelEvent> tempPage = findTunnelEventByPage(sub, page);
+                tunnelEvents.addAll(tempPage.getResult());
+            }
+        } catch (Exception e) {
+            log.error("隧道事件查询失败！", e);
+        }
+
+        if(CollectionUtil.isNotEmpty(tunnelEvents))
+        {
+            JSONObject jsonData = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_TUNNEL);
+            ObjectMapper mapper = new ObjectMapper();
+            for (TunnelEvent event : tunnelEvents) {
+                TunnelEventVo vo = new TunnelEventVo();
+                BeanUtil.copyProperties(event, vo);
+                String tunnelCode = vo.getTunnelCode();
+                JSONObject tunnel = jsonData.getJSONObject(tunnelCode);
+                vo.setLatitude(tunnel.getString("lat"));
+                vo.setLongitude(tunnel.getString("lon"));
+                vo.setName(vo.getRoadName() + vo.getLocation() + vo.getDirectionName() + "方向");
+                JSONObject temp = null;
+                try {
+                    temp = JSONObject.parseObject(mapper.writeValueAsString(vo));
+                    temp.put("orgCode", tunnel.getString("belongOrgCode"));
+                } catch (JsonProcessingException e) {
+                    throw new RuntimeException(e);
+                }
+                rtn.add(temp);
+            }
         }
         return rtn;
     }

@@ -1,6 +1,7 @@
 package com.kingroad.brainui.pc.trafficpolice;
 
 import cn.hutool.core.date.DateUtil;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.bigscreen.domain.TunnelEvent;
 import com.kingroad.brainui.pc.trafficpolice.service.ITrafficPoliceService;
@@ -102,6 +103,12 @@ public class TrafficPoliceController {
             log.error("tBrain 中的 pageDataList ERROR", e);
         }
         return JsonResult.ok(up);
+    }
+
+    @GetMapping("/getWarnEvents")
+    @ApiOperation("预警事件")
+    public JsonResult<JSONArray> getWarnEvents(@RequestParam(required = false) String sub) {
+        return JsonResult.ok(trafficPoliceService.getWarningList(sub));
     }
 
 }
