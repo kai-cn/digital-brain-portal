@@ -9,7 +9,6 @@ import com.alibaba.fastjson.JSONObject;
 import com.dtflys.forest.exceptions.ForestRuntimeException;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
-import com.kingroad.brainui.enums.CameraFaultEnum;
 import com.kingroad.brainui.exception.BusinessException;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
@@ -18,10 +17,10 @@ import com.kingroad.brainui.pc.tollage.dto.TrafficFlowDto;
 import com.kingroad.brainui.pc.tollage.service.TollageService;
 import com.kingroad.brainui.phone.client.IGantryApi;
 import com.kingroad.brainui.phone.gantry.dto.*;
+import com.kingroad.brainui.phone.gantry.service.IGantryPhoneService;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.JsonObjectDecorator;
-import com.kingroad.brainui.web.flow.client.TrafficFlowService;
 import com.kingroad.brainui.web.video.util.CameraSignUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -29,7 +28,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.util.ObjectUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -42,7 +40,10 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
+
+/**
+ * @author Alec
+ */
 @Api(tags = "移动端门架信息")
 @RestController
 @RequestMapping("phone/gantry")
@@ -56,65 +57,18 @@ public class GantryPhoneController {
 	private PermissionService permissionService;
 
 	@Resource
-	private TrafficFlowService trafficFlowService;
-
-	@Resource
 	private IGantryApi gantryApi;
 
 	@Autowired
 	private TollageService tollageService;
 
+	@Resource
+	private IGantryPhoneService gantryPhoneService;
+
 	@GetMapping("gantryList")
 	@ApiOperation("列表_门架信息列表")
 	public JsonResult<GantryStaticDto> gantryList(){
-		// 获取权限
-		PermissionDto permissionInfo = permissionService.getPermissionInfo();
-		List<String> sectionCodeList = Arrays.asList(permissionInfo.getSectionCode().split(","));
-
-		JSONObject gantryJson = cache.getJsonByHash(ElectromechanicalConstant.GANTRY_HASH_CACHE_KEY);
-		JSONObject gantryFlowJson = cache.getJsonByHash(ElectromechanicalConstant.GANTRY_FLOW);
-
-		List<GantryDto> collect = gantryFlowJson.keySet().stream()
-				.filter(key -> gantryJson.getJSONObject(key) != null)
-				.map(key -> {
-					JSONObject json = gantryFlowJson.getJSONObject(key);
-					JSONObject jsonObject = gantryJson.getJSONObject(key);
-					GantryDto dto = new GantryDto();
-					dto.setCode(key);
-					dto.setSectionCode(jsonObject.getString("sectionCode"));
-					dto.setName(jsonObject.getString("gantryName"));
-					dto.setOrgName(json.getString("orgName"));
-					dto.setLatitude(jsonObject.getString("lat"));
-					dto.setLongitude(jsonObject.getString("lon"));
-					dto.setLocation(json.getString("sectionName") + json.getString("pileNo"));
-					dto.setDirection(json.getString("direction"));
-					JSONArray cameraArray = json.getJSONArray("deviceState");
-					JSONArray flowArray = json.getJSONArray("latestFlow");
-					List<CameraDeviceDto> cameras = initCameras(cameraArray);
-					List<FlowDto> flows = initFlows(flowArray);
-					flows.add(0, new FlowDto(json.getString("statisticsDate"), json.getIntValue("flow"), json.getIntValue("level"), null, null, false));
-					dto.setCameras(cameras);
-					dto.setFlows(flows);
-					//不统计省界门架
-					dto.setFlowStatus(flows.stream().anyMatch(e -> e.isAbnormal() && (ObjectUtils.isEmpty(json.get("boundary")) || !json.getBoolean("boundary"))) ? 1 : 0);
-					dto.setDeviceStatus(cameras.stream().anyMatch(e -> e.getStatus() != 0 && (ObjectUtils.isEmpty(json.get("boundary")) || !json.getBoolean("boundary"))) ? 1 : 0);
-					dto.setDayPhotoNum(json.getIntValue("flow"));
-					return dto;
-				}).collect(Collectors.toList());
-		// 根据路段编码过滤
-		collect.removeIf(e -> !sectionCodeList.contains(e.getSectionCode()));
-		GantryStaticDto result = new GantryStaticDto();
-		result.setGantrys(collect);
-		result.setEtcGantryNum(collect.size());
-		int flowExceptionNum = (int) collect.stream().filter(e -> e.getFlowStatus() == 1).count();
-		result.setFlowExceptionNum(flowExceptionNum);
-		int faultNum = (int) collect.stream().filter(e -> e.getDeviceStatus() == 1).count();
-		result.setFulatNum(faultNum);
-		result.setCameraNum((int)collect.stream().mapToInt(e -> e.getCameras().size()).sum());
-		//统计门架故障总数
-//		result.setSumNum((int)collect.stream().filter(e -> e.getFlowStatus()==1 || e.getDeviceStatus() == 1).count());
-		result.setSumNum(flowExceptionNum + faultNum);
-		return JsonResult.ok(result);
+		return JsonResult.ok(gantryPhoneService.gantryList());
 	}
 
 	@GetMapping("gantryFlowCondition")
@@ -255,9 +209,11 @@ public class GantryPhoneController {
 		String endTime = DateUtil.format(new Date(), "yyyy-MM-dd");
 		TreeMap<String, String> header = getSignHeader();
 		TreeMap<String, Object> param = new TreeMap<>();
-		param.put("isGantry", "4");//4:管理中心
+		//4:管理中心
+		param.put("isGantry", "4");
 		param.put("orgCode", permissionInfo.getOrgCode());
-		param.put("inOut", ""); //默认出入口
+		//默认出入口
+		param.put("inOut", "");
 		param.put("orderBy", "desc");
 		param.put("timeMin", startTime.concat(" 00:00:00"));
 		param.put("timeMax", endTime.concat(" 23:59:59"));
@@ -551,43 +507,10 @@ public class GantryPhoneController {
 		return null;
 	}
 
-	private List<FlowDto> initFlows(JSONArray flowArray) {
-		if(flowArray == null || flowArray.size() == 0) return new ArrayList<>();
-		return IntStream.range(0, flowArray.size()).mapToObj(index -> {
-			JSONObject jsonObject = flowArray.getJSONObject(index);
-			FlowDto dto = new FlowDto();
-			dto.setErrorRate(jsonObject.getDoubleValue("errorRate"));
-			dto.setAbnormal(jsonObject.getBoolean("abnormal"));
-			dto.setFlow(jsonObject.getIntValue("flow"));
-			dto.setLevel(jsonObject.getIntValue("level"));
-			dto.setReportFlow(jsonObject.getIntValue("reportFlow"));
-			dto.setStatisticsDate(jsonObject.getString("statisticsDate"));
-			return dto;
-		}).collect(Collectors.toList());
-	}
-
-	private List<CameraDeviceDto> initCameras(JSONArray jsonArray) {
-		if(jsonArray == null || jsonArray.size() == 0) return Collections.emptyList();
-		return IntStream.range(0, jsonArray.size()).mapToObj(index -> {
-			JSONObject cameraJson = jsonArray.getJSONObject(index);
-			CameraDeviceDto camera = new CameraDeviceDto();
-			camera.setName("抓拍" + cameraJson.getString("equipmentIp"));
-			int state = cameraJson.getIntValue("state");
-			camera.setStatus(state);
-			camera.setFaultName(CameraFaultEnum.getByStatus(state).getFaultName());
-			if(state != 0) {
-				camera.setFaultTimeStart(cameraJson.getString("lastTime"));
-				camera.setDuration(cameraJson.getString("duration"));
-			}
-			return camera;
-		}).collect(Collectors.toList());
-	}
-
 	private String flowDate(String date, SimpleDateFormat beforeFormat, SimpleDateFormat format) {
 		try {
 			return format.format(beforeFormat.parse(date));
 		} catch (Exception e) {
-			System.out.println(date);
 			throw new BusinessException("日期格式不支持");
 		}
 	}

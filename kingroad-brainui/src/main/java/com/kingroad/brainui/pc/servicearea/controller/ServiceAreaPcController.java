@@ -3,6 +3,7 @@ package com.kingroad.brainui.pc.servicearea.controller;
 import cn.hutool.core.collection.CollectionUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.commons.CacheUtil;
+import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
@@ -89,7 +90,7 @@ public class ServiceAreaPcController {
         PermissionDto permissionInfo = permissionService.getPermissionInfo();
         String orgCode = permissionInfo.getOrgCode();
         String orgLevel = permissionInfo.getOrgLevel();
-        Map<String, Object> jsonObjectMap = cache.getJsonByHash("CACHE_EQUIPMENT_INTELLIGENCE");
+        Map<String, Object> jsonObjectMap = cache.getJsonByHash(ElectromechanicalConstant.CACHE_EQUIPMENT_INTELLIGENCE);
 
         List<JSONObject> jsonObjectList = new LinkedList<>();
         if(ElectromechanicalConstantPC.PERMISSION_GLZX.equals(orgLevel))

@@ -5,6 +5,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.bigscreen.domain.TunnelEvent;
 import com.kingroad.brainui.pc.trafficpolice.domain.PoliceTreeVo;
 import com.kingroad.brainui.pc.trafficpolice.domain.PoliceUserPermission;
+import com.kingroad.brainui.phone.gantry.dto.GantryStaticDto;
 import com.kingroad.brainui.web.video.dto.VideoCloudInfoDto;
 import com.kuiren.common.page.Page;
 
@@ -77,4 +78,32 @@ public interface ITrafficPoliceService {
      * @return json
      */
     JSONArray getWarningList(String sub);
+
+    /**
+     * 获取服务区
+     * @param sub 支队|大队
+     * @return json
+     */
+    JSONObject getServiceArea(String sub);
+
+    /**
+     * 获取桥梁列表
+     * @param sub 支队|大队
+     * @return json
+     */
+    JSONArray getBridgeList(String sub);
+
+    /**
+     * 获取情报板列表
+     * @param sub 支队|大队
+     * @return json
+     */
+    JSONArray getBoardList(String sub);
+
+    /**
+     * 获取门架列表
+     * @param sub 支队|大队
+     * @return json
+     */
+    GantryStaticDto getGantryList(String sub);
 }

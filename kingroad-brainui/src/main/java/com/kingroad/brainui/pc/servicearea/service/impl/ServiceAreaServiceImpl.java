@@ -103,8 +103,6 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
         JSONObject evaluateJsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_EVALUATE);
         // 获取服务器预警状态数据
         JSONObject cacheJsonObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_STATUS);
-        // 服务区当日车流量排名
-//        JSONObject rankingObject = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstantPC.CACHE_SERVICE_DAY_CAR_FLOW_RANK_SECTION);
         // 当日流量
         JSONObject cacheFlow = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstant.SERVICE_AREA_DAY_NEW_FLOW);
         // 查询服务区基础信息
@@ -146,17 +144,7 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             ServiceAreaRevenue serviceAreaRevenue = serviceAreaRevenueMap.isEmpty() ? null : serviceAreaRevenueMap.get(value.getServiceCode());
             // 当日车流量排名
             Integer flowRank = flowRankMap.get(value.getServiceCode());
-//            JSONObject rankObject = rankingObject.getJSONObject(value.getServiceCode());
-//            Integer rankOfCarFlow = 0;
-//            if (orgLevel.equals("LW")) {
-//                rankOfCarFlow = rankObject.getInteger("flowRank_JT");
-//            } else if (orgLevel.equals("JT")) {
-//                rankOfCarFlow = rankObject.getInteger("flowRank_JT");
-//            } else if (orgLevel.equals("GY")) {
-//                rankOfCarFlow = rankObject.getInteger("flowRank_GY");
-//            } else if (orgLevel.equals("GLZX")) {
-//                rankOfCarFlow = rankObject.getInteger("flowRank_ZX");
-//            }
+
             Integer rankOfCarFlow = flowRank == null ? -1 : flowRank;
 
             // 满意度对象
@@ -197,7 +185,8 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             // 存放服务区对应的上下行数据
             if (!map.containsKey(value.getServiceCode())) {
                 map.put(value.getServiceCode(), list);
-            } else {
+            }
+            else {
                 // 将同一个服务区编码的 数据放入map中
                 List<ServiceAreaMainBoardDto> serviceAreaMainBoardDtos = map.get(value.getServiceCode());
                 serviceAreaMainBoardDtos.add(serviceAreaMainBoardDto);
@@ -399,26 +388,14 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
     private List<ServiceAreaMainBoardDto> getServiceAreaMainBoard(Map<String, List<ServiceAreaMainBoardDto>> map, AtomicReference<Integer> warnAtomic, AtomicReference<Integer> vehicleAtomic) {
         List<ServiceAreaMainBoardDto> serviceAreaMainBoardDtos = new ArrayList<>();
         JSONObject event = RedisCacheConvertUtils.getCacheJsonObject(ElectromechanicalConstant.CACHE_REAL_TIME_EVENT_ZT);
-//        JSONArray restriction = event.getJSONArray("restriction");
         JSONArray close = event.getJSONArray("closeService");
         Set<String> closeSet = new HashSet<>();
-//        Set<String> gzSet = new HashSet<>();
         if (null != close) {
             for (int i = 0; i < close.size(); i++) {
                 JSONObject temp = close.getJSONObject(i);
                 closeSet.add(temp.getString("name"));
             }
         }
-//        if (null != restriction) {
-//            for (int i = 0; i < restriction.size(); i++) {
-//                JSONObject temp = restriction.getJSONObject(i);
-//                String reasonType = temp.getString("reasonType");
-//                if("7".equals(reasonType)) {
-//                    String name = temp.getString("name");
-//                    gzSet.add(name);
-//                }
-//            }
-//        }
         map.keySet().stream().map(map::get).forEach(serviceAreaMainBoardList -> {
             ServiceAreaMainBoardDto serviceAreaMainBoardDto = new ServiceAreaMainBoardDto();
             serviceAreaMainBoardList.forEach(v -> {
@@ -443,9 +420,6 @@ public class ServiceAreaServiceImpl implements ServiceAreaService {
             if (warnStatus != 1 && closeSet.contains(serviceAreaMainBoardDto.getServiceName())) {
                 serviceAreaMainBoardDto.setWarnStatus(1);
             }
-//            else if (gzSet.contains(serviceAreaMainBoardDto.getServiceName())) {
-//                serviceAreaMainBoardDto.setWarnStatus(4);
-//            }
 
             if (!BeanUtil.isEmpty(serviceAreaMainBoardDto) && ServiceAreaConstant.PARAM_1.equals(serviceAreaMainBoardDto.getDirection())) {
                 serviceAreaMainBoardDtos.add(serviceAreaMainBoardDto);

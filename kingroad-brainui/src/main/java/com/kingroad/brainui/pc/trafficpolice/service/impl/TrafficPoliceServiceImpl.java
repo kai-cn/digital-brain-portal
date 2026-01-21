@@ -12,25 +12,37 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.pc.bigscreen.domain.TunnelEvent;
+import com.kingroad.brainui.pc.bigscreen.dto.MaintainBridgeInfo;
 import com.kingroad.brainui.pc.bigscreen.service.INewBigScreenService;
+import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.realtimeevent.service.RealTimeEventService;
+import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaMainBoardDto;
+import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaMainBoardVo;
+import com.kingroad.brainui.pc.servicearea.service.ServiceAreaService;
 import com.kingroad.brainui.pc.trafficpolice.domain.PoliceTreeVo;
 import com.kingroad.brainui.pc.trafficpolice.domain.PoliceUserPermission;
 import com.kingroad.brainui.pc.trafficpolice.domain.TunnelEventVo;
 import com.kingroad.brainui.pc.trafficpolice.service.ITrafficPoliceService;
 import com.kingroad.brainui.pc.video.service.VideoService;
+import com.kingroad.brainui.phone.gantry.dto.GantryStaticDto;
+import com.kingroad.brainui.phone.gantry.service.IGantryPhoneService;
+import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.ChineseToNumberUtil;
 import com.kingroad.brainui.web.video.dto.VideoCloudInfoDto;
 import com.kuiren.auth.AuthContext;
 import com.kuiren.auth.User;
 import com.kuiren.common.page.Page;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -58,6 +70,12 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
 
     @Resource
     private RealTimeEventService realTimeEventService;
+
+    @Resource
+    private ServiceAreaService serviceAreaService;
+
+    @Resource
+    private IGantryPhoneService gantryPhoneService;
 
     List<String> zdList = Arrays.asList("Gsjj-01", "Gsjj-02", "Gsjj-03", "Gsjj-04", "Gsjj-05", "Gsjj-06", "Gsjj-07");
     List<String> zdCnList = Arrays.asList("一支队", "二支队", "三支队", "四支队", "五支队", "六支队", "七支队");
@@ -236,6 +254,92 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
         return rtn;
     }
 
+    @Override
+    public JSONObject getServiceArea(String sub) {
+        List<String> serviceArea = getMonitorList(ElectromechanicalConstant.SERVICE, sub);
+        if(CollectionUtil.isNotEmpty(serviceArea))
+        {
+            ServiceAreaMainBoardVo mainBoardVo = serviceAreaService.mainBoard();
+            List<ServiceAreaMainBoardDto> rtn = mainBoardVo.getServiceAreaMainBoardDtoList().stream()
+                    .filter(i -> serviceArea.contains(i.getIdCard()))
+                    .collect(Collectors.toList());
+            mainBoardVo.setServiceAreaMainBoardDtoList(rtn);
+            mainBoardVo.setTotalCount(rtn.size());
+            if(!rtn.isEmpty())
+            {
+                AtomicReference<Integer> warnAtomic = new AtomicReference<>(0);
+                AtomicReference<Integer> vehicleAtomic = new AtomicReference<>(0);
+                rtn.forEach(i -> {
+                    if (i.getWarnStatus() > 0) {
+                        warnAtomic.updateAndGet(v -> v + 1);
+                    }
+                    if (i.getVehicleStatus()!= 0) {
+                        vehicleAtomic.updateAndGet(v -> v + 1);
+                    }
+                });
+                mainBoardVo.setVehicleCount(vehicleAtomic.get());
+                mainBoardVo.setWarnCount(warnAtomic.get());
+            }
+            return JSONObject.parseObject(JSONObject.toJSONString(mainBoardVo));
+        }
+        return new JSONObject();
+    }
+
+    @Override
+    public JSONArray getBridgeList(String sub) {
+        List<String> bridges = getMonitorList(ElectromechanicalConstant.BRIDGE, sub);
+        JSONArray bridgeInfoList = new JSONArray();
+        if(CollectionUtil.isNotEmpty(bridges)) {
+            Map<String, MaintainBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(MaintainBridgeInfo.class);
+            bridgeInfoList = cacheToMap.keySet().stream().filter(bridges::contains).map(k -> {
+                MaintainBridgeInfo maintainBridgeInfo = cacheToMap.get(k);
+                maintainBridgeInfo.setKeyCode(k);
+                if (StringUtils.isNotBlank(maintainBridgeInfo.getBridgePicString())) {
+                    String[] split = maintainBridgeInfo.getBridgePicString().split(",");
+                    for (int i = 0; i < split.length; i++) {
+                        if ("null".equals(split[i].trim())) {
+                            split[i] = split[i].replace("null", "").trim();
+                        }
+                    }
+                    maintainBridgeInfo.setBridgePic(split);
+                }
+                return maintainBridgeInfo;
+            }).filter(v -> StringUtils.isNotBlank(v.getBridgeType()))
+            .collect(Collectors.toCollection(JSONArray::new));
+        }
+        return bridgeInfoList;
+    }
+
+    @Override
+    public JSONArray getBoardList(String sub) {
+        List<String> boardList = getMonitorList(ElectromechanicalConstant.BOARD, sub);
+        JSONArray rtn = new JSONArray();
+        if(CollectionUtil.isNotEmpty(boardList))
+        {
+            JSONObject json = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_EQUIPMENT_INTELLIGENCE);
+            json.keySet().forEach(k -> {
+                JSONArray temp = json.getJSONArray(k);
+                JSONArray tempArray = IntStream.range(0, temp.size()).mapToObj(temp::getJSONObject)
+                        .filter(j -> boardList.contains(j.getString("deviceId")))
+                        .collect(Collectors.toCollection(JSONArray::new));
+                if(!tempArray.isEmpty())
+                {
+                    rtn.addAll(tempArray);
+                }
+            });
+        }
+        return rtn;
+    }
+
+    @Override
+    public GantryStaticDto getGantryList(String sub) {
+        List<String> gantryList = getMonitorList(ElectromechanicalConstant.GANTRY, sub);
+        if(CollectionUtil.isNotEmpty(gantryList)) {
+            return gantryPhoneService.gantryList(gantryList);
+        }
+        return new GantryStaticDto();
+    }
+
     /**
      * 获取监控列表 ——
      * 路段返回监控列表；
@@ -292,6 +396,45 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
                             monitors = new ArrayList<>(jsonData.keySet());
                             break;
                         }
+                        case ElectromechanicalConstant.SERVICE: {
+                            JSONObject jsonData = cacheUtil.getJsonByHash(ElectromechanicalConstant.SERVICE_AREA_CACHE);
+                            monitors = jsonData.keySet().stream()
+                                        .filter(s -> jsonData.getJSONObject(s).getString("direction").equals(ServiceAreaConstant.PARAM_1))
+                                        .collect(Collectors.toList());
+                            break;
+                        }
+                        case ElectromechanicalConstant.BRIDGE: {
+                            PermissionDto permissionInfo = permissionService.getPermissionInfo();
+                            List<String> sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
+                            JSONObject jsonData = cacheUtil.getJsonByHash(ElectromechanicalConstantPC.CACHE_SJZT_BRIDGE_INFO);
+                            monitors =  jsonData.keySet().stream().filter(k -> {
+                                JSONObject temp = jsonData.getJSONObject(k);
+                                return StringUtils.isNotBlank(temp.getString("level")) && sectionCodes.contains(temp.getString("section_code"));
+                            }).collect(Collectors.toList());
+                            break;
+                        }
+                        case ElectromechanicalConstant.BOARD: {
+                            JSONObject jsonData = cacheUtil.getJsonByHash(ElectromechanicalConstant.CACHE_EQUIPMENT_INTELLIGENCE);
+                            List<String> finalMonitors = new ArrayList<>();
+                            jsonData.keySet().forEach(k -> {
+                                JSONArray temp = jsonData.getJSONArray(k);
+                                List<String> collect = IntStream.range(0, temp.size()).mapToObj(i -> {
+                                    JSONObject tempJson = temp.getJSONObject(i);
+                                    return tempJson.getString("deviceId");
+                                }).collect(Collectors.toList());
+                                finalMonitors.addAll(collect);
+                            });
+                            monitors = finalMonitors;
+                            break;
+                        }
+                        case ElectromechanicalConstant.GANTRY: {
+                            JSONObject gantryJson = cacheUtil.getJsonByHash(ElectromechanicalConstant.GANTRY_HASH_CACHE_KEY);
+                            JSONObject gantryFlowJson = cacheUtil.getJsonByHash(ElectromechanicalConstant.GANTRY_FLOW);
+                            monitors = gantryFlowJson.keySet().stream()
+                                    .filter(key -> gantryJson.getJSONObject(key) != null)
+                                    .collect(Collectors.toList());
+                            break;
+                        }
                         default:
                             break;
                     }
@@ -326,6 +469,18 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
                     break;
                 case ElectromechanicalConstant.VIDEO_TUNNEL:
                     string = tempJson.getString("tunnels");
+                    break;
+                case ElectromechanicalConstant.SERVICE:
+                    string = tempJson.getString("services");
+                    break;
+                case ElectromechanicalConstant.BRIDGE:
+                    string = tempJson.getString("bridges");
+                    break;
+                case ElectromechanicalConstant.BOARD:
+                    string = tempJson.getString("boards");
+                    break;
+                case ElectromechanicalConstant.GANTRY:
+                    string = tempJson.getString("gantrys");
                     break;
                 default:
                     break;
@@ -374,7 +529,8 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
         else if (!jsonArray.isEmpty())
         {
             return jsonArray;
-        }else {
+        }
+        else {
             return new JSONArray();
         }
         return temp;
@@ -460,7 +616,11 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
         return rtn;
     }
 
-
+    /**
+     * 获取隧道事件
+     * @param sub 子资源名称
+     * @return 隧道事件集合
+     */
     private JSONArray getTunnelEvents(String sub)
     {
         JSONArray rtn = new JSONArray();
@@ -506,7 +666,7 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
                 vo.setLatitude(tunnel.getString("lat"));
                 vo.setLongitude(tunnel.getString("lon"));
                 vo.setName(vo.getRoadName() + vo.getLocation() + vo.getDirectionName() + "方向");
-                JSONObject temp = null;
+                JSONObject temp;
                 try {
                     temp = JSONObject.parseObject(mapper.writeValueAsString(vo));
                     temp.put("orgCode", tunnel.getString("belongOrgCode"));

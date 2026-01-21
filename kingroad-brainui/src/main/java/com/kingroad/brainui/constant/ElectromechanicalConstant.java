@@ -442,6 +442,26 @@ public interface ElectromechanicalConstant {
 	// 重点保障监控资源
 	String VIDEO_PRIMARY_ASSURANCE = "6";
 
+	/**
+	 * 服务区
+	 */
+	String SERVICE = "4";
+
+	/**
+	 * 桥梁
+	 */
+	String BRIDGE = "5";
+
+	/**
+	 * 情报板
+	 */
+	String BOARD = "6";
+
+	/**
+	 * 门架
+	 */
+	String GANTRY = "7";
+
 	/** 机构 */
 	String MANAGE_CENTER_ORG_CACHE = "MANAGE_CENTER_ORG_CACHE";
 	/** 服务区 */
@@ -600,6 +620,11 @@ public interface ElectromechanicalConstant {
 
 	String CACHE_EMERGENCY_STATION_INFO_NCBGLZX = "CACHE_EMERGENCY_STATION_INFO_NCBGLZX";
 	String EMERGENCY_DISASTER_HIDDEN_DANGER_NCBGLZX = "EMERGENCY_DISASTER_HIDDEN_DANGER_NCBGLZX";
+
+	/**
+	 * 情报板
+	 */
+	String CACHE_EQUIPMENT_INTELLIGENCE = "CACHE_EQUIPMENT_INTELLIGENCE";
 
 	/**
 	 * 信息中台token cache

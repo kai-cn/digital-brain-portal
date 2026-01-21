@@ -5,6 +5,7 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.bigscreen.domain.TunnelEvent;
 import com.kingroad.brainui.pc.trafficpolice.service.ITrafficPoliceService;
+import com.kingroad.brainui.phone.gantry.dto.GantryStaticDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.web.video.dto.VideoCloudInfoDto;
 import com.kuiren.common.page.Page;
@@ -109,6 +110,30 @@ public class TrafficPoliceController {
     @ApiOperation("预警事件")
     public JsonResult<JSONArray> getWarnEvents(@RequestParam(required = false) String sub) {
         return JsonResult.ok(trafficPoliceService.getWarningList(sub));
+    }
+
+    @GetMapping("/getServiceArea")
+    @ApiOperation("服务区")
+    public JsonResult<JSONObject> getServiceArea(@RequestParam(required = false) String sub) {
+        return JsonResult.ok(trafficPoliceService.getServiceArea(sub));
+    }
+
+    @GetMapping("/getBridge")
+    @ApiOperation("桥梁")
+    public JsonResult<JSONArray> getBridge(@RequestParam(required = false) String sub) {
+        return JsonResult.ok(trafficPoliceService.getBridgeList(sub));
+    }
+
+    @GetMapping("/getInformationBoardList")
+    @ApiOperation("情报板")
+    public JsonResult<JSONArray> getInformationBoardList(@RequestParam(required = false) String sub) {
+        return JsonResult.ok(trafficPoliceService.getBoardList(sub));
+    }
+
+    @GetMapping("/getGantryList")
+    @ApiOperation("门架")
+    public JsonResult<GantryStaticDto> getGantryList(@RequestParam(required = false) String sub) {
+        return JsonResult.ok(trafficPoliceService.getGantryList(sub));
     }
 
 }
