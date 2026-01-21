@@ -9,6 +9,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.api.dto.LatLngDto;
 import com.kingroad.brainui.commons.CacheUtil;
 import com.kingroad.brainui.constant.ElectromechanicalConstant;
+import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.exception.ResultDataNotFoundException;
 import com.kingroad.brainui.pc.cacheentity.business.CacheRescueCar;
 import com.kingroad.brainui.pc.cacheentity.business.CacheRescueDetail;
@@ -684,6 +685,7 @@ public class PcRealTimeTrafficController {
 	private List<CongestionInfoDto> getBdRoadCongestionNumNew(JSONObject bdYdJson) {
 		//获取用户权限
 		PermissionDto permissionInfo = permissionService.getPermissionInfo();
+		String orgLevel = permissionInfo.getOrgLevel();
 		List<String> sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
 
 		if (bdYdJson == null || bdYdJson.isEmpty()) {
@@ -695,7 +697,7 @@ public class PcRealTimeTrafficController {
 			JSONObject jsonObject = bdYdJson.getJSONObject(key);
 			if(null != jsonObject) {
 				//根据sectionCode过滤
-				if(!sectionCodes.contains(jsonObject.getString("sectionCode"))){
+				if(orgLevel.equals(ElectromechanicalConstantPC.PERMISSION_GLZX) && !sectionCodes.contains(jsonObject.getString("sectionCode"))){
 					continue;
 				}
 
@@ -840,6 +842,7 @@ public class PcRealTimeTrafficController {
 	private List<AlarmDataDto> getBdRoadCongestionAlarmListNew(JSONObject bdYdJson) {
 		//获取用户权限
 		PermissionDto permissionInfo = permissionService.getPermissionInfo();
+		String orgLevel = permissionInfo.getOrgLevel();
 		String[] split = permissionInfo.getSectionCode().split(",");
 		List<String> sectionCodes = Arrays.asList(split);
 
@@ -852,7 +855,7 @@ public class PcRealTimeTrafficController {
 					.filter(key -> {
 						JSONObject jsonObject = bdYdJson.getJSONObject(key);
 						String sectionCode = jsonObject.getString("sectionCode");
-						return sectionCodes.contains(sectionCode);
+						return !orgLevel.equals(ElectromechanicalConstantPC.PERMISSION_GLZX) || sectionCodes.contains(sectionCode);
 					})
 					.filter(key -> {
 						JSONObject jsonObject = bdYdJson.getJSONObject(key);

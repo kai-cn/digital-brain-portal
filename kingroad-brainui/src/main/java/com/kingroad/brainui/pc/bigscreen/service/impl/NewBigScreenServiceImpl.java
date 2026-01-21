@@ -1315,7 +1315,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             log.debug("CACHE_SECTION_CONGESTION 缓存为空!");
             return Collections.emptyList();
         }
-
+        String orgLevel = "";
         List<String> sectionCodes = new ArrayList<>();
         /*
          * 判断是使用路段权限还是高速交警管辖路段权限
@@ -1325,6 +1325,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 //获取用户权限
                 PermissionDto permissionInfo = permissionService.getPermissionInfo();
                 if (null != permissionInfo && isAuthorized) {
+                    orgLevel = permissionInfo.getOrgLevel();
                     sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
                 }
             } catch (Exception e) {
@@ -1335,6 +1336,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 JSONObject json = cache.getJsonByHashCache("ORG_SECTION_CACHE", "A01");
                 String sectionCodeStr = json.getString("sectionCode");
                 sectionCodes = Arrays.asList(sectionCodeStr.split(","));
+                orgLevel = ElectromechanicalConstantPC.PERMISSION_JT;
             }
         }
         else
@@ -1347,22 +1349,29 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 bdYdJson.keySet().removeAll(filterSet);
             }
         }
-        if(CollectionUtil.isEmpty(bdYdJson)) {
+        if(CollectionUtil.isNotEmpty(bdYdJson)) {
             for (String key : bdYdJson.keySet()) {
                 JSONObject jsonObject = bdYdJson.getJSONObject(key);
-                //根据sectionCode过滤
-                if (null == sectionJson && !sectionCodes.contains(jsonObject.getString("sectionCode"))) {
+                String sectionCode = jsonObject.getString("sectionCode");
+                //根据sectionCode过滤（非交警权限且是管理中心）
+                if(null == sectionJson  && orgLevel.equals(ElectromechanicalConstantPC.PERMISSION_GLZX) && !sectionCodes.contains(sectionCode))
+                {
                     continue;
                 }
+
+
                 String state = jsonObject.getString("state");
                 if ("1".equals(state)) {
                     continue;
                 }
 
                 CongestionInfoDto info = jsonObject.toJavaObject(CongestionInfoDto.class);
-                Object impRate = redisUtil.hget("CACHE_SECTION_UNIMPEDED_RATE", jsonObject.getString("sectionCode"));
+                Object impRate = null;
+                if(null != sectionCode) {
+                    impRate = redisUtil.hget("CACHE_SECTION_UNIMPEDED_RATE", sectionCode);
+                }
 
-                if (StrUtil.isNotBlank(impRate.toString())) {
+                if (null != impRate && StrUtil.isNotBlank(impRate.toString())) {
                     info.setImpRate(new BigDecimal(impRate.toString()).multiply(new BigDecimal(100)).setScale(1, RoundingMode.HALF_UP));
                 } else {
                     info.setImpRate(new BigDecimal(100));
@@ -1382,7 +1391,14 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 info.setCategory(ElectromechanicalConstant.ALARM_TYPE_BD_YD);
 
                 String t = jsonObject.getString("roadCode") + jsonObject.getString("roadName");
-                String content = t + "-" + jsonObject.getString("sectionName") + "段" +
+                String sectionName = jsonObject.getString("sectionName");
+                if(StrUtil.isNotBlank(sectionName))
+                {
+                    sectionName = "-" + sectionName +"段";
+                }else {
+                    sectionName = "";
+                }
+                String content = t + sectionName +
                         jsonObject.getString("startAddress").replace(t, "") + "~" +
                         jsonObject.getString("endAddress").replace(t, "");
                 info.setContent(content);
@@ -1445,10 +1461,12 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
              * 路段权限
              */
             List<String> sectionCodes = new ArrayList<>();
+            String orgLevel = "";
             try {
                 //获取用户权限
                 PermissionDto permissionInfo = permissionService.getPermissionInfo();
                 if (null != permissionInfo && isAuthorized) {
+                    orgLevel = permissionInfo.getOrgLevel();
                     sectionCodes = Arrays.asList(permissionInfo.getSectionCode().split(","));
                 }
             } catch (Exception e) {
@@ -1458,15 +1476,20 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 JSONObject json = cache.getJsonByHashCache("ORG_SECTION_CACHE", "A01");
                 String sectionCodeStr = json.getString("sectionCode");
                 sectionCodes = Arrays.asList(sectionCodeStr.split(","));
+                orgLevel = ElectromechanicalConstantPC.PERMISSION_JT;
             }
-            List<String> finalSectionCodes = sectionCodes;
-            HashSet<String> filterSet = bdYdJson.keySet().stream().filter(key -> null != bdYdJson.getJSONObject(key))
-                    .filter(key -> {
-                        JSONObject jsonObject = bdYdJson.getJSONObject(key);
-                        String sectionCode = jsonObject.getString("sectionCode");
-                        return !finalSectionCodes.contains(sectionCode);
-                    }).collect(Collectors.toCollection(HashSet::new));
-            bdYdJson.keySet().removeAll(filterSet);
+            // 非集团权限才需要过滤
+            if(!orgLevel.equals((ElectromechanicalConstantPC.PERMISSION_JT)))
+            {
+                List<String> finalSectionCodes = sectionCodes;
+                HashSet<String> filterSet = bdYdJson.keySet().stream().filter(key -> null != bdYdJson.getJSONObject(key))
+                        .filter(key -> {
+                            JSONObject jsonObject = bdYdJson.getJSONObject(key);
+                            String sectionCode = jsonObject.getString("sectionCode");
+                            return !finalSectionCodes.contains(sectionCode);
+                        }).collect(Collectors.toCollection(HashSet::new));
+                bdYdJson.keySet().removeAll(filterSet);
+            }
         }
         else
         {
@@ -1480,7 +1503,7 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         }
 
         List<AlarmDataDto> collect = new ArrayList<>();
-        if(CollectionUtil.isEmpty(bdYdJson)) {
+        if(CollectionUtil.isNotEmpty(bdYdJson)) {
             collect = ToList.collect(bdYdJson.keySet().stream().filter(key -> null != bdYdJson.getJSONObject(key))
                             .filter(key -> {
                                 JSONObject jsonObject = bdYdJson.getJSONObject(key);

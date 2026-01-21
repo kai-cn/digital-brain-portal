@@ -96,6 +96,10 @@ public class NewBigScreenController {
     @GetMapping("/getCongestionTb")
     @ApiOperation("路段拥堵填报详情")
     public JsonResult<?> getCongestionTb(String id) {
+        if(StrUtil.isEmpty(id))
+        {
+            return JsonResult.error("参数不能为空！");
+        }
         return JsonResult.ok(newBigScreenService.getCongestionByEventId(id));
     }
 
