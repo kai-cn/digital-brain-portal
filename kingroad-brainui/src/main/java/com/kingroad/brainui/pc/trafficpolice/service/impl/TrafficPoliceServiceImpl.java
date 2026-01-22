@@ -237,8 +237,8 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
                 if(null != temp)
                 {
                     Date foundTime = temp.getDate("foundTime");
-                    DateUtil.formatDateTime(foundTime);
-                    temp.put("foundTime", foundTime);
+                    String dateStr = DateUtil.formatDateTime(foundTime);
+                    temp.put("foundTime", dateStr);
                     temp.put("id",s);
                     rtn.add(temp);
                 }
@@ -251,6 +251,26 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
             rtn.addAll(tunnelEvents);
         }
 
+        /*
+         * 事件排序
+         */
+        if(!rtn.isEmpty())
+        {
+            Map<String, List<JSONObject>> map = IntStream.range(0, rtn.size()).mapToObj(rtn::getJSONObject)
+                    .sorted(Comparator.comparing(j -> j.getDate("foundTime"), Comparator.reverseOrder()))
+                    .filter(j -> StrUtil.isNotBlank(j.getString("eventTypeName")))
+                    .collect(Collectors.groupingBy(j -> j.getString("eventTypeName")));
+
+            List<String> sortList = Arrays.asList("逆行", "停车", "拥堵", "行人", "摩托车", "抛洒物", "烟火", "施工");
+            rtn = new JSONArray();
+            for (String s : sortList) {
+                List<JSONObject> jsonObjects = map.get(s);
+                if(CollectionUtil.isNotEmpty(jsonObjects))
+                {
+                    rtn.addAll(jsonObjects);
+                }
+            }
+        }
         return rtn;
     }
 
@@ -291,7 +311,7 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
         JSONArray bridgeInfoList = new JSONArray();
         if(CollectionUtil.isNotEmpty(bridges)) {
             Map<String, MaintainBridgeInfo> cacheToMap = RedisCacheConvertUtils.getCacheToMap(MaintainBridgeInfo.class);
-            bridgeInfoList = cacheToMap.keySet().stream().filter(bridges::contains).map(k -> {
+            bridgeInfoList = cacheToMap.keySet().stream().filter(i -> bridges.contains(cacheToMap.get(i).getBridgeCode())).map(k -> {
                 MaintainBridgeInfo maintainBridgeInfo = cacheToMap.get(k);
                 maintainBridgeInfo.setKeyCode(k);
                 if (StringUtils.isNotBlank(maintainBridgeInfo.getBridgePicString())) {
@@ -474,7 +494,7 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
                     string = tempJson.getString("services");
                     break;
                 case ElectromechanicalConstant.BRIDGE:
-                    string = tempJson.getString("bridges");
+                    string = tempJson.getString("bridgs");
                     break;
                 case ElectromechanicalConstant.BOARD:
                     string = tempJson.getString("boards");
