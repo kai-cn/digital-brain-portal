@@ -2846,6 +2846,11 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
      */
     private boolean isInAuthority(JSONObject temp, JSONObject sectionJson, String roadCodeParam, String pileParam) {
         String roadCode = temp.getString(roadCodeParam);
+        String pileStr = temp.getString(pileParam);
+        if(StrUtil.isBlank(pileStr))
+        {
+            return false;
+        }
         BigDecimal bigDecimal = new BigDecimal(temp.getString(pileParam).replace("K", ""));
         if (sectionJson.containsKey(roadCode)) {
             JSONArray vals = sectionJson.getJSONArray(roadCode);

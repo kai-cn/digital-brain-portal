@@ -251,6 +251,32 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
             rtn.addAll(tunnelEvents);
         }
 
+        JSONObject congestionList = this.getCongestionList(sub);
+        if(!congestionList.isEmpty())
+        {
+            JSONArray roadCongestion = congestionList.getJSONArray("roadCongestionList");
+            if(!roadCongestion.isEmpty())
+            {
+                roadCongestion = IntStream.range(0, roadCongestion.size()).mapToObj(roadCongestion::getJSONObject)
+                        .peek(j -> {
+                            j.put("eventTypeName", "拥堵");
+                            j.put("foundTime", j.getString("startTime"));
+                            j.put("name", j.getString("content"));
+                        }).collect(Collectors.toCollection(JSONArray::new));
+                rtn.addAll(roadCongestion);
+            }
+            JSONArray tollCongestionList = congestionList.getJSONArray("tollStationsCongestionList");
+            if(!tollCongestionList.isEmpty())
+            {
+                tollCongestionList = IntStream.range(0, tollCongestionList.size()).mapToObj(tollCongestionList::getJSONObject)
+                        .peek(j -> {
+                            j.put("eventTypeName", "拥堵");
+                            j.put("foundTime", j.getString("startTime"));
+                        }).collect(Collectors.toCollection(JSONArray::new));
+                rtn.addAll(tollCongestionList);
+            }
+        }
+
         /*
          * 事件排序
          */
@@ -430,7 +456,7 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
                             monitors =  jsonData.keySet().stream().filter(k -> {
                                 JSONObject temp = jsonData.getJSONObject(k);
                                 return StringUtils.isNotBlank(temp.getString("level")) && sectionCodes.contains(temp.getString("section_code"));
-                            }).collect(Collectors.toList());
+                            }).map(k -> jsonData.getJSONObject(k).getString("bridge_code")).collect(Collectors.toList());
                             break;
                         }
                         case ElectromechanicalConstant.BOARD: {
