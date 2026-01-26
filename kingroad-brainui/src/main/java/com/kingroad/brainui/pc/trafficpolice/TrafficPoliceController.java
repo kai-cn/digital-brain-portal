@@ -4,6 +4,8 @@ import cn.hutool.core.date.DateUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.bigscreen.domain.TunnelEvent;
+import com.kingroad.brainui.pc.trafficpolice.domain.EventRecord;
+import com.kingroad.brainui.pc.trafficpolice.service.IEventRecordService;
 import com.kingroad.brainui.pc.trafficpolice.service.ITrafficPoliceService;
 import com.kingroad.brainui.phone.gantry.dto.GantryStaticDto;
 import com.kingroad.brainui.resultutils.JsonResult;
@@ -33,6 +35,9 @@ public class TrafficPoliceController {
 
     @Resource
     private ITrafficPoliceService trafficPoliceService;
+
+    @Resource
+    private IEventRecordService eventRecordService;
 
     /**
      * 获取组织树
@@ -134,6 +139,15 @@ public class TrafficPoliceController {
     @ApiOperation("门架")
     public JsonResult<GantryStaticDto> getGantryList(@RequestParam(required = false) String sub) {
         return JsonResult.ok(trafficPoliceService.getGantryList(sub));
+    }
+
+    public JsonResult<?> TestQuery()
+    {
+        EventRecord query = new EventRecord();
+        query.setEventId("1");
+        query.setUserName("admin");
+        List<EventRecord> list = eventRecordService.findList(query);
+        return JsonResult.ok(list);
     }
 
 }

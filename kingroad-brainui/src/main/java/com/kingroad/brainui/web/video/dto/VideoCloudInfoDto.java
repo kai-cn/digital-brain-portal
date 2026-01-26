@@ -68,4 +68,12 @@ public class VideoCloudInfoDto {
 	@ApiModelProperty("隧道是否报警（0：否，1：是，2：无动环设备）")
 	private String isAlarm;
 
+	@ApiModelProperty("收费站车流量排名")
+	private String tollFlowRank;
+
+	@ApiModelProperty("车流")
+	private String flow;
+
+	@ApiModelProperty("拥堵状态 1:通畅；2：缓行；3：拥堵")
+	private String ydType;
 }

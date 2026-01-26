@@ -9,9 +9,12 @@ import com.kingroad.brainui.constant.ElectromechanicalConstant;
 import com.kingroad.brainui.constant.ElectromechanicalConstantPC;
 import com.kingroad.brainui.enums.VideoCountTypeEnum;
 import com.kingroad.brainui.enums.VideoTypeEnum;
+import com.kingroad.brainui.pc.cacheentity.basics.TollCongestionCache;
+import com.kingroad.brainui.pc.cacheentity.toll.CacheTollDayFlow;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.realtimeevent.service.RealTimeEventService;
 import com.kingroad.brainui.pc.video.service.VideoService;
+import com.kingroad.brainui.tool.cache.util.RedisCacheConvertUtils;
 import com.kingroad.brainui.utils.HikvisionUtils;
 import com.kingroad.brainui.utils.VideoUrlChangeUtil;
 import com.kingroad.brainui.web.video.dto.*;
@@ -786,6 +789,11 @@ public class VideoServiceImpl implements VideoService {
 
         JSONObject jsonData = cache.getJsonByHash(cacheKey);
         JSONObject monitor = cache.getJsonByHash(ElectromechanicalConstant.MONITOR_RESOURCE_CACHE);
+        Map<String, CacheTollDayFlow> tollFlow = RedisCacheConvertUtils.getCacheToMap(CacheTollDayFlow.class);
+        Map<String, TollCongestionCache> ydMap = RedisCacheConvertUtils.getCacheToMap(TollCongestionCache.class);
+        if(!ydMap.isEmpty()) {
+            ydMap = ydMap.keySet().stream().map(ydMap::get).collect(Collectors.toMap(TollCongestionCache::getTollCode, t -> t));
+        }
 
         if(CollectionUtil.isNotEmpty(monitorIds))
         {
@@ -795,6 +803,7 @@ public class VideoServiceImpl implements VideoService {
         }
         Map<String, String> closeTollStatue = realTimeEventService.getCloseTollStatue();
         JSONObject finalJsonData = jsonData;
+        Map<String, TollCongestionCache> finalYdMap = ydMap;
         List<VideoCloudInfoDto> list = jsonData.keySet().stream().map(key -> {
             VideoCloudInfoDto dto = new VideoCloudInfoDto();
             JSONObject json = finalJsonData.getJSONObject(key);
@@ -822,6 +831,28 @@ public class VideoServiceImpl implements VideoService {
             else if(videoType.equals(ElectromechanicalConstant.VIDEO_SERVICE)) {
                 VideoCount tollVideoCount = getServiceVideoCount(monitor, key);
                 dto.setCounts(tollVideoCount);
+            }
+            if(!tollFlow.isEmpty())
+            {
+                CacheTollDayFlow cacheTollDayFlow = tollFlow.get(key);
+                CacheTollDayFlow tollDayFlow = tollFlow.get(key);
+                if(cacheTollDayFlow != null){
+                    dto.setTollFlowRank(cacheTollDayFlow.getFlowRank());
+                }
+                if(tollDayFlow != null){
+                    dto.setFlow(tollDayFlow.getFlow());
+                }
+                else
+                {
+                    dto.setFlow("0");
+                }
+            }
+            if(finalYdMap.containsKey(key))
+            {
+                dto.setYdType(finalYdMap.get(key).getState());
+            }
+            else {
+                dto.setYdType("0");
             }
             return dto;
         }).collect(Collectors.toList());
