@@ -15,6 +15,7 @@ public enum SituationAwarenessEnum {
      * originalUrl ori
      * changeUrl change
      */
+    ORIGINAL("http://36.200.40.74:8888/", "https://36.200.20.19/situ/"),
     ONE("http://36.107.100.189:8787/", "https://36.200.20.19/situ0/"),
     TOW("http://36.107.114.105:8787/", "https://36.200.20.19/situ1/"),
     THREE("http://36.107.115.90:8787/", "https://36.200.20.19/situ2/"),

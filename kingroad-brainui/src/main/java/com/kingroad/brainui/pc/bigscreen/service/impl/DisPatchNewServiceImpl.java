@@ -658,6 +658,9 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
                 {
                     j.put("eventVideoPath", getReplaceUrl(j.getString("eventVideoPath")));
                     j.put("eventImagePath", getReplaceUrl(j.getString("eventImagePath")));
+                }else {
+                    j.put("eventVideoPath", j.getString("eventVideoPath").replace("http://36.200.40.74:8888/", "http://36.200.20.10:8092/situ/"));
+                    j.put("eventImagePath", j.getString("eventImagePath").replace("http://36.200.40.74:8888/", "http://36.200.20.10:8092/situ/"));
                 }
             });
         }
@@ -671,6 +674,10 @@ public class DisPatchNewServiceImpl implements IDisPatchNewService {
         {
             rtn.put("eventVideoPath", getReplaceUrl(rtn.getString("eventVideoPath")));
             rtn.put("eventImagePath", getReplaceUrl(rtn.getString("eventImagePath")));
+        }
+        else {
+            rtn.put("eventVideoPath", rtn.getString("eventVideoPath").replace("http://36.200.40.74:8888/", "http://36.200.20.10:8092/situ/"));
+            rtn.put("eventImagePath", rtn.getString("eventImagePath").replace("http://36.200.40.74:8888/", "http://36.200.20.10:8092/situ/"));
         }
         return rtn;
     }

@@ -245,6 +245,8 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
                     String dateStr = DateUtil.formatDateTime(foundTime);
                     temp.put("foundTime", dateStr);
                     temp.put("id",s);
+                    temp.put("eventVideoPath", temp.getString("eventVideoPath").replace("http://36.200.40.74:8888/", "http://36.200.20.10:8092/situ/"));
+                    temp.put("eventImagePath", temp.getString("eventImagePath").replace("http://36.200.40.74:8888/", "http://36.200.20.10:8092/situ/"));
                     rtn.add(temp);
                 }
             }
