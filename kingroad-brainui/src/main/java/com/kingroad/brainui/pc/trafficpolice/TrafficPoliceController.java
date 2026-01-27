@@ -1,15 +1,20 @@
 package com.kingroad.brainui.pc.trafficpolice;
 
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.bigscreen.domain.TunnelEvent;
+import com.kingroad.brainui.pc.permission.dto.PermissionDto;
+import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.trafficpolice.domain.EventRecord;
 import com.kingroad.brainui.pc.trafficpolice.service.IEventRecordService;
 import com.kingroad.brainui.pc.trafficpolice.service.ITrafficPoliceService;
 import com.kingroad.brainui.phone.gantry.dto.GantryStaticDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.web.video.dto.VideoCloudInfoDto;
+import com.kuiren.auth.AuthContext;
+import com.kuiren.auth.User;
 import com.kuiren.common.page.Page;
 import com.kuiren.common.util.JdbcUtil;
 import io.swagger.annotations.Api;
@@ -18,6 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -141,13 +147,46 @@ public class TrafficPoliceController {
         return JsonResult.ok(trafficPoliceService.getGantryList(sub));
     }
 
-    public JsonResult<?> TestQuery()
+    @PostMapping("/event/savePlay")
+    @ApiOperation("保存播报记录")
+    public JsonResult<String> saveEventPlay(@RequestBody EventRecord record)
     {
-        EventRecord query = new EventRecord();
-        query.setEventId("1");
-        query.setUserName("admin");
-        List<EventRecord> list = eventRecordService.findList(query);
-        return JsonResult.ok(list);
+        if(null == record)
+        {
+            return JsonResult.error("未传入数据！");
+        }
+        else
+        {
+            if(StrUtil.isBlank(record.getEventId()))
+            {
+                return JsonResult.error("未传入数据！");
+            }else
+            {
+                eventRecordService.saveEvent(record, "1");
+            }
+            return JsonResult.ok();
+        }
+    }
+
+    @PostMapping("/event/saveSign")
+    @ApiOperation("保存签收记录")
+    public JsonResult<String> saveEventSign(@RequestBody EventRecord record)
+    {
+        if(null == record)
+        {
+            return JsonResult.error("未传入数据！");
+        }
+        else
+        {
+            if(StrUtil.isBlank(record.getEventId()))
+            {
+                return JsonResult.error("未传入数据！");
+            }else
+            {
+                eventRecordService.saveEvent(record, "2");
+            }
+            return JsonResult.ok();
+        }
     }
 
 }

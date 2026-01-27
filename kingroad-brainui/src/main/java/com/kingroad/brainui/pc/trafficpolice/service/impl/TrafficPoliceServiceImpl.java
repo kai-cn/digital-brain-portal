@@ -23,9 +23,11 @@ import com.kingroad.brainui.pc.realtimeevent.service.RealTimeEventService;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaMainBoardDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaMainBoardVo;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaService;
+import com.kingroad.brainui.pc.trafficpolice.domain.EventRecord;
 import com.kingroad.brainui.pc.trafficpolice.domain.PoliceTreeVo;
 import com.kingroad.brainui.pc.trafficpolice.domain.PoliceUserPermission;
 import com.kingroad.brainui.pc.trafficpolice.domain.TunnelEventVo;
+import com.kingroad.brainui.pc.trafficpolice.service.IEventRecordService;
 import com.kingroad.brainui.pc.trafficpolice.service.ITrafficPoliceService;
 import com.kingroad.brainui.pc.video.service.VideoService;
 import com.kingroad.brainui.phone.gantry.dto.GantryStaticDto;
@@ -76,6 +78,9 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
 
     @Resource
     private IGantryPhoneService gantryPhoneService;
+
+    @Resource
+    private IEventRecordService eventRecordService;
 
     List<String> zdList = Arrays.asList("Gsjj-01", "Gsjj-02", "Gsjj-03", "Gsjj-04", "Gsjj-05", "Gsjj-06", "Gsjj-07");
     List<String> zdCnList = Arrays.asList("一支队", "二支队", "三支队", "四支队", "五支队", "六支队", "七支队");
@@ -282,7 +287,29 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
          */
         if(!rtn.isEmpty())
         {
+            User user = AuthContext.getCurrentUser();
+            String userName = user.getUserName();
+
+            JSONArray finalRtn = rtn;
+            List<String> ids = IntStream.range(0, rtn.size()).mapToObj(i -> finalRtn.getJSONObject(i).getString("id")).collect(Collectors.toList());
+            List<EventRecord> events = eventRecordService.findEvents(userName, ids);
+            List<String> signedIds = new ArrayList<>();
+            List<String> playIds = new ArrayList<>();
+            if(CollectionUtil.isNotEmpty(events)) {
+                playIds = events.stream().filter(e -> 1 == e.getIsPlay()).map(EventRecord::getEventId).collect(Collectors.toList());
+                signedIds = events.stream().filter(e -> 1 == e.getIsSign()).map(EventRecord::getEventId).collect(Collectors.toList());
+            }
+            List<String> finalSignedIds = signedIds;
+            List<String> finalPlayIds = playIds;
             Map<String, List<JSONObject>> map = IntStream.range(0, rtn.size()).mapToObj(rtn::getJSONObject)
+                    .filter(j -> !finalSignedIds.contains(j.getString("id")))
+                    .peek(j -> {
+                        j.put("played", "0");
+                        if(finalPlayIds.contains(j.getString("id")))
+                        {
+                            j.put("played", "1");
+                        }
+                    })
                     .sorted(Comparator.comparing(j -> j.getDate("foundTime"), Comparator.reverseOrder()))
                     .filter(j -> StrUtil.isNotBlank(j.getString("eventTypeName")))
                     .collect(Collectors.groupingBy(j -> j.getString("eventTypeName")));
