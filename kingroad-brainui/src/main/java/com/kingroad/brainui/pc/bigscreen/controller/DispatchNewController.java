@@ -126,7 +126,7 @@ public class DispatchNewController {
             {
                 continue;
             }
-            if(groupName.contains(group) && searchName.contains(name))
+            if(groupName.contains(group) && searchName.startsWith(name))
             {
                 rtn.add(json);
             }
