@@ -180,6 +180,7 @@ sign:
 
 scheduling:
   daily-enabled: false
+  broadcast-enabled: false
 
 # 和风天气配置
 hf_weather:
