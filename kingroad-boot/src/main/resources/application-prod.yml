@@ -102,7 +102,9 @@ forest:
     digitalUrl: http://36.200.30.25:8310
     digitalUserId: ab1b2725f4784abea8894abdd0b62163
     digitalPassword: 7ki3iuN!
-
+    roadBroadcast: http://36.200.20.49:9099
+    roadBroadcastClientId: shuzidanao
+    roadBroadcastClientSecret: 'shuzidanao@2026!666'
 tunnel:
   flag: false
   url: http://127.0.0.1:22333
