@@ -5,16 +5,12 @@ import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kingroad.brainui.pc.bigscreen.domain.TunnelEvent;
-import com.kingroad.brainui.pc.permission.dto.PermissionDto;
-import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.trafficpolice.domain.EventRecord;
 import com.kingroad.brainui.pc.trafficpolice.service.IEventRecordService;
 import com.kingroad.brainui.pc.trafficpolice.service.ITrafficPoliceService;
 import com.kingroad.brainui.phone.gantry.dto.GantryStaticDto;
 import com.kingroad.brainui.resultutils.JsonResult;
 import com.kingroad.brainui.web.video.dto.VideoCloudInfoDto;
-import com.kuiren.auth.AuthContext;
-import com.kuiren.auth.User;
 import com.kuiren.common.page.Page;
 import com.kuiren.common.util.JdbcUtil;
 import io.swagger.annotations.Api;
@@ -23,7 +19,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -146,6 +141,14 @@ public class TrafficPoliceController {
     public JsonResult<GantryStaticDto> getGantryList(@RequestParam(required = false) String sub) {
         return JsonResult.ok(trafficPoliceService.getGantryList(sub));
     }
+
+    @GetMapping("/getBroadcastList")
+    @ApiOperation("广播")
+    public JsonResult<?> getBroadcastList(@RequestParam(required = false) String sub)
+    {
+        return JsonResult.ok(trafficPoliceService.getBroadcastList(sub));
+    }
+
 
     @PostMapping("/event/savePlay")
     @ApiOperation("保存播报记录")

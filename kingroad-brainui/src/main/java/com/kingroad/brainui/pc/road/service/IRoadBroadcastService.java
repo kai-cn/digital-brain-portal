@@ -1,8 +1,7 @@
 package com.kingroad.brainui.pc.road.service;
 
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-import com.dtflys.forest.annotation.Header;
-import com.dtflys.forest.annotation.JSONBody;
 import com.kingroad.brainui.pc.road.domain.RoadBroadcast;
 import com.kingroad.brainui.pc.road.vo.PlayDto;
 import com.kuiren.common.mybatis.service.IMyBatisBaseService;
@@ -10,7 +9,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.util.List;
-import java.util.Map;
 
 /**
  * IRoadBroadcastService Description
@@ -85,5 +83,12 @@ public interface IRoadBroadcastService extends IMyBatisBaseService<RoadBroadcast
      * 复制数据
      */
     void copyFromCopy();
+
+    /**
+     * 获取交警广播列表
+     * @param sectionJson 路段
+     * @return json
+     */
+    JSONArray findListForPolice(JSONObject sectionJson);
 
 }

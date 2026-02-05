@@ -20,6 +20,7 @@ import com.kingroad.brainui.pc.constant.ServiceAreaConstant;
 import com.kingroad.brainui.pc.permission.dto.PermissionDto;
 import com.kingroad.brainui.pc.permission.service.PermissionService;
 import com.kingroad.brainui.pc.realtimeevent.service.RealTimeEventService;
+import com.kingroad.brainui.pc.road.service.IRoadBroadcastService;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaMainBoardDto;
 import com.kingroad.brainui.pc.servicearea.dto.ServiceAreaMainBoardVo;
 import com.kingroad.brainui.pc.servicearea.service.ServiceAreaService;
@@ -58,6 +59,9 @@ import java.util.stream.IntStream;
 @Service
 public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
 
+    final static String PK_NAME = "id";
+    final static String USER_NAME_PRE = "Gsjj";
+
     @Resource
     private VideoService videoService;
 
@@ -82,6 +86,9 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
     @Resource
     private IEventRecordService eventRecordService;
 
+    @Resource
+    private IRoadBroadcastService roadBroadcastService;
+
     List<String> zdList = Arrays.asList("Gsjj-01", "Gsjj-02", "Gsjj-03", "Gsjj-04", "Gsjj-05", "Gsjj-06", "Gsjj-07");
     List<String> zdCnList = Arrays.asList("一支队", "二支队", "三支队", "四支队", "五支队", "六支队", "七支队");
     List<String> main = Arrays.asList("gsjj", "Gsjj-zd");
@@ -100,7 +107,8 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
         {
             rtn.setZdName(user.getChineseName());
             rtn.setIsMain(true);
-        }else if(userName.startsWith("Gsjj"))
+        }
+        else if(userName.startsWith(USER_NAME_PRE))
         {
             rtn.setIsMain(false);
             for (String s : zdList) {
@@ -307,7 +315,7 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
                     .filter(j -> !finalSignedIds.contains(j.getString("id")))
                     .peek(j -> {
                         j.put("played", "0");
-                        if(finalPlayIds.contains(j.getString("id")))
+                        if(finalPlayIds.contains(j.getString(PK_NAME)))
                         {
                             j.put("played", "1");
                         }
@@ -413,6 +421,12 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
             return gantryPhoneService.gantryList(gantryList);
         }
         return new GantryStaticDto();
+    }
+
+    @Override
+    public JSONArray getBroadcastList(String sub) {
+        JSONObject sectionInfo = getSectionInfo(sub);
+        return roadBroadcastService.findListForPolice(sectionInfo);
     }
 
     /**
@@ -657,7 +671,7 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
                     // 支队
                     JSONArray finalSectionArray = sectionArray;
                     String finalSub = sub;
-                    if(sub.contains("-"))
+                    if(sub.contains(StrUtil.DASHED))
                     {
                         sectionArray = IntStream.range(0, finalSectionArray.size()).mapToObj(finalSectionArray::getJSONObject)
                                 .filter(j -> (j.getString("zdName") + "-" + j.getString("ddName")).equals(finalSub))
@@ -669,7 +683,8 @@ public class TrafficPoliceServiceImpl implements ITrafficPoliceService {
                                 .filter(j -> (j.getString("zdName")).equals(finalSub))
                                 .collect(Collectors.toCollection(JSONArray::new));
                     }
-                }else {
+                }
+                else {
                     sectionArray = new JSONArray();
                 }
             }

@@ -106,4 +106,11 @@ public interface ITrafficPoliceService {
      * @return json
      */
     GantryStaticDto getGantryList(String sub);
+
+    /**
+     * 获取广播列表
+     * @param sub 支队|大队
+     * @return json
+     */
+    JSONArray getBroadcastList(String sub);
 }

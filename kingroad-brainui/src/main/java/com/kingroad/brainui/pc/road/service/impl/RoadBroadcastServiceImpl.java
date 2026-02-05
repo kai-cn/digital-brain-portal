@@ -3,6 +3,7 @@ package com.kingroad.brainui.pc.road.service.impl;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.digest.DigestUtil;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.dtflys.forest.exceptions.ForestRuntimeException;
 import com.kingroad.brainui.pc.road.api.RoadBroadcastApi;
@@ -12,7 +13,6 @@ import com.kingroad.brainui.pc.road.mapper.RoadBroadcastMapper;
 import com.kingroad.brainui.pc.road.service.IRoadBroadcastCopyService;
 import com.kingroad.brainui.pc.road.service.IRoadBroadcastService;
 import com.kingroad.brainui.pc.road.vo.PlayDto;
-import com.kingroad.brainui.pc.road.vo.PlayFileDto;
 import com.kuiren.common.dao.JdbcTemplateDao;
 import com.kuiren.common.mybatis.mapper.BaseMapper;
 import com.kuiren.common.mybatis.service.MyBatisBaseService;
@@ -26,7 +26,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import java.io.File;
-import java.nio.charset.StandardCharsets;
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -273,65 +273,34 @@ public class RoadBroadcastServiceImpl extends MyBatisBaseService<RoadBroadcast, 
 
     }
 
-    //    @Resource
-//    private RoadBroadcastDao roadBroadcastDao;
-//
-//    /**
-//     * 通过ID查询单条数据
-//     *
-//     * @param id 主键
-//     * @return 实例对象
-//     */
-//    @Override
-//    public RoadBroadcast queryById(String id) {
-//        return this.roadBroadcastDao.queryById(id);
-//    }
-//
-//    /**
-//     * 分页查询
-//     *
-//     * @param roadBroadcast 筛选条件
-//     * @param pageRequest   分页对象
-//     * @return 查询结果
-//     */
-//    @Override
-//    public Page<RoadBroadcast> queryByPage(RoadBroadcast roadBroadcast, PageRequest pageRequest) {
-//        long total = this.roadBroadcastDao.count(roadBroadcast);
-//        return new PageImpl<>(this.roadBroadcastDao.queryAllByLimit(roadBroadcast, pageRequest), pageRequest, total);
-//    }
-//
-//    /**
-//     * 新增数据
-//     *
-//     * @param roadBroadcast 实例对象
-//     * @return 实例对象
-//     */
-//    @Override
-//    public RoadBroadcast insert(RoadBroadcast roadBroadcast) {
-//        this.roadBroadcastDao.insert(roadBroadcast);
-//        return roadBroadcast;
-//    }
-//
-//    /**
-//     * 修改数据
-//     *
-//     * @param roadBroadcast 实例对象
-//     * @return 实例对象
-//     */
-//    @Override
-//    public RoadBroadcast update(RoadBroadcast roadBroadcast) {
-//        this.roadBroadcastDao.update(roadBroadcast);
-//        return this.queryById(roadBroadcast.getId());
-//    }
-//
-//    /**
-//     * 通过主键删除数据
-//     *
-//     * @param id 主键
-//     * @return 是否成功
-//     */
-//    @Override
-//    public boolean deleteById(String id) {
-//        return this.roadBroadcastDao.deleteById(id) > 0;
-//    }
+    @Override
+    public JSONArray findListForPolice(JSONObject sectionJson) {
+        List<RoadBroadcast> list = findListWithState(new RoadBroadcast());
+        JSONArray rtn = new JSONArray();
+        if(sectionJson.isEmpty())
+        {
+            rtn = list.stream().collect(Collectors.toCollection(JSONArray::new));
+        }
+        else {
+            rtn = list.stream().filter(d -> StrUtil.isNotBlank(d.getPile())).filter(d -> {
+                String roadCode = d.getRoadCode();
+                String pileStr = d.getPile().trim().replace("K", "").replace("k", "").replace("+", ".");
+                BigDecimal pileBig = pileBig = new BigDecimal(pileStr);
+                if (sectionJson.containsKey(roadCode)) {
+                    JSONArray vals = sectionJson.getJSONArray(roadCode);
+                    for (int i = 0; i < vals.size(); i++) {
+                        String piles = vals.getString(i);
+                        String[] split = piles.split("-");
+                        BigDecimal startPile = new BigDecimal(split[0]);
+                        BigDecimal endPile = new BigDecimal(split[1]);
+                        if (pileBig.compareTo(startPile) >= 0 && pileBig.compareTo(endPile) <= 0) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }).collect(Collectors.toCollection(JSONArray::new));
+        }
+        return rtn;
+    }
 }
