@@ -757,7 +757,9 @@ public class VideoServiceImpl implements VideoService {
             //新增 监控资源类型 和 监控资源状态
             dto.setCameraType(json.getString("cameraType"));
             JSONObject statusJson = monitor.getJSONObject(key);
-            dto.setStatus(statusJson.getString("status"));
+            if(null != statusJson) {
+                dto.setStatus(statusJson.getString("status"));
+            }
             dto.setSectionCode(json.getString("sectionCode"));
             dto.setSectionName(json.getString("sectionName"));
             if(videoType.equals(ElectromechanicalConstant.VIDEO_ROAD))

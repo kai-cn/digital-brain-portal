@@ -43,6 +43,8 @@ import com.kingroad.brainui.pc.realtimetraffic.dto.AlarmDataDto;
 import com.kingroad.brainui.pc.realtimetraffic.dto.CongestionInfoDto;
 import com.kingroad.brainui.pc.realtimetraffic.dto.LngLatDto;
 import com.kingroad.brainui.pc.realtimetraffic.dto.TrafficRoadTollDto;
+import com.kingroad.brainui.pc.road.domain.RoadBroadcast;
+import com.kingroad.brainui.pc.road.service.IRoadBroadcastService;
 import com.kingroad.brainui.pc.tollage.dto.TollScreenDataDto;
 import com.kingroad.brainui.pc.tollage.dto.TollScreenInfoDto;
 import com.kingroad.brainui.pc.tollage.excel.Custemhandler;
@@ -138,6 +140,9 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
 
     @Resource
     private CongestEventVideoMapper congestEventVideoMapper;
+
+    @Resource
+    private IRoadBroadcastService roadBroadcastService;
 
     @Override
     public JSONObject getWeathers() {
@@ -288,9 +293,13 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
             getDb(distance, lat, lon, list);
         } else if ("vt20".equals(type)) {
             getDrone(distance, lat, lon, list);
-        } else if (StrUtil.isEmpty(type)) {
+        } else if ("broadcast".equals(type)) {
+            getBroadcast(list);
+        }
+        else if (StrUtil.isEmpty(type)) {
             getDb(distance, lat, lon, list);
             getDrone(distance, lat, lon, list);
+            getBroadcast(list);
         }
         return list;
     }
@@ -2686,6 +2695,13 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         return "";
     }
 
+    /**
+     * 获取单兵数据信息
+     * @param distance
+     * @param lat
+     * @param lon
+     * @param list
+     */
     private void getDb(String distance, String lat, String lon, List<BaseDataDto> list) {
         JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_SPDH);
         for (String s : json.keySet()) {
@@ -2717,6 +2733,13 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
         }
     }
 
+    /**
+     * 获取无人机数据信息
+     * @param distance
+     * @param lat
+     * @param lon
+     * @param list
+     */
     private void getDrone(String distance, String lat, String lon, List<BaseDataDto> list) {
         JSONObject json = cache.getJsonByHash(ElectromechanicalConstant.CACHE_DRONE);
         for (String s : json.keySet()) {
@@ -2743,6 +2766,20 @@ public class NewBigScreenServiceImpl implements INewBigScreenService {
                 }
             }
         }
+    }
+
+    private void getBroadcast(List<BaseDataDto> list) {
+        List<RoadBroadcast> broadcasts = roadBroadcastService.findListWithState(new RoadBroadcast());
+        Map<String, RoadBroadcast> roadBroadcastMap = broadcasts.stream().collect(Collectors.toMap(RoadBroadcast::getId, r -> r));
+        list.forEach(d -> {
+            if("broadcast".equals(d.getType()))
+            {
+                RoadBroadcast roadBroadcast = roadBroadcastMap.get(d.getId());
+                d.setOnlineStatus(roadBroadcast.getOnlineState());
+                d.setPlayState(roadBroadcast.getPlayState());
+            }
+        });
+
     }
 
     private List<CongVideoDataDto> calcThreeKmHik(JSONArray poly, String direction,
